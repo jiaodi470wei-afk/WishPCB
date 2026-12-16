@@ -1,0 +1,120 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createBoard } from '../src/board.mjs'
+import { buildEda } from '../src/eda/index.mjs'
+import { evaluateNative } from '../src/eda/native.mjs'
+import { id } from '../src/eda/records.mjs'
+
+function parse(source) {
+  const docs = []
+  for (const line of source.trim().split('\n')) {
+    assert.equal(line.at(-1), '|')
+    const [key, body] = line.slice(0, -1).split('||').map(s => JSON.parse(s))
+    if (key.type === 'DOCHEAD') {
+      docs.push({ ...body, records: new Map() })
+    } else {
+      const records = docs.at(-1).records
+      assert.equal(records.has(key.id), false, '文档内图元标识必须唯一')
+      assert.equal(key.ticket, records.size + 1)
+      records.set(key.id, { type: key.type, ...body })
+    }
+  }
+  return docs
+}
+
+function decode(board) {
+  const files = buildEda(board)
+  const { profile } = JSON.parse(files['WishPCB/WishPCB.eprj3'])
+  const [config] = parse(files['WishPCB/sch/Schematic1/Schematic1.ecfg'])
+  const sch = parse(files['WishPCB/sch/Schematic1/P1.esch2'])
+  const pcb = parse(files['WishPCB/pcb/PCB1.epcb2'])
+  assert.equal(profile.sheets[sch.at(-1).uuid].schematic_uuid, config.uuid)
+  assert.equal(profile.schematics[config.uuid].board, profile.pcbs[pcb.at(-1).uuid].board)
+  assert.deepEqual(sch.slice(0, -1), pcb.slice(0, -1))
+  const lib = new Map(pcb.slice(0, -1).map(d => [d.uuid, d]))
+  return { lib, sch: sch.at(-1).records, pcb: pcb.at(-1).records }
+}
+
+for (const light of [false, true]) {
+  test('EDA 文件夹工程的图页、库与逐引脚网络一致 · ' + (light ? '光照版' : '首版'), () => {
+    const board = createBoard({ light })
+    const { lib, sch, pcb } = decode(board)
+    for (const [i, c] of board.components.entries()) {
+      const key = id('component', c.ref)
+      const schematic = id('schematic', c.ref)
+      const comp = pcb.get(key)
+      assert.equal(comp.attrs['Channel ID'], '$1I' + (i + 1))
+      assert.equal(comp.attrs['Unique ID'], sch.get(id(schematic, 'Unique ID')).value)
+      assert.equal(comp.locked, c.ref !== 'J2')
+      const footprint = lib.get(sch.get(id(schematic, 'Footprint')).value)
+      const symbol = lib.get(sch.get(id(schematic, 'Symbol')).value)
+      const device = lib.get(sch.get(id(schematic, 'Device')).value)
+      assert.equal(device.records.get('META').attributes.Footprint, footprint.uuid)
+      assert.equal(device.records.get('META').attributes.Symbol, symbol.uuid)
+      for (const p of c.pads) {
+        const pad = id(footprint.uuid, p.number)
+        const pin = id(symbol.uuid, p.number)
+        assert.equal(footprint.records.get(pad).num, p.number)
+        assert.equal(symbol.records.get(id(pin, 'Pin Number')).value, p.number)
+        assert.equal(pcb.get(JSON.stringify(['PAD_NET', key, p.number, pad])).padNet, p.net ?? '')
+        if (!p.net) {
+          assert.equal(symbol.records.get(id(pin, 'NO_CONNECT')).value, 'yes')
+          continue
+        }
+        const wire = id('wire', pin)
+        const line = sch.get(id(wire, 'line'))
+        assert.equal(sch.get(id(wire, 'NET')).value, p.net)
+        assert.equal(line.startX, sch.get(schematic).x + symbol.records.get(pin).x)
+        assert.equal(line.startY, sch.get(schematic).y + symbol.records.get(pin).y)
+      }
+    }
+  })
+}
+
+test('光照改版保留首版所有原理图和 PCB 图元及其锁定状态', () => {
+  const first = decode(createBoard())
+  const second = decode(createBoard({ light: true }))
+  for (const name of ['sch', 'pcb', 'lib']) {
+    for (const [key, value] of first[name]) assert.deepEqual(second[name].get(key), value)
+  }
+  const lines = [...first.pcb.values()].filter(record => record.type === 'LINE')
+  assert.equal(lines.length, 12)
+  assert.ok(lines.every(l => l.locked))
+})
+
+test('校验器拒绝缺失网络、位置偏差、错误告警与未完整执行的规则', () => {
+  // 用最小模拟回读测试校验器。实机验证另由 scripts/verify-native.mjs 运行。
+  const board = {
+    heightMm: 25.4, holes: [], traces: [],
+    components: [{ ref: 'J1', x: 2.54, y: 5.08, pads: [{ number: '1', net: 'GND', x: 2.54, y: 5.08, drill: 1.016 }] }],
+  }
+  const uid = id('unique', 'J1')
+  const netlist = {
+    [uid]: {
+      props: {
+        Designator: 'J1', 'Unique ID': uid, 'Channel ID': '$1I1',
+        Device: id('device', 'J1'), Footprint: id('footprint', 'J1'),
+      },
+      pinInfoMap: { 1: { number: '1', net: 'GND' } },
+    },
+  }
+  const capture = {
+    components: [['J1', uid, 100, 800, 0, true]],
+    lines: [], pads: [[id('component', 'J1') + id(id('footprint', 'J1'), '1'), 'GND', '1', 100, 800, true, ['ROUND', 40], true]],
+    sch: netlist, pcb: structuredClone(netlist),
+    erc: [], drc: { totalCount: 0, state: 'passed', failedItems: 0, violations: [] },
+  }
+  assert.ok(evaluateNative(board, capture).ok)
+  for (const mutate of [
+    r => { r.pcb[uid].pinInfoMap[1].net = '' },
+    r => { r.pcb[uid].props['Channel ID'] = '' },
+    r => { r.pads[0][3] += 1 },
+    r => { r.drc.failedItems++ },
+    r => { r.drc.state = 'incomplete' },
+    r => { r.erc.push({ type: 'warn' }) },
+  ]) {
+    const modified = structuredClone(capture)
+    mutate(modified)
+    assert.equal(evaluateNative(board, modified).ok, false)
+  }
+})

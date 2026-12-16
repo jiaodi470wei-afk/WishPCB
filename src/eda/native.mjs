@@ -1,0 +1,137 @@
+import { id } from './records.mjs'
+
+// 此函数由 EDA 的 invoke 运行。保持自包含，工程路径只通过 __CLI__.args 传入。
+export async function inspectEditor(eda, args) {
+  const env = eda.sys_Environment
+  if (!env.isHalfOfflineMode() && !env.isOfflineMode()) throw new Error('本地工程接口不可用')
+  if (!args.path) return await eda.sys_FileSystem.getProjectsPaths()
+
+  const project = eda.dmt_Project
+  const normalized = path => path?.replaceAll(String.fromCharCode(92), '/')
+  const matches = info => normalized(info?.uuid) === args.path
+  const end = Date.now() + 20000
+  let board
+  let attempted = false
+  while (Date.now() < end) {
+    const state = await project.getReadyState()
+    const info = await project.getCurrentProjectInfo()
+    if (state === 'ready' && info?.uuid && info.data?.[0]?.pcb) {
+      const target = await project.getProjectInfo(args.path)
+      const current = await project.getProjectInfo(info.uuid)
+      if (!matches(info) && !matches(current) && target?.uuid !== info.uuid)
+        throw new Error('当前工程不是验证副本')
+      board = info.data[0]
+      break
+    }
+    // 部分版本的 open --path 只建立会话。只在空白临时窗口显式打开同一份副本。
+    if (!attempted && !info?.uuid && state === 'notLoaded' && Date.now() > end - 19000) {
+      const target = await project.getProjectInfo(args.path)
+      if (matches(target) && !(await project.getCurrentProjectInfo())?.uuid) {
+        attempted = true
+        await project.openProject(target.uuid)
+        await project.waitForReady(undefined, 1800)
+      }
+    }
+    await new Promise(resolve => setTimeout(resolve, 250))
+  }
+  const page = board?.schematic?.page?.[0]?.uuid
+  if (!board || page !== args.sheet || board.pcb.uuid !== args.pcb) throw new Error('验证工程树未就绪')
+
+  async function openDoc(uuid) {
+    const editor = eda.dmt_EditorControl
+    const tab = await editor.openDocument(uuid)
+    if (!tab || !await editor.waitForDocumentReady(tab, 12000)) throw new Error('画布未就绪')
+  }
+  async function netlist(api) {
+    const file = await api.getNetlistFile('WishPCB', 'JLCEDA')
+    if (!file) throw new Error('未导出网表')
+    return JSON.parse(await file.text()).components
+  }
+  await openDoc(page)
+  const stable = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 12000 })
+  if (!stable.ok) throw new Error('原理图尚未完成同步')
+  const sch = await netlist(eda.sch_ManufactureData)
+  const erc = await eda.sch_Drc.check(true, false, true)
+  await openDoc(board.pcb.uuid)
+  const pcb = await netlist(eda.pcb_ManufactureData)
+  const drc = await eda.pcb_Drc.checkDetailed()
+  const components = (await eda.pcb_PrimitiveComponent.getAll()).map(c => [
+    c.getState_Designator(), c.getState_UniqueId(), c.getState_X(), c.getState_Y(),
+    c.getState_Rotation(), c.getState_PrimitiveLock(),
+  ])
+  const pads = (await eda.pcb_PrimitivePad.getAll()).map(p => [
+    p.getState_PrimitiveId(), p.getState_Net(), p.getState_PadNumber(), p.getState_X(), p.getState_Y(),
+    p.getState_Metallization(), p.getState_Hole(), p.getState_PrimitiveLock(),
+  ])
+  const lines = (await eda.pcb_PrimitiveLine.getAll()).map(l => [
+    l.getState_PrimitiveId(), l.getState_Net(), l.getState_Layer(), l.getState_StartX(),
+    l.getState_StartY(), l.getState_EndX(), l.getState_EndY(), l.getState_LineWidth(), l.getState_PrimitiveLock(),
+  ])
+  return { sch, pcb, erc, drc, components, pads, lines, runtime: env.getEditorCurrentVersion() }
+}
+
+function matchesBoard(board, netlist) {
+  if (!netlist || Object.keys(netlist).length !== board.components.length) return false
+  return board.components.every((c, i) => {
+    const uid = id('unique', c.ref)
+    const { props, pinInfoMap } = netlist[uid] ?? {}
+    return props?.Designator === c.ref && props['Unique ID'] === uid && props['Channel ID'] === '$1I' + (i + 1)
+      && props.Device === id('device', c.ref) && props.Footprint === id('footprint', c.ref)
+      && Object.keys(pinInfoMap ?? {}).length === c.pads.length
+      && c.pads.every(p => pinInfoMap[p.number]?.number === p.number && pinInfoMap[p.number].net === (p.net ?? ''))
+  })
+}
+
+function geometry(board, raw) {
+  const rows = new Map(raw.components.map(([ref, ...values]) => [ref, values]))
+  const pads = new Map(raw.pads.map(([key, ...values]) => [key, values]))
+  const lines = new Map(raw.lines.map(([key, ...values]) => [key, values]))
+  const near = (mil, mm) => Number.isFinite(mil) && Math.abs(mil * 0.0254 - mm) <= 0.0013
+  const at = (x, y, point) => near(x, point.x) && near(y, board.heightMm - point.y)
+  function checkPad(key, p, plated, locked) {
+    const [net, number, x, y, metal, hole, lock] = pads.get(key) ?? []
+    return net === (p.net ?? '') && number === (p.number ?? '') && at(x, y, p) && metal === plated
+      && hole?.[0] === 'ROUND' && near(hole[1], p.drill) && lock === locked
+  }
+  if (raw.components.length !== board.components.length ||
+    raw.pads.length !== board.components.flatMap(c => c.pads).length + board.holes.length) return false
+  for (const h of board.holes) if (!checkPad(id('npth', h.id), h, false, true)) return false
+  for (const c of board.components) {
+    const [uid, x, y, angle, locked] = rows.get(c.ref) ?? []
+    if (uid !== id('unique', c.ref) || !at(x, y, c) || angle !== 0 || locked !== (c.ref !== 'J2')) return false
+    for (const p of c.pads) {
+      const key = id('component', c.ref) + id(id('footprint', c.ref), p.number)
+      if (!checkPad(key, p, true, locked)) return false
+    }
+  }
+  let segments = 0
+  for (const t of board.traces) {
+    for (let i = 1; i < t.points.length; i++) {
+      const [x1, y1] = t.points[i - 1], [x2, y2] = t.points[i]
+      const key = id('line', t.net, t.layer, x1, y1, x2, y2)
+      const [net, layer, ax, ay, bx, by, width, locked] = lines.get(key) ?? []
+      if (net !== t.net || layer !== (t.layer === 'top' ? 1 : 2) || !near(width, t.width)
+        || !at(ax, ay, { x: x1, y: y1 }) || !at(bx, by, { x: x2, y: y2 })
+        || locked !== t.id.startsWith('J1-')) return false
+      segments++
+    }
+  }
+  return raw.lines.length === segments
+}
+
+export function evaluateNative(board, raw) {
+  const { erc, drc } = raw
+  const ercCount = Array.isArray(erc) ? erc.length : null
+  const drcCount = drc?.totalCount ?? null
+  const netsMatch = matchesBoard(board, raw.sch) && matchesBoard(board, raw.pcb)
+  const geometryMatch = geometry(board, raw)
+  const ok = netsMatch && geometryMatch && ercCount === 0 && drcCount === 0 && drc.failedItems === 0
+    && drc.state === 'passed' && Array.isArray(drc.violations) && drc.violations.length === 0
+  return {
+    ok, ercCount, drcCount, netsMatch, geometryMatch,
+    componentCount: raw.components.length, pinCount: raw.pads.filter(p => p[5]).length,
+    traceSegments: raw.lines.length, drcState: drc?.state, failedItems: drc?.failedItems,
+    runtime: raw.runtime, checkedAt: new Date().toISOString(),
+    erc, violations: drc?.violations,
+  }
+}
