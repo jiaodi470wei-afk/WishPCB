@@ -14,7 +14,7 @@ for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.data
 const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
 const money = n => '¥'+n.toFixed(2)
 let design=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
-let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false
+let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
 async function request(path,body){
   const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:JSON.stringify(body)}:{})
   const obj=await res.json()
@@ -62,8 +62,12 @@ function inspect(){
     el.innerHTML=`<section><h3>嘉立创 EDA 原生检查</h3>${d.native ?
       row('原理图 ERC',esc(d.native.ercCount)+' 项问题')+row('PCB DRC',esc(d.native.drcCount)+' 项违规')+
       row('原理图与 PCB 网表',d.native.netsMatch?'匹配':'待复核')+
+      row('孔位、走线与锁定',d.native.geometryMatch?'匹配':'待复核')+
+      row('焊盘 / 走线段',esc(d.native.pinCount)+' / '+esc(d.native.traceSegments))+
       '<small>客户端 '+esc(d.native.version)+' · '+(d.native.ok?'已通过':'待处理')+'</small>'
-      :'<p>此快照还没有匹配的原生检查记录。</p>'}</section>
+      :'<p>此快照还没有匹配的原生检查记录。</p>'}
+      <button id="native" ${checking?'disabled':''}>${checking?'正在回读 EDA…':d.native?'重新检查':'运行原生检查'}</button>
+      <small>通过本机 EDA 在独立隐藏窗口检查临时副本。</small></section>
       <section><h3>载板规则 · ${d.checks.length} 项</h3>${d.checks.map(c=>`<details><summary>${icon('check')}${esc(c.label)}</summary><p>${esc(c.detail)}</p></details>`).join('')}</section>
       <section><h3>EDA 文件格式</h3><p>${esc(d.eda.detail)}</p>${d.eda.files.map(f=>row(esc(f.path.split('/').pop()),f.errors+' 错误 · '+f.warnings+' 警告')).join('')}
       <p>格式检查仅保证文件结构。请另行复核器件封装和实板功能。</p></section>`
@@ -169,6 +173,15 @@ $('export').onclick=async e=>{
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
   }catch(err){feedback('导出失败。'+err.message)}
 }
+async function verifyNative(){
+  if(!design || checking || busy || loading)return
+  const selectedVersion=design
+  checking=true; feedback(); inspect()
+  try{
+    selectedVersion.native=await request('native/'+selectedVersion.id,{})
+  } catch(e){feedback(e.message)}
+  finally{checking=false;inspect()}
+}
 $('new').onclick=()=>{select(null);$('prompt').focus()}
 $('versions').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
 $('content').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
@@ -190,6 +203,7 @@ $('graphic').onpointermove=e=>{
 }
 $('graphic').onlostpointercapture=()=>{drag=null}
 document.addEventListener('click',e=>{
+  if(e.target.id==='native')return verifyNative()
   const ref=e.target.closest('[data-ref]')?.dataset.ref
   const tab=e.target.closest('[data-panel]')?.dataset.panel
   const view=e.target.closest('[data-mode]')?.dataset.mode

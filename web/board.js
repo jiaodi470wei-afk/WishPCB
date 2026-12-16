@@ -17,7 +17,7 @@ function moduleSilk(c) {
   const outline = rect(b.x,b.y,b.width,b.height,0,'none','#d2ebe1',.127)
   if (c.ref !== 'U1') return outline + text(c.x-1.25,b.y-0.7,c.ref,1.1) +
     c.pads.map(p=>text(p.x-1.85,p.y+.32,p.name,.84,'#f6fffa','end','paint-order="stroke" stroke="#075650" stroke-width=".36"')).join('') +
-    text(c.x+2,b.y+0.4,c.value,1.05,'#e8fff6','start',`transform="rotate(90 ${c.x+2} ${b.y+.4})"`)
+    text(c.x+2,b.y+0.4,c.value,1.05,'#e8fff6','start',`transform="rotate(90 ${c.x+2} ${b.y+.4})" paint-order="stroke" stroke="#075650" stroke-width=".32"`)
   return outline + rect(11.1,-.25,8.56,5.35,.48,'#cbd4d6','#6a8188',.16) +
     rect(11.64,0,7.48,1,.4,'#37464e') + text(c.x,3.65,'USB-C',1.26,'#273f42','middle') +
     text(c.x,10,'U1',1.35,'#d8f9e6','middle') + text(c.x,12.15,'ESP32-C3',1.12,'#d8f9e6','middle') +

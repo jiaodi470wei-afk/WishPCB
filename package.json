@@ -8,6 +8,8 @@
   "scripts": {
     "start": "node src/server.mjs",
     "demo": "node src/cli.mjs demo",
+    "benchmark": "node scripts/benchmark.mjs",
+    "verify:eda": "node scripts/verify-native.mjs",
     "test": "node --test test/*.test.mjs"
   }
 }

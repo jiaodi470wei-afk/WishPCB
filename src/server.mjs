@@ -1,10 +1,13 @@
 import { createServer } from 'node:http'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
 import { archive } from './zip.mjs'
 import { Conflict } from './planner.mjs'
+const run = promisify(execFile)
 
 const assets = new Map([
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
@@ -19,15 +22,16 @@ async function nativeReport(v, dir) {
     const stamp = await readFile(join(dir, v.id, 'sha256.txt'), 'utf8')
     if (r.id !== v.id || r.hash !== stamp.trim()) return null
     await readFiles(v, dir)
-    const {ercCount,drcCount,netsMatch,version} = r
+    const {ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt} = r
     return {
-      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true,
-      ercCount,drcCount,netsMatch,version
+      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true,
+      ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt
     }
   } catch { return null }
 }
 
 export function start(port = 4173, dir = root) {
+  let checking = false
   const app = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -53,14 +57,34 @@ export function start(port = 4173, dir = root) {
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send({...v, native: await nativeReport(v, dir)})
-          const zipped = archive(await readFiles(v,dir))
+          const files = await readFiles(v,dir)
+          const proof = await nativeReport(v,dir)
+          if (proof) files['native-check.json'] = Buffer.from(JSON.stringify({id:v.id,hash:files['sha256.txt'].toString().trim(),...proof},null,2)+'\n')
+          const zipped = archive(files)
           res.writeHead(200, {'Content-Type':'application/zip', 'Content-Disposition':'attachment; filename="WishPCB-'+v.id+'.zip"'})
           return res.end(zipped)
         }
       }
-      if (req.method === 'POST' && path === '/api/design') {
+      if (req.method === 'POST') {
         if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
           return send({error:'需要本地工作台请求'},403)
+        const check = path.match(/^\/api\/native\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
+        if(check && dir === root) {
+          if(checking) return send({error:'正在检查另一份工程，请稍后再试。'},409)
+          checking = true
+          try {
+            const v = await loadDesign(check[1], dir)
+            await readFiles(v,dir)
+            const last = await nativeReport(v,dir)
+            const script = fileURLToPath(new URL('../scripts/verify-native.mjs',import.meta.url))
+            const failed = await run(process.execPath,[script,v.id],{windowsHide:true}).then(()=>false,()=>true)
+            const next = await nativeReport(v,dir)
+            if(!next || next.checkedAt===last?.checkedAt || (failed && next.ok))
+              return send({error:'未取得新检查结果。请确认嘉立创 EDA 专业版已启动且可用本地工程。'},422)
+            return send(next)
+          } finally { checking = false }
+        }
+        if (path !== '/api/design') return send({error:'找不到内容'},404)
         let raw = ''
         req.setEncoding('utf8')
         for await (const part of req) {

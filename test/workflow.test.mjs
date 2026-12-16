@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdtemp, rm, writeFile, readdir } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile, readFile, readdir, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { generate, examples, readFiles, listDesigns } from '../src/store.mjs'
@@ -44,4 +44,29 @@ test('工作台可读回工程与下载 ZIP，忽略额外文件，拒绝跨源�
   assert.equal((await fetch(url+'/api/list',{headers:{Origin:'https://example.com'}})).status,403)
   assert.equal((await fetch(url+'/api/design',{method:'POST'})).status,403)
   assert.equal((await fetch(url+'/api/design/'+v.id).then(r=>r.json())).id,v.id)
+})
+
+test('原生检查记录必须对应本版设计与文件，失效的结果不显示也不随包导出', async t => {
+  const options = await work(t)
+  const dir = join(options.dir, 'workspace')
+  const proofDir = join(options.dir, 'artifacts')
+  await mkdir(proofDir)
+  const v = await generate({prompt:examples[0]}, {...options,dir})
+  const app = start(0,dir)
+  t.after(() => app.close())
+  await once(app, 'listening')
+  const url = 'http://127.0.0.1:' + app.address().port
+  const get = async () => (await fetch(url+'/api/design/'+v.id).then(r=>r.json())).native
+  const bundle = async () => Buffer.from(await fetch(url+'/api/zip/'+v.id).then(r=>r.arrayBuffer()))
+  const record = {id:v.id,hash:'old',ok:true,netsMatch:true,geometryMatch:true,ercCount:0,drcCount:0}
+  const path = join(proofDir,'native-'+v.id+'.json')
+  await writeFile(path,JSON.stringify(record))
+  assert.equal(await get(),null)
+  assert.equal((await bundle()).includes('native-check.json'),false)
+  record.hash = (await readFile(join(dir,v.id,'sha256.txt'),'utf8')).trim()
+  await writeFile(path,JSON.stringify(record))
+  assert.equal((await get()).ok,true)
+  assert.equal((await bundle()).includes('native-check.json'),true)
+  await writeFile(join(dir,v.id,'WishPCB/pcb/PCB1.epcb2'),'编辑过的文件')
+  assert.equal(await get(),null)
 })
