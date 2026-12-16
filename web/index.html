@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>愿板 WishPCB · 硬件设计工作台</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/icon.svg" alt="" width="35" height="35">愿板 <strong>WishPCB</strong></div>
+  <div class="project"><span>/</span><b>环境监测载板</b><span class="pill" id="revision">新设计</span></div>
+  <div class="actions"><button id="new"><i data-icon="plus"></i>新建设计</button><a class="primary" id="export" aria-disabled="true"><i data-icon="down"></i>导出工程</a></div>
+</header>
+<main>
+<aside id="command">
+  <section class="request">
+    <h2><i data-icon="spark"></i><span id="actionTitle">设计需求</span></h2>
+    <div class="compose">
+      <textarea id="prompt" maxlength="2000" spellcheck="false" aria-label="设计需求"></textarea>
+      <div><select id="provider" aria-label="需求解析方式">
+        <option value="local">本地规则</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option>
+      </select><small id="count"></small></div>
+    </div>
+    <small id="privacy" hidden>将发送这段需求至选定模型，可能产生 API 费用。</small>
+    <button class="primary full" id="run"><span>生成工程</span><i data-icon="right"></i></button>
+    <div role="status" id="feedback" hidden></div>
+    <div class="quick" id="quick"></div>
+  </section>
+  <section id="locks">
+    <h3>锁定约束 <i data-icon="lock"></i></h3>
+    <div id="lockRows"></div>
+  </section>
+  <section class="history"><h3>版本记录 <small id="total"></small></h3><div id="versions"></div></section>
+</aside>
+<article>
+  <div class="toolbar">
+    <div class="segmented" id="modes">
+      <button data-mode="pcb" class="active"><i data-icon="chip"></i>PCB</button>
+      <button data-mode="sch"><i data-icon="sch"></i>原理图</button>
+      <button data-mode="diff"><i data-icon="diff"></i>变更</button>
+    </div>
+    <select id="layer" aria-label="图层"><option value="all">全部图层</option><option value="top">顶层铜</option><option value="bottom">底层铜</option></select>
+  </div>
+  <div id="canvas">
+    <div id="graphic"></div>
+    <div id="legend"></div>
+    <div id="zoom"><button id="minus" aria-label="缩小">−</button><span id="percent">100%</span><button id="plus" aria-label="放大">+</button><button id="fit" title="适应画布" aria-label="适应画布"><i data-icon="fit"></i></button></div>
+  </div>
+  <div class="summary"><div><i data-icon="diff"></i><b id="changeTitle">设计说明</b><span id="delta"></span></div><p id="changes"></p></div>
+</article>
+<aside id="inspector">
+  <div class="tabs"><button class="active" data-panel="overview">概览</button><button data-panel="bom">物料清单</button><button data-panel="checks">检查<span id="badge"></span></button></div>
+  <div id="content"></div>
+</aside>
+</main>
+<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span>WishPCB 0.1</span></footer>
+</body></html>

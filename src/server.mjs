@@ -1,0 +1,93 @@
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { join, resolve } from 'node:path'
+import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
+import { archive } from './zip.mjs'
+import { Conflict } from './planner.mjs'
+
+const assets = new Map([
+  ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
+  ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
+  ['/icon.svg',['icon.svg','image/svg+xml']]
+])
+
+async function nativeReport(v, dir) {
+  try {
+    const source = join(dir, '..', 'artifacts', 'native-' + v.id + '.json')
+    const r = JSON.parse(await readFile(source, 'utf8'))
+    const stamp = await readFile(join(dir, v.id, 'sha256.txt'), 'utf8')
+    if (r.id !== v.id || r.hash !== stamp.trim()) return null
+    await readFiles(v, dir)
+    const {ercCount,drcCount,netsMatch,version} = r
+    return {
+      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true,
+      ercCount,drcCount,netsMatch,version
+    }
+  } catch { return null }
+}
+
+export function start(port = 4173, dir = root) {
+  const app = createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    const send = (obj, status = 200) => {
+      res.writeHead(status, {'Content-Type':'application/json; charset=utf-8'})
+      res.end(JSON.stringify(obj))
+    }
+    const endpoint = '127.0.0.1:' + app.address().port
+    if (req.headers.host !== endpoint || (req.headers.origin && req.headers.origin !== 'http://' + endpoint))
+      return send({error:'仅允许本机同源访问'},403)
+    try {
+      const path = req.url.split('?')[0]
+      if (req.method === 'GET') {
+        if (assets.has(path)) {
+          const [file,type] = assets.get(path)
+          const data = await readFile(new URL('../web/' + file, import.meta.url))
+          res.writeHead(200, {'Content-Type':type+'; charset=utf-8'})
+          return res.end(data)
+        }
+        if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples})
+        const match = path.match(/^\/api\/(design|zip)\/([\w-]+)$/)
+        if (match) {
+          const v = await loadDesign(match[2], dir)
+          if (match[1] === 'design') return send({...v, native: await nativeReport(v, dir)})
+          const zipped = archive(await readFiles(v,dir))
+          res.writeHead(200, {'Content-Type':'application/zip', 'Content-Disposition':'attachment; filename="WishPCB-'+v.id+'.zip"'})
+          return res.end(zipped)
+        }
+      }
+      if (req.method === 'POST' && path === '/api/design') {
+        if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
+          return send({error:'需要本地工作台请求'},403)
+        let raw = ''
+        req.setEncoding('utf8')
+        for await (const part of req) {
+          raw += part
+          if (raw.length > 12000) return send({error:'输入过长'},413)
+        }
+        const {prompt, parent, provider} = JSON.parse(raw)
+        return send(await generate({prompt, parent, provider}, {dir}),201)
+      }
+      send({error:'找不到内容'},404)
+    } catch (e) {
+      if (e instanceof Conflict) return send({error:e.message,checks:e.checks},422)
+      if (e.code === 'ENOENT') return send({error:'找不到文件，请检查当前工程或刷新。'},404)
+      if (e instanceof SyntaxError) return send({error:'数据无法解析，请检查版本。'},400)
+      console.error('处理请求时出错', e.code ?? e.name)
+      send({error:'工程操作未完成，请检查磁盘空间、版本完整性和本地服务。'},500)
+    }
+  })
+  app.listen(port,'127.0.0.1')
+  return app
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const app = start(Number(process.env.WISH_PORT || 4173))
+  app.on('listening', () => console.log('愿板工作台  http://127.0.0.1:' + app.address().port))
+  app.on('error', e => {
+    console.error(e.code === 'EADDRINUSE' ? '端口已占用。若工作台已启动，请使用已有页面，或另设 WISH_PORT。' : e.message)
+    process.exitCode = 1
+  })
+}
