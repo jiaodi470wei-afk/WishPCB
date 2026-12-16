@@ -1,0 +1,72 @@
+# 用 Codex 宿主生成愿板工程
+
+在本仓库中打开 Codex，使用 [wishpcb Skill](../.agents/skills/wishpcb/SKILL.md)。运行环境需 Node.js 22 或更新版本。宿主大模型提取本轮需求，`scripts/agent.mjs` 将原文和字段交给与网页相同的规划、检查和导出流程。脚本不额外调用云端模型 API。宿主本身的数据处理和费用仍遵循你使用的服务。
+
+可以依次向 Codex 发送以下请求。
+
+> $wishpcb 做一块 USB-C 供电的温湿度监测板，尺寸 50 × 35 mm，100 套单板物料费不超过 30 元。
+>
+> 在刚才的版本上新增光照传感器，板框、安装孔和 USB-C 接口位置不变。
+>
+> 在光照版上把 USB-C 接口向右移动 3 mm。
+
+预期前两步分别生成独立版本，第二版增加 J2 和四条走线，保留全部基础连接。第三步应提示 USB-C 固定在 U1 上，工程目录中不会新增版本。继续要求移除光照时，父版本仍应选第二步返回的 ID。
+
+## 手动重放
+
+以下 PowerShell 7 示例把同一组意图作为 JSON 经标准输入发送。请在仓库根目录运行。三次调用中只有前两次应成功。可将 `Send-WishBoardRequest` 的输出交给其他脚本处理。
+
+```powershell
+function Send-WishBoardRequest([hashtable]$Request) {
+    $Request | ConvertTo-Json -Depth 5 -Compress | node scripts/agent.mjs | ConvertFrom-Json
+}
+
+$v1 = Send-WishBoardRequest @{
+    prompt = '做一块 USB-C 供电的温湿度监测板，尺寸 50 × 35 mm，100 套单板物料费不超过 30 元。'
+    intent = @{
+        temperature = $true
+        widthMm = 50
+        heightMm = 35
+        quantity = 100
+        budgetCny = 30
+    }
+}
+if (-not $v1.ok) { throw $v1.error }
+$v1 | Select-Object id,project,report,bom
+
+$v2 = Send-WishBoardRequest @{
+    parent = $v1.id
+    prompt = '新增光照传感器，板框、安装孔和 USB-C 接口位置不变。'
+    intent = @{
+        light = $true
+        moveHoles = $false
+        moveUsb = $false
+    }
+}
+if (-not $v2.ok) { throw $v2.error }
+$v2 | Select-Object id,parent,changes,project,bom,eda
+
+$blocked = Send-WishBoardRequest @{
+    parent = $v2.id
+    prompt = '把 USB-C 接口向右移动 3 mm'
+    intent = @{ moveUsb = $true }
+}
+if ($blocked.ok -or $blocked.code -ne 'REJECTED') { throw '请检查锁定结果' }
+$blocked.error
+```
+
+也可用单个 JSON 参数调用。下例适用于 Bash。
+
+```bash
+node scripts/agent.mjs '{"prompt":"做一块温湿度监测板，单板预算 30 元","intent":{"temperature":true,"budgetCny":30}}'
+```
+
+输入限 32 KiB，`prompt` 限 1 至 2000 字。只接受 `prompt`、`intent` 和可选的 `parent`。父版本是完整版本号，不能传文件路径。字段定义见 [Skill](../.agents/skills/wishpcb/SKILL.md#意图字段)。所有文件写入本仓库的 `workspace/`，不接受自选目录、脚本、提供商或 API 密钥。原文随工程保存，请勿写入密钥和个人资料。
+
+## 结果与复核
+
+标准输出为单行 JSON。退出码 0 且 `ok=true` 时，`project` 与 `report` 为相对仓库根目录的路径，`intent` 是本轮字段，`spec` 是合并后的需求，`bom` 为样例成本，`checks` 列出载板检查结果。查看 `eda.available` 和 `eda.ok` 可判断本机是否执行并通过格式校验。打开工程时请复制完整版本文件夹，手动更改基线文件会触发改版保护。
+
+退出码 1 且 `ok=false` 时读取 `code` 和 `error`。输入格式错误为 `INVALID_INPUT`，意图校验或约束拒绝为 `REJECTED`，缺少工程文件为 `MISSING_FILE`，其他生成错误为 `GENERATION_FAILED`。遇到校验不一致时核对原文和字段，不要擅自放宽用户要求。
+
+执行 `node --test test/agent.test.mjs` 可在隔离目录中重放生成、增删光照、约束冲突及异常输入。单测使用离线验证函数，未执行原生 EDA 校验。手动输入 JSON 和单测仅验证脚本与工程链路。快照的 `parsed.source=host` 表示由宿主送入字段，不能单凭此字段证明模型厂商或版本。参赛复现请额外保留宿主实际显示的模型名称与版本、输入、运行命令及检查输出。其他模型接口的验证见 [多厂商验证说明](models.md)。

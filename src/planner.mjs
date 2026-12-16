@@ -42,9 +42,12 @@ export function checkDesign(board, spec, before) {
   const u = board.components.find(c => c.ref === 'U1')
   const addr = sensors.map(c => c.address)
   const expected = spec.light ? ['0x44', '0x23'] : ['0x44']
-  const pinMapOK = u && same(u.pads.filter(p => p.net).map(p => [p.name, p.net]),
-    [['GND','GND'], ['3V3','3V3'], ['GPIO4','SDA'], ['GPIO3','SCL']]) &&
-    sensors.every(c => same(c.pads.map(p => p.net), bus))
+  const pinMapOK = u && u.pads.length === 16 && new Set(u.pads.map(p => p.number)).size === 16 &&
+    same(u.pads.filter(p => p.net).map(p => [p.number, p.name, p.net]),
+      [['2','GND','GND'], ['3','3V3','3V3'], ['4','GPIO4','SDA'], ['5','GPIO3','SCL']]) &&
+    sensors.every(c => c.pads.length === bus.length && c.pads.every((p,i) =>
+      p.number === String(i+1) && p.net === bus[i])) &&
+    same(board.components.map(c=>c.ref), spec.light ? ['U1','J1','J2'] : ['U1','J1'])
   check('pins', '接口与引脚映射', pinMapOK,
     pinMapOK ? 'GPIO4 → SDA，GPIO3 → SCL。排针从 1 脚依次为 GND、3V3、SDA、SCL。' : '引脚与预定网络不符')
   check('address', 'I²C 地址', same(addr, expected), '按模块地址脚接低电平计算，当前为 ' + addr.join(' / '))
@@ -60,7 +63,8 @@ export function checkDesign(board, spec, before) {
   const inside = board.components.every(({body:b}) => b.x >= 0 && b.y >= 0 &&
     b.x + b.width <= board.widthMm && b.y + b.height <= board.heightMm)
   check('body', '器件外形', inside, inside ? '载板器件均在板框内，传感器通过线束外接。' : '器件超出板框')
-  const kept = !before || same(locked(before), locked(board))
+  const kept = same(locked(before ?? createBoard(spec)), locked(board)) &&
+    same([spec.widthMm,spec.heightMm],[board.widthMm,board.heightMm]) && board.holes.length === 4
   check('locks', '约束保护', kept, !kept ? '锁定对象已改变' : before
     ? '比对板框、4 个安装孔、U1、J1 及原始走线，均未改变。' : '锁定板框、安装孔、U1、J1 及基础走线。')
   return [...checks, ...checkFab(board)]
@@ -108,5 +112,9 @@ export function plan(intent, base = null) {
     if (spec.quantity !== base.spec.quantity) changes.push('批量调整为 ' + spec.quantity + ' 套')
     if (spec.budgetCny !== base.spec.budgetCny) changes.push('预算调整为 ¥' + spec.budgetCny.toFixed(2))
   }
-  return { spec, board, bom, checks, changes, delta: base ? +(bom.unit - base.bom.unit).toFixed(2) : 0 }
+  const removed = base?.spec.light && !spec.light ? {
+    component: base.board.components.find(c => c.ref === 'J2'),
+    traces: base.board.traces.filter(t => t.id.startsWith('J2-'))
+  } : null
+  return { spec, board, bom, checks, changes, removed, delta: base ? +(bom.unit - base.bom.unit).toFixed(2) : 0 }
 }

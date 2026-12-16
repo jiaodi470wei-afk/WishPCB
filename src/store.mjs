@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, rename, rm, readdir, lstat } from 'node:fs/promises'
 import { join, dirname, resolve } from 'node:path'
-import { parseWish } from './intent.mjs'
+import { parseWish, validateReply } from './intent.mjs'
 import { plan, Conflict } from './planner.mjs'
 import { buildEda } from './eda/index.mjs'
 import { verifyEda } from './eda/verify.mjs'
@@ -90,12 +90,14 @@ export async function listDesigns(dir = root) {
   return {versions, invalid}
 }
 
-export async function generate({ prompt, parent = null, provider = 'local' }, {dir = root, verify = verifyEda} = {}) {
+export async function generate({ prompt, parent = null, provider = 'local', hostIntent }, {dir = root, verify = verifyEda} = {}) {
   const previous = parent === null ? null : await loadDesign(parent, dir)
   if (previous) await readFiles(previous, dir)
   let parsed
   try {
-    parsed = await parseWish(prompt, {isRevision: !!previous, provider})
+    parsed = provider === 'host'
+      ? {intent: validateReply(hostIntent, prompt, !!previous), source: 'host'}
+      : await parseWish(prompt, {isRevision: !!previous, provider})
   } catch (e) { throw new Conflict(e.message) }
   const result = plan(parsed.intent, previous)
   const revision = (previous?.revision ?? 0) + 1

@@ -33,3 +33,15 @@ test('检查器发现接口换线、地址重复和锁定孔位被修改', () =>
   const failed = checkDesign(modified, spec, board).filter(c => !c.ok).map(c => c.id)
   for (const id of ['pins','address','locks','fab-space']) assert.ok(failed.includes(id))
 })
+
+test('首版校验覆盖机械孔、板框和排针物理编号', () => {
+  const {board,spec}=plan({temperature:true, light:true})
+  for (const mutate of [
+    b=>b.holes.pop(), b=>b.widthMm++,
+    b=>{ b.components[2].pads[0].number='2'; b.components[2].pads[1].number='1' }
+  ]) {
+    const copy=structuredClone(board)
+    mutate(copy)
+    assert.ok(checkDesign(copy,spec).some(c=>!c.ok))
+  }
+})

@@ -32,7 +32,7 @@ test('改版仅返回本轮明确改动的字段', async () => {
 test('识别否定、保留、移位与锁定，不把保留命令误判为删除', async () => {
   for (const [text, patch] of [
     ['不要光照，温湿度保留', { light: false }],
-    ['不增加光照模块', { light: false }],
+    ['不增加光照模块，预算28元', { budgetCny: 28 }],
     ['不要移除光照，预算28元', { budgetCny: 28 }],
     ['锁定 USB-C 和安装孔，再加光照', { moveUsb: false, moveHoles: false, light: true }],
     ['移除光照但别动接口', { light: false, moveUsb: false }],
@@ -41,6 +41,19 @@ test('识别否定、保留、移位与锁定，不把保留命令误判为删�
     ['安装孔左移1毫米，USB-C原样', { moveHoles: true, moveUsb: false }],
     ['别移动 USB-C，保留安装孔，新增光照', { moveUsb: false, moveHoles: false, light: true }],
   ]) assert.deepEqual(await revise(text), patch, text);
+});
+
+test('不因否定操作删除已有模块，也不将单板预算解释为数量', async () => {
+  for (const phrase of ['不要删掉光照', '不要拆除光照', '不用新增光照', '光照模块别删掉']) {
+    assert.deepEqual(await revise(phrase + '，单板预算 28 块'), {budgetCny:28}, phrase);
+  }
+  assert.deepEqual((await parseWish('做100块温湿度板，单板物料费不超过10块')).intent,
+    {quantity:100,temperature:true,budgetCny:10});
+  assert.equal((await revise('批量1200')).quantity,1200);
+  assert.ok((await revise('温湿度板，USB端口在右侧')).unsupported?.length);
+  for (const phrase of ['温湿度板，运行频率400kHz，供电12V', '加光照，把 J1 移动 3 mm', '温湿度，使用 12V 供电']) {
+    assert.ok((await revise(phrase)).unsupported?.length, phrase);
+  }
 });
 
 test('不明确、未知硬件和矛盾需求不能无提示地变成可执行修改', async () => {

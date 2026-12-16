@@ -11,7 +11,8 @@ const usb = /(?:usb(?:[-‐‑–]?c)?|type[-‐‑–]?c|供电口|电源口|�
 const holes = /(?:安装|定位|固定|螺丝|螺钉|螺栓|机械)孔|孔位/;
 const sensors = /光照(?:度)?|光感|亮度|照度|环境光|bh1750|温湿度?|温度(?:与湿度)?|湿度|sht30/gi;
 const light = /光照|光感|亮度|照度|环境光|bh1750/i;
-const preserve = /保持|保留|锁[定住]|固定(?!孔)|维持|不变|不动|别动|原样|照旧|(?:不能|不可|不许|不要|不必|不用|无需|不需要|别|禁止|不允许|不)(?:再)?(?:移[动除]|删除|去掉|取消|调整|改动?|改变|挪动?|动)/g;
+const preserve = /保持|保留|锁[定住]|固定(?!孔)|维持|不变|不动|别动|原样|照旧|(?:不能|不可|不许|不要|不必|不用|无需|不需要|别|禁止|不允许|不)(?:再)?(?:移[动除]|删[除掉]?|拆[除掉]?|去掉|取消|关闭|禁用|调整|改动?|改变|挪动?|动)/g;
+const skipAdd = /(?:不需要|不要|不必|不用|无需|别|不)(?:再)?(?:新增|增加|添加|加装|加|装上|启用)/g;
 const relocate = /移动|挪|移[至到向]|变更|改[到为]|调[换整]|偏移|平移|更换|换到|[向往][左右上下]|[左右上下]移|旋转|重排|解锁|删除|移除|去掉/;
 const unsupportedFeature = /蓝牙|无线|蜂鸣器|显示屏|电池|充电|继电器|电机|摄像头|麦克风|风扇|按键|气压|气体|声音|噪声|土壤|红外|姿态|wi-?fi|gps|oled|lcd|tft|ble\b|zigbee|lora|nfc|led\b|co2|sd卡|扬声器|振动|雷达|空气质量|空气检测/i;
 
@@ -24,6 +25,7 @@ const mm = (value, unit) => Number(value) * (/cm|厘米/i.test(unit) ? 10 : 1);
 
 function readNumbers(clause, put) {
   return clause
+    .replace(/(?:预算|成本|单板|物料费|单价|每块|每板|每套)(?:上限)?(?:不超过|控制在|改为|改成|降低至|降到|降至|调整为|设为|提到|提高到|为|≤|=|:)?(-?\d+(?:\.\d+)?)块(?:钱)?/g, (_, n) => put('budgetCny', Number(n)))
     .replace(dimensionPair, (_, x, xu, y, yu) => {
       put('widthMm', mm(x, xu || yu));
       put('heightMm', mm(y, yu || xu));
@@ -33,7 +35,7 @@ function readNumbers(clause, put) {
     .replace(money, (_, n) => put('budgetCny', Number(n)))
     .replace(quantity, (_, n) => put('quantity', Number(n)))
     .replace(budget, (_, n) => put('budgetCny', Number(n)))
-    .replace(/数量(?:改为|为|=|:)?(-?\d+(?:\.\d+)?)/g, (_, n) => put('quantity', Number(n)));
+    .replace(/(?:批量|数量)(?:改为|为|=|:)?(-?\d+(?:\.\d+)?)/g, (_, n) => put('quantity', Number(n)));
 }
 
 function checkHardware(clause, issues) {
@@ -93,8 +95,22 @@ function localIntent(text, isRevision, guardOnly = false) {
   }
 
   for (const raw of text.split(/[,。;!?\n]+|并且?|同时|但是?|且|然后|顺便|再(?=加)/).filter(Boolean)) {
-    const clause = readNumbers(raw, put).replace(preserve, '保留原状');
+    let clause = readNumbers(raw, put).replace(preserve, '保留原状');
+    if (isRevision) clause = clause.replace(skipAdd, '保留原状');
     checkHardware(clause, issues);
+    if (usb.test(clause) && /(?:位于|朝向|放在|设在|在|朝|靠)(?:板子?|载板|电路板)?(?:左|右|下|底)/.test(clause))
+      issues.add('USB-C 固定朝向板顶，暂不支持更改出线方向');
+    for (const [, n, unit] of raw.matchAll(/(\d+(?:\.\d+)?)(mhz|khz|hz|v|伏|千赫兹|赫兹)(?![a-z])/ig)) {
+      if (/^(v|伏)$/i.test(unit)) {
+        const isSensor = /外设|模块|传感器|排针|总线|逻辑|电平/.test(raw) && !/usb|type-c/i.test(raw);
+        if (Number(n) !== (isSensor ? 3.3 : 5)) issues.add('模板仅支持 USB-C 5 V 输入和 3.3 V 传感器，请确认供电');
+      } else if (Number(n) * (/^m/i.test(unit) ? 1e6 : /^(k|千)/i.test(unit) ? 1e3 : 1) !== 100000) {
+        issues.add('当前 I²C 总线仅验证了 100 kHz 的设计假设');
+      }
+    }
+    if (/U1|J[12]|排针|板框|走线|板边|主控/i.test(clause) &&
+        /移动|挪|偏移|平移|左移|右移|上移|下移|旋转|重排|解锁|[向往][左右上下]/.test(clause))
+      issues.add('只支持新增或移除 J2，不支持移动器件、板框或既有走线');
     if (/总预算|总价|总成本/.test(raw)) issues.add('请明确单板物料预算，单位为元');
     if (/[€$]|美元|美金|欧元|日元|英镑|港币|usd|eur|hkd/i.test(raw)) issues.add('请将单板预算换算成人民币元');
     if (/(?:[013-9]|单|三|四|六|八|十)层(?:板|pcb)?/i.test(raw)) issues.add('当前板型只支持双层板');
@@ -153,7 +169,11 @@ function prompt(isRevision) {
 }
 
 // JSON 模式只能约束语法。逐项核验字段，杜绝模型回传的代码、路径等混进工程。
-function validateReply(reply, text, isRevision) {
+export function validateReply(reply, text, isRevision = false) {
+  if (typeof text !== 'string' || !text.trim() || text.length > 2000) {
+    throw new Error('请输入 1 至 2000 字的设计需求。');
+  }
+  text = text.normalize('NFKC').trim().replace(/[^\S\n]/g, '');
   const fail = () => { throw new Error('模型结果不符合需求字段规范，请重试或切换本地解析。'); };
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) fail();
   const intent = {};
@@ -172,6 +192,14 @@ function validateReply(reply, text, isRevision) {
   // 对明确识别的约束进行交叉核对。语义不一致时先澄清。
   const known = localIntent(text, isRevision, true);
   const issues = new Set([...(known.unsupported ?? []), ...(intent.unsupported ?? [])]);
+  if (isRevision) {
+    const held = text.replace(preserve, '保留原状').replace(skipAdd, '保留原状');
+    for (const [key, target] of [['light', light], ['temperature', /温湿|温度|湿度|sht30/i]]) {
+      if (Object.hasOwn(intent, key) && !Object.hasOwn(known, key) &&
+          held.split(/[,。;!?\n]/).some(x => x.includes('保留原状') && target.test(x)))
+        issues.add('请确认' + fields[key] + '是否要求保留');
+    }
+  }
   const hints = {
     widthMm: /宽|尺寸|[×x*乘✕]/i, heightMm: /高|尺寸|[×x*乘✕]/i,
     quantity: /数量|批量|套|块|台|件|片|张|pcs/i, budgetCny: /预算|元|成本|价格|物料费|单价|¥|cny/i,
