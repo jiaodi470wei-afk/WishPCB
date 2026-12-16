@@ -84,11 +84,13 @@ function footprint(c) {
   return doc;
 }
 
-function place(doc, c, yUp) {
+function place(doc, c, yUp, index) {
   const x = mil(c.x), y = yUp(c.y);
   const parent = doc.add('COMPONENT', c.physicalId, {
-    ...base, layerId: 1, x, y, angle: 0, footprintPrimitives: true, locked: c.ref === 'U1',
+    ...base, layerId: 1, x, y, angle: 0, footprintPrimitives: true, locked: c.ref !== 'J2',
     attrs: {
+      // 单页原理图按器件顺序分配通道。PCB 导入变更会同时比对该标识和 Unique ID。
+      'Channel ID': '$1I' + (index + 1), 'Reuse Block': '', 'Group ID': '',
       DeviceName: c.attrs.DeviceName, Devices: '[]', Footprints: '[]', 'Unique ID': c.unique,
     },
   });
@@ -115,7 +117,7 @@ export function pcb(board, components, ids) {
   for (const hole of board.holes) {
     doc.add('PAD', id('npth', hole.id), pad(mil(hole.x), yUp(hole.y), hole, false));
   }
-  for (const c of components) place(doc, c, yUp);
+  components.forEach((c, index) => place(doc, c, yUp, index));
   for (const t of board.traces) {
     if (!names.has(t.net)) throw new Error(`未找到走线网络 ${t.net} 的焊盘`);
     if (!['top', 'bottom'].includes(t.layer)) throw new Error(`未知走线层 ${t.layer}`);
@@ -123,7 +125,8 @@ export function pcb(board, components, ids) {
       const [x1, y1] = t.points[n - 1], [x2, y2] = t.points[n];
       if (x1 === x2 && y1 === y2) continue;
       doc.add('LINE', id('line', t.net, t.layer, x1, y1, x2, y2), {
-        ...base, netName: t.net, layerId: t.layer === 'top' ? 1 : 2, width: mil(t.width),
+        ...base, locked: t.id?.startsWith('J1-') ?? false, netName: t.net,
+        layerId: t.layer === 'top' ? 1 : 2, width: mil(t.width),
         startX: mil(x1), startY: yUp(y1), endX: mil(x2), endY: yUp(y2),
       });
     }
