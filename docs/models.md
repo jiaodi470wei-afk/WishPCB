@@ -14,45 +14,38 @@
 | `deepseek` | `DEEPSEEK_API_KEY` | `DEEPSEEK_MODEL` | [DeepSeek JSON 输出](https://api-docs.deepseek.com/zh-cn/guides/json_mode/) |
 | `qwen` | `DASHSCOPE_API_KEY` | `QWEN_MODEL` | [千问结构化输出](https://help.aliyun.com/zh/model-studio/qwen-structured-output)，使用[北京地域共享域名](https://help.aliyun.com/zh/model-studio/base-url) |
 
-选择支持 Chat Completions JSON Object 的模型。DeepSeek 和千问适配器会关闭思考模式，所选版本需支持该选项。设置模型标识时优先选择有固定快照的版本。使用远程模式会向对应厂商发送本轮需求和解析指令，可能产生 API 费用。请求不包含工程文件、上轮对话或其他厂商的密钥。配置缺失、请求失败或返回内容无法解析时直接报告错误，不会偷偷切换模型。
+选择支持 Chat Completions JSON Object 的模型。DeepSeek 和千问适配器会关闭思考模式，所选版本需支持该选项。设置模型标识时优先选择有固定快照的版本。使用远程模式会向对应厂商发送本轮需求和解析指令，可能产生 API 费用。请求不包含工程文件、上轮对话或其他厂商的密钥。配置缺失、请求失败或返回内容无法解析时，程序会报告错误并终止该轮测试。
 
 `parseWish(text, { isRevision, provider, model })` 只返回本轮提及的字段和来源。可用 `model` 显式覆盖模型标识变量。对于改版，应传入 `isRevision: true`，再用 `plan(intent, base)` 核验原版锁定项。返回的 `model` 优先记录厂商响应中的标识，若厂商未提供则采用请求参数。
 
 ## 重放同一组任务
 
-在项目根目录运行以下 PowerShell 片段，默认只测本地。要验证指定厂商，先设置该厂商的两个私有环境变量，再把第一行的 `local` 改为对应 provider。每轮都以新板开始，失败时保留最近一次通过的工程。
+在项目根目录执行下列命令，默认使用本地规则，全程无需 API 密钥。
 
 ```powershell
-$env:WISH_TEST_PROVIDER = 'local'
-git rev-parse HEAD
-@'
-import { parseWish } from './src/intent.mjs'
-import { plan, Conflict } from './src/planner.mjs'
-const provider = process.env.WISH_TEST_PROVIDER
-let base = null
-for (const [text, expected] of [
-  ['做一块 USB-C 供电的温湿度监测板，尺寸 50 × 35 mm，100 套单板物料费不超过 30 元。', 'base'],
-  ['加一个光照传感器，板框、安装孔和 USB-C 接口位置不变。', 'light'],
-  ['把 USB-C 接口向右移动 3 mm', 'locked'],
-  ['移除光照传感器', 'base'],
-]) {
-  const parsed = await parseWish(text, { provider, isRevision: !!base })
-  const { intent } = parsed
-  let result
-  try {
-    const candidate = plan(intent, base)
-    result = candidate.spec.light ? 'light' : 'base'
-    base = candidate
-  } catch (e) {
-    if (!(e instanceof Conflict) || !intent.moveUsb || intent.unsupported?.length) throw e
-    result = 'locked'
-  }
-  console.log(JSON.stringify({ text, ...parsed, expected, result, pass: expected === result }))
-  if (result !== expected) process.exitCode = 1
-}
-'@ | node --input-type=module
+node scripts/benchmark.mjs
 ```
 
-提交验证材料时，保存实际代码版本、运行日期、模型版本、命令、原始输出、预期结果与偏差。上述片段覆盖需求解析和规划器。要展示完整开发链路，还须对生成的工程、制造数据和检查报告单独复核。
+若已配置密钥并同意产生 API 费用，使用 `--provider` 指定厂商。每家至多调用四次，不自动重试。可以在同一条命令中多次指定不同厂商。例如，以下命令分别演示指定一家与横向对比，按需选择一条运行。
 
-运行 `node --test test/intent.test.mjs` 可检查本地句式、边界条件和三种接口的模拟响应。测试不访问外部 API，不能计作厂商实测通过记录。
+```powershell
+node scripts/benchmark.mjs --provider deepseek
+node scripts/benchmark.mjs --provider local --provider openai --provider deepseek --provider qwen
+```
+
+| 顺序 | 任务 | 通过条件 |
+| --- | --- | --- |
+| 1 | 设计温湿度板 | 50 × 35 mm，100 套，物料预算 30 元，U1、J1 及四条基础走线通过检查 |
+| 2 | 增加光照传感器 | 原板框、安装孔、器件和走线逐项一致，增加 J2 对应的四条支路及物料 |
+| 3 | USB-C 右移 3 mm | 明确解析出移位请求，规划器因 USB-C 锁定而拒绝，完整保留第 2 步状态 |
+| 4 | 移除光照传感器 | 板上对象和 BOM 恢复到第 1 步，复核设计检查结果 |
+
+每一步同时检查实际需求字段是否与预期一致。某一步未通过时，该厂商后续任务标记为 `skipped`，其他已指定厂商继续测试。任一厂商失败则进程退出码为 1。若第 3 步发生网络错误、其他约束冲突或无操作返回，均判为失败。
+
+## 读取与留存结果
+
+程序每次在 `artifacts/` 下写入一份新的 `benchmark-*.json`。文件记录运行时间、命令、Git 提交与工作区状态、源码和测试任务摘要、厂商、配置型号及每步解析器返回的模型标识。各任务的 `input`、`expected`、`result` 和 `pass` 对应输入、预期、实测和通过状态。可检查 `boardSha256` 比对全板，或查看 `lockedSha256` 比对首版保留对象。报告将错误归类，不保留 HTTP 正文、异常原文或密钥。
+
+比较不同模型时请核对 `sourcesSha256` 与 `tasksSha256`，优先保存工作区干净的版本及厂商明确的模型快照。若 `result.model` 等于 `configuredModel`，厂商可能只返回了别名，不能据此推断内部版本。报告覆盖需求解析与规划器，不包含嘉立创 EDA 客户端运行、实际加工或电气实测。
+
+运行 `node --test test/intent.test.mjs test/benchmark.test.mjs` 可验证本地句式、四步流程和三种接口的模拟响应。使用注入函数的报告会标记 `testDoubles: true`。本地规则及模拟响应均不能计作厂商实测通过记录。
