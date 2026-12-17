@@ -119,6 +119,9 @@ function inspect(){
       row('原理图与 PCB 网表',d.native.netsMatch?'匹配':'待复核')+
       row('孔位、走线与锁定',d.native.geometryMatch?'匹配':'待复核')+
       row('焊盘 / 走线段',esc(d.native.pinCount)+' / '+esc(d.native.traceSegments))+
+      (d.native.manufacturing?.ok?row('原生制造文件','交叉核对通过')+
+      '<small>Gerber、钻孔、BOM、坐标与 '+esc(d.native.manufacturing.ipcPins)+' 个测试点已核对，随工程包导出。</small>':
+      d.native.manufacturing?'<p>原生制造文件待复核。'+esc(d.native.manufacturing.detail)+'</p>':'')+
       '<small>客户端 '+esc(d.native.version)+' · '+(d.native.ok?'已通过':'待处理')+'</small>'
       :'<p>此快照还没有匹配的原生检查记录。</p>'}
       <button id="native" ${checking?'disabled':''}>${checking?'正在回读 EDA…':d.native?'重新检查':'运行原生检查'}</button>

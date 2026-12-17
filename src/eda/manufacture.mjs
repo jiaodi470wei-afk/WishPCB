@@ -1,0 +1,156 @@
+import { inflateRawSync, crc32 } from 'node:zlib'
+import { createHash } from 'node:crypto'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { segments } from './records.mjs'
+
+// 仅解析本机专业版的双层通孔板导出格式，不将压缩包中的路径用作磁盘路径。
+const files=['gerber.zip','test.ipc','pick.tsv','bom.tsv']
+const hash=b=>createHash('sha256').update(b).digest('hex')
+const requireMatch=(ok,message)=>{if(!ok)throw new Error(message)}
+const zipError='原生 Gerber 压缩包不完整或格式不受支持'
+function unpack(data){
+  const result=new Map()
+  const end=data.length-22
+  requireMatch(end>=0&&data.readUInt32LE(end)===0x06054b50,zipError)
+  let pos=data.readUInt32LE(end+16),limit=12*1024*1024
+  const count=data.readUInt16LE(end+10)
+  requireMatch(count>0&&count<=64,zipError)
+  for(let i=0;i<count;i++){
+    requireMatch(pos+46<=end&&data.readUInt32LE(pos)===0x02014b50,zipError)
+    const method=data.readUInt16LE(pos+10),checksum=data.readUInt32LE(pos+16)
+    const length=data.readUInt32LE(pos+20),size=data.readUInt32LE(pos+24)
+    const nameLength=data.readUInt16LE(pos+28),offset=data.readUInt32LE(pos+42)
+    const name=data.subarray(pos+46,pos+46+nameLength).toString('utf8')
+    requireMatch(!result.has(name)&&!/[\\/:\0]/.test(name)&&!name.includes('..')&&
+      [0,8].includes(method)&&size<=limit&&offset+30<=end&&data.readUInt32LE(offset)===0x04034b50,zipError)
+    const start=offset+30+data.readUInt16LE(offset+26)+data.readUInt16LE(offset+28)
+    requireMatch(data.subarray(offset+30,offset+30+data.readUInt16LE(offset+26)).toString()===name&&start+length<=end,zipError)
+    const compressed=data.subarray(start,start+length)
+    const content=method===8?inflateRawSync(compressed,{maxOutputLength:Math.max(1,size)}):compressed
+    requireMatch(content.length===size&&crc32(content)===checksum,zipError)
+    limit-=size
+    result.set(name,content.toString())
+    pos+=46+nameLength+data.readUInt16LE(pos+30)+data.readUInt16LE(pos+32)
+  }
+  requireMatch(pos===end,zipError)
+  return result
+}
+const mm=n=>Math.round(n*1000)
+const sameRows=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort())
+const segment=(a,b,w)=>[...[a,b].sort(),mm(w)]
+function copper(text){
+  const aperture=new Map()
+  const flashes=[],lines=[]
+  requireMatch(text.includes('%FSLAX45Y45*%')&&text.includes('%MOMM*%')&&/M02\*\s*$/.test(text),'未识别的原生光绘格式')
+  let last,tool
+  for(const line of text.split(/\r?\n/)){
+    let match
+    if((match=line.match(/^%ADD(\d+)C,([\d.]+)\*%$/)))aperture.set(match[1],Number(match[2]))
+    else if((match=line.match(/^G54D(\d+)\*$/)))tool=aperture.get(match[1])
+    else if((match=line.match(/^G01X(-?\d+)Y(-?\d+)D0([123])\*$/))){
+      const p=[Math.round(Number(match[1])/100),Math.round(Number(match[2])/100)]
+      requireMatch(!!tool,'Gerber 光圈缺失')
+      if(match[3]==='3')flashes.push([...p,mm(tool)])
+      if(match[3]==='1'){
+        requireMatch(!!last,'Gerber 缺少起点')
+        lines.push(segment(last,p,tool))
+      }
+      last=p
+    }else if(line.trim()&&!/^(G04 |G75\*|%FS|%MO|M02\*)/.test(line))throw new Error('光绘指令超出当前回读范围')
+  }
+  return {flashes,lines}
+}
+function drills(text){
+  const tools=new Map(),points=[]
+  requireMatch(text.includes('METRIC')&&text.includes('M30'),'钻孔格式不符')
+  let tool
+  for(const line of text.split(/\r?\n/)){
+    let match
+    if((match=line.match(/^T(\d+)C([\d.]+)/)))tools.set(match[1],mm(Number(match[2])))
+    else if((match=line.match(/^T(\d+)$/)))tool=tools.get(match[1])
+    else if((match=line.match(/^X([\d.]+)Y([\d.]+)$/)))points.push([mm(Number(match[1])),mm(Number(match[2])),tool])
+  }
+  return points
+}
+function rows(file){
+  requireMatch(file.readUInt16LE(0)===0xfeff,'未知的原生表格编码')
+  return file.subarray(2).toString('utf16le').trim().split(/\r?\n/).slice(1)
+    .map(line=>line.split('\t').map(s=>s.replace(/^"|"$/g,'')))
+}
+
+export function inspectFabrication(board,raw){
+  const z=unpack(raw['gerber.zip'])
+  const available=ext=>{
+    const entries=[...z].filter(([name])=>name.endsWith(ext))
+    requireMatch(entries.length===1&&entries[0][1].length>0,'原生制版文件缺层 '+ext)
+    return entries[0][1]
+  }
+  const pads=board.components.flatMap(c=>c.pads.map(p=>({...p,ref:c.ref})))
+  const xy=p=>[mm(p.x),mm(board.heightMm-p.y)]
+  const all=[...pads,...board.holes]
+  const drill=p=>[...xy(p),mm(p.drill)]
+  const expected=p=>[...xy(p),mm(p.diameter??p.drill)]
+  const holes=drills(available('NPTH_Through.DRL'))
+  const plated=drills(available('_PTH_Through.DRL'))
+  requireMatch(sameRows(holes,board.holes.map(drill))&&sameRows(plated,pads.map(drill)),'钻孔位置、孔径或金属化状态不符')
+  const edges=copper(available('.GKO'))
+  const w=mm(board.widthMm),h=mm(board.heightMm)
+  const outline=[[0,0],[0,h],[w,h],[w,0],[0,0]]
+  requireMatch(!edges.flashes.length&&sameRows(edges.lines,outline.slice(1).map((b,i)=>segment(outline[i],b,.1))),'板框不符')
+  let total=0
+  for(const [layer,ext,mask] of [['top','.GTL','.GTS'],['bottom','.GBL','.GBS']]){
+    const {flashes,lines}=copper(available(ext))
+    // 专业版的铜层在非金属化孔位置会额外闪画与钻径同大的圆。
+    requireMatch(sameRows(flashes,all.map(expected))||sameRows(flashes,pads.map(expected)),ext+' 焊盘不符')
+    const traces=[...segments(board.traces.filter(t=>t.layer===layer))].map(({trace,x1,y1,x2,y2})=>
+      segment(xy({x:x1,y:y1}),xy({x:x2,y:y2}),trace.width))
+    requireMatch(sameRows(traces,lines),ext+' 铜线不符')
+    const solder=copper(available(mask))
+    requireMatch(!solder.lines.length&&sameRows(solder.flashes,all.map(p=>[...xy(p),mm((p.diameter??p.drill)+.1)])),mask+' 阻焊开窗不符')
+    total+=lines.length
+  }
+  if(board.components.some(c=>c.kind))available('.GTO')
+  const ipc=raw['test.ipc'].toString().split(/\r?\n/).filter(s=>s.startsWith('317')).map(s=>{
+    const m=s.match(/^317(\S+)\s+(\S+)\s*-(\d+)\s+D(\d+)PA00X\s*(\d+)Y\s*(\d+)X(\d+)Y/)
+    requireMatch(m,'IPC-D-356A 测试点格式不符')
+    return [m[2],m[3],m[1],+m[4],+m[5],+m[6],+m[7]]
+  })
+  requireMatch(sameRows(ipc,pads.map(p=>[p.ref,p.number,p.net??'N/C',mm(p.drill),...expected(p)])),'测试网表不符')
+  const pick=rows(raw['pick.tsv']),bom=rows(raw['bom.tsv'])
+  const refs=board.components.map(c=>c.ref)
+  requireMatch(sameRows(pick.map(row=>row[0]),[...refs])&&sameRows(bom.flatMap(row=>row[3].split(/[,，]\s*/)),[...refs]),'位号清单不符')
+  for(const c of board.components){
+    const row=pick.find(r=>r[0]===c.ref)
+    const near=(v,n)=>v.endsWith('mm')&&Math.abs(Number.parseFloat(v)-n)<=.011
+    requireMatch(row[2]===c.footprint&&near(row[3],c.x)&&near(row[4],board.heightMm-c.y)&&
+      +row[9]===c.pads.length&&row[10]==='T'&&+row[11]===0&&row[12]==='No',c.ref+' 贴装坐标不符')
+    const item=bom.find(r=>r[3].split(/[,，]\s*/).includes(c.ref))
+    requireMatch(item[4]===c.footprint&&item[5]===c.value,c.ref+' 原生 BOM 不符')
+  }
+  return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length,components:refs.length}
+}
+
+export async function storeFabrication(dir,id,board,outputs){
+  const raw=Object.fromEntries(files.map(n=>[n,Buffer.from(outputs?.[n]??'','base64')]))
+  const checked=inspectFabrication(board,raw)
+  const folder=join(dir,'native-'+id)
+  await mkdir(folder,{recursive:true})
+  const hashes={}
+  for(const n of files){
+    await writeFile(join(folder,n),raw[n])
+    hashes[n]=hash(raw[n])
+  }
+  return {...checked,hashes}
+}
+
+export async function readFabrication(dir,id,record){
+  if(!record?.ok||!record.manufacturing?.ok)return {}
+  const raw={}
+  for(const n of files){
+    const content=await readFile(join(dir,'native-'+id,n))
+    requireMatch(hash(content)===record.manufacturing.hashes[n],'原生制造文件已变化，请重新检查')
+    raw['native/'+n]=content
+  }
+  return raw
+}

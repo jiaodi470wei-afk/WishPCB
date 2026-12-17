@@ -5,6 +5,7 @@ import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { runAgent } from './agent.mjs'
 import { examples, root, loadDesign, readFiles } from '../src/store.mjs'
+import { readFabrication } from '../src/eda/manufacture.mjs'
 import { archive } from '../src/zip.mjs'
 
 const tasks=[
@@ -118,6 +119,9 @@ try {
       assert.ok(v.eda.ok&&r.id===row.id&&r.hash===row.stamp&&r.ok&&r.ercCount===0&&r.drcCount===0&&r.netsMatch&&r.geometryMatch)
       const {version,checkedAt,ercCount,drcCount,netsMatch,geometryMatch,pinCount,traceSegments}=r
       row.native={version,checkedAt,ercCount,drcCount,netsMatch,geometryMatch,pinCount,traceSegments}
+      assert.ok(r.manufacturing?.ok,r.manufacturing?.detail)
+      row.native.manufacturing=r.manufacturing
+      Object.assign(files,await readFabrication(resolve('artifacts'),v.id,r))
       files['native-check.json']=proof
     }
     const zip=archive(files)

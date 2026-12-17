@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
 import { archive } from './zip.mjs'
+import { readFabrication } from './eda/manufacture.mjs'
 import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
 const run = promisify(execFile)
@@ -24,9 +25,14 @@ async function nativeReport(v, dir) {
     if (r.id !== v.id || r.hash !== stamp.trim()) return null
     await readFiles(v, dir)
     const {ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt} = r
+    let manufacturing=r.manufacturing
+    if(manufacturing?.ok){
+      try{await readFabrication(join(dir,'..','artifacts'),v.id,r)}
+      catch{manufacturing={ok:false,detail:'原生生产资料有变化，请重新运行原生检查。'}}
+    }
     return {
       ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true,
-      ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt
+      ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,manufacturing
     }
   } catch { return null }
 }
@@ -61,6 +67,10 @@ export function start(port = 4173, dir = root) {
           const files = await readFiles(v,dir)
           const proof = await nativeReport(v,dir)
           if (proof) files['native-check.json'] = Buffer.from(JSON.stringify({id:v.id,hash:files['sha256.txt'].toString().trim(),...proof},null,2)+'\n')
+          if(proof?.ok&&proof.manufacturing?.ok){
+            try{Object.assign(files,await readFabrication(join(dir,'..','artifacts'),v.id,proof))}
+            catch{throw new Conflict('原生制造资料有变化，请先复验。')}
+          }
           const zipped = archive(files)
           res.writeHead(200, {'Content-Type':'application/zip', 'Content-Disposition':'attachment; filename="WishPCB-'+v.id+'.zip"'})
           return res.end(zipped)

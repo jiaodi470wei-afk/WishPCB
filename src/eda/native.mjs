@@ -81,7 +81,19 @@ export async function inspectEditor(eda, args) {
     l.getState_PrimitiveId(), l.getState_Net(), l.getState_Layer(), l.getState_StartX(),
     l.getState_StartY(), l.getState_EndX(), l.getState_EndY(), l.getState_LineWidth(), l.getState_PrimitiveLock(),
   ])
-  return { sch, pcb, erc, drc, components, pads, lines, runtime: env.getEditorCurrentVersion() }
+  const outputs = {}
+  if(args.manufacturing)for (const [name,method,opts] of [['gerber.zip','getGerberFile',[]],['test.ipc','getIpcD356AFile',[]],['pick.tsv','getPickAndPlaceFile',['csv','mm']],['bom.tsv','getBomFile',['csv']]]) {
+    try{
+      const api=eda.pcb_ManufactureData
+      const file=await api[method]('WishPCB',...opts)
+      if(!file||file.size>2000000){outputs[name]=false;continue}
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      let data=''
+      for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
+      outputs[name]=btoa(data)
+    }catch{outputs[name]=null}
+  }
+  return { outputs, sch, pcb, erc, drc, components, pads, lines, runtime: env.getEditorCurrentVersion() }
 }
 
 function matchesBoard(board, netlist) {

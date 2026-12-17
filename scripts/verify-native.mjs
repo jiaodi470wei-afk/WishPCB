@@ -8,6 +8,7 @@ import { plan } from '../src/planner.mjs'
 import { loadDesign, readFiles, root } from '../src/store.mjs'
 import { buildEda } from '../src/eda/index.mjs'
 import { inspectEditor, evaluateNative } from '../src/eda/native.mjs'
+import { storeFabrication } from '../src/eda/manufacture.mjs'
 import { verifyEda } from '../src/eda/verify.mjs'
 
 const exec = promisify(execFile)
@@ -64,9 +65,15 @@ async function verify({ board, files, id, hash }, parent, version) {
     const { profile } = JSON.parse(files['WishPCB/WishPCB.eprj3'])
     const result = await inspect({
       path: slash(join(folder, 'WishPCB/WishPCB.eprj3')),
+      manufacturing: !!hash,
       sheet: Object.keys(profile.sheets)[0], pcb: Object.keys(profile.pcbs)[0],
     })
-    return { id, hash, version, ...evaluateNative(board, result) }
+    const report={ id, hash, version, ...evaluateNative(board, result) }
+    if(hash&&report.ok){
+      try{ report.manufacturing=await storeFabrication(resolve('artifacts'),id,board,result.outputs) }
+      catch(e){report.manufacturing={ok:false,detail:e.code?'原生资料缺失、格式异常或写入失败':e.message}}
+    }
+    return report
   } finally {
     // 仅移除本次写入的文件。目录若含其他内容，保留并报错。
     const dir = await realpath(folder)
