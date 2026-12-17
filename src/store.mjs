@@ -5,6 +5,7 @@ import { parseWish, validateReply } from './intent.mjs'
 import { plan, Conflict } from './planner.mjs'
 import { buildEda } from './eda/index.mjs'
 import { verifyEda } from './eda/verify.mjs'
+import { bringup } from './bringup.mjs'
 import { buildFab } from './fab.mjs'
 
 export const root = resolve('workspace')
@@ -22,7 +23,7 @@ const hash = data => createHash('sha256').update(data).digest('hex')
 const csv = rows => '\ufeff' + rows.map(row => row.map(value => '"' +
   String(value).replaceAll('"','""') + '"').join(',')).join('\r\n') + '\r\n'
 
-function artifacts({ board, bom, spec, selection, title }) {
+function artifacts({ board, bom, spec, selection, title, schema }) {
   const files = buildEda(board)
   for (const [path, data] of Object.entries(buildFab(board))) files['fab/' + path] = data
   files['BOM.csv'] = csv([
@@ -37,6 +38,7 @@ function artifacts({ board, bom, spec, selection, title }) {
     ['位号','焊盘','引脚','网络'],
     ...board.components.flatMap(c => c.pads.map(p => [c.ref, p.number, p.name, p.net ?? 'NC']))
   ])
+  if(schema>=2)Object.assign(files,bringup(board))
   if(selection)files['selection.json']=json({title,spec,selection})
   return files
 }
@@ -56,7 +58,8 @@ function report(v) {
     '工作台只检查指定载板的引脚、几何与连通性。下单前须复核电路、原厂封装、线束、天线净空、上拉电阻、供电和板厂规则。尚未完成实物验证。',
     v.spec.controller==='passive'?'由 J0 接入外部 3.3 V 主机，禁止接 5 V。':'USB-C 由 U1 模块提供，连接器朝向板顶。请核对采购批次的排距和板边位置。',
     ...(v.board.components.some(c=>c.kind==='header')?['I²C 模块以 3.3 V 线束外接。按信号逐一接线，勿按模块排针顺序直接插接。上拉及地址跳线按复验说明配置。']:[]),
-    '所有载板焊点均为通孔。placement.csv 用于顶面手工装配参考。', ''].join('\n')
+    ...(v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
+    '所有载板焊点均为通孔。placement.csv 记录封装参考点，原生坐标表的 Mid 是焊盘中心，Ref 是封装参考点。', ''].join('\n')
 }
 
 export async function loadDesign(id, dir = root) {
@@ -113,7 +116,7 @@ export async function generate({ prompt, parent = null, provider = 'local', host
   const revision = (previous?.revision ?? 0) + 1
   const id = 'v' + revision + '-' + randomBytes(6).toString('hex')
   const draft = join(dir, '.' + id)
-  const v = {...result, id, parent, revision, prompt, parsed, created: new Date().toISOString()}
+  const v = {...result, schema:2, id, parent, revision, prompt, parsed, created: new Date().toISOString()}
   const files = artifacts(v)
   await mkdir(dir, {recursive:true})
   await mkdir(draft)

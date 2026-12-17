@@ -90,6 +90,8 @@ function place(c,board,gap) {
   const pins=terminals(components)
   const shared = c.pads.flatMap(p=>pins.filter(q=>p.net && p.net===q.net).map(q=>[p,q]))
   const candidates=[]
+  const opticalPair=c.ref==='R2'&&c.kind==='photoresistor'?components.find(p=>p.ref==='D1'):
+    c.ref==='D1'?components.find(p=>p.kind==='photoresistor'):null
   const header=isHeader(c)
   const consider=(x,y,cost)=>candidates.push({x:round(x),y:round(y),cost})
   // I²C 端口与上游等节距排针尽量同向排齐。另排时让出对角扇出走廊。
@@ -114,6 +116,7 @@ function place(c,board,gap) {
   const startX=x0-Math.floor((x0-c.body.width/2-.8)/1.27)*1.27
   for(let y=y0;y<=h-c.body.height/2-1;y+=1.27) {
     for(let x=startX;x<=w-c.body.width/2-1;x+=1.27) {
+      if(opticalPair&&Math.hypot(x-opticalPair.x,y-opticalPair.y)<15)continue
       let distance=0
       for(const p of c.pads) {
         let nearest=w+h

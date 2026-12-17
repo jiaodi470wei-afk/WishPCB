@@ -1,7 +1,7 @@
 // 价格单位为分。外设采用 3.3 V I²C 线束，金额含线束，不代表实时采购报价。
 export const features = {
   temperature:'温湿度', light:'光照', pressure:'气压', motion:'姿态',
-  display:'OLED 显示', clock:'实时时钟', led:'红色指示灯', button:'按键'
+  display:'OLED 显示', clock:'实时时钟', ambient:'明暗感应', led:'红色指示灯', button:'按键'
 }
 export const controllers = {
   esp32c3: {name:'ESP32-C3 SuperMini', price:1180, pins:8, wifi:true},
@@ -18,6 +18,14 @@ export const modules = {
   SSD1306:{functions:['display'], address:'0x3C', price:980, ma:35, setting:'128×64，SA0 接低'},
   DS3231: {functions:['clock'], address:'0x68', price:720, ma:10, setting:'固定地址，选无充电电路模块'}
 }
+// 3.3 V ±5%，红灯 Vf 下限按 1.8 V，电阻按 ±5%。从 E24 取满足上限的最小值。
+export function ledDesign(maxMa=4){
+  const ohms=[470,510,560,620,680,750,820,910,1000,1100,1200,1300,1500,1600,1800,2000,2200,2400,2700,3000,3300,3600]
+    .find(r=>(3465-1800)/(.95*r)<=maxMa)
+  if(!ohms)throw new RangeError('指示灯电流上限过低')
+  return {ohms,maxMa,nominal:1300/ohms,worst:1665/(.95*ohms),powerMw:1.665**2*1000/(.95*ohms)}
+}
+
 export const bus = ['GND','3V3','SDA','SCL']
 const pad = (n,name,net,x,y) => ({number:String(n),name,net,x,y,drill:1,diameter:1.75})
 function part(ref,kind,value,footprint,width,height,pads,locked) {
@@ -40,6 +48,10 @@ function controller(spec,hasBus) {
   const left = (xiao?[26,27,28,29,6,7,0]:[5,6,7,8,9,10,20,21]).map(n=>'GPIO'+n)
   const nets = {GND:'GND'}
   if(hasBus)Object.assign(nets,{'3V3':'3V3',[xiao?'GPIO6':'GPIO4']:'SDA',[xiao?'GPIO7':'GPIO3']:'SCL'})
+  if(spec.ambient){
+    nets['3V3']='3V3'
+    nets[xiao?'GPIO28':'GPIO0']='LIGHT_ADC'
+  }
   if(spec.led)nets[xiao?'GPIO26':'GPIO5']='LED_OUT'
   if(spec.button)nets[xiao?'GPIO27':'GPIO6']='KEY'
   const pads = [...right,...left].map((name,i)=>pad(i+1,name,nets[name]??null,
@@ -51,7 +63,7 @@ function controller(spec,hasBus) {
 // 按覆盖集合枚举，任何候选都必须满足所有功能与指定型号，改版继承已选模块。
 export function combinations(spec,previous) {
   const old=previous?.components.filter(c=>/^J[1-9]/.test(c.ref))??[]
-  const needs=Object.keys(features).filter(k=>spec[k]&&!['led','button'].includes(k))
+  const needs=Object.keys(features).filter(k=>spec[k]&&!['led','button','ambient'].includes(k))
   const keep=old.filter(c=>modules[c.value].functions.every(k=>needs.includes(k)))
   const required=new Set([...keep.map(c=>c.value),...spec.models])
   const options=[]
@@ -85,13 +97,20 @@ export function materialize(spec,names,previous) {
       labels.map((s,i)=>pad(i+1,s,nets[i],(i-.5)*pitch,0)),lock(old.find(c=>c.ref===ref))))
   }
   if(spec.led) {
-    discrete('R1','resistor','470R','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LED_OUT','LED_A'])
+    discrete('R1','resistor',ledDesign(spec.ledMaxMa).ohms+'R','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LED_OUT','LED_A'])
     discrete('D1','led','RED','LED-D3-P2.54',4.5,4,2.54,['K','A'],['GND','LED_A'])
   }
   if(spec.button)discrete('SW1','button','KEY','SW-NO-2P-P6.5',8.5,6,6.5,['1','2'],['KEY','GND'])
+  if(spec.ambient){
+    discrete('R2','photoresistor','GL5528','LDR-D5-P3.4',5.8,5.8,3.4,['1','2'],['3V3','LDR_DIV'])
+    discrete('R3','resistor','4K7','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LDR_DIV','LIGHT_ADC'])
+    discrete('R4','resistor','10K','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LIGHT_ADC','GND'])
+    discrete('C1','capacitor','100nF','Ceramic-P5.08',7,3.5,5.08,['1','2'],['LIGHT_ADC','GND'])
+  }
   for(const c of parts) {
     if(c.kind==='header')c.features=modules[c.value].functions.slice()
     if(['resistor','led','button'].includes(c.kind))c.features=[c.kind==='button'?'button':'led']
+    if(['R2','R3','R4','C1'].includes(c.ref))c.features=['ambient']
     if(c.features?.length===1)c.feature=c.features[0]
   }
   return parts
@@ -107,7 +126,10 @@ export function costSheet(spec,parts) {
     } else if(ref.startsWith('J')){
       rows.push([ref,'直排针 1×4 · 2.54 mm',1,15])
       if(ref!=='J0')rows.push([ref+' 外接',c.value+' 模块及连接线',1,modules[c.value].price])
-    } else if(ref==='R1')rows.push([ref,'轴向电阻 470 Ω 1/4 W · 跨距 7.62 mm',1,4])
+    } else if(ref==='R1')rows.push([ref,'轴向电阻 '+ledDesign(spec.ledMaxMa).ohms+' Ω 1/4 W · 跨距 7.62 mm',1,4])
+    else if(ref==='R2')rows.push([ref,'GL5528 光敏电阻 · 3.4 mm · 参考 C10081',1,35])
+    else if(ref==='R3'||ref==='R4')rows.push([ref,'轴向电阻 '+(ref==='R3'?'4.7':'10')+' kΩ 1% · 跨距 7.62 mm',1,5])
+    else if(ref==='C1')rows.push([ref,'陶瓷电容 100 nF ≥10 V · 跨距 5.08 mm',1,9])
     else if(ref==='D1')rows.push([ref,'红色 LED Φ3 · 2.54 mm',1,12])
     else if(ref==='SW1')rows.push([ref,'两脚常开轻触按键 · 跨距 6.50 mm',1,25])
   }

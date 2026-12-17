@@ -17,13 +17,13 @@ function attr(doc, parentId, key, value, position = {}) {
 
 function pinLayout(component) {
   const n = component.pads.length;
-  if (n === 2 && ['resistor', 'button', 'led'].includes(component.kind)) {
+  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor'].includes(component.kind)) {
     const pins = component.pads.map(pad => {
       // 正向电流从左至右，D1 的 1 脚（阴极）在右。
       const side = (pad.number === '1') === (component.kind === 'led') ? 1 : -1;
       return { ...pad, x: side * 40, y: 0, side };
     });
-    return { pins, radius: 20, top: component.kind === 'led' ? 28 : 16, discrete: true };
+    return { pins, radius: 20, top: ['led','photoresistor'].includes(component.kind) ? 28 : 16, discrete: true };
   }
   const dual = n > 8;
   const rows = dual ? Math.ceil(n / 2) : n;
@@ -57,6 +57,17 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete }) {
     for (const x of [-4, 5]) {
       path('ray' + x, [[x, 11], [x + 12, 23]]);
       path('arrow' + x, [[x + 6, 23], [x + 12, 23], [x + 12, 17]]);
+    }
+  } else if (discrete && kind === 'capacitor') {
+    path('terminal1', [[-20,0],[-4,0]]);
+    path('plate1', [[-4,12],[-4,-12]]);
+    path('terminal2', [[20,0],[4,0]]);
+    path('plate2', [[4,12],[4,-12]]);
+  } else if (discrete && kind === 'photoresistor') {
+    path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true);
+    for (const x of [-8,4]) {
+      path('ray'+x, [[x-9,24],[x,12]]);
+      path('head'+x, [[x-6,14],[x,12],[x,18]]);
     }
   } else if (discrete && kind === 'button') {
     path('left', [[-20, 0], [-12, 0], [-12, 4]]);
@@ -104,6 +115,7 @@ function makeSymbol(c, layout) {
 function position(c, index) {
   // 依位号分区。删掉中间的排针后，保留其余符号原位及原有元件顺序。
   if (c.kind === 'controller' || c.kind === 'upstream') return [170, 200];
+  if (c.feature==='ambient') return [[140,-140],[380,-140],[620,-140],[860,-140]][['R2','R3','R4','C1'].indexOf(c.ref)];
   const column = ['resistor', 'led', 'button'].indexOf(c.kind);
   const number = Number(c.ref.match(/\d+$/)?.[0]);
   if (column >= 0) return [140 + column * 240, -20 - ((number || 1) - 1) * 100];

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual as same } from 'node:util'
-import { features,controllers,modules,combinations,materialize,costSheet } from './catalog.mjs'
+import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
 import { layout } from './layout.mjs'
 import { checkFab } from './fab.mjs'
 
@@ -11,7 +11,7 @@ export class Conflict extends Error {
 }
 
 const flags=Object.keys(features)
-const numbers=['widthMm','heightMm','budgetCny','quantity']
+const numbers=['ledMaxMa','widthMm','heightMm','budgetCny','quantity']
 const defaults={widthMm:50,heightMm:35,budgetCny:60,quantity:100,wifi:false,
   ...Object.fromEntries(flags.map(k=>[k,false]))}
 const fixed=c=>c.locked??['U1','J1'].includes(c.ref)
@@ -50,6 +50,12 @@ function validate(intent,base) {
   if(spec.widthMm<20||spec.widthMm>120||spec.heightMm<16||spec.heightMm>100)
     throw new Conflict('支持板宽 20–120 mm、板高 16–100 mm，实际可用尺寸还需通过布局检查。')
   if(base&&spec.controller!==previous.controller)throw new Conflict('主控和上游接口已锁定，更换平台需新建设计。')
+  if(intent.ledMaxMa!=null&&(!spec.led||intent.ledMaxMa<.5||intent.ledMaxMa>4))
+    throw new Conflict('红色指示灯电流上限须在 0.5–4 mA 范围内，且设计需包含指示灯。')
+  if(!spec.led)delete spec.ledMaxMa
+  const resistor=base?.board.components.find(c=>c.ref==='R1')
+  if(resistor&&fixed(resistor)&&spec.led&&resistor.value!==ledDesign(spec.ledMaxMa).ohms+'R')
+    throw new Conflict('R1 阻值已锁定，请在新建设计中调整指示灯上限。')
   if(!flags.some(k=>spec[k]))throw new Conflict('请至少选择一个检测、显示、时钟、按键或指示功能。')
   const requested=intent.models??[]
   const retain=(previous?.models??[]).filter(n=>modules[n].functions.every(k=>spec[k]))
@@ -74,7 +80,8 @@ function geometry(board,spec,before){
   const keep=before.components.every(old=>{
     const c=board.components.find(x=>x.ref===old.ref)
     if(!c)return !fixed(old)
-    return old.value===c.value&&old.footprint===c.footprint&&same(old.body,c.body)&&(old.address===c.address||(!fixed(old)&&old.value==='MPU6050'&&c.address==='0x69'))&&
+    const replaceR1=old.ref==='R1'&&!fixed(old)&&c.value===ledDesign(spec.ledMaxMa).ohms+'R'
+    return (old.value===c.value||replaceR1)&&old.footprint===c.footprint&&same(old.body,c.body)&&(old.address===c.address||(!fixed(old)&&old.value==='MPU6050'&&c.address==='0x69'))&&
       old.x===c.x&&old.y===c.y&&fixed(old)===fixed(c)&&old.pads.every((p,i)=>{
         const next=c.pads[i]
         if(!next)return false
@@ -105,14 +112,14 @@ export function checkDesign(board,spec,before) {
   })
   const mapping=parts[0].pads.filter(p=>p.net&&p.net!==p.name).map(p=>p.name+' → '+p.net)
   check('pins','接口与引脚映射',match,match?[...mapping,...(headers.length?['排针 1–4 脚依次为 GND、3V3、SDA、SCL']:[])].join('，'):'引脚与预定网络不符')
-  const provided=parts.flatMap(c=>modules[c.value]?.functions??(c.kind==='led'||c.kind==='button'?[c.kind]:[]))
+  const provided=parts.flatMap(c=>modules[c.value]?.functions??(c.kind==='led'||c.kind==='button'?[c.kind]:c.kind==='photoresistor'?['ambient']:[]))
   check('coverage','功能覆盖',flags.every(k=>spec[k]===provided.includes(k))&&spec.models.every(m=>names.includes(m))&&
     (!spec.wifi||controllers[spec.controller].wifi),meanings(flags.filter(k=>spec[k])))
   const addresses=headers.map(c=>c.address)
   const valid=headers.every(c=>c.address===modules[c.value].address||(c.value==='MPU6050'&&c.address==='0x69'))
   check('address','I²C 地址',valid&&new Set(addresses).size===headers.length,
     headers.map(c=>c.ref+' '+c.address+' '+(c.address==='0x69'?'AD0 接高':modules[c.value].setting)).join('，')||'无 I²C 外设')
-  const ma=names.reduce((sum,n)=>sum+modules[n].ma,0)+(spec.led?4:0)+(spec.button?1:0)
+  const ma=names.reduce((sum,n)=>sum+modules[n].ma,0)+(spec.led?ledDesign(spec.ledMaxMa).maxMa:0)+(spec.button?1:0)+(spec.ambient?1:0)
   check('rail','外设供电预算',ma<=100,'3.3 V 外设预留 '+ma+' / 100 mA，需确认'+(spec.controller==='passive'?'外部电源':'主控稳压器')+'余量。')
   if(headers.length){
     const cap=50+headers.length*25
@@ -120,7 +127,24 @@ export function checkDesign(board,spec,before) {
     check('bus','上拉与上升时间估算',rise<=1000&&3300/4700<=3,
       '100 kHz，整条总线仅留一组 4.7 kΩ 至 3.3 V 的上拉，其余断开。估计 '+cap+' pF，上升约 '+Math.round(rise)+' ns，须实测。')
   }
-  if(spec.led)check('led','LED 限流',(3.3-1.8)/470<.004,'3.3 V 输出，红灯按 2.0 V、470 Ω 估算约 2.77 mA，阴极接地。')
+  if(spec.led){
+    const {ohms,nominal,worst,maxMa,powerMw}=ledDesign(spec.ledMaxMa)
+    check('led','LED 电流与功率',parts.some(c=>c.ref==='R1'&&c.value===ohms+'R')&&worst<=maxMa&&powerMw<125,
+      'R1 选 '+ohms+' Ω。按 3.3 V、红灯 2 V 估算 '+nominal.toFixed(2)+' mA。按供电 +5%、Vf 低至 1.8 V、电阻 −5% 估计上界 '+worst.toFixed(2)+' / '+maxMa+' mA，电阻耗散 '+powerMw.toFixed(1)+' mW。')
+  }
+  if(spec.ambient){
+    const max=3.465*10100/(4653+10100)
+    const input=ldr=>3.3*10000/(ldr+14700)
+    const sensor=parts.find(c=>c.ref==='R2')
+    const pin=parts[0].pads.find(p=>p.net==='LIGHT_ADC')
+    if(spec.led){
+      const lamp=parts.find(c=>c.ref==='D1')
+      const distance=lamp&&sensor?Math.hypot(lamp.x-sensor.x,lamp.y-sensor.y):0
+      check('optics','发光与感光器件间距',distance>=15,'D1 与 R2 中心相距 '+distance.toFixed(2)+' mm，设计目标至少 15 mm。需核查遮光和壳内反射。')
+    }
+    check('adc','明暗分压与滤波',sensor?.value==='GL5528'&&pin&&max<2.5,
+      (pin?.name??'ADC')+' 采样，R3 4.7 kΩ、R4 10 kΩ 按 1% 计算。光敏电阻按 1 MΩ、10 kΩ 估算约 '+input(1e6).toFixed(3)+' V、'+input(1e4).toFixed(2)+' V，短路及容差上界 '+max.toFixed(3)+' V。C1 100 nF 滤波。只判断相对明暗，请按环境标定。')
+  }
   if(spec.button)check('key','按键电平',parts.some(c=>c.ref==='SW1'&&c.pads[1].net==='GND'),'常开按键，固件须开启内部上拉并消抖，低电平有效。')
   check('cost','单板物料预算',bom.unit<=spec.budgetCny,'估算 ¥'+bom.unit.toFixed(2)+'，上限 ¥'+spec.budgetCny+'，未含板费、加工、运费。')
   const inside=parts.every(({body:b})=>b.x>=0&&b.y>=0&&b.x+b.width<=board.widthMm&&b.y+b.height<=board.heightMm)
@@ -135,7 +159,7 @@ function candidates(spec,base){
   const results=[]
   for(const controller of platforms){
     if(spec.wifi&&!controllers[controller].wifi)continue
-    if(controller==='passive'&&(spec.led||spec.button))continue
+    if(controller==='passive'&&(spec.led||spec.button||spec.ambient))continue
     for(const names of combinations(spec,base?.board)){
       const functions=names.flatMap(s=>modules[s].functions)
       if(functions.length!==new Set(functions).size)continue
@@ -150,11 +174,12 @@ function candidates(spec,base){
   return results.sort((a,b)=>a.rank-b.rank)
 }
 
-function explain(c){
+function explain(c,spec){
   if(c.kind==='controller')return c.value.includes('ESP32')?'集成 USB-C 供电和 Wi-Fi，满足本轮接口需求':'USB-C 供电，按 RP2040 引脚分配'
   if(c.kind==='upstream')return '由外部主机提供 3.3 V 和 I²C 信号'
   if(c.kind==='header')return meanings(c.features)+'，地址 '+c.address+'，预留 '+modules[c.value].ma+' mA'
-  return {led:'低电流红色指示',button:'常开按键，按下接地',resistor:'将红灯电流限制到约 2.77 mA'}[c.kind]
+  if(c.feature==='ambient')return {R2:'光照越强阻值越小，采样电压上升',R3:'限制强光端的输入电压',R4:'下拉分压，设定感应范围',C1:'对 ADC 输入做低通滤波'}[c.ref]
+  return {led:'低电流红色指示',button:'常开按键，按下接地',resistor:'按 '+ledDesign(spec.ledMaxMa).maxMa+' mA 上限选取 E24 阻值'}[c.kind]
 }
 
 export function plan(intent,base=null) {
@@ -187,6 +212,9 @@ export function plan(intent,base=null) {
   for(const c of board.components.filter(n=>!old.some(o=>o.ref===n.ref)))changes.push('新增 '+c.ref+' '+c.value)
   for(const c of removed)changes.push('移除 '+c.ref+' '+c.value)
   if(base){
+    const r1=board.components.find(c=>c.ref==='R1')
+    const former=old.find(c=>c.ref==='R1')
+    if(former&&r1&&former.value!==r1.value)changes.push('调整 R1 限流电阻 '+former.value+' → '+r1.value+'，保留焊盘及走线')
     for(const c of sensors(board)){
       const before=old.find(o=>o.ref===c.ref)
       if(before&&before.address!==c.address)changes.push(c.ref+' 地址改为 '+c.address+'，需将模块 AD0 接高')
@@ -197,7 +225,7 @@ export function plan(intent,base=null) {
   }
   const selection={
     reason:'枚举 '+pool.length+' 种组合，先满足平台、预算和锁定条件，再优先减少线束、沿用已验证接口并比较成本。已选方案通过布局布线复验。',
-    choices:board.components.map(c=>({ref:c.ref,model:c.value,reason:explain(c)})),
+    choices:board.components.map(c=>({ref:c.ref,model:c.value,reason:explain(c,spec)})),
     alternatives:pool.filter(c=>c!==chosen).map(({models,unit,reason})=>({models,unit,reason}))
   }
   return {title,spec,board,bom,selection,checks,changes,removed:removed.length?{

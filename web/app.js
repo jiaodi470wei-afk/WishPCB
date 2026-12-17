@@ -30,7 +30,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻'}
+const typeNames={controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容'}
 const titleOf=v=>v.title || ((v.spec?.light ?? v.light)?'温湿度 + 光照':'温湿度监测')
 function providers(){
   const select=$('provider')
@@ -152,8 +152,9 @@ function inspect(){
 function suggestions(d){
   const samples=data.examples
   if(!d)return [['温湿度板',samples[0]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
+    ['明暗感应','做一块天黑亮红灯、天亮熄灭的 USB-C 提示板，LED 电流上限 2 mA，单板预算 15 元。'],
     ['温湿度与光照','做一块 50 × 35 mm 温湿度监测板，加入光照传感器。']].filter(([,s])=>s)
-  const names={light:'光照',temperature:'温湿度',pressure:'气压',motion:'姿态',display:'OLED 显示',clock:'时钟',button:'按键',led:'指示灯'}
+  const names={ambient:'明暗感应',light:'光照',temperature:'温湿度',pressure:'气压',motion:'姿态',display:'OLED 显示',clock:'时钟',button:'按键',led:'指示灯'}
   const chips=[]
   const removable=new Set(d.board.components.filter(c=>!locked(c)).map(c=>{
     const features=c.features||[c.feature??(!c.kind&&c.ref==='J2'?'light':null)]

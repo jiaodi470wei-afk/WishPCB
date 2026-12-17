@@ -113,6 +113,11 @@ function partSymbol(c,b) {
     const bw=Math.min(5,length-2)
     shape=rect(-bw/2,-.9,bw,1.8,.32,'#deba8b','#f6e0bd',.09)+
       text(0,.3,c.ref,.82,'#482f20','middle','font-weight="bold"')
+  }else if(c.kind==='photoresistor'){
+    shape=circle(0,0,2.64,'#b65c30','#f7ca81',.18)+
+      '<path d="M-1.2 -1.8H.9V-1H-.9V-.3H.9V.4H-.9V1.1H.9V1.8H-1.2" fill="none" stroke="#ffdd9b" stroke-width=".27"/>'
+  }else if(c.kind==='capacitor'){
+    shape=rect(-2.1,-1.3,4.2,2.6,.5,'#c7772d','#fed99c',.15)+text(0,.33,'104',1,'#432918','middle')
   }else if(c.kind==='button') shape=circle(0,0,Math.min(1.9,b.width*.34,b.height*.34),'#254144','#9ab2af',.2)
   else if(c.kind==='led') shape=circle(0,0,Math.min(b.width,b.height)*.45,'#b23b36','#fedbb3',.15)+circle(0,-.45,.45,'#ff9385')
   return `<g transform="translate(${mx} ${my}) rotate(${angle})">${shape}</g>`

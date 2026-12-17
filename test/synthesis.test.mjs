@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { plan, Conflict, checkDesign } from '../src/planner.mjs'
 import { examples } from '../src/store.mjs'
 import { parseWish, validateReply, configuredModels } from '../src/intent.mjs'
+import { bringup } from '../src/bringup.mjs'
 import { createBoard } from '../src/board.mjs'
 
 const parts=d=>d.board.components.map(c=>c.value)
@@ -81,4 +82,30 @@ test('宿主可从用途推断功能，仍受电压、型号、数量和明确�
   assert.ok(validateReply({...intent},text+'，电源用 12 V').unsupported.length)
   assert.throws(()=>validateReply({controller:'../../',...intent},text),/字段/)
   assert.deepEqual(configuredModels({OPENAI_API_KEY:'sensitive',OPENAI_MODEL:'sensitive',QWEN_MODEL:'alias'}),{openai:'',qwen:'',deepseek:''})
+})
+
+test('从明暗用途合成板上分压和滤波，按电流上限自动选取 E24 阻值',async()=>{
+  const sentence='做一块天黑亮红灯、天亮熄灭的 USB-C 提示板，LED 电流上限 2 mA，单板预算 15 元。'
+  const d=await request(sentence)
+  assert.deepEqual(parts(d),['ESP32-C3 SuperMini','910R','RED','GL5528','4K7','10K','100nF'])
+  assert.equal(d.bom.unit,13.2)
+  assert.ok(d.checks.some(c=>c.id==='optics'&&c.ok))
+  assert.ok(d.checks.some(c=>c.id==='adc'&&c.ok))
+  assert.ok(d.checks.find(c=>c.id==='led').detail.includes('1.93'))
+  assert.match(bringup(d.board)['firmware/main.py'],/"LIGHT_ADC":0/)
+  assert.match(bringup(plan({ambient:true,controller:'xiao'}).board)['firmware/main.py'],/"LIGHT_ADC":28/)
+  assert.deepEqual(bringup(plan({controller:'passive',light:true}).board),{})
+  await assert.rejects(request('LED 电流上限降至 1 mA',d),/锁定/)
+  assert.throws(()=>plan({led:true,ledMaxMa:10}),/上限/)
+  assert.ok(validateReply({led:true,ambient:true,budgetCny:15},sentence).unsupported.length)
+})
+
+test('后加的限流支路可只换阻值，走线不变，整体撤回时恢复原 ADC 板',async()=>{
+  const a=await request('USB-C 光敏电阻明暗感应板')
+  const b=await request('增加红色指示灯，LED 电流上限 2mA',a)
+  const c=await request('把 LED 电流降到 1 毫安',b)
+  assert.deepEqual(c.board.traces,b.board.traces)
+  assert.equal(c.board.components.find(p=>p.ref==='R1').value,'1800R')
+  assert.deepEqual(c.board.components.filter(p=>p.ref!=='R1'),b.board.components.filter(p=>p.ref!=='R1'))
+  assert.deepEqual((await request('移除指示灯',c)).board,a.board)
 })
