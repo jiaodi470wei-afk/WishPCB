@@ -171,13 +171,20 @@ function suggestions(d){
     ['温湿度与光照','做一块 50 × 35 mm 温湿度监测板，加入光照传感器。']].filter(([,s])=>s)
   const names={ambient:'明暗感应',light:'光照',temperature:'温湿度',pressure:'气压',motion:'姿态',display:'OLED 显示',clock:'时钟',button:'按键',led:'指示灯'}
   const chips=[]
-  const removable=new Set(d.board.components.filter(c=>!locked(c)).map(c=>{
+  const flex=d.board.components.filter(c=>!locked(c))
+  const fixedPins=new Set(d.board.traces.filter(t=>t.locked).flatMap(t=>[t.from,t.to].map(p=>p?.split('.')[0])))
+  const frozen=new Set(d.board.components.filter(c=>locked(c)||fixedPins.has(c.ref)).flatMap(c=>c.features??[]))
+  const removable=new Set(flex.filter(c=>!fixedPins.has(c.ref)&&!c.features?.some(f=>frozen.has(f))).map(c=>{
     const features=c.features||[c.feature??(!c.kind&&c.ref==='J2'?'light':null)]
     return features.map(k=>names[k]).filter(Boolean).join('和')
   }).filter(Boolean))
+  if(d.spec.ambient&&!d.spec.led)chips.push(['天黑亮红灯','加一个指示灯，天黑亮红灯，天亮熄灭，LED 电流上限 2 mA，安装孔和 USB-C 不动。'])
+  if(flex.some(c=>c.ref==='R1')&&(d.spec.ledMaxMa??4)>1)chips.push(['降至 1 mA','把 LED 电流上限降到 1 mA，其他部分保持不变。'])
+  if(flex.length)chips.push(['追加锁定','锁定 '+flex.map(c=>c.ref).join('、')+'，锁定全部现有走线。'])
   for(const label of removable)chips.push(['移除'+label,'移除'+label+'，其他部分保持不变。'])
   const passive=d.spec.controller==='passive'
-  if(!d.spec.light)chips.push(['增加光照',passive?'增加光照检测，板框和安装孔不变。':samples[1]])
+  if(d.spec.ambient&&!d.spec.button)chips.push(['增加按键','增加一个按键，安装孔和 USB-C 不动。'])
+  else if(!d.spec.light)chips.push(['增加光照',passive?'增加光照检测，板框和安装孔不变。':samples[1]])
   else if(!removable.size && !d.spec.pressure && samples[3])chips.push(['增加气压','增加气压检测。'])
   const budget=d.bom.unit<28 && d.spec.budgetCny!==28?28:Math.ceil(d.spec.budgetCny+5)
   chips.push(['调整预算','单板预算改为 '+budget+' 元'],['测试锁定',passive?'将安装孔向右移动 3 mm':samples[2]])
@@ -214,7 +221,11 @@ function render(previous) {
   $('locks').hidden=!d
   $('lockRows').innerHTML=d?lockRows(d):''
   const chips=suggestions(d)
-  prompt(chips[0]?.[1]||'')
+  prompt(d?'':chips[0]?.[1]||'')
+  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'描述产品的功能、板框和预算。'
+  $('summaryPrompt').hidden=!d
+  $('summaryPrompt').innerHTML=d?'<b>本版需求</b>'+esc(d.prompt):''
+  original=false
   $('run').querySelector('span').textContent=d?'生成改版':'生成工程'
   $('quick').replaceChildren(...chips.map(([name,s])=>{
     const btn=document.createElement('button')
@@ -222,13 +233,17 @@ function render(previous) {
     btn.onclick=()=>{prompt(s);$('prompt').focus();feedback()}
     return btn
   }))
-  $('versions').innerHTML=data.versions.map(v=>`<button class="history-row ${v.id===d?.id?'active':''}" data-id="${esc(v.id)}" title="${esc(v.prompt)}">
-    <span>V${v.revision}</span><div>${esc(titleOf(v))}<small>${new Date(v.created).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${v.id.slice(-5)}</small></div></button>`).join('') || '<small>生成后将自动保留每个版本。</small>'
-  $('total').textContent=data.versions.length
+  historyRows()
   $('content').scrollTop=0
   $('command').scrollTop=0
   $('changes').parentElement.scrollTop=0
   selected=''; zoom(1); draw(); inspect()
+}
+function historyRows(){
+  const d=design
+  $('versions').innerHTML=data.versions.map(v=>`<button class="history-row ${v.id===d?.id?'active':''}" data-id="${esc(v.id)}" title="${esc(v.prompt)}">
+    <span>V${v.revision}</span><div>${esc(titleOf(v))}<small>${new Date(v.created).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${v.id.slice(-5)}</small></div></button>`).join('') || '<small>生成后将自动保留每个版本。</small>'
+  $('total').textContent=data.versions.length
 }
 function pending(value) {
   $('editCopy').disabled=value||!design||checking
@@ -236,6 +251,8 @@ function pending(value) {
   $('prompt').readOnly=value
   $('provider').disabled=value
   $('new').disabled=busy
+  $('copyWish').disabled=value
+  $('reload').disabled=value
   for(const b of $('quick').children)b.disabled=value
 }
 async function select(id) {
@@ -308,6 +325,33 @@ async function verifyNative(){
     selectedVersion.native=await request('native/'+selectedVersion.id,{})
   } catch(e){feedback(e.message)}
   finally{checking=false;pending(loading||busy);draw();inspect()}
+}
+$('copyWish').onclick=async()=>{
+  const text=$('prompt').value.trim()
+  if(!text){feedback('请先输入需求。');$('prompt').focus();return}
+  const context=design?'父版本为 '+design.id+'，请改版':'请新建工程'
+  const request='$wishpcb '+context+'。按下方需求生成并复验，输出本地链接。需求原文如下。\n'+text
+  try{
+    await navigator.clipboard.writeText(request)
+    feedback('已复制。粘贴至打开本仓库的 Codex 会话，生成后点击版本记录旁的“刷新”。')
+  }catch{feedback('无法写入剪贴板。请在本项目的 Codex 会话里输入 $wishpcb 和需求。'+(design?'父版为 '+design.id+'。':''))}
+}
+$('reload').onclick=async()=>{
+  if(busy||loading)return
+  const old=new Set(data.versions.map(v=>v.id)),version=design?.id??null
+  const refresh=$('reload')
+  refresh.disabled=true
+  try{
+    const updated=await request('list')
+    if(loading||busy||version!==(design?.id??null))return
+    const additions=updated.versions.filter(v=>!old.has(v.id))
+    data=updated
+    const direct=additions.filter(v=>v.parent===version&&v.prompt.trim()===$('prompt').value.trim())
+    if(direct.length===1){await select(direct[0].id);return}
+    historyRows()
+    feedback(additions.length?'已读入 '+additions.length+' 份新工程，可在版本记录里选择。':'版本记录已是最新。')
+  }catch(e){feedback(e.message)}
+  finally{refresh.disabled=loading||busy}
 }
 $('new').onclick=()=>{select(null);$('prompt').focus()}
 $('versions').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}

@@ -14,7 +14,8 @@
 <main>
 <aside id="command">
   <section class="request">
-    <h2><i data-icon="spark"></i><span id="actionTitle">设计需求</span></h2>
+    <h2><i data-icon="spark"></i><span id="actionTitle">设计需求</span><button id="copyWish" title="复制带父版编号的指令，粘贴到本项目的 Codex 会话">复制给 Codex</button></h2>
+    <div id="summaryPrompt" hidden></div>
     <div class="compose">
       <textarea id="prompt" maxlength="2000" spellcheck="false" aria-label="设计需求"></textarea>
       <div><select id="provider" aria-label="需求解析方式">
@@ -30,7 +31,7 @@
     <h3>锁定约束 <i data-icon="lock"></i></h3>
     <div id="lockRows"></div>
   </section>
-  <section class="history"><h3>版本记录 <small id="total"></small></h3><div id="versions"></div></section>
+  <section class="history"><h3><span>版本记录 <small id="total"></small></span><button id="reload" title="读取由 Codex 或命令行生成的新版本">刷新</button></h3><div id="versions"></div></section>
 </aside>
 <article>
   <div class="toolbar">

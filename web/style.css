@@ -126,3 +126,11 @@ em{display:inline-block;vertical-align:1px;background:#139a77;width:7px;height:7
 @media(max-width:1110px) and (min-width:981px),(max-width:510px){
   .toolbar:has(#original:not([hidden])){height:auto;flex-wrap:wrap;padding-block:7px}
 }
+#summaryPrompt{font-size:13px;color:#476669;margin:-3px 0 13px;line-height:1.7;overflow-wrap:anywhere;max-height:5.1em;overflow:auto}
+#summaryPrompt b{color:var(--green);font-size:12px;margin-right:7px}
+#copyWish,#reload{border:0;background:var(--hint);color:var(--green);font-size:12px;height:26px;margin-left:auto;padding:0 9px}
+#copyWish:hover,#reload:hover{background:#e3f2ef}
+#total{display:inline;margin-left:4px}
+#summaryPrompt:not([hidden])+.compose textarea{height:72px;min-height:60px}
+textarea::placeholder{color:#708487}
+@media(max-height:830px) and (min-width:981px){#summaryPrompt{max-height:3.4em;margin-bottom:8px}#summaryPrompt:not([hidden])+.compose textarea{height:60px}}
