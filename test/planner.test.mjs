@@ -14,10 +14,10 @@ test('增量改版只添加接口与四条支线，反向改版能恢复原图',
   assert.deepEqual(plan({ budgetCny: 55 }, next).board, next.board)
 })
 
-test('拒绝冲突、价差、未知字段和超出模板空间的增量请求，保留基线', () => {
+test('拒绝冲突、价差、未知字段和替换主控的增量请求，保留基线', () => {
   const first = plan({ temperature: true, widthMm: 42 })
   const copy = structuredClone(first)
-  for (const patch of [{moveUsb:true}, {moveHoles:true}, {budgetCny:10}, {light:true},
+  for (const patch of [{moveUsb:true}, {moveHoles:true}, {budgetCny:10}, {controller:'xiao'},
     {widthMm:50}, {temperature:false}, {widthMm:'50'}, {other:true}, {quantity:-2}, {}]) {
     assert.throws(() => plan(patch, first))
     assert.deepEqual(first, copy)

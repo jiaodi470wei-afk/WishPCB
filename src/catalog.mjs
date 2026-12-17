@@ -1,0 +1,119 @@
+// 价格单位为分。外设采用 3.3 V I²C 线束，金额含线束，不代表实时采购报价。
+export const features = {
+  temperature:'温湿度', light:'光照', pressure:'气压', motion:'姿态',
+  display:'OLED 显示', clock:'实时时钟', led:'红色指示灯', button:'按键'
+}
+export const controllers = {
+  esp32c3: {name:'ESP32-C3 SuperMini', price:1180, pins:8, wifi:true},
+  xiao: {name:'Seeed XIAO RP2040', price:3250, pins:7, wifi:false},
+  passive: {name:'I2C IN', price:15, wifi:false}
+}
+export const modules = {
+  SHT30:  {functions:['temperature'], address:'0x44', price:795, ma:10, setting:'ADDR 接低'},
+  AHT20:  {functions:['temperature'], address:'0x38', price:475, ma:10, setting:'固定地址'},
+  BME280: {functions:['temperature','pressure'], address:'0x76', price:1195, ma:10, setting:'CSB 接高、SDO 接低'},
+  BMP280: {functions:['pressure'], address:'0x76', price:525, ma:10, setting:'CSB 接高、SDO 接低'},
+  BH1750: {functions:['light'], address:'0x23', price:495, ma:10, setting:'ADDR 接低'},
+  MPU6050:{functions:['motion'], address:'0x68', price:830, ma:10, setting:'AD0 接低'},
+  SSD1306:{functions:['display'], address:'0x3C', price:980, ma:35, setting:'128×64，SA0 接低'},
+  DS3231: {functions:['clock'], address:'0x68', price:720, ma:10, setting:'固定地址，选无充电电路模块'}
+}
+export const bus = ['GND','3V3','SDA','SCL']
+const pad = (n,name,net,x,y) => ({number:String(n),name,net,x,y,drill:1,diameter:1.75})
+function part(ref,kind,value,footprint,width,height,pads,locked) {
+  return {ref,kind,value,footprint,locked,x:0,y:0,body:{x:-width/2,y:-height/2,width,height},pads}
+}
+function header(ref,name,address,locked) {
+  const c = part(ref,ref==='J0'?'upstream':'header',name,'PinHeader-1x04-P2.54',2.54,10.16,
+    bus.map((net,i)=>pad(i+1,net,net,0,i*2.54-3.81)),locked)
+  if(address)c.address=address
+  return c
+}
+
+function controller(spec,hasBus) {
+  const model = controllers[spec.controller]
+  if(spec.controller==='passive')return header('J0',model.name,null,true)
+  const xiao=spec.controller==='xiao'
+  // 顶视 USB 向上。右排、左排分别自上至下编号。
+  const right = xiao ? ['5V','GND','3V3','GPIO3','GPIO4','GPIO2','GPIO1']
+    : ['5V','GND','3V3','GPIO4','GPIO3','GPIO2','GPIO1','GPIO0']
+  const left = (xiao?[26,27,28,29,6,7,0]:[5,6,7,8,9,10,20,21]).map(n=>'GPIO'+n)
+  const nets = {GND:'GND'}
+  if(hasBus)Object.assign(nets,{'3V3':'3V3',[xiao?'GPIO6':'GPIO4']:'SDA',[xiao?'GPIO7':'GPIO3']:'SCL'})
+  if(spec.led)nets[xiao?'GPIO26':'GPIO5']='LED_OUT'
+  if(spec.button)nets[xiao?'GPIO27':'GPIO6']='KEY'
+  const pads = [...right,...left].map((name,i)=>pad(i+1,name,nets[name]??null,
+    i<right.length?7.62:-7.62,(xiao?-7.62:-8.25)+(i%right.length)*2.54))
+  return part('U1','controller',model.name,xiao?'XIAO-2x07-P2.54-W15.24':'SuperMini-2x08-P2.54-W15.24',
+    xiao?17.8:18,xiao?21:22.5,pads,true)
+}
+
+// 按覆盖集合枚举，任何候选都必须满足所有功能与指定型号，改版继承已选模块。
+export function combinations(spec,previous) {
+  const old=previous?.components.filter(c=>/^J[1-9]/.test(c.ref))??[]
+  const needs=Object.keys(features).filter(k=>spec[k]&&!['led','button'].includes(k))
+  const keep=old.filter(c=>modules[c.value].functions.every(k=>needs.includes(k)))
+  const required=new Set([...keep.map(c=>c.value),...spec.models])
+  const options=[]
+  function visit(names) {
+    const missing=needs.find(k=>!names.some(n=>modules[n].functions.includes(k)))
+    if(!missing){ options.push(names);return }
+    for(const [name,m] of Object.entries(modules)) {
+      if(m.functions.includes(missing)&&m.functions.every(k=>needs.includes(k)))visit([...names,name])
+    }
+  }
+  visit([...required])
+  return options
+}
+
+export function materialize(spec,names,previous) {
+  const parts=[controller(spec,names.length>0)]
+  const old=previous?.components??[]
+  const used=new Set(old.map(c=>c.ref))
+  let next=1
+  const lock=(c)=>!previous || (c?.locked??c?.ref==='J1')
+  for(const name of names){
+    const before=old.find(c=>c.value===name)
+    while(used.has('J'+next))next++
+    const ref=before?.ref??'J'+next++
+    const shift=name==='MPU6050'&&names.includes('DS3231')&&before?.locked!==true
+    const address=shift?'0x69':before?.address??modules[name].address
+    parts.push(header(ref,name,address,lock(before)))
+  }
+  const discrete=(ref,kind,value,footprint,w,h,pitch,labels,nets)=>{
+    parts.push(part(ref,kind,value,footprint,w,h,
+      labels.map((s,i)=>pad(i+1,s,nets[i],(i-.5)*pitch,0)),lock(old.find(c=>c.ref===ref))))
+  }
+  if(spec.led) {
+    discrete('R1','resistor','470R','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LED_OUT','LED_A'])
+    discrete('D1','led','RED','LED-D3-P2.54',4.5,4,2.54,['K','A'],['GND','LED_A'])
+  }
+  if(spec.button)discrete('SW1','button','KEY','SW-NO-2P-P6.5',8.5,6,6.5,['1','2'],['KEY','GND'])
+  for(const c of parts) {
+    if(c.kind==='header')c.features=modules[c.value].functions.slice()
+    if(['resistor','led','button'].includes(c.kind))c.features=[c.kind==='button'?'button':'led']
+    if(c.features?.length===1)c.feature=c.features[0]
+  }
+  return parts
+}
+
+export function costSheet(spec,parts) {
+  const rows=[]
+  for(const c of parts){
+    const ref=c.ref
+    if(ref==='U1'){
+      const u=controllers[spec.controller]
+      rows.push([ref,u.name+'（带排针）',1,u.price],['U1 座','单排母座 1×'+u.pins+' · 2.54 mm',2,35])
+    } else if(ref.startsWith('J')){
+      rows.push([ref,'直排针 1×4 · 2.54 mm',1,15])
+      if(ref!=='J0')rows.push([ref+' 外接',c.value+' 模块及连接线',1,modules[c.value].price])
+    } else if(ref==='R1')rows.push([ref,'轴向电阻 470 Ω 1/4 W · 跨距 7.62 mm',1,4])
+    else if(ref==='D1')rows.push([ref,'红色 LED Φ3 · 2.54 mm',1,12])
+    else if(ref==='SW1')rows.push([ref,'两脚常开轻触按键 · 跨距 6.50 mm',1,25])
+  }
+  const cents=rows.reduce((s,[,,n,price])=>s+n*price,0)
+  return {
+    items: rows.map(([ref,name,count,price])=>({ref,name,count,price:price/100,total:count*price/100})),
+    unit:cents/100,batch:cents*spec.quantity/100,estimated:true
+  }
+}
