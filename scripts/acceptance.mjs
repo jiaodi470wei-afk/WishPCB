@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { runAgent } from './agent.mjs'
 import { examples, root, loadDesign, readFiles } from '../src/store.mjs'
@@ -21,10 +22,14 @@ const json=x=>JSON.stringify(x,null,2)+'\n'
 const args=process.argv.slice(2)
 const native=args.includes('--native')
 const live=args.includes('--stdin')
-const previous=args.find(a=>/^--resume=acceptance-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(a))
-if(previous&&live)throw new Error('复验现有工程和输入新任务不能同时运行')
+const isolated=args.includes('--isolated')
+const runName=/^acceptance-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/
+const previous=args.find(a=>a.startsWith('--resume=')&&runName.test(a.slice(9)))
+const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[A-Za-z0-9][A-Za-z0-9._/-]{0,79}$/i.test(a))
+if(model&&!live)throw new Error('模型标注仅用于宿主本轮输入，不可标注离线回放和旧工程')
+if(previous&&(live||isolated))throw new Error('复验现有工程和输入新任务不能同时运行')
 if(args.includes('--tasks')){console.log(json(tasks.map(({id,parent,prompt})=>({id,parent,prompt}))));process.exit()}
-if(args.some(a=>a!==previous&&!['--native','--stdin'].includes(a)))throw new Error('用法 node scripts/acceptance.mjs [--stdin | --resume=acceptance-时间戳] [--native]，或 --tasks')
+if(args.some(a=>a!==previous&&a!==model&&!['--native','--stdin','--isolated'].includes(a)))throw new Error('用法 node scripts/acceptance.mjs [--stdin [--host-model=名称]] [--isolated] [--resume=acceptance-时间戳] [--native]，或 --tasks')
 let source='',prior
 if(previous){
   prior=JSON.parse(await readFile(resolve('artifacts',previous.slice(9),'report.json'),'utf8'))
@@ -44,9 +49,17 @@ const report={startedAt:new Date().toISOString(),command:['node','scripts/accept
   mode:prior?'existing-snapshots':live?'host-provided':'fixture-replay',git:git('rev-parse','HEAD'),gitStatusClean:git('status','--porcelain')==='',
   version:JSON.parse(await readFile(new URL('../package.json',import.meta.url))).version,node:process.version,
   tasksSha256:sha(json(tasks)),responsesSha256:sha(json(intents)),tasks:[],nativeRequested:native,pass:false}
-if(prior)report.initialRun={git:prior.git,mode:prior.mode,startedAt:prior.startedAt,gitStatusClean:prior.gitStatusClean}
+if(model)report.hostModelDeclared=model.slice('--host-model='.length)
+if(prior)report.initialRun=prior.initialRun??{git:prior.git,mode:prior.mode,hostModelDeclared:prior.hostModelDeclared,startedAt:prior.startedAt,gitStatusClean:prior.gitStatusClean}
 const folder=resolve('artifacts','acceptance-'+report.startedAt.replaceAll(':','-'))
 await mkdir(folder,{recursive:true})
+const from=prior?.isolated?previous.slice(9):prior?.resumedIsolated
+if(from)assert.ok(typeof from==='string'&&runName.test(from))
+const runDir=isolated?folder:from?resolve('artifacts',from):process.cwd()
+if(isolated)report.isolated=true
+if(from)report.resumedIsolated=from
+const workspace=runDir===process.cwd()?root:resolve(runDir,'workspace')
+const records=resolve(runDir,'artifacts')
 const save=()=>writeFile(resolve(folder,'report.json'),json(report))
 const designs=new Map()
 console.log(folder)
@@ -54,24 +67,24 @@ try {
   for(const [index,task] of tasks.entries()){
     const parent=designs.get(task.parent)
     const request={prompt:task.prompt,intent:intents[index],parent:parent?.id}
-    const baseline=parent&&await readFiles(parent)
-    const ids=task.reject&&(await readdir(root)).sort()
+    const baseline=parent&&await readFiles(parent,workspace)
+    const ids=task.reject&&(await readdir(workspace)).sort()
     // 只复用校验过的不可变快照。锁定冲突每次从同一父版重新触发。
     const saved=prior?.tasks[index]
-    const result=saved&&!task.reject ? {id:saved.id,ok:saved.ok} : await runAgent(JSON.stringify(request),{dir:root})
-    if(parent)assert.deepEqual(await readFiles(parent),baseline)
+    const result=saved&&!task.reject ? {id:saved.id,ok:saved.ok} : await runAgent(JSON.stringify(request),{dir:workspace})
+    if(parent)assert.deepEqual(await readFiles(parent,workspace),baseline)
     const row={task,request,ok:result.ok}
     report.tasks.push(row)
     if(task.reject){
       assert.equal(result.code,'REJECTED')
       assert.ok(result.error.includes(task.reject))
-      assert.deepEqual((await readdir(root)).sort(),ids)
+      assert.deepEqual((await readdir(workspace)).sort(),ids)
       row.reason=result.error
       row.parentUnchanged=true
     } else {
       assert.ok(result.ok,result.error)
-      const v=await loadDesign(result.id)
-      const files=await readFiles(v)
+      const v=await loadDesign(result.id,workspace)
+      const files=await readFiles(v,workspace)
       assert.equal(v.prompt,request.prompt)
       assert.equal(v.parent,request.parent??null)
       assert.equal(v.parsed.source,'host')
@@ -107,21 +120,22 @@ try {
     await save()
   }
   if(native){
-    const cmd=['scripts/verify-native.mjs',...[...designs.values()].map(v=>v.id)]
-    execFileSync(process.execPath,cmd,{stdio:'inherit',windowsHide:true,timeout:600000})
+    const cmd=[fileURLToPath(new URL('./verify-native.mjs',import.meta.url)),...[...designs.values()].map(v=>v.id)]
+    execFileSync(process.execPath,cmd,{cwd:runDir,stdio:'inherit',windowsHide:true,timeout:600000})
   }
   for(const row of report.tasks.filter(r=>r.ok)){
     const v=designs.get(row.task.id)
-    const files=await readFiles(v)
+    const files=await readFiles(v,workspace)
     if(native){
-      const proof=await readFile(resolve('artifacts','native-'+v.id+'.json'))
+      const proof=await readFile(resolve(records,'native-'+v.id+'.json'))
       const r=JSON.parse(proof)
       assert.ok(v.eda.ok&&r.id===row.id&&r.hash===row.stamp&&r.ok&&r.ercCount===0&&r.drcCount===0&&r.netsMatch&&r.geometryMatch)
       const {version,checkedAt,ercCount,drcCount,netsMatch,geometryMatch,pinCount,traceSegments}=r
       row.native={version,checkedAt,ercCount,drcCount,netsMatch,geometryMatch,pinCount,traceSegments}
       assert.ok(r.manufacturing?.ok,r.manufacturing?.detail)
       row.native.manufacturing=r.manufacturing
-      Object.assign(files,await readFabrication(resolve('artifacts'),v.id,r))
+      Object.assign(files,await readFabrication(records,v.id,r))
+      assert.ok(files['native/schematic.png']&&files['native/schematic.pdf'],'缺少原生图纸')
       files['native-check.json']=proof
     }
     const zip=archive(files)
