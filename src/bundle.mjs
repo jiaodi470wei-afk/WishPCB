@@ -1,9 +1,22 @@
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
-import { readFiles, root } from './store.mjs'
+import { loadDesign, readFiles, root } from './store.mjs'
 import { archive } from './zip.mjs'
 import { readFabrication } from './eda/manufacture.mjs'
 import { Conflict } from './planner.mjs'
+import { comparison } from './metrics.mjs'
+
+export async function review(v,dir=root) {
+  let parent
+  if(v.parent){
+    try{
+      const previous=await loadDesign(v.parent,dir)
+      await readFiles(previous,dir)
+      parent=previous
+    }catch{ /* 父版不可用时只报告本版，不虚构增量数据。 */ }
+  }
+  return comparison(v,parent)
+}
 
 export async function nativeReport(v, dir = root) {
   try {
@@ -28,6 +41,8 @@ export async function nativeReport(v, dir = root) {
 // 工作台、终端和 Skill 从同一份快照导出。严格模式下，不能将预览当成原生验收结果。
 export async function bundle(v, {dir=root, requireNative=false}={}) {
   const files=await readFiles(v,dir)
+  const result=await review(v,dir)
+  files['metrics.json']=Buffer.from(JSON.stringify(result,null,2)+'\n')
   const proof=await nativeReport(v,dir)
   if(requireNative&&(!proof?.ok||!proof.manufacturing?.ok||!v.checks.every(c=>c.ok)))
     throw new Conflict('缺少与本版本匹配的完整原生检查和制造文件，请先运行原生复验。')

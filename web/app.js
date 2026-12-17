@@ -115,8 +115,25 @@ function selectionPanel({selection,board,prompt,parsed}){
       `<p>${selection?'本次未找到可用的替代组合。':'历史工程未记录候选方案。'}</p>`}
     ${alternatives.length?'<small>单板物料估算，采用样例单价。</small>':''}</section>`
 }
+function metricPanel(d){
+  if(mode!=='diff'||!d.metrics)return ''
+  const {compared,rows}=d.metrics
+  const value=(n,row)=>n==null?'—':esc(n.toFixed(row.digits))
+  const label=compared?'相对 V'+(d.revision-1):d.parent?'父版不可用':'首版基线'
+  return '<section><h3>关键指标 <small>'+label+'</small></h3>'+
+    '<table class="metrics"><thead><tr><th>估算项目</th>'+(compared?'<th>上版</th>':'')+'<th>本版</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr class="'+(r.changed?'impact':'')+'"><td>'+esc(r.label)+' <small>'+esc(r.unit)+'</small></td>'+
+      (compared?'<td>'+value(r.from,r)+'</td>':'')+'<td>'+value(r.to,r)+'</td></tr>').join('')+
+    '</tbody></table><p>'+(compared?'绿色行标出本次变化。':'')+'按设计条件计算，未实测。</p></section>'
+}
+function exportLabel(){
+  const ready=design?.native?.ok&&design.native.manufacturing?.ok
+  $('exportName').textContent=design&&!ready?'导出预览':'导出工程'
+  $('export').title=ready?'含原生制造文件与复验报告':'含可编辑工程和制造预览。原生检查通过后可附上原生制造文件。'
+}
 function inspect(){
   const el=$('content'), d=design
+  exportLabel()
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计双层载板</h3><p>说明想测什么、如何交互或是否需要 Wi-Fi。愿板会在器件库内选择主控、接口与模块，生成可编辑的嘉立创 EDA 工程。</p></section>
       <section><h3>可组合功能</h3>${row('环境感知','温湿度、气压、光照、明暗')+row('运动与时间','姿态、时钟')+row('显示与交互','OLED、指示灯、按键')+row('连接方式','主控或无主控扩展')}</section>
@@ -155,7 +172,7 @@ function inspect(){
   const nets=netsOf(board)
   const power=s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
-  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row('通信总线','I²C · 100 kHz'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}</section>
+  el.innerHTML=metricPanel(d)+`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row('通信总线','I²C · 100 kHz'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}</section>
     <section><h3>单板物料预算</h3><div class="amount"><strong>${money(bom.unit)}</strong> / ${money(s.budgetCny)}</div>
     <div class="meter"><div style="width:${bom.unit/s.budgetCny*100}%"></div></div>
     <small>样例估算 · 余量 ${money(s.budgetCny-bom.unit)}</small></section>
@@ -246,17 +263,19 @@ function historyRows(){
   $('total').textContent=data.versions.length
 }
 function pending(value) {
+  value=value||checking
   $('editCopy').disabled=value||!design||checking
   $('run').disabled=value
   $('prompt').readOnly=value
   $('provider').disabled=value
-  $('new').disabled=busy
+  $('new').disabled=busy||checking
   $('copyWish').disabled=value
   $('reload').disabled=value
+  $('autoCheck').disabled=value||checking
   for(const b of $('quick').children)b.disabled=value
 }
 async function select(id) {
-  if(busy) return
+  if(busy||checking) return
   const myTicket=++ticket
   loading=true; pending(true)
   try {
@@ -275,6 +294,7 @@ async function select(id) {
 $('run').onclick=async()=>{
   if (busy||loading) return
   busy=true; pending(true); feedback()
+  let verify=false
   const label=$('run').querySelector('span'), old=label.textContent
   $('run').disabled=true; label.textContent='正在生成与复验…'
   try {
@@ -288,8 +308,13 @@ $('run').onclick=async()=>{
     mode='pcb'; $('layer').value='all'
     for(const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('active',b.dataset.mode===mode)
     render(previous)
+    verify=$('autoCheck').checked
   } catch(e) {label.textContent=old;feedback(e.message+(design?' 原版本已保留。':''))}
   finally {busy=false; pending(false)}
+  if(verify){
+    document.querySelector('.tabs [data-panel=checks]').click()
+    await verifyNative()
+  }
 }
 $('export').onclick=async e=>{
   e.preventDefault()
@@ -320,7 +345,7 @@ $('editCopy').onclick=async()=>{
 async function verifyNative(){
   if(!design || checking || busy || loading)return
   const selectedVersion=design
-  checking=true; $('editCopy').disabled=true; feedback(); inspect()
+  checking=true; pending(true); feedback(); inspect()
   try{
     selectedVersion.native=await request('native/'+selectedVersion.id,{})
   } catch(e){feedback(e.message)}
@@ -397,6 +422,7 @@ document.addEventListener('click',e=>{
     mode=view
     document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))
     zoom(1);draw()
+    if(panel==='overview'){$('content').scrollTop=0;inspect()}
   }
 })
 try {

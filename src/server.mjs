@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
-import { nativeReport, bundle } from './bundle.mjs'
+import { nativeReport, bundle, review } from './bundle.mjs'
 import { readFabrication } from './eda/manufacture.mjs'
 import { openEditable } from './eda/client.mjs'
 import { configuredModels } from './intent.mjs'
@@ -44,7 +44,7 @@ export function start(port = 4173, dir = root) {
         const match = path.match(/^\/api\/(design|zip|schematic)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
-          if (match[1] === 'design') return send({...v, native: await nativeReport(v, dir)})
+          if (match[1] === 'design') return send({...v,metrics:await review(v,dir),native:await nativeReport(v,dir)})
           if(match[1]==='schematic'){
             const proof = await nativeReport(v,dir)
             const native=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
@@ -95,7 +95,8 @@ export function start(port = 4173, dir = root) {
           if (raw.length > 12000) return send({error:'输入过长'},413)
         }
         const {prompt, parent, provider} = JSON.parse(raw)
-        return send(await generate({prompt, parent, provider}, {dir}),201)
+        const design=await generate({prompt,parent,provider},{dir})
+        return send({...design,metrics:await review(design,dir)},201)
       }
       send({error:'找不到内容'},404)
     } catch (e) {

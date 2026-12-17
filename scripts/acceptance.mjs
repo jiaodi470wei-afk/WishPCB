@@ -8,6 +8,7 @@ import { runAgent } from './agent.mjs'
 import { examples, root, loadDesign, readFiles } from '../src/store.mjs'
 import { readFabrication } from '../src/eda/manufacture.mjs'
 import { archive } from '../src/zip.mjs'
+import { review } from '../src/bundle.mjs'
 
 const tasks=[
   {id:'expander',prompt:examples[4],models:['I2C IN','BH1750','MPU6050'],cost:13.7},
@@ -138,6 +139,9 @@ try {
       assert.ok(files['native/schematic.png']&&files['native/schematic.pdf'],'缺少原生图纸')
       files['native-check.json']=proof
     }
+    const metrics=await review(v,workspace)
+    assert.equal(metrics.compared,!!v.parent)
+    files['metrics.json']=Buffer.from(json(metrics))
     const zip=archive(files)
     row.zip=row.task.id+'.zip'
     row.zipSha256=sha(zip)

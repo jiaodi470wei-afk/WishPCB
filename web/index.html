@@ -9,7 +9,7 @@
 <header>
   <div class="brand"><img src="/icon.svg" alt="" width="35" height="35">愿板 <strong>WishPCB</strong></div>
   <div class="project"><span>/</span><b id="title">硬件设计工作台</b><span class="pill" id="revision">新设计</span></div>
-  <div class="actions"><button id="new"><i data-icon="plus"></i>新建设计</button><button id="editCopy" title="在嘉立创 EDA 本地工程目录新建可编辑副本" disabled>用 EDA 打开副本</button><a class="primary" id="export" aria-disabled="true"><i data-icon="down"></i>导出工程</a></div>
+  <div class="actions"><button id="new"><i data-icon="plus"></i>新建设计</button><button id="editCopy" title="在嘉立创 EDA 本地工程目录新建可编辑副本" disabled>用 EDA 打开副本</button><a class="primary" id="export" aria-disabled="true"><i data-icon="down"></i><span id="exportName">导出工程</span></a></div>
 </header>
 <main>
 <aside id="command">
@@ -24,6 +24,7 @@
     </div>
     <small id="privacy" hidden></small>
     <button class="primary full" id="run"><span>生成工程</span><i data-icon="right"></i></button>
+    <label id="verifyOption"><input id="autoCheck" type="checkbox">生成后用本机 EDA 自动复验</label>
     <div role="status" id="feedback" hidden></div>
     <div class="quick" id="quick"></div>
   </section>
