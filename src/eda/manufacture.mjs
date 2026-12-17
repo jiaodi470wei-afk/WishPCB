@@ -123,7 +123,14 @@ export function inspectFabrication(board,raw){
   for(const c of board.components){
     const row=pick.find(r=>r[0]===c.ref)
     const near=(v,n)=>v.endsWith('mm')&&Math.abs(Number.parseFloat(v)-n)<=.011
-    requireMatch(row[2]===c.footprint&&near(row[3],c.x)&&near(row[4],board.heightMm-c.y)&&
+    // Mid 为焊盘阵列中心，Ref 为封装参考点。SuperMini 的两者沿 Y 相差 0.64 mm。
+    const mid=key=>{
+      const axis=c.pads.map(p=>p[key])
+      return (Math.min(...axis)+Math.max(...axis))/2
+    }
+    requireMatch(row[2]===c.footprint&&near(row[3],mid('x'))&&near(row[4],board.heightMm-mid('y'))&&
+      near(row[5],c.x)&&near(row[6],board.heightMm-c.y)&&
+      near(row[7],c.pads[0].x)&&near(row[8],board.heightMm-c.pads[0].y)&&
       +row[9]===c.pads.length&&row[10]==='T'&&+row[11]===0&&row[12]==='No',c.ref+' 贴装坐标不符')
     const item=bom.find(r=>r[3].split(/[,，]\s*/).includes(c.ref))
     requireMatch(item[4]===c.footprint&&item[5]===c.value,c.ref+' 原生 BOM 不符')

@@ -22,7 +22,7 @@ const pack=obj=>archive(Object.fromEntries(Object.entries(obj).map(([n,v])=>[n,B
 const tsv=s=>Buffer.from('\ufeffheader\n'+s,'utf16le')
 const raw={
   'gerber.zip':pack(layers),'test.ipc':Buffer.from('317GND              J1    -1    D1000PA00X 010000Y 012000X1750Y         S0'),
-  'pick.tsv':tsv('J1\tTEST\tP\t10mm\t12mm\t0\t0\t0\t0\t1\tT\t0\tNo'),'bom.tsv':tsv('1\t1\tTEST\tJ1\tP\tTEST')
+  'pick.tsv':tsv('J1\tTEST\tP\t10mm\t12mm\t10mm\t12mm\t10mm\t12mm\t1\tT\t0\tNo'),'bom.tsv':tsv('1\t1\tTEST\tJ1\tP\tTEST')
 }
 
 test('独立核对 Gerber、Excellon、IPC-D-356A、BOM 及器件中心',()=>{
@@ -33,6 +33,11 @@ test('独立核对 Gerber、Excellon、IPC-D-356A、BOM 及器件中心',()=>{
     {'Drill_PTH_Through.DRL':drill(1,12,10)},{'Drill_NPTH_Through.DRL':drill(2.7,1,17)},
     {'../output':copper}
   ])assert.throws(()=>inspectFabrication(board,{...raw,'gerber.zip':pack({...layers,...change})}))
+  const offset=structuredClone(board)
+  offset.components[0].y=7.36
+  assert.throws(()=>inspectFabrication(offset,raw),/坐标/)
+  const shifted={...raw,'pick.tsv':tsv('J1\tTEST\tP\t10mm\t12mm\t10mm\t12.64mm\t10mm\t12mm\t1\tT\t0\tNo')}
+  assert.ok(inspectFabrication(offset,shifted).ok)
   for(const name of ['pick.tsv','test.ipc','bom.tsv','gerber.zip'])assert.throws(()=>inspectFabrication(board,{...raw,[name]:Buffer.from('bad')}))
 })
 
