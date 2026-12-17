@@ -1,4 +1,5 @@
-import { document, id } from './records.mjs';
+import { componentLocked, document, id, segments, traceLocked } from './records.mjs';
+import { topLegend } from './silk.mjs';
 
 // 嘉立创 PCB 文件统一使用 mil。画布和制造文件以左下角为原点，封装以器件中心为原点。
 const mil = mm => Number((mm / 0.0254).toFixed(6));
@@ -64,7 +65,7 @@ function attribute(doc, parentId, key, value, x = null, y = null) {
   });
 }
 
-function footprint(c) {
+function footprint(c, legend) {
   const doc = document('FOOTPRINT', c.packageId, {
     title: c.footprint, description: c.value, tags: [], source: '',
   });
@@ -72,7 +73,17 @@ function footprint(c) {
   for (const p of c.pads) {
     doc.add('PAD', p.padId, pad(mil(p.x - c.x), mil(c.y - p.y), p, true));
   }
-  if (c.body) {
+  if (legend) {
+    legend.paths.forEach(({ points, width }, i) => {
+      for (let n = 1; n < points.length; n++) {
+        const [x1, y1] = points[n - 1], [x2, y2] = points[n];
+        doc.add('LINE', id('silk', c.packageId, i, n), {
+          ...base, layerId: 3, netName: '', width: mil(width),
+          startX: mil(x1 - c.x), startY: mil(c.y - y1), endX: mil(x2 - c.x), endY: mil(c.y - y2),
+        });
+      }
+    });
+  } else if (c.body) {
     const { x, y, width, height } = c.body;
     doc.add('POLY', id('body', c.packageId), {
       ...base, layerId: 3, netName: '', width: mil(0.15), polyType: 'NORMAL',
@@ -84,10 +95,10 @@ function footprint(c) {
   return doc;
 }
 
-function place(doc, c, yUp, index) {
+function place(doc, c, yUp, index, legend) {
   const x = mil(c.x), y = yUp(c.y);
   const parent = doc.add('COMPONENT', c.physicalId, {
-    ...base, layerId: 1, x, y, angle: 0, footprintPrimitives: true, locked: c.ref !== 'J2',
+    ...base, layerId: 1, x, y, angle: 0, footprintPrimitives: true, locked: componentLocked(c),
     attrs: {
       // 单页原理图按器件顺序分配通道。PCB 导入变更会同时比对该标识和 Unique ID。
       'Channel ID': '$1I' + (index + 1), 'Reuse Block': '', 'Group ID': '',
@@ -95,7 +106,8 @@ function place(doc, c, yUp, index) {
     },
   });
   attribute(doc, parent, 'Footprint', c.packageId);
-  attribute(doc, parent, 'Designator', c.ref, x, c.pads.length > 8 ? y : yUp((c.body?.y ?? c.y) - 1));
+  const label = legend ? legend.label : { x: c.x, y: c.pads.length > 8 ? c.y : (c.body?.y ?? c.y) - 1 };
+  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null);
   attribute(doc, parent, 'Device', c.device);
   for (const p of c.pads) {
     doc.add('PAD_NET', [parent, p.number, p.padId], { padNet: p.net || '', padLen: 0 });
@@ -117,19 +129,18 @@ export function pcb(board, components, ids) {
   for (const hole of board.holes) {
     doc.add('PAD', id('npth', hole.id), pad(mil(hole.x), yUp(hole.y), hole, false));
   }
-  components.forEach((c, index) => place(doc, c, yUp, index));
+  const legend = topLegend(board);
+  components.forEach((c, index) => place(doc, c, yUp, index, legend?.get(c.ref)));
   for (const t of board.traces) {
     if (!names.has(t.net)) throw new Error(`未找到走线网络 ${t.net} 的焊盘`);
     if (!['top', 'bottom'].includes(t.layer)) throw new Error(`未知走线层 ${t.layer}`);
-    for (let n = 1; n < t.points.length; n++) {
-      const [x1, y1] = t.points[n - 1], [x2, y2] = t.points[n];
-      if (x1 === x2 && y1 === y2) continue;
-      doc.add('LINE', id('line', t.net, t.layer, x1, y1, x2, y2), {
-        ...base, locked: t.id?.startsWith('J1-') ?? false, netName: t.net,
-        layerId: t.layer === 'top' ? 1 : 2, width: mil(t.width),
-        startX: mil(x1), startY: yUp(y1), endX: mil(x2), endY: yUp(y2),
-      });
-    }
   }
-  return { footprints: components.map(footprint), pcb: doc };
+  for (const { key, trace: t, x1, y1, x2, y2 } of segments(board.traces)) {
+    doc.add('LINE', key, {
+      ...base, locked: traceLocked(t), netName: t.net,
+      layerId: t.layer === 'top' ? 1 : 2, width: mil(t.width),
+      startX: mil(x1), startY: yUp(y1), endX: mil(x2), endY: yUp(y2),
+    });
+  }
+  return { footprints: components.map(c => footprint(c, legend?.get(c.ref))), pcb: doc };
 }

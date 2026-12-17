@@ -17,28 +17,70 @@ function attr(doc, parentId, key, value, position = {}) {
 
 function pinLayout(component) {
   const n = component.pads.length;
+  if (n === 2 && ['resistor', 'button', 'led'].includes(component.kind)) {
+    const pins = component.pads.map(pad => {
+      // 正向电流从左至右，D1 的 1 脚（阴极）在右。
+      const side = (pad.number === '1') === (component.kind === 'led') ? 1 : -1;
+      return { ...pad, x: side * 40, y: 0, side };
+    });
+    return { pins, radius: 20, top: component.kind === 'led' ? 28 : 16, discrete: true };
+  }
   const dual = n > 8;
   const rows = dual ? Math.ceil(n / 2) : n;
   const radius = dual ? 80 : 40;
   const pins = component.pads.map((pad, i) => {
     const side = dual && i < rows ? 1 : -1;
-    const row = dual && side < 0 ? n - 1 - i : i;
+    let row = dual && side < 0 ? n - 1 - i : i;
+    if (dual && component.kind === 'controller') {
+      // 主控两排引脚与实物顶视方向一致。
+      const physicalSide = pad.x > component.x ? 1 : -1;
+      row = component.pads.filter(p => p.x === pad.x && p.y < pad.y).length;
+      return { ...pad, x: physicalSide * (radius + 20), y: (rows - 1) * 10 - 20 * row, side: physicalSide };
+    }
     return { ...pad, x: side * (radius + 20), y: (rows - 1) * 10 - 20 * row, side };
   });
   return { pins, radius, top: 10 * rows + 5 };
 }
 
-function makeSymbol(c, { pins, radius, top }) {
+function symbolBody(doc, { partId, kind }, { radius, top, discrete }) {
+  function path(key, points, closed = false) {
+    doc.add('POLY', id(partId, key), {
+      ...base, ...style, partId, closed, fillColor: '', strokeWidth: 1.5,
+      points: points.map(([x, y]) => ({ x, y })),
+    });
+  }
+  if (discrete && kind === 'led') {
+    path('anode', [[-10, -11], [-10, 11], [10, 0]], true);
+    path('cathode', [[10, -11], [10, 11]]);
+    path('left', [[-20, 0], [-10, 0]]);
+    path('right', [[10, 0], [20, 0]]);
+    for (const x of [-4, 5]) {
+      path('ray' + x, [[x, 11], [x + 12, 23]]);
+      path('arrow' + x, [[x + 6, 23], [x + 12, 23], [x + 12, 17]]);
+    }
+  } else if (discrete && kind === 'button') {
+    path('left', [[-20, 0], [-12, 0], [-12, 4]]);
+    path('right', [[20, 0], [12, 0], [12, 4]]);
+    path('bar', [[-15, 9], [15, 9]]);
+    path('actuator', [[0, 9], [0, 16]]);
+  } else {
+    const halfHeight = discrete ? 7 : top;
+    doc.add('RECT', id(partId, 'body'), {
+      ...base, ...style, partId, dotX1: -radius, dotY1: halfHeight, dotX2: radius, dotY2: -halfHeight,
+      radiusX: 0, radiusY: 0, rotation: 0,
+    });
+  }
+}
+
+function makeSymbol(c, layout) {
   const { partId, symbol } = c;
+  const { pins, radius, top, discrete } = layout;
   const doc = document('SYMBOL', symbol, {
     title: c.value, description: c.footprint, tags: [], source: '', docType: 2,
   });
   doc.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
   doc.add('PART', partId, { title: '' });
-  doc.add('RECT', id(partId, 'body'), {
-    ...base, ...style, partId, dotX1: -radius, dotY1: top, dotX2: radius, dotY2: -top,
-    radiusX: 0, radiusY: 0, rotation: 0,
-  });
+  symbolBody(doc, c, layout);
   attr(doc, partId, 'Symbol', symbol, { partId });
   attr(doc, partId, 'Designator', c.ref.replace(/\d+$/, '?'), { partId, x: -radius, y: top + 12 });
   for (const { pinId, number, name, net, x, y, side } of pins) {
@@ -49,20 +91,30 @@ function makeSymbol(c, { pins, radius, top }) {
     attr(doc, pinId, 'Pin Number', number, {
       partId, x: x - side * 10, y: y + 6, fontSize: 8, align: 'CENTER_MIDDLE',
     });
-    attr(doc, pinId, 'Pin Name', name || number, {
-      partId, x: x - side * 26, y, align: side > 0 ? 'RIGHT_MIDDLE' : 'LEFT_MIDDLE',
-    });
+    const label = discrete
+      ? (c.kind === 'led' ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
+      : { x: x - side * 26, y, align: side > 0 ? 'RIGHT_MIDDLE' : 'LEFT_MIDDLE' };
+    attr(doc, pinId, 'Pin Name', name || number, { partId, ...label });
     attr(doc, pinId, 'Pin Type', 'Undefined', { partId });
     if (!net) attr(doc, pinId, 'NO_CONNECT', 'yes', { partId });
   }
   return doc;
 }
 
+function position(c, index) {
+  // 依位号分区。删掉中间的排针后，保留其余符号原位及原有元件顺序。
+  if (c.kind === 'controller' || c.kind === 'upstream') return [170, 200];
+  const column = ['resistor', 'led', 'button'].indexOf(c.kind);
+  const number = Number(c.ref.match(/\d+$/)?.[0]);
+  if (column >= 0) return [140 + column * 240, -20 - ((number || 1) - 1) * 100];
+  const slot = c.kind === 'header' && number > 0 ? number : index;
+  return slot ? [530 + Math.floor((slot - 1) / 2) * 260, 280 - ((slot - 1) % 2) * 170] : [170, 200];
+}
+
 function place(sheet, c, index, { radius, top, pins }) {
-  const x = index ? 530 + Math.floor((index - 1) / 2) * 260 : 170;
-  const y = index ? 280 - ((index - 1) % 2) * 170 : 200;
+  const [x, y] = position(c, index);
   const parent = sheet.add('COMPONENT', id('schematic', c.ref), {
-    ...base, x, y, rotation: 0, isMirror: false, partId: c.partId, attrs: c.attrs,
+    ...base, x, y, locked: c.locked ?? false, rotation: 0, isMirror: false, partId: c.partId, attrs: c.attrs,
   });
   const hidden = {
     'Unique ID': c.unique, Device: c.device, Symbol: c.symbol, Footprint: c.packageId,

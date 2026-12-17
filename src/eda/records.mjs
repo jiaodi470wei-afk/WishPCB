@@ -5,6 +5,25 @@ export function id(...keys) {
   return createHash('sha256').update(JSON.stringify(['WishPCB', ...keys])).digest('hex').slice(0, 16);
 }
 
+// 旧快照没有锁定字段，当时固定 U1、J1 和第一组扇出走线。
+export const componentLocked = c => c.locked ?? (c.ref !== 'J2');
+export const traceLocked = t => t.locked ?? (t.id?.startsWith('J1-') ?? false);
+
+// 和在线回读共用拆段规则。旧工程的自定义图元 ID 用坐标生成，新增重叠段单独编号。
+export function* segments(traces) {
+  const seen = new Set();
+  for (const trace of traces) {
+    for (let i = 1; i < trace.points.length; i++) {
+      const [x1, y1] = trace.points[i - 1], [x2, y2] = trace.points[i];
+      if (x1 === x2 && y1 === y2) continue;
+      const original = id('line', trace.net, trace.layer, x1, y1, x2, y2);
+      const key = seen.has(original) ? id(original, trace.id, i) : original;
+      seen.add(original);
+      yield { key, trace, x1, y1, x2, y2 };
+    }
+  }
+}
+
 // 避免把文件格式的分隔符带入字符串，JSON 回读时仍恢复成原始值。
 function encode(value) {
   return JSON.stringify(value, (_, item) => {

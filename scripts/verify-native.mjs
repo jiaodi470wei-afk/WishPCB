@@ -4,6 +4,7 @@ import { join, dirname, basename, isAbsolute, relative, resolve } from 'node:pat
 import { realpath, mkdir, mkdtemp, rmdir, unlink, writeFile, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createBoard } from '../src/board.mjs'
+import { plan } from '../src/planner.mjs'
 import { loadDesign, readFiles, root } from '../src/store.mjs'
 import { buildEda } from '../src/eda/index.mjs'
 import { inspectEditor, evaluateNative } from '../src/eda/native.mjs'
@@ -86,6 +87,15 @@ async function verify({ board, files, id, hash }, parent, version) {
 }
 
 async function inputs(ids) {
+  if (ids.length === 1 && ids[0] === '--matrix') {
+    const first = plan({ controller: 'esp32c3', temperature: true })
+    const added = plan({ light: true, clock: true, led: true, button: true }, first)
+    return [
+      ['passive-bus', plan({ controller: 'passive', light: true, motion: true, clock: true })],
+      ['xiao-controls', plan({ controller: 'xiao', temperature: true, light: true, led: true, button: true })],
+      ['esp32c3-removed-j2', plan({ light: false }, added)],
+    ].map(([id, { board }]) => ({ id, board, files: buildEda(board) }))
+  }
   if (!ids.length) return [false, true].map(light => {
     const board = createBoard({ light })
     return { board, files: buildEda(board), id: light ? 'demo-light' : 'demo-base' }

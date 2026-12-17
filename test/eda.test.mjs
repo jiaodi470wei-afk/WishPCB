@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createBoard } from '../src/board.mjs'
+import { plan } from '../src/planner.mjs'
 import { buildEda } from '../src/eda/index.mjs'
 import { evaluateNative } from '../src/eda/native.mjs'
 import { id } from '../src/eda/records.mjs'
@@ -82,6 +83,57 @@ test('光照改版保留首版所有原理图和 PCB 图元及其锁定状态', 
   assert.ok(lines.every(l => l.locked))
 })
 
+test('多种主控、扩展端口和独立元器件的符号、锁定与网表一致', () => {
+  const passive = plan({ controller: 'passive', light: true, motion: true, clock: true })
+  const xiao = plan({ controller: 'xiao', temperature: true, light: true, led: true, button: true })
+  const first = plan({ controller: 'esp32c3', temperature: true })
+  const added = plan({ light: true, clock: true, led: true, button: true }, first)
+  const removed = plan({ light: false }, added)
+  for (const { board } of [passive, xiao, added, removed]) {
+    const { lib, sch, pcb } = decode(board)
+    const locations = new Set()
+    for (const [i, c] of board.components.entries()) {
+      const symbol = lib.get(id('symbol', c.ref)).records
+      const device = sch.get(id('schematic', c.ref))
+      const placement = pcb.get(id('component', c.ref))
+      locations.add([device.x, device.y].join(','))
+      assert.equal(placement.attrs['Channel ID'], '$1I' + (i + 1))
+      assert.equal(device.locked, c.locked)
+      assert.equal(placement.locked, c.locked)
+      assert.ok([...lib.get(id('footprint', c.ref)).records.values()].some(r => r.type === 'LINE' && r.layerId === 3))
+      for (const pad of c.pads) {
+        const pin = id(id('symbol', c.ref), pad.number)
+        const wire = id('wire', pin)
+        if (!pad.net) {
+          assert.equal(symbol.get(id(pin, 'NO_CONNECT')).value, 'yes')
+          continue
+        }
+        const line = sch.get(id(wire, 'line'))
+        assert.equal(line.startX, device.x + symbol.get(pin).x)
+        assert.equal(line.startY, device.y + symbol.get(pin).y)
+        assert.equal(sch.get(id(wire, 'NET')).value, pad.net)
+      }
+    }
+    assert.equal(locations.size, board.components.length)
+    for (const t of board.traces) {
+      for (let i = 1; i < t.points.length; i++) {
+        const line = pcb.get(id('line', t.net, t.layer, ...t.points[i-1], ...t.points[i]))
+        assert.equal(line.netName, t.net)
+        assert.equal(line.locked, t.locked)
+      }
+    }
+  }
+  const before = decode(added.board), after = decode(removed.board)
+  assert.ok(!after.sch.has(id('schematic', 'J2')))
+  assert.deepEqual(after.sch.get(id('schematic', 'J3')), before.sch.get(id('schematic', 'J3')))
+  assert.equal(after.pcb.get(id('component', 'J3')).attrs['Channel ID'], '$1I3')
+  const led = after.lib.get(id('symbol', 'D1')).records
+  assert.equal(led.get(id(id('symbol', 'D1'), '1')).x, 40)
+  assert.equal(led.get(id(id('symbol', 'D1'), '2')).x, -40)
+  assert.ok(led.get(id(id('part', 'D1'), 'anode')).closed)
+  assert.equal(after.lib.get(id('symbol', 'SW1')).records.get(id(id('part', 'SW1'), 'bar')).type, 'POLY')
+})
+
 test('校验器拒绝缺失网络、位置偏差、错误告警与未完整执行的规则', () => {
   // 用最小模拟回读测试校验器。实机验证另由 scripts/verify-native.mjs 运行。
   const board = {
@@ -109,6 +161,8 @@ test('校验器拒绝缺失网络、位置偏差、错误告警与未完整执�
     r => { r.pcb[uid].pinInfoMap[1].net = '' },
     r => { r.pcb[uid].props['Channel ID'] = '' },
     r => { r.pads[0][3] += 1 },
+    r => { r.components[0][5] = false },
+    r => { r.pads[0][7] = false },
     r => { r.drc.failedItems++ },
     r => { r.drc.state = 'incomplete' },
     r => { r.erc.push({ type: 'warn' }) },

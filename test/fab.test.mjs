@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildFab, checkFab } from '../src/fab.mjs'
+import { plan } from '../src/planner.mjs'
 
 const pad = (number, x, y, net = 'A') => ({ number, x, y, net, drill: 1, diameter: 1.6 })
 const wire = (net, layer, points) => ({ net, layer, points, width: 0.2 })
@@ -41,6 +42,36 @@ test('PTH 连接两面，导出铜、阻焊、钻孔、闭合板框与装配图'
   assert.match(files['WishPCB-PTH.drl'], /X5\.000000Y15\.000000/)
   assert.match(files['WishPCB-NPTH.drl'], /T1C2\.100000[\s\S]*X3\.000000Y3\.000000/)
   assert.match(files['assembly.svg'], /A&amp;B &lt;test&gt;/)
+  assert.ok(!Object.hasOwn(files, 'WishPCB.GTO'), '旧版工程文件清单保持兼容')
+})
+
+test('密集混合载板的顶面丝印避开扩窗、安装孔和板边，保留位号和极性标记', () => {
+  const { board } = plan({ controller: 'xiao', temperature: true, pressure: true, motion: true, light: true,
+    display: true, clock: true, led: true, button: true, budgetCny: 200, models: ['SHT30'] })
+  const files = buildFab(board)
+  const gerber = files['WishPCB.GTO']
+  assert.match(gerber, /%TF.FileFunction,Legend,Top\*%/)
+  assert.match(gerber, /%ADD10C,0\.150000\*%/)
+  assert.match(gerber, /M02\*\n$/)
+  assert.match(files['README.txt'], /未印位号：无。未印三角：无/)
+  assert.match(files['assembly.svg'], /1 · K · GND.*2 · A · LED_A/)
+  const openings = [...board.holes, ...board.components.flatMap(c => c.pads)]
+  let head, count = 0
+  for (const [, x, y, command] of gerber.matchAll(/X(-?\d+)Y(-?\d+)D0([12])\*/g)) {
+    const point = [Number(x)/1e6, board.heightMm - Number(y)/1e6]
+    assert.ok(Math.min(...point, board.widthMm - point[0], board.heightMm - point[1]) >= 0.375)
+    if (command === '1') {
+      const [u, v] = head, dx = point[0] - u, dy = point[1] - v
+      for (const p of openings) {
+        const t = Math.max(0, Math.min(1, ((p.x - u)*dx + (p.y - v)*dy)/(dx*dx + dy*dy)))
+        const gap = Math.hypot(p.x - u - t*dx, p.y - v - t*dy) - (p.diameter ?? p.drill)/2 - 0.05 - 0.075
+        assert.ok(gap >= 0.2, '丝印至开窗净距不足 0.2 mm')
+      }
+      count++
+    }
+    head = point
+  }
+  assert.ok(count > board.components.length * 10)
 })
 
 test('同网折线几何相交时，同层接通，异层无焊盘时断路', () => {

@@ -1,3 +1,5 @@
+import { topLegend } from './eda/silk.mjs'
+
 // 毫米，顶视，左上角原点。项目阈值用于早期设计检查，需按实际板厂工艺复核。
 const rules = {
   width: 0.2, clearance: 0.2, ring: 0.2, drill: 0.3, drillGap: 0.5,
@@ -172,11 +174,12 @@ function drillFile(board, holes, type) {
 
 const xml = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-function assembly(board) {
+function assembly(board, legend) {
   const { widthMm: w, heightMm: h, components } = board
   const scale = Math.min(840 / w, 650 / h)
   const bottom = 84 + scale * h
-  const height = bottom + 94 + components.length * 35
+  const rowHeight = legend ? 54 : 35
+  const height = bottom + 94 + components.length * rowHeight
   const rows = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height}" viewBox="0 0 960 ${height}" font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="#183446">`,
     '<title>WishPCB 顶面装配参考图</title>',
@@ -198,14 +201,14 @@ function assembly(board) {
     if (body) {
       const textY = header ? (body.y >= 2 ? body.y - 1.1 : body.y + body.height + 1.1) : body.y + body.height/2
       rows.push(`<rect x="${body.x}" y="${body.y}" width="${body.width}" height="${body.height}" fill="#072832" fill-opacity=".78" stroke="#bde8e3" stroke-width=".12"/>`)
-      rows.push(`<text x="${body.x + body.width/2}" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="1.4" font-weight="700" fill="#fff">${xml(ref)}</text>`)
+      if (!legend) rows.push(`<text x="${body.x + body.width/2}" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="1.4" font-weight="700" fill="#fff">${xml(ref)}</text>`)
     }
     for (const p of c.pads) {
       const color = String(p.number) === '1' ? '#ffbf32' : '#cdd9e1'
       rows.push(`<g transform="translate(${p.x} ${p.y})"><title>${xml(ref)}.${xml(p.number)}　${xml(p.name)}　${xml(p.net ?? 'NC')}</title>`,
         `<circle r="${p.diameter/2}" fill="${color}"/><circle r="${p.drill/2}" fill="#0f2631"/>`,
         `<text font-size="${p.drill * 0.65}" text-anchor="middle" dominant-baseline="central" fill="#fff">${xml(p.number)}</text>`)
-      if (p.name && (header || body?.width > 14)) {
+      if (p.name && ((!legend && (header || body?.width > 14)) || c.kind === 'controller')) {
         const right = header ? w - p.x > 4.5 : p.x < body.x + body.width/2
         const label = p.net && p.net !== p.name ? `${p.name} / ${p.net}` : p.name
         rows.push(`<text x="${right ? 1.75 : -1.75}" text-anchor="${right ? 'start' : 'end'}" dominant-baseline="central" font-size=".84" fill="#e1f6f5" stroke="#072832" stroke-width=".16" paint-order="stroke">${xml(label)}</text>`)
@@ -213,13 +216,26 @@ function assembly(board) {
       rows.push('</g>')
     }
   }
+  if (legend) {
+    for (const { paths, text } of legend.values()) {
+      for (const p of [...paths, ...text]) {
+        rows.push(`<polyline fill="none" stroke="#fff" stroke-width="${p.width}" stroke-linecap="round" stroke-linejoin="round" points="${p.points.join(' ')}"/>`)
+      }
+    }
+  }
   rows.push('</g>', `<g transform="translate(60 ${bottom + 40})" font-size="16">`)
   components.forEach((c, i) => {
     const pin = c.pads.find(p => String(p.number) === '1')
-    rows.push(`<g transform="translate(0 ${35*i})"><text font-weight="700">${xml(c.ref)}</text><text x="80">${xml(c.value)}</text><text x="386">${xml(c.footprint)}</text>`,
-      `<text x="840" text-anchor="end">${pin ? `1 脚 (${pin.x}, ${pin.y})` : ''}</text></g>`)
+    rows.push(`<g transform="translate(0 ${rowHeight*i})"><text font-weight="700">${xml(c.ref)}</text><text x="80">${xml(c.value)}</text><text x="386">${xml(c.footprint)}</text>`,
+      `<text x="840" text-anchor="end">${pin ? `1 脚 (${pin.x}, ${pin.y})` : ''}</text>`)
+    if (legend) {
+      const labels = c.pads.filter(p => c.kind !== 'controller' || p.net).map(p =>
+        [p.number, p.name !== String(p.number) && p.name !== p.net && p.name, p.net ?? 'NC'].filter(Boolean).join(' · '))
+      rows.push(`<text x="80" y="21" font-size="13" fill="#48627a">${xml(labels.join('　　'))}</text>`)
+    }
+    rows.push('</g>')
   })
-  rows.push(`<text y="${components.length*35 + 9}" font-size="14" fill="#48627a">装配坐标以左上角为原点，向右、向下为正，单位 mm。请按实物复核引脚方向、外形与净空。</text>`, '</g></svg>', '')
+  rows.push(`<text y="${components.length*rowHeight + 9}" font-size="14" fill="#48627a">装配坐标以左上角为原点，向右、向下为正，单位 mm。请按实物复核引脚方向、外形与净空。</text>`, '</g></svg>', '')
   return rows.join('\n')
 }
 
@@ -232,15 +248,19 @@ export function buildFab(board) {
     ...p, diameter: fixed((p.diameter ?? p.drill) + 2 * rules.expansion),
   }))
   const outline = [{ width: 0.05, points: [[0,0], [w,0], [w,h], [0,h], [0,0]] }]
+  const legend = topLegend(board)
+  const missing = key => [...legend].filter(([, row]) => !row[key]).map(([ref]) => ref).join('、') || '无'
+  const silk = legend ? [...legend.values()].flatMap(({ paths, text }) => [...paths, ...text]) : []
   return {
     'WishPCB.GTL': gerber(board, 'Copper,L1,Top', pads, traces.filter(t => t.layer === 'top')),
     'WishPCB.GBL': gerber(board, 'Copper,L2,Bot', pads, traces.filter(t => t.layer === 'bottom')),
     'WishPCB.GTS': gerber(board, 'Soldermask,Top', openings, [], 'Negative'),
     'WishPCB.GBS': gerber(board, 'Soldermask,Bot', openings, [], 'Negative'),
+    ...(legend && { 'WishPCB.GTO': gerber(board, 'Legend,Top', [], silk) }),
     'WishPCB.GKO': gerber(board, 'Profile,NP', [], outline),
     'WishPCB-PTH.drl': drillFile(board, pads, 'PTH'),
     'WishPCB-NPTH.drl': drillFile(board, holes, 'NPTH'),
-    'assembly.svg': assembly(board),
+    'assembly.svg': assembly(board, legend),
     'README.txt': `WishPCB　双层通孔板制造预览　${w} × ${h} mm
 
 GTL / GBL 为顶层和底层铜。GTS / GBS 为双面阻焊开窗，径向扩窗 ${rules.expansion} mm。
@@ -248,7 +268,9 @@ GKO 为闭合板框，按线中心加工。PTH 为金属化焊盘孔，NPTH 为�
 Gerber 4.6 与 Excellon 十进制钻孔均使用毫米、顶视，以左下角为原点，向上为正。
 assembly.svg 是顶视装配参考图，沿用源设计的左上角原点，向下为正。
 
-本版仅含通孔模块，不含钢网和丝印。文件按项目几何数据生成。
+${legend ? `GTO 为顶面丝印，三角指向 1 脚，LED 的 1 脚为阴极 K。请按装配图核对。
+为避让开窗和板边，部分轮廓可能省略。未印位号：${missing('label')}。未印三角：${missing('marked')}。
+本版仅含通孔器件，不含钢网。` : '本版仅含通孔模块，不含钢网和丝印。'}文件按项目几何数据生成。
 请在独立 CAM 查看器中复核叠层、孔径、板框、阻焊及网络，对照模块实物和
 数据手册确认尺寸与引脚。投产前需通过工程 DRC 和板厂 DFM 复核。
 `,

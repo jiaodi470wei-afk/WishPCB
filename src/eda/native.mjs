@@ -1,8 +1,12 @@
-import { id } from './records.mjs'
+import { componentLocked, id, segments, traceLocked } from './records.mjs'
 
 // 此函数由 EDA 的 invoke 运行。保持自包含，工程路径只通过 __CLI__.args 传入。
 export async function inspectEditor(eda, args) {
   const env = eda.sys_Environment
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+  // 客户端刚启动时会先上报 ONLINE，再加载用户已有的本地运行模式。
+  const modeDeadline = Date.now() + 12000
+  while (!env.isHalfOfflineMode() && !env.isOfflineMode() && Date.now() < modeDeadline) await sleep(250)
   if (!env.isHalfOfflineMode() && !env.isOfflineMode()) throw new Error('本地工程接口不可用')
   if (!args.path) return await eda.sys_FileSystem.getProjectsPaths()
 
@@ -12,19 +16,22 @@ export async function inspectEditor(eda, args) {
   const end = Date.now() + 20000
   let board
   let attempted = false
+  let mismatch = false
   while (Date.now() < end) {
     const state = await project.getReadyState()
     const info = await project.getCurrentProjectInfo()
     if (state === 'ready' && info?.uuid && info.data?.[0]?.pcb) {
       const target = await project.getProjectInfo(args.path)
       const current = await project.getProjectInfo(info.uuid)
-      if (!matches(info) && !matches(current) && target?.uuid !== info.uuid)
-        throw new Error('当前工程不是验证副本')
-      board = info.data[0]
-      break
+      // 新复制的工程在索引完成前，路径与内部 UUID 可能暂时不一致。
+      if (matches(info) || matches(current) || target?.uuid === info.uuid) {
+        board = info.data[0]
+        break
+      }
+      mismatch = true
     }
     // 部分版本的 open --path 只建立会话。只在空白临时窗口显式打开同一份副本。
-    if (!attempted && !info?.uuid && state === 'notLoaded' && Date.now() > end - 19000) {
+    if (!attempted && !mismatch && !info?.uuid && state === 'notLoaded' && Date.now() > end - 19000) {
       const target = await project.getProjectInfo(args.path)
       if (matches(target) && !(await project.getCurrentProjectInfo())?.uuid) {
         attempted = true
@@ -32,8 +39,9 @@ export async function inspectEditor(eda, args) {
         await project.waitForReady(undefined, 1800)
       }
     }
-    await new Promise(resolve => setTimeout(resolve, 250))
+    await sleep(250)
   }
+  if (!board && mismatch) throw new Error('当前工程不是验证副本')
   const page = board?.schematic?.page?.[0]?.uuid
   if (!board || page !== args.sheet || board.pcb.uuid !== args.pcb) throw new Error('验证工程树未就绪')
 
@@ -63,7 +71,7 @@ export async function inspectEditor(eda, args) {
     p.getState_PrimitiveId(), p.getState_Net(), p.getState_PadNumber(), p.getState_X(), p.getState_Y(),
     p.getState_Metallization(), p.getState_Hole(), p.getState_PrimitiveLock(),
   ])
-  const lines = (await eda.pcb_PrimitiveLine.getAll()).map(l => [
+  const lines = (await eda.pcb_PrimitiveLine.getAll()).filter(l => [1, 2].includes(l.getState_Layer())).map(l => [
     l.getState_PrimitiveId(), l.getState_Net(), l.getState_Layer(), l.getState_StartX(),
     l.getState_StartY(), l.getState_EndX(), l.getState_EndY(), l.getState_LineWidth(), l.getState_PrimitiveLock(),
   ])
@@ -78,7 +86,7 @@ function matchesBoard(board, netlist) {
     return props?.Designator === c.ref && props['Unique ID'] === uid && props['Channel ID'] === '$1I' + (i + 1)
       && props.Device === id('device', c.ref) && props.Footprint === id('footprint', c.ref)
       && Object.keys(pinInfoMap ?? {}).length === c.pads.length
-      && c.pads.every(p => pinInfoMap[p.number]?.number === p.number && pinInfoMap[p.number].net === (p.net ?? ''))
+      && c.pads.every(p => pinInfoMap[p.number]?.number === String(p.number) && pinInfoMap[p.number].net === (p.net ?? ''))
   })
 }
 
@@ -90,7 +98,7 @@ function geometry(board, raw) {
   const at = (x, y, point) => near(x, point.x) && near(y, board.heightMm - point.y)
   function checkPad(key, p, plated, locked) {
     const [net, number, x, y, metal, hole, lock] = pads.get(key) ?? []
-    return net === (p.net ?? '') && number === (p.number ?? '') && at(x, y, p) && metal === plated
+    return net === (p.net ?? '') && number === String(p.number ?? '') && at(x, y, p) && metal === plated
       && hole?.[0] === 'ROUND' && near(hole[1], p.drill) && lock === locked
   }
   if (raw.components.length !== board.components.length ||
@@ -98,25 +106,21 @@ function geometry(board, raw) {
   for (const h of board.holes) if (!checkPad(id('npth', h.id), h, false, true)) return false
   for (const c of board.components) {
     const [uid, x, y, angle, locked] = rows.get(c.ref) ?? []
-    if (uid !== id('unique', c.ref) || !at(x, y, c) || angle !== 0 || locked !== (c.ref !== 'J2')) return false
+    if (uid !== id('unique', c.ref) || !at(x, y, c) || angle !== 0 || locked !== componentLocked(c)) return false
     for (const p of c.pads) {
-      const key = id('component', c.ref) + id(id('footprint', c.ref), p.number)
+      const key = id('component', c.ref) + id(id('footprint', c.ref), String(p.number))
       if (!checkPad(key, p, true, locked)) return false
     }
   }
-  let segments = 0
-  for (const t of board.traces) {
-    for (let i = 1; i < t.points.length; i++) {
-      const [x1, y1] = t.points[i - 1], [x2, y2] = t.points[i]
-      const key = id('line', t.net, t.layer, x1, y1, x2, y2)
-      const [net, layer, ax, ay, bx, by, width, locked] = lines.get(key) ?? []
-      if (net !== t.net || layer !== (t.layer === 'top' ? 1 : 2) || !near(width, t.width)
-        || !at(ax, ay, { x: x1, y: y1 }) || !at(bx, by, { x: x2, y: y2 })
-        || locked !== t.id.startsWith('J1-')) return false
-      segments++
-    }
+  let count = 0
+  for (const { key, trace: t, x1, y1, x2, y2 } of segments(board.traces)) {
+    const [net, layer, ax, ay, bx, by, width, locked] = lines.get(key) ?? []
+    if (net !== t.net || layer !== (t.layer === 'top' ? 1 : 2) || !near(width, t.width)
+      || !at(ax, ay, { x: x1, y: y1 }) || !at(bx, by, { x: x2, y: y2 })
+      || locked !== traceLocked(t)) return false
+    count++
   }
-  return raw.lines.length === segments
+  return raw.lines.length === count
 }
 
 export function evaluateNative(board, raw) {
