@@ -8,7 +8,7 @@ import { runAgent } from './agent.mjs'
 import { examples, root, loadDesign, readFiles } from '../src/store.mjs'
 import { readFabrication } from '../src/eda/manufacture.mjs'
 import { archive } from '../src/zip.mjs'
-import { review } from '../src/bundle.mjs'
+import { review, bundle } from '../src/bundle.mjs'
 
 const tasks=[
   {id:'expander',prompt:examples[4],models:['I2C IN','BH1750','MPU6050'],cost:13.7},
@@ -21,6 +21,19 @@ const tasks=[
 const sha=source=>createHash('sha256').update(source).digest('hex')
 const json=x=>JSON.stringify(x,null,2)+'\n'
 const args=process.argv.slice(2)
+const extended=args.includes('--extended')
+if(extended){
+  const light=['GL5528','4K7','10K','100nF']
+  const parts=(r,...extra)=>['ESP32-C3 SuperMini',r,'RED',...extra,...light]
+  tasks.push(
+    {id:'ambient',prompt:'做一块 USB-C 供电、能感应明暗的板子，尺寸 50 × 35 mm，单板预算 15 元。',models:['ESP32-C3 SuperMini',...light],cost:13.04},
+    {id:'night',parent:'ambient',prompt:'加一个指示灯，天黑亮红灯，天亮熄灭，LED 电流上限 2 mA，安装孔和 USB-C 不动。',models:parts('910R'),cost:13.2},
+    {id:'limit',parent:'night',prompt:'把 LED 电流上限降到 1 mA，其他部分保持不变。',models:parts('1800R'),cost:13.2},
+    {id:'freeze',parent:'limit',prompt:'锁定 R1 和 D1，锁定全部现有走线。',models:parts('1800R'),cost:13.2},
+    {id:'conflict',parent:'freeze',prompt:'LED 电流上限改成 0.6 mA。',reject:'R1 阻值已锁定'},
+    {id:'key',parent:'freeze',prompt:'增加一个按键，安装孔和 USB-C 不动。',models:parts('1800R','KEY'),cost:13.45}
+  )
+}
 const native=args.includes('--native')
 const live=args.includes('--stdin')
 const isolated=args.includes('--isolated')
@@ -30,7 +43,7 @@ const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[A-Za-z0-9][A-Za-z0-9.
 if(model&&!live)throw new Error('模型标注仅用于宿主本轮输入，不可标注离线回放和旧工程')
 if(previous&&(live||isolated))throw new Error('复验现有工程和输入新任务不能同时运行')
 if(args.includes('--tasks')){console.log(json(tasks.map(({id,parent,prompt})=>({id,parent,prompt}))));process.exit()}
-if(args.some(a=>a!==previous&&a!==model&&!['--native','--stdin','--isolated'].includes(a)))throw new Error('用法 node scripts/acceptance.mjs [--stdin [--host-model=名称]] [--isolated] [--resume=acceptance-时间戳] [--native]，或 --tasks')
+if(args.some(a=>a!==previous&&a!==model&&!['--native','--stdin','--isolated','--extended'].includes(a)))throw new Error('用法 node scripts/acceptance.mjs [--extended] [--stdin [--host-model=名称]] [--isolated] [--resume=acceptance-时间戳] [--native]，或 --tasks')
 let source='',prior
 if(previous){
   prior=JSON.parse(await readFile(resolve('artifacts',previous.slice(9),'report.json'),'utf8'))
@@ -39,10 +52,10 @@ if(previous){
   source=json(prior.tasks.map(row=>row.request.intent))
   assert.equal(prior.responsesSha256,sha(source))
 } else if(live){
-  if(process.stdin.isTTY)throw new Error('请通过标准输入传入宿主的 6 个意图对象组成的 JSON 数组')
+  if(process.stdin.isTTY)throw new Error('请通过标准输入传入宿主的 '+tasks.length+' 个意图对象组成的 JSON 数组')
   process.stdin.setEncoding('utf8')
   for await(const chunk of process.stdin){source+=chunk.toString();if(source.length>32000)throw new Error('输入过长')}
-} else source=await readFile(new URL('../examples/host-intents.json',import.meta.url),'utf8')
+} else source=await readFile(new URL(extended?'../examples/extended-intents.json':'../examples/host-intents.json',import.meta.url),'utf8')
 const intents=JSON.parse(source.replace(/^\uFEFF/,''))
 assert.ok(Array.isArray(intents)&&intents.length===tasks.length)
 const git=(...a)=>{try{return execFileSync('git',a,{windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{return null}}
@@ -114,6 +127,27 @@ try {
         for(const [name,hash] of Object.entries(original.files))if(!['report.md','selection.json'].includes(name))assert.equal(v.files[name],hash,name)
         row.restored=true
       }
+      if(task.id==='limit'){
+        const changed=structuredClone(parent.board)
+        changed.components.find(c=>c.ref==='R1').value='1800R'
+        assert.deepEqual(changed,v.board)
+        row.onlyChanged='R1'
+      }
+      if(task.id==='freeze'){
+        const kept=structuredClone(parent.board)
+        for(const part of kept.components)part.locked=true
+        for(const line of kept.traces)line.locked=true
+        assert.deepEqual(kept,v.board)
+        row.locked={components:kept.components.length,traces:kept.traces.length}
+      }
+      if(task.id==='key'){
+        assert.equal(v.board.components.length,parent.board.components.length+1)
+        assert.deepEqual(v.board.holes,parent.board.holes)
+        assert.deepEqual(v.board.traces.slice(0,parent.board.traces.length),parent.board.traces)
+        assert.match(files['firmware/main.py'].toString(),/"KEY":6/)
+        row.preserved=true
+      }
+      if(task.id==='night')assert.match(files['firmware/main.py'].toString(),/"LIGHT_ADC":0/)
       Object.assign(row,{id:v.id,stamp:files['sha256.txt'].toString().trim(),unit:v.bom.unit,
         parts:v.selection.choices.map(c=>c.model),format:v.eda.ok,checks:v.checks.length,boardSha256:sha(json(v.board))})
     }
@@ -142,7 +176,12 @@ try {
     const metrics=await review(v,workspace)
     assert.equal(metrics.compared,!!v.parent)
     files['metrics.json']=Buffer.from(json(metrics))
-    const zip=archive(files)
+    if(row.task.id==='limit'){
+      const worst=metrics.rows.find(r=>r.id==='worstMa')
+      assert.deepEqual([worst.from,worst.to],[1.926,.974])
+      row.worstMa=[worst.from,worst.to]
+    }
+    const zip=native?(await bundle(v,{dir:workspace,requireNative:true})).zipped:archive(files)
     row.zip=row.task.id+'.zip'
     row.zipSha256=sha(zip)
     await writeFile(resolve(folder,row.zip),zip,{flag:'wx'})
@@ -152,4 +191,4 @@ try {
   report.finishedAt=new Date().toISOString()
   await save()
 }
-console.log('6 项验收通过。'+(native?'已完成嘉立创原生复验。':'未运行原生检查。'))
+console.log(tasks.length+' 项验收通过。'+(native?'已完成嘉立创原生复验。':'未运行原生检查。'))
