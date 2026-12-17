@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os'
 import { generate, examples, readFiles, listDesigns } from '../src/store.mjs'
 import { openEditable } from '../src/eda/client.mjs'
 import { start } from '../src/server.mjs'
+import { bundle } from '../src/bundle.mjs'
+import { createHash } from 'node:crypto'
 
 async function work(t) {
   const dir = await mkdtemp(join(tmpdir(),'wishpcb-'))
@@ -91,4 +93,39 @@ test('打开 EDA 时只复制四份工程文件，编辑副本不改变基线或
   }
   await writeFile(join(folder,'WishPCB/pcb/PCB1.epcb2'),'编辑器保存')
   assert.deepEqual(await readFiles(v,options.dir),files)
+})
+
+test('严格导出要求匹配快照、原生复验、原图和制造记录，浏览器与命令行下载完全一致',async t=>{
+  const options=await work(t)
+  const dir=join(options.dir,'workspace')
+  const v=await generate({prompt:examples[5]},{...options,dir})
+  const checked=()=>bundle(v,{dir,requireNative:true})
+  await assert.rejects(checked,/缺少/)
+  const base=join(options.dir,'artifacts','native-'+v.id)
+  await mkdir(base,{recursive:true})
+  const hash=(await readFile(join(dir,v.id,'sha256.txt'),'utf8')).trim()
+  const hashes={}
+  const save=()=>writeFile(base+'.json',JSON.stringify({id:v.id,hash,ok:true,ercCount:0,drcCount:0,netsMatch:true,geometryMatch:true,
+    manufacturing:{ok:true,hashes}}))
+  async function attach(name){
+    const data='stub-'+name
+    await writeFile(join(base,name),data)
+    hashes[name]=createHash('sha256').update(data).digest('hex')
+  }
+  for(const name of ['gerber.zip','test.ipc','pick.tsv','bom.tsv'])await attach(name)
+  await save()
+  await assert.rejects(checked,/原理图/)
+  for(const name of ['schematic.png','schematic.pdf'])await attach(name)
+  await save()
+  const {native,zipped}=await checked()
+  assert.ok(native&&zipped.includes('native/schematic.pdf')&&zipped.includes('native/gerber.zip'))
+  const app=start(0,dir)
+  t.after(()=>app.close())
+  await once(app,'listening')
+  const url='http://127.0.0.1:'+app.address().port
+  assert.deepEqual(Buffer.from(await (await fetch(url+'/api/zip/'+v.id)).arrayBuffer()),zipped)
+  await writeFile(join(base,'pick.tsv'),'modified')
+  await assert.rejects(checked,/缺少/)
+  const fallback=await bundle(v,{dir})
+  assert.ok(!fallback.native&&!fallback.zipped.includes('native/gerber.zip'))
 })
