@@ -24,11 +24,38 @@ export function locked(board) {
     fixed:board.components.filter(fixed),routes:board.traces.filter(lockedTrace)}
 }
 
-function validate(intent,base) {
+function applyLocks(intent,base,changes) {
+  if(!intent || (!Object.hasOwn(intent,'lockRefs')&&!Object.hasOwn(intent,'lockRoutes')))return base
+  if(!base)throw new Conflict('锁定指定对象需要已生成的父版本。')
+  const refs=intent.lockRefs
+  if(Object.hasOwn(intent,'lockRefs')&&(!Array.isArray(refs)||!refs.length||
+      refs.some(ref=>typeof ref!=='string'||!/^(?:SW|[JURCD])\d{1,3}$/.test(ref))))
+    throw new Conflict('锁定列表需要有效位号。')
+  if(Object.hasOwn(intent,'lockRoutes')&&intent.lockRoutes!==true)throw new Conflict('不能解除走线锁定。')
+  const board=structuredClone(base.board)
+  for(const ref of refs??[]){
+    const part=board.components.find(c=>c.ref===ref)
+    if(!part)throw new Conflict('父版中找不到 '+ref+'，请核对位号。')
+    if(!fixed(part)){
+      part.locked=true
+      changes.push('锁定 '+ref+' '+part.value+' 的型号、封装及位置')
+    }
+  }
+  if(intent.lockRoutes){
+    const free=board.traces.filter(t=>!lockedTrace(t))
+    for(const trace of free)trace.locked=true
+    if(free.length)changes.push('锁定另外 '+free.length+' 条走线，保留父版全部铜线')
+  }
+  return {...base,board}
+}
+
+function validate(intent,base,addedLocks) {
   if(!intent||typeof intent!=='object'||Array.isArray(intent))throw new Conflict('需要明确的板卡需求')
   for(const [key,val] of Object.entries(intent)){
     if(key==='unsupported'&&Array.isArray(val)&&val.every(s=>typeof s==='string')){
       if(val.length)throw new Conflict(val.join('。'))
+    } else if(key==='lockRefs'||key==='lockRoutes'){
+      continue // applyLocks 已校验父版位号和保护范围。
     } else if([...flags,'wifi','moveUsb','moveHoles'].includes(key)){
       if(typeof val!=='boolean')throw new Conflict('开关参数类型不正确')
     } else if(numbers.includes(key)){
@@ -64,9 +91,9 @@ function validate(intent,base) {
   if(base){
     for(const c of base.board.components.filter(fixed)){
       const used=c.features??modules[c.value]?.functions??[]
-      if(used.some(k=>!spec[k]))throw new Conflict(c.ref+' '+c.value+' 属于首版锁定器件，移除需要新建设计。')
+      if(used.some(k=>!spec[k]))throw new Conflict(c.ref+' '+c.value+' 已锁定，移除需要新建设计或从锁定前的版本另建分支。')
     }
-    if(same(previous,spec))throw new Conflict('这项需求已满足，没有生成重复版本。')
+    if(!addedLocks&&same(previous,spec))throw new Conflict('这项需求已满足，没有生成重复版本。')
   }
   return spec
 }
@@ -82,7 +109,7 @@ function geometry(board,spec,before){
     if(!c)return !fixed(old)
     const replaceR1=old.ref==='R1'&&!fixed(old)&&c.value===ledDesign(spec.ledMaxMa).ohms+'R'
     return (old.value===c.value||replaceR1)&&old.footprint===c.footprint&&same(old.body,c.body)&&(old.address===c.address||(!fixed(old)&&old.value==='MPU6050'&&c.address==='0x69'))&&
-      old.x===c.x&&old.y===c.y&&fixed(old)===fixed(c)&&old.pads.every((p,i)=>{
+      old.x===c.x&&old.y===c.y&&(!fixed(old)||fixed(c))&&old.pads.every((p,i)=>{
         const next=c.pads[i]
         if(!next)return false
         // 只允许曾空闲或已经移除分支的主控脚重新分配。
@@ -91,7 +118,7 @@ function geometry(board,spec,before){
       })
   })
   return keep&&same(before.holes,board.holes)&&before.traces.every(t=>
-    board.traces.some(next=>same(next,t))||(!lockedTrace(t)&&[t.from,t.to].some(id=>
+    board.traces.some(next=>same(next,t)||(!lockedTrace(t)&&same(next,{...t,locked:true})))||(!lockedTrace(t)&&[t.from,t.to].some(id=>
       !board.components.some(c=>c.ref===id?.split('.')[0]))))
 }
 
@@ -150,7 +177,7 @@ export function checkDesign(board,spec,before) {
   const inside=parts.every(({body:b})=>b.x>=0&&b.y>=0&&b.x+b.width<=board.widthMm&&b.y+b.height<=board.heightMm)
   check('body','器件外形',inside,inside?'载板器件均在板框内，I²C 模块通过线束外接。':'器件超出板框')
   const kept=geometry(board,spec,before)
-  check('locks','约束保护',kept,kept?'保护板框、四个安装孔、首版器件和既有分支。':'锁定对象或既有走线被改动')
+  check('locks','约束保护',kept,kept?'保护板框、四个安装孔、已锁定器件和既有分支。':'锁定对象或既有走线被改动')
   return [...checks,...checkFab(board)]
 }
 
@@ -183,7 +210,9 @@ function explain(c,spec){
 }
 
 export function plan(intent,base=null) {
-  const requirements=validate(intent,base)
+  const changes=[]
+  base=applyLocks(intent,base,changes)
+  const requirements=validate(intent,base,changes.length)
   const pool=candidates(requirements,base)
   if(!pool.length)throw new Conflict('所选平台、指定型号与功能冲突。无主控板仅支持 I²C，Wi-Fi 需要 ESP32-C3，既有模块不能被隐式替换。')
   let chosen,board,checks
@@ -206,7 +235,7 @@ export function plan(intent,base=null) {
   }
   const {spec,bom}=chosen
   const title=meanings(flags.filter(k=>spec[k]))+(spec.controller==='passive'?'扩展板':'板')
-  const changes=base?[]:['建立 '+spec.widthMm+' × '+spec.heightMm+' mm 双层板与四个安装孔']
+  if(!base)changes.push('建立 '+spec.widthMm+' × '+spec.heightMm+' mm 双层板与四个安装孔')
   const old=base?.board.components??[]
   const removed=old.filter(c=>!board.components.some(n=>n.ref===c.ref))
   for(const c of board.components.filter(n=>!old.some(o=>o.ref===n.ref)))changes.push('新增 '+c.ref+' '+c.value)

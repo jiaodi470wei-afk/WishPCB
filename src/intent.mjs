@@ -4,7 +4,7 @@ import { isDeepStrictEqual as same } from 'node:util'
 // 仅返回本轮明确要求的字段。默认值与几何锁定由板型规划器处理。
 const fields = {
   ledMaxMa:'红色指示灯电流上限', widthMm: '板宽', heightMm: '板高', budgetCny: '单板物料预算', quantity: '数量',
-  ...features, wifi:'Wi-Fi', controller:'主控平台', models:'指定外设型号', moveUsb: 'USB 接口位置', moveHoles: '安装孔位置',
+  lockRefs:'锁定器件位号', lockRoutes:'锁定全部现有走线', ...features, wifi:'Wi-Fi', controller:'主控平台', models:'指定外设型号', moveUsb: 'USB 接口位置', moveHoles: '安装孔位置',
 };
 const numbers = ['ledMaxMa','widthMm', 'heightMm', 'budgetCny', 'quantity'];
 const validNumber = (key, n) => Number.isFinite(n) && n > 0 &&
@@ -99,10 +99,44 @@ function readSensors(clause, put, isRevision) {
   }
 }
 
+// 锁定只升级已有对象的保护等级。必须明确指向父版位号或全部既有走线。
+const refPattern=/(?:SW|[JURCD])\d{1,3}/gi
+function readLocks(raw,refs,issues,put,isRevision) {
+  if (/解锁|解除锁定|撤销锁定/.test(raw)){
+    issues.add('不能解除锁定。可以从锁定前的版本另建分支。')
+    return
+  }
+  if(!/(?:锁定|锁住|固定)/.test(raw))return
+  if(/(?:不要|不用|无需|不必|别|不)(?:再)?(?:锁定|锁住|固定)/.test(raw)) {
+    issues.add('请明确本轮要追加的锁定，不支持取消原有锁定。')
+    return
+  }
+  if(!isRevision){
+    if(new RegExp(refPattern.source,'i').test(raw))issues.add('请先生成首版，再按实际位号锁定器件。')
+    return
+  }
+  const target='(?:SW|[JURCD])\\d{1,3}'
+  const list=target+'(?:(?:、|和|与|及|\\+)'+target+')*'
+  const expression=new RegExp('(?:锁定|锁住|固定)(?:位号|器件)?('+list+')|('+list+')(?:的?(?:位置|阻值|器件))?(?:锁定|锁住|固定)','gi')
+  const before=refs.size
+  for(const m of raw.matchAll(expression)){
+    for(const id of (m[1]||m[2]).matchAll(refPattern))refs.add(id[0].toUpperCase())
+  }
+  if(/走线|铜线|布线/.test(raw)){
+    if(/(?:锁定|锁住|固定|和|与|以及|、)(?:现有|已有|当前|原有)?(?:所有|全部)(?:现有|已有|当前|原有|的)?(?:走线|铜线|布线)|(?:锁定|锁住|固定|和|与|以及|、)(?:现有|已有|原有)(?:走线|铜线|布线)/.test(raw))
+      put('lockRoutes',true)
+    else issues.add('走线目前支持整体锁定，请写“锁定所有现有走线”。')
+  } else if(before===refs.size && !holes.test(raw) && !usb.test(raw) &&
+    !/板框|尺寸|主控|原样/.test(raw) && !/(?:安装|定位|固定)孔/.test(raw)){
+    issues.add('请用父版的位号指定要锁定的器件，例如“锁定 J2”。')
+  }
+}
+
 function localIntent(text, isRevision, guardOnly = false) {
   const intent = {};
   const issues = new Set();
   const specified=new Set();
+  const refs=new Set();
   if(/\d(?:ma|毫安)/i.test(text)&&(!/红灯|指示灯|(?<!o)led/i.test(text)||/总电流|输入电流|输出电流|整板电流|供电电流|待机电流|电源电流|恒流|至少|不低于/i.test(text)))
     issues.add('电流参数仅支持红色指示灯的电流上限，单位 mA')
   if(/\d(?:路|个|颗)(?:红灯|led|指示灯|按键|按钮|光敏电阻|显示屏)/i.test(text)&&/[2-9]\d*(?:路|个|颗)/.test(text))
@@ -123,6 +157,7 @@ function localIntent(text, isRevision, guardOnly = false) {
   }
 
   for (const raw of text.split(/[,。;!?\n]+|并且?|同时|但是?|且|然后|顺便|再(?=加)/).filter(Boolean)) {
+    readLocks(raw,refs,issues,put,isRevision)
     let clause = readNumbers(raw, put).replace(preserve, '保留原状');
     if (isRevision) clause = clause.replace(skipAdd, '保留原状');
     checkHardware(clause, issues);
@@ -169,6 +204,7 @@ function localIntent(text, isRevision, guardOnly = false) {
   }
   if(isRevision&&/新增|添加|加装|增加/.test(text)&&/第二[个块颗]|[2-9两二三四五六七八九十][个颗路]/.test(text))
     issues.add('每种外设仅支持一路，暂不支持重复通道')
+  if(refs.size)intent.lockRefs=[...refs].sort()
   if(specified.size)intent.models=[...specified].sort()
   if(!guardOnly&&/海拔/.test(text)&&!intent.pressure)
     issues.add('估测海拔需引入气压测量并在固件中校准。请写明气压检测，或由宿主根据用途选择方案。')
@@ -203,6 +239,7 @@ function prompt(isRevision) {
     'controller 仅当指定时填写 esp32c3、xiao（RP2040）或 passive（无主控）。models 是明确点名的外设型号大写数组，按字典序排列，型号对应功能也要填入。',
     '外设 '+JSON.stringify(Object.fromEntries(Object.entries(modules).map(([n,m])=>[n,m.functions])))+'，仅支持线束外接。',
     'moveUsb 表示挪动 USB 接口，moveHoles 表示移动安装孔。明确要求改动填 true，要求锁定、不动填 false，否则省略。',
+    '改版时明确按位号锁定父版器件写 lockRefs（大写位号数组，排序去重），锁定所有现有走线写 lockRoutes=true。不得解锁。',
     '新硬件、矛盾、无法理解的约束写入 unsupported 字符串数组。不要返回空值、说明文字、代码或其他字段。',
     '例如“加光照，接口别动”返回 {"light":true,"moveUsb":false}。',
   ].join('\n');
@@ -224,6 +261,11 @@ export function validateReply(reply, text, isRevision = false) {
       if (value.length) intent.unsupported = value;
     } else {
       if (!Object.hasOwn(fields, key)) fail();
+      if(key==='lockRefs'){
+        if(!Array.isArray(value)||!value.length||value.some(n=>typeof n!=='string'||!/^(?:SW|[JURCD])\d{1,3}$/.test(n)))fail()
+        intent[key]=[...new Set(value)].sort()
+        continue
+      }
       if(key==='controller'){
         if(typeof value!=='string'||!Object.hasOwn(controllers,value))fail()
       } else if(key==='models'){
@@ -254,11 +296,12 @@ export function validateReply(reply, text, isRevision = false) {
     pressure:/气压|海拔|高程|bm[ep]280/i, motion:/姿态|加速度|陀螺仪|六轴|倾角|倾斜|翻倒|摔倒|晃动|mpu-?6050/i,
     display:/oled|显示|屏|ssd1306|读数|看清|数显/i, clock:/时钟|日期|时间|几点|时间戳|rtc|ds3231/i,
     ledMaxMa:/mA|毫安/i,led:/红灯|指示灯|(?<!o)led|发光|闪烁/i, button:/按键|按钮|轻触开关|按一下|一键/i,wifi:/wi-?fi|无线|联网/i,
+    lockRefs:/锁定|锁住|固定/,lockRoutes:/走线|布线|铜线/,
     controller:/xiao|rp2040|esp32|主控|无源/i,models:new RegExp(modelPattern.source,'i'),moveUsb: usb, moveHoles: holes,
   };
   for (const key of Object.keys(fields)) {
     if ((Object.hasOwn(known, key) && !same(known[key],intent[key]))
-        || (Object.hasOwn(intent, key) && (!hints[key].test(text) || (['controller','models','ledMaxMa'].includes(key)&&!Object.hasOwn(known,key))))) {
+        || (Object.hasOwn(intent, key) && (!hints[key].test(text) || (['controller','models','ledMaxMa','lockRefs','lockRoutes'].includes(key)&&!Object.hasOwn(known,key))))) {
       issues.add('请确认' + fields[key] + '，模型结果与原需求不一致');
     }
   }
