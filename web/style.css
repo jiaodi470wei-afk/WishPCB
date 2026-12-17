@@ -121,3 +121,8 @@ em{display:inline-block;vertical-align:1px;background:#139a77;width:7px;height:7
 @media(max-width:430px){
   .actions{width:100%;justify-content:space-between}
 }
+#graphic>img{position:absolute;object-fit:contain;width:100%;height:100%;pointer-events:none}
+#original{font-size:12px;padding:0 9px;white-space:nowrap;color:var(--green)}
+@media(max-width:1110px) and (min-width:981px),(max-width:510px){
+  .toolbar:has(#original:not([hidden])){height:auto;flex-wrap:wrap;padding-block:7px}
+}

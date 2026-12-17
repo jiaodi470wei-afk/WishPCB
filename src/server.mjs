@@ -61,12 +61,18 @@ export function start(port = 4173, dir = root) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|schematic)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send({...v, native: await nativeReport(v, dir)})
-          const files = await readFiles(v,dir)
           const proof = await nativeReport(v,dir)
+          if(match[1]==='schematic'){
+            const native=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
+            if(!native['native/schematic.png'])return send({error:'没有匹配的原生图纸'},404)
+            res.writeHead(200,{'Content-Type':'image/png'})
+            return res.end(native['native/schematic.png'])
+          }
+          const files = await readFiles(v,dir)
           if (proof) files['native-check.json'] = Buffer.from(JSON.stringify({id:v.id,hash:files['sha256.txt'].toString().trim(),...proof},null,2)+'\n')
           if(proof?.ok&&proof.manufacturing?.ok){
             try{Object.assign(files,await readFabrication(join(dir,'..','artifacts'),v.id,proof))}

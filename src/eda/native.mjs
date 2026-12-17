@@ -61,11 +61,25 @@ export async function inspectEditor(eda, args) {
     if (!file) throw new Error('未导出网表')
     return JSON.parse(await file.text()).components
   }
+  const outputs={}
+  async function capture(name,produce){
+    if(!args.manufacturing)return
+    try {
+      const file=await produce()
+      if(!file||file.size>1500000)return
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      let data=''
+      for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
+      outputs[name]=btoa(data)
+    }catch{outputs[name]=null}
+  }
   await openDoc(page)
   const stable = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 12000 })
   if (!stable.ok) throw new Error('原理图尚未完成同步')
   const sch = await netlist(eda.sch_ManufactureData)
   const erc = await eda.sch_Drc.check(true, false, true)
+  await capture('schematic.png',()=>eda.sch_ManufactureData.getPngFile('WishPCB',{width:1800}))
+  await capture('schematic.pdf',()=>eda.sch_ManufactureData.getExportDocumentFile('WishPCB','PDF'))
   await openDoc(board.pcb.uuid)
   const pcb = await netlist(eda.pcb_ManufactureData)
   const drc = await eda.pcb_Drc.checkDetailed()
@@ -81,18 +95,10 @@ export async function inspectEditor(eda, args) {
     l.getState_PrimitiveId(), l.getState_Net(), l.getState_Layer(), l.getState_StartX(),
     l.getState_StartY(), l.getState_EndX(), l.getState_EndY(), l.getState_LineWidth(), l.getState_PrimitiveLock(),
   ])
-  const outputs = {}
-  if(args.manufacturing)for (const [name,method,opts] of [['gerber.zip','getGerberFile',[]],['test.ipc','getIpcD356AFile',[]],['pick.tsv','getPickAndPlaceFile',['csv','mm']],['bom.tsv','getBomFile',['csv']]]) {
-    try{
-      const api=eda.pcb_ManufactureData
-      const file=await api[method]('WishPCB',...opts)
-      if(!file||file.size>2000000){outputs[name]=false;continue}
-      const bytes=new Uint8Array(await file.arrayBuffer())
-      let data=''
-      for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
-      outputs[name]=btoa(data)
-    }catch{outputs[name]=null}
-  }
+  await capture('gerber.zip',()=>eda.pcb_ManufactureData.getGerberFile('WishPCB'))
+  await capture('test.ipc',()=>eda.pcb_ManufactureData.getIpcD356AFile('WishPCB'))
+  await capture('pick.tsv',()=>eda.pcb_ManufactureData.getPickAndPlaceFile('WishPCB','csv','mm'))
+  await capture('bom.tsv',()=>eda.pcb_ManufactureData.getBomFile('WishPCB','csv'))
   return { outputs, sch, pcb, erc, drc, components, pads, lines, runtime: env.getEditorCurrentVersion() }
 }
 

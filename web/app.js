@@ -13,7 +13,7 @@ const icon = name => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
 const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
 const money = n => '¥'+n.toFixed(2)
-let design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
+let original=false,design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
 async function request(path,body){
   const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:JSON.stringify(body)}:{})
@@ -60,7 +60,20 @@ function diffLegend(){
 function draw(){
   const g=$('graphic'), board=design?.board
   $('layer').hidden=!board || mode!=='pcb'
-  $('net').hidden=!board || mode==='diff'
+  const canShow=mode==='sch'&&design?.native?.ok&&design.native.manufacturing?.ok&&design.native.manufacturing.hashes?.['schematic.png']
+  $('original').hidden=!canShow
+  $('net').hidden=!board || mode==='diff'||!!(canShow&&original)
+  $('original').textContent=original?'交互连线':'EDA 原图'
+  if(canShow&&original){
+    const image=new Image()
+    image.alt='嘉立创 EDA 原理图'
+    image.draggable=false
+    image.onerror=()=>{if(g.contains(image))feedback('原图读取失败，请重新运行原生检查。')}
+    image.src='/api/schematic/'+design.id
+    g.replaceChildren(image)
+    $('legend').textContent='嘉立创 EDA 原图'
+    return
+  }
   if (!board) {
     g.innerHTML='<div class="empty"><img src="/icon.svg" width="55" alt=""><h2>从一句需求开始</h2><p>写下想要的功能、尺寸和预算，或选择示例生成第一版电路。</p></div>'
     $('legend').innerHTML=''
@@ -294,13 +307,14 @@ async function verifyNative(){
   try{
     selectedVersion.native=await request('native/'+selectedVersion.id,{})
   } catch(e){feedback(e.message)}
-  finally{checking=false;pending(loading||busy);inspect()}
+  finally{checking=false;pending(loading||busy);draw();inspect()}
 }
 $('new').onclick=()=>{select(null);$('prompt').focus()}
 $('versions').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
 $('content').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
 $('prompt').oninput=()=>{$('count').textContent=$('prompt').value.length+' / 2000';feedback()}
 $('provider').onchange=providers
+$('original').onclick=()=>{original=!original;zoom(1);draw()}
 $('layer').onchange=draw
 $('net').onchange=draw
 $('plus').onclick=()=>zoom(scale+.2)

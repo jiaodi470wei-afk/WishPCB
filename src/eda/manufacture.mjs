@@ -141,10 +141,16 @@ export function inspectFabrication(board,raw){
 export async function storeFabrication(dir,id,board,outputs){
   const raw=Object.fromEntries(files.map(n=>[n,Buffer.from(outputs?.[n]??'','base64')]))
   const checked=inspectFabrication(board,raw)
+  const image=Buffer.from(outputs?.['schematic.png']??'','base64')
+  const pdf=Buffer.from(outputs?.['schematic.pdf']??'','base64')
+  if(image.length>32&&image.subarray(0,8).toString('hex')==='89504e470d0a1a0a')
+    raw['schematic.png']=image
+  if(pdf.subarray(0,5).toString()==='%PDF-'&&pdf.subarray(-64).toString().includes('%%EOF'))
+    raw['schematic.pdf']=pdf
   const folder=join(dir,'native-'+id)
   await mkdir(folder,{recursive:true})
   const hashes={}
-  for(const n of files){
+  for(const n of Object.keys(raw)){
     await writeFile(join(folder,n),raw[n])
     hashes[n]=hash(raw[n])
   }
@@ -154,7 +160,8 @@ export async function storeFabrication(dir,id,board,outputs){
 export async function readFabrication(dir,id,record){
   if(!record?.ok||!record.manufacturing?.ok)return {}
   const raw={}
-  for(const n of files){
+  const attachments=['schematic.png','schematic.pdf'].filter(n=>record.manufacturing.hashes?.[n])
+  for(const n of [...files,...attachments]){
     const content=await readFile(join(dir,'native-'+id,n))
     requireMatch(hash(content)===record.manufacturing.hashes[n],'原生制造文件已变化，请重新检查')
     raw['native/'+n]=content
