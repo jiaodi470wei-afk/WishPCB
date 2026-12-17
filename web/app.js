@@ -86,10 +86,12 @@ function component(c,description){
     <code>${esc(c.ref)}</code><span>${esc(c.value)}<small>${esc(info)}</small>
     ${selected===c.ref?`<small>${esc(c.footprint)}<br>${esc(pins)}</small>`:''}</span></button>`
 }
-function selectionPanel({selection,board}){
+function selectionPanel({selection,board,prompt,parsed}){
   const choices=selection?.choices||[]
   const alternatives=selection?.alternatives||[]
-  return `<section><h3>选型依据</h3><p>${esc(selection?.reason||'历史工程未记录选型依据，以下列出实际采用的器件。')}</p></section>
+  const provider=parsed.source==='host'?'宿主意图':parsed.source==='local'?'本地规则':parsed.model||parsed.source
+  return `<section><h3>本版需求 <small>${esc(provider)}</small></h3><p>${esc(prompt)}</p></section>
+    <section><h3>选型依据</h3><p>${esc(selection?.reason||'历史工程未记录选型依据，以下列出实际采用的器件。')}</p></section>
     <section><h3>已选器件 <small>${board.components.length}</small></h3>
     ${board.components.map(c=>{
       const choice=choices.find(o=>o.ref===c.ref)
@@ -104,7 +106,7 @@ function inspect(){
   const el=$('content'), d=design
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计双层载板</h3><p>说明想测什么、如何交互或是否需要 Wi-Fi。愿板会在器件库内选择主控、接口与模块，生成可编辑的嘉立创 EDA 工程。</p></section>
-      <section><h3>可组合功能</h3>${row('环境感知','温湿度、气压、光照')+row('运动与时间','姿态、时钟')+row('显示与交互','OLED、指示灯、按键')+row('连接方式','主控或无主控扩展')}</section>
+      <section><h3>可组合功能</h3>${row('环境感知','温湿度、气压、光照、明暗')+row('运动与时间','姿态、时钟')+row('显示与交互','OLED、指示灯、按键')+row('连接方式','主控或无主控扩展')}</section>
       <section><h3>增量改版</h3><p>首版锁定板框、安装孔、初始器件和走线。追加需求可从版本记录中选择任意一版继续。</p></section>`
     return
   }
@@ -177,6 +179,8 @@ function lockRows({board}){
 }
 function render(previous) {
   const d=design
+  history.replaceState(null,'',location.pathname+(d?'#'+d.id:''))
+  $('editCopy').disabled=!d||checking
   comparison=d?compareBoards(d.board,previous?.board):null
   $('net').replaceChildren(new Option('全部网络',''),...(d?netsOf(d.board):[]).map(n=>new Option(n,n)))
   $('title').textContent=d?titleOf(d):'硬件设计工作台'
@@ -214,6 +218,7 @@ function render(previous) {
   selected=''; zoom(1); draw(); inspect()
 }
 function pending(value) {
+  $('editCopy').disabled=value||!design||checking
   $('run').disabled=value
   $('prompt').readOnly=value
   $('provider').disabled=value
@@ -271,14 +276,25 @@ $('export').onclick=async e=>{
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
   }catch(err){feedback('导出失败。'+err.message)}
 }
+$('editCopy').onclick=async()=>{
+  if(!design||checking||busy||loading)return
+  const version=design
+  checking=true; feedback();pending(true)
+  $('editCopy').textContent='正在打开…'
+  try{
+    const result=await request('open/'+version.id,{})
+    if(version===design)feedback('已打开可编辑副本，位于本地工程目录的 '+result.folder+'。快照保留原样。')
+  }catch(e){if(version===design)feedback(e.message)}
+  finally{checking=false;$('editCopy').textContent='用 EDA 打开副本';pending(loading||busy);inspect()}
+}
 async function verifyNative(){
   if(!design || checking || busy || loading)return
   const selectedVersion=design
-  checking=true; feedback(); inspect()
+  checking=true; $('editCopy').disabled=true; feedback(); inspect()
   try{
     selectedVersion.native=await request('native/'+selectedVersion.id,{})
   } catch(e){feedback(e.message)}
-  finally{checking=false;inspect()}
+  finally{checking=false;pending(loading||busy);inspect()}
 }
 $('new').onclick=()=>{select(null);$('prompt').focus()}
 $('versions').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
@@ -327,5 +343,7 @@ document.addEventListener('click',e=>{
 })
 try {
   data=await request('list')
-  await select(data.versions[0]?.id)
+  const target=location.hash.slice(1)
+  await select(data.versions.some(v=>v.id===target)?target:data.versions[0]?.id)
+  window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(data.versions.some(v=>v.id===id))select(id)})
 } catch(e){feedback(e.message)}

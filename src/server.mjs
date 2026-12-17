@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
 import { archive } from './zip.mjs'
 import { readFabrication } from './eda/manufacture.mjs'
+import { openEditable } from './eda/client.mjs'
 import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
 const run = promisify(execFile)
@@ -79,6 +80,17 @@ export function start(port = 4173, dir = root) {
       if (req.method === 'POST') {
         if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
           return send({error:'需要本地工作台请求'},403)
+        const edit = path.match(/^\/api\/open\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
+        if(edit && dir === root){
+          if(checking)return send({error:'嘉立创 EDA 正在处理其他工程。'},409)
+          checking=true
+          try {
+            const v=await loadDesign(edit[1],dir)
+            const files=await readFiles(v,dir)
+            try{return send(await openEditable(v,files),201)}
+            catch{return send({error:'未能确认副本已打开。请启动嘉立创 EDA 专业版并确认本地工程可用，或先导出工程。'},422)}
+          }finally{checking=false}
+        }
         const check = path.match(/^\/api\/native\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
         if(check && dir === root) {
           if(checking) return send({error:'正在检查另一份工程，请稍后再试。'},409)

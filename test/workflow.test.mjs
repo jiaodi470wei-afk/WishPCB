@@ -5,6 +5,7 @@ import { mkdtemp, rm, writeFile, readFile, readdir, mkdir } from 'node:fs/promis
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { generate, examples, readFiles, listDesigns } from '../src/store.mjs'
+import { openEditable } from '../src/eda/client.mjs'
 import { start } from '../src/server.mjs'
 
 async function work(t) {
@@ -69,4 +70,25 @@ test('原生检查记录必须对应本版设计与文件，失效的结果不�
   assert.equal((await bundle()).includes('native-check.json'),true)
   await writeFile(join(dir,v.id,'WishPCB/pcb/PCB1.epcb2'),'编辑过的文件')
   assert.equal(await get(),null)
+})
+
+test('打开 EDA 时只复制四份工程文件，编辑副本不改变基线或报告',async t=>{
+  const options=await work(t)
+  const v=await generate({prompt:examples[3]},options)
+  const files=await readFiles(v,options.dir)
+  const calls=[]
+  const open=()=>openEditable(v,files,{
+    directory:async()=>({base:options.dir}),
+    cli:async(...args)=>{calls.push(args);return {sessionId:'demo',path:args[2],headless:false}}
+  })
+  const first=await open(),second=await open()
+  assert.notEqual(first.folder,second.folder)
+  const folder=join(options.dir,first.folder)
+  assert.deepEqual(await readdir(folder),['WishPCB'])
+  assert.deepEqual(calls[0],['open','--path',join(folder,first.name).replaceAll('\\','/'),'--headless','false'])
+  for(const name of Object.keys(files).filter(n=>n.startsWith('WishPCB/'))){
+    assert.deepEqual(await readFile(join(folder,name)),files[name])
+  }
+  await writeFile(join(folder,'WishPCB/pcb/PCB1.epcb2'),'编辑器保存')
+  assert.deepEqual(await readFiles(v,options.dir),files)
 })
