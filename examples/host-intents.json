@@ -1,0 +1,8 @@
+[
+  {"controller":"passive","light":true,"motion":true,"widthMm":45,"heightMm":32,"budgetCny":25},
+  {"controller":"xiao","button":true,"led":true,"widthMm":50,"heightMm":35,"budgetCny":60},
+  {"wifi":true,"temperature":true,"pressure":true,"widthMm":60,"heightMm":40,"budgetCny":55},
+  {"display":true,"moveHoles":false,"moveUsb":false},
+  {"moveUsb":true},
+  {"display":false}
+]
