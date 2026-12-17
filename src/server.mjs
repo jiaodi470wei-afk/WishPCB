@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
 import { archive } from './zip.mjs'
+import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
 const run = promisify(execFile)
 
@@ -52,7 +53,7 @@ export function start(port = 4173, dir = root) {
           res.writeHead(200, {'Content-Type':type+'; charset=utf-8'})
           return res.end(data)
         }
-        if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples})
+        if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
         const match = path.match(/^\/api\/(design|zip)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)

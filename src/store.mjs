@@ -11,7 +11,10 @@ export const root = resolve('workspace')
 export const examples = [
   '做一块 USB-C 供电的温湿度监测板，尺寸 50 × 35 mm，100 套单板物料费不超过 30 元。',
   '加一个光照传感器，板框、安装孔和 USB-C 接口位置不变。',
-  '把 USB-C 接口向右移动 3 mm'
+  '把 USB-C 接口向右移动 3 mm',
+  '做一块能用 Wi-Fi 的温湿度和气压监测板，配 OLED 显示，60 × 40 mm，单板预算 55 元。',
+  '做一个无主控 I²C 扩展板，检测光照和姿态，尺寸 45 × 32 mm，预算 25 元。',
+  '用 RP2040 做一个带按键和红色指示灯的 USB-C 控制板，50 × 35 mm，预算 60 元。'
 ]
 const validId = id => typeof id === 'string' && /^v[1-9][0-9]{0,5}-[0-9a-f]{12}$/.test(id)
 const json = data => JSON.stringify(data, null, 2) + '\n'
@@ -19,7 +22,7 @@ const hash = data => createHash('sha256').update(data).digest('hex')
 const csv = rows => '\ufeff' + rows.map(row => row.map(value => '"' +
   String(value).replaceAll('"','""') + '"').join(',')).join('\r\n') + '\r\n'
 
-function artifacts({ board, bom, spec }) {
+function artifacts({ board, bom, spec, selection, title }) {
   const files = buildEda(board)
   for (const [path, data] of Object.entries(buildFab(board))) files['fab/' + path] = data
   files['BOM.csv'] = csv([
@@ -34,18 +37,25 @@ function artifacts({ board, bom, spec }) {
     ['位号','焊盘','引脚','网络'],
     ...board.components.flatMap(c => c.pads.map(p => [c.ref, p.number, p.name, p.net ?? 'NC']))
   ])
+  if(selection)files['selection.json']=json({title,spec,selection})
   return files
 }
 
 function report(v) {
-  return ['# 愿板 · 版本 ' + v.revision, '', '本次需求', '', v.prompt, '', '## 工程变更', '',
+  return ['# 愿板 · '+v.title+' · 版本 ' + v.revision, '', '本次需求', '', v.prompt.split(/\r?\n/).map(line=>'    '+line).join('\n'), '',
+    '## 选型与约束', '', v.selection.reason, '',
+    '板框 '+v.spec.widthMm+' × '+v.spec.heightMm+' mm，数量 '+v.spec.quantity+' 套，单板预算 ¥'+v.spec.budgetCny+'。', '',
+    ...v.selection.choices.map(c=>'- '+c.ref+' · '+c.model+'　'+c.reason),
+    ...v.selection.alternatives.map(c=>'- 备选 '+c.models+'（¥'+c.unit.toFixed(2)+'） '+c.reason),
+    '', '## 工程变更', '',
     ...v.changes.map(s => '- ' + s), '', '## 单板物料估算', '',
     '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。排针和外接模块分开核算，不含 PCB、制造及运输费用。',
     '', '## 复验', '', ...v.checks.map(c => '- ' + (c.ok ? '通过' : '待处理') + ' · ' + c.label + '　' + c.detail),
     '', '## 嘉立创 EDA', '', v.eda.detail, '',
     '打开 WishPCB/WishPCB.eprj3 时请保留相邻子目录。请在副本中编辑，原版本用于增量对比。',
     '工作台只检查指定载板的引脚、几何与连通性。下单前须复核电路、原厂封装、线束、天线净空、上拉电阻、供电和板厂规则。尚未完成实物验证。',
-    'J1 外接 SHT30，J2 可选外接 BH1750。两个插针按 1–4 脚依次接 GND、3V3、SDA、SCL。按信号接线，勿按模块排针顺序直接插接。',
+    v.spec.controller==='passive'?'由 J0 接入外部 3.3 V 主机，禁止接 5 V。':'USB-C 由 U1 模块提供，连接器朝向板顶。请核对采购批次的排距和板边位置。',
+    ...(v.board.components.some(c=>c.kind==='header')?['I²C 模块以 3.3 V 线束外接。按信号逐一接线，勿按模块排针顺序直接插接。上拉及地址跳线按复验说明配置。']:[]),
     '所有载板焊点均为通孔。placement.csv 用于顶面手工装配参考。', ''].join('\n')
 }
 
@@ -82,8 +92,8 @@ export async function listDesigns(dir = root) {
   let invalid = 0
   for (const id of ids) {
     try {
-      const { revision, created, prompt, parent, spec } = await loadDesign(id, dir)
-      versions.push({id, revision, created, prompt, parent, light:spec.light})
+      const { revision, created, prompt, parent, spec, title } = await loadDesign(id, dir)
+      versions.push({id, revision, created, prompt, parent, spec, title, light:spec.light})
     } catch { invalid++ }
   }
   versions.sort((a,b) => b.created.localeCompare(a.created))

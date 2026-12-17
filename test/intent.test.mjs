@@ -23,7 +23,7 @@ test('改版仅返回本轮明确改动的字段', async () => {
   assert.deepEqual(await revise('移除光照传感器'), { light: false });
   assert.deepEqual(await revise('移除光照接口'), { light: false });
   assert.deepEqual(await revise('移除 BH1750 光照传感器'), { light: false });
-  assert.deepEqual(await revise('添加 SHT30 和 BH1750'), { temperature: true, light: true });
+  assert.deepEqual(await revise('添加 SHT30 和 BH1750'), { temperature: true, light: true, models:['BH1750','SHT30'] });
   assert.deepEqual(await revise('预算降到 10 元'), { budgetCny: 10 });
   assert.deepEqual(await revise('保留温湿度，再加光照'), { light: true });
   assert.deepEqual(await revise('光照检测不要了，单板预算提高到35.5元'), { light: false, budgetCny: 35.5 });
@@ -63,7 +63,7 @@ test('不明确、未知硬件和矛盾需求不能无提示地变成可执行�
     '做温湿度板，预算低一点', '温湿度板，50mm', '温湿度板，宽 0 毫米', '做 1.5 套温湿度板',
     '做温湿度板，预算 -2 元', '100套总预算3000元', '预算10元，预算20元',
     '加光照并移除光照', '先移动 USB-C，然后锁定 USB-C', '50x35mm，尺寸为30x20mm',
-    '做温湿度板，要求四层板', '加光照，预算 30 美元', '温湿度板配上 BME280', '加光照和红外',
+    '做温湿度板，要求四层板', '加光照，预算 30 美元', '温湿度板配上 BME680', '加光照和红外',
   ]) assert.ok((await revise(text)).unsupported?.length, text);
 });
 

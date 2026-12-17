@@ -30,7 +30,7 @@ function git(...args) {
 }
 
 async function version() {
-  const files = ['scripts/benchmark.mjs', 'src/intent.mjs', 'src/planner.mjs', 'src/board.mjs', 'src/fab.mjs']
+  const files = ['scripts/benchmark.mjs', 'src/intent.mjs', 'src/planner.mjs', 'src/catalog.mjs', 'src/layout.mjs', 'src/fab.mjs']
   const sources = await Promise.all(files.map(name => readFile(join(root, name), 'utf8')))
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   const status = git('status', '--porcelain')
@@ -59,20 +59,21 @@ function inspect(state, first, scenario) {
   const traces = board.traces.map(t => t.id).sort()
   const headers = light ? ['J1', 'J2'] : ['J1']
   const nets = ['GND', '3V3', 'SDA', 'SCL']
-  const expectedTraces = headers.flatMap(ref => nets.map(net => ref + '-' + net)).sort()
+  const links = board.traces.map(t=>t.net).sort()
+  const expectedTraces = headers.flatMap(()=>nets).sort()
   const original = first ?? state
   const reviewed = checkDesign(board, state.spec, first?.board)
   const fixed = {
     ...board,
     components: board.components.filter(c => c.ref !== 'J2'),
-    traces: board.traces.filter(t => !t.id.startsWith('J2-')),
+    traces: board.traces.filter(t => ![t.from,t.to].some(p=>p?.startsWith('J2.'))),
   }
   const bomRefs = bom.items.map(item => item.ref)
   const tests = {
-    specification: same(state.spec, { ...spec, light }),
+    specification: Object.entries({...spec,light,controller:'esp32c3'}).every(([k,v])=>state.spec[k]===v),
     outline: board.widthMm === 50 && board.heightMm === 35 && board.holes.length === 4,
     components: same(refs, ['U1', ...headers]),
-    traces: same(traces, expectedTraces),
+    traces: same(links, expectedTraces) && new Set(traces).size===traces.length,
     headerNets: headers.every(ref => {
       const header = board.components.find(c => c.ref === ref)
       return header?.value === (ref === 'J1' ? 'SHT30' : 'BH1750') && same(header.pads.map(p => p.net), nets)

@@ -49,7 +49,7 @@ export async function runAgent(raw, options = { dir: workspace }) {
     const folder = 'workspace/' + v.id + '/'
     return {
       ok: true, id: v.id, parent: v.parent, revision: v.revision,
-      source: v.parsed.source, intent: v.parsed.intent, spec: v.spec, changes: v.changes,
+      title:v.title, selection:v.selection, source: v.parsed.source, intent: v.parsed.intent, spec: v.spec, changes: v.changes,
       bom: { unitCny: v.bom.unit, batchCny: v.bom.batch, deltaCny: v.delta, estimated: v.bom.estimated },
       checks: v.checks.map(c => ({ id: c.id, ok: c.ok })),
       eda: v.eda,
