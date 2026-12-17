@@ -26,9 +26,10 @@ export function topLegend(board) {
     const r = (p.diameter ?? p.drill) / 2 + 0.35;
     return box(p.x, p.y, r, r);
   });
-  const free = b => b.left >= 0.4 && b.top >= 0.4 && b.right <= board.widthMm - 0.4
+  const bodies = new Map();
+  const free = (b, ownBody) => b.left >= 0.4 && b.top >= 0.4 && b.right <= board.widthMm - 0.4
     && b.bottom <= board.heightMm - 0.4 && blocked.every(a =>
-      b.right < a.left || a.right < b.left || b.bottom < a.top || a.bottom < b.top);
+      a === ownBody || b.right < a.left || a.right < b.left || b.bottom < a.top || a.bottom < b.top);
 
   // 先给所有封装留出外框和 1 脚三角，再放文字。避让失败时宁可省略局部图形。
   for (const c of board.components) {
@@ -46,7 +47,9 @@ export function topLegend(board) {
       if (left <= right && top <= bottom && right - left + bottom - top > 0.3
         && free({ left, right, top, bottom })) paths.push(stroke([[left, top], [right, bottom]]));
     }
-    blocked.push(box(x + w/2, y + h/2, w/2 + 0.32, h/2 + 0.32));
+    const outline = box(x + w/2, y + h/2, w/2 + 0.32, h/2 + 0.32);
+    bodies.set(c.ref, outline);
+    blocked.push(outline);
     const p = c.pads.find(pad => String(pad.number) === '1');
     if (!p) continue;
     const options = [[x - 0.8, p.y, 1, 0], [x + w + 0.8, p.y, -1, 0],
@@ -71,11 +74,13 @@ export function topLegend(board) {
     const dx = 0.54 * c.ref.length;
     const candidates = [[x + w/2, y - 1.1], [x + w/2, y + h + 1.1],
       [x + w + dx + 0.5, y + h/2], [x - dx - 0.5, y + h/2]];
+    if (['button', 'resistor'].includes(c.kind) && w > 2 * dx + 0.8 && h > 2.1)
+      candidates.push([x + w/2, y + h/2, bodies.get(c.ref)]);
     if (w > 2 * dx) {
       for (const edge of [x + dx, x + w - dx]) candidates.push([edge, y - 1.1], [edge, y + h + 1.1]);
     }
-    for (const [cx, cy] of candidates) {
-      if (!free(box(cx, cy, dx, 0.65))) continue;
+    for (const [cx, cy, ownBody] of candidates) {
+      if (!free(box(cx, cy, dx, 0.65), ownBody)) continue;
       row.label = { x: cx, y: cy };
       row.text = lettering(c.ref, row.label);
       blocked.push(box(cx, cy, dx + 0.3, 0.95));
