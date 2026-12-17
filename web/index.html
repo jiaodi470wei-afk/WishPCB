@@ -8,7 +8,7 @@
 <body>
 <header>
   <div class="brand"><img src="/icon.svg" alt="" width="35" height="35">愿板 <strong>WishPCB</strong></div>
-  <div class="project"><span>/</span><b>环境监测载板</b><span class="pill" id="revision">新设计</span></div>
+  <div class="project"><span>/</span><b id="title">硬件设计工作台</b><span class="pill" id="revision">新设计</span></div>
   <div class="actions"><button id="new"><i data-icon="plus"></i>新建设计</button><a class="primary" id="export" aria-disabled="true"><i data-icon="down"></i>导出工程</a></div>
 </header>
 <main>
@@ -21,12 +21,12 @@
         <option value="local">本地规则</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option>
       </select><small id="count"></small></div>
     </div>
-    <small id="privacy" hidden>将发送这段需求至选定模型，可能产生 API 费用。</small>
+    <small id="privacy" hidden></small>
     <button class="primary full" id="run"><span>生成工程</span><i data-icon="right"></i></button>
     <div role="status" id="feedback" hidden></div>
     <div class="quick" id="quick"></div>
   </section>
-  <section id="locks">
+  <section id="locks" hidden>
     <h3>锁定约束 <i data-icon="lock"></i></h3>
     <div id="lockRows"></div>
   </section>
@@ -39,7 +39,10 @@
       <button data-mode="sch"><i data-icon="sch"></i>原理图</button>
       <button data-mode="diff"><i data-icon="diff"></i>变更</button>
     </div>
-    <select id="layer" aria-label="图层"><option value="all">全部图层</option><option value="top">顶层铜</option><option value="bottom">底层铜</option></select>
+    <div class="filters">
+      <select id="net" aria-label="高亮网络" hidden><option value="">全部网络</option></select>
+      <select id="layer" aria-label="图层"><option value="all">全部图层</option><option value="top">顶层铜</option><option value="bottom">底层铜</option></select>
+    </div>
   </div>
   <div id="canvas">
     <div id="graphic"></div>
@@ -49,9 +52,9 @@
   <div class="summary"><div><i data-icon="diff"></i><b id="changeTitle">设计说明</b><span id="delta"></span></div><p id="changes"></p></div>
 </article>
 <aside id="inspector">
-  <div class="tabs"><button class="active" data-panel="overview">概览</button><button data-panel="bom">物料清单</button><button data-panel="checks">检查<span id="badge"></span></button></div>
+  <div class="tabs"><button class="active" data-panel="overview">概览</button><button data-panel="selection">选型</button><button data-panel="bom">物料清单</button><button data-panel="checks">检查<span id="badge"></span></button></div>
   <div id="content"></div>
 </aside>
 </main>
-<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span>WishPCB 0.1</span></footer>
+<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span>WishPCB 0.2</span></footer>
 </body></html>

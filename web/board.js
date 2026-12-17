@@ -1,81 +1,227 @@
-const netColor = {GND:'#4acbf6', '3V3':'#5ee1ff', SDA:'#ff995c', SCL:'#ffb358'}
+// Both drawings consume the actual design snapshot. Coordinates in the PCB view are mm.
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const text = (x,y,s,size=1,color='#f4fff8',anchor='start',extra='') =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" ${extra}>${s}</text>`
-const rect = (x,y,w,h,r,fill,stroke='none',sw=0.1) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`
+const rect = (x,y,w,h,r,fill,stroke='none',sw=.1) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
-const circle = (x,y,r,fill,stroke='none',sw=0.1) =>
+const circle = (x,y,r,fill,stroke='none',sw=.1) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
-function dims(w,h) {
-  const ink='#6e8286'
+const polyline = (t,color,extra='') =>
+  `<polyline points="${esc(t.points.join(' '))}" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="${t.width}" ${extra}><title>${esc(t.net)} · ${t.width} mm</title></polyline>`
+const xs = p => p.x, ys = p => p.y
+const extent = (points, key) => [Math.min(...points.map(key)), Math.max(...points.map(key))]
+const labelStyle = 'paint-order="stroke" stroke="#075650" stroke-width=".34" stroke-linejoin="round"'
+
+// Legacy projects predate explicit kinds and locks. Use footprint geometry for display.
+export const kindOf = c => c.kind || (new Set(c.pads.map(xs)).size > 1 && c.pads.length>8 ? 'controller' : 'header')
+export const netsOf = b => [...new Set(b.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean))]
+const fallbackBody = c => {
+  const [x1,x2]=extent(c.pads,xs), [y1,y2]=extent(c.pads,ys)
+  return {x:x1-1.3,y:y1-1.3,width:x2-x1+2.6,height:y2-y1+2.6}
+}
+
+function dimensions(w,h) {
+  const ink='#637b7e'
   return `<path d="M0 -2v-3M${w} -2v-3M0 -3.8H${w} M-2 0h-3M-2 ${h}h-3M-3.8 0V${h}" stroke="${ink}" stroke-width=".08"/>
     ${[[0,-3.8],[w,-3.8],[-3.8,0],[-3.8,h]].map(([x,y])=>circle(x,y,.19,ink)).join('')}
     ${rect(w/2-5,-4.8,10,2,0,'#f3f6f6')}${text(w/2,-3.42,w+' mm',1.21,ink,'middle')}
     <g transform="translate(-3.8 ${h/2}) rotate(-90)">${rect(-5,-1,10,2,0,'#f3f6f6')}${text(0,.4,h+' mm',1.21,ink,'middle')}</g>`
 }
-function moduleSilk(c) {
-  const b = c.body
-  const outline = rect(b.x,b.y,b.width,b.height,0,'none','#d2ebe1',.127)
-  if (c.ref !== 'U1') return outline + text(c.x-1.25,b.y-0.7,c.ref,1.1) +
-    c.pads.map(p=>text(p.x-1.85,p.y+.32,p.name,.84,'#f6fffa','end','paint-order="stroke" stroke="#075650" stroke-width=".36"')).join('') +
-    text(c.x+2,b.y+0.4,c.value,1.05,'#e8fff6','start',`transform="rotate(90 ${c.x+2} ${b.y+.4})" paint-order="stroke" stroke="#075650" stroke-width=".32"`)
-  return outline + rect(11.1,-.25,8.56,5.35,.48,'#cbd4d6','#6a8188',.16) +
-    rect(11.64,0,7.48,1,.4,'#37464e') + text(c.x,3.65,'USB-C',1.26,'#273f42','middle') +
-    text(c.x,10,'U1',1.35,'#d8f9e6','middle') + text(c.x,12.15,'ESP32-C3',1.12,'#d8f9e6','middle') +
-    text(c.x,13.8,'SuperMini',.93,'#accfc3','middle') +
-    c.pads.map(p=>text(p.x+(p.x<c.x?1.35:-1.35),p.y+.27,p.name.replace('GPIO','IO'),.76,'#d5f0e5',p.x<c.x?'start':'end')).join('') +
-    `<path d="M11 21v-2.5h1.6v2.2h1.6v-2.2h1.6v2.2h1.6v-2.2H19v2.2h1" fill="none" stroke="#90c8b4" stroke-width=".2"/>`
+
+// Compare electrical and mechanical attributes, ignoring metadata added in newer releases.
+export function compareBoards(board,parent) {
+  if (!parent) return null
+  const changed = new Set(), added = new Set(), removed = [], newLines = new Set(), oldLines = []
+  const rewired = new Map()
+  const signature = c => JSON.stringify([c.value,c.footprint,c.x,c.y,c.angle,c.address,
+    c.body?.x,c.body?.y,c.body?.width,c.body?.height,
+    c.pads.map(p=>[p.number,p.name,p.x,p.y,p.diameter,p.drill])])
+  const oldComps = new Map(parent.components.map(c=>[c.ref,c]))
+  for(const c of board.components) {
+    const old = oldComps.get(c.ref)
+    if (!old) added.add(c.ref)
+    else {
+      if (signature(c) !== signature(old)) changed.add(c.ref)
+      // A locked controller may keep the same footprint while an unused pin gains a net.
+      for (const pin of c.pads) {
+        const prior=old.pads.find(p=>p.number===pin.number)
+        if(prior && prior.net!==pin.net)rewired.set(pin,{ref:c.ref,from:prior.net})
+      }
+    }
+    oldComps.delete(c.ref)
+  }
+  removed.push(...oldComps.values())
+  const lineKey=t=>JSON.stringify([t.net,t.width,t.layer,t.points])
+  const oldByKey = new Map(parent.traces.map(t=>[lineKey(t),t]))
+  for(const t of board.traces) if (!oldByKey.delete(lineKey(t))) newLines.add(t)
+  oldLines.push(...oldByKey.values())
+  return { changed, added, removed, newLines, oldLines, rewired }
 }
 
-export function pcb(board,layer,selected,diff,removed) {
+function controllerSilk(c,b) {
+  const [left,right] = extent(c.pads,xs)
+  const x = b.x+b.width/2, y = b.y+b.height/2, mid = (left+right)/2
+  const free = Math.max(5,right-left-7)
+  const words = c.value.split(/\s+/)
+  return rect(x-4.2,b.y-.25,8.4,4.55,.48,'#cbd4d6','#6a8188',.16) +
+    rect(x-3.7,b.y,7.4,.87,.4,'#37464e') + text(x,b.y+3,'USB-C',1.2,'#273f42','middle') +
+    text(mid,y-1.3,c.ref,1.26,'#cff8e7','middle',labelStyle) +
+    words.map((s,i)=>text(mid,y+.5+i*1.38,s,Math.min(1.13,free/(s.length*.6)),'#eefbfa','middle',labelStyle)).join('') +
+    c.pads.map(p=>text(p.x+(p.x<mid?1.24:-1.24),p.y+.24,
+      p.name.replace('GPIO','IO'),.72,'#e0f2e9',p.x<mid?'start':'end',labelStyle)).join('')
+}
+
+// Choose non-overlapping text positions rather than assuming free space around a header.
+function labels(board) {
+  const occupied = board.components.map(c=>c.body||fallbackBody(c))
+  occupied.push(...board.holes.map(p=>({x:p.x-p.drill/2-.4,y:p.y-p.drill/2-.4,width:p.drill+.8,height:p.drill+.8})))
   const {widthMm:w,heightMm:h}=board
-  const full=layer==='all'
-  const changed=diff && board.components.length>2
-  const ghost=removed ? `<g fill="none" stroke="#ffac96" stroke-dasharray=".6 .38" stroke-width=".24">
-    ${removed.traces.map(t=>`<polyline points="${t.points.join(' ')}"/>`).join('')}
-    ${removed.component.pads.map(p=>circle(p.x,p.y,p.diameter/2,'none','#ffac96',.24)).join('')}
-  </g>${text(removed.component.x,removed.component.body.y-.85,'- J2',1.1,'#ffbfaf','middle')}`:''
-  const traces=board.traces.filter(t=>full||t.layer===layer).map(t=>{
-    const color=changed && t.id.startsWith('J2-')?'#fff673':netColor[t.net]
-    return `<polyline points="${t.points.join(' ')}" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="${t.width}"><title>${t.net} · ${t.width} mm</title></polyline>`
-  }).join('')
+  const fits = a=>a.x>.3 && a.y>.3 && a.x+a.width<w-.3 && a.y+a.height<h-.3 &&
+    occupied.every(b=>a.x+a.width+.12<b.x||b.x+b.width+.12<a.x||a.y+a.height+.12<b.y||b.y+b.height+.12<a.y)
+  return (c,b)=>{
+    const x=b.x+b.width/2,y=b.y+b.height/2
+    for (const s of [c.ref+' '+c.value,c.ref]) {
+      const size=s===c.ref?1.22:1.12
+      const len=(s.replace(/[^\x00-\x7F]/g,'xx').length*.62+.36)*size
+      const candidates=[
+        [x-len/2,b.y-1.9,len,1.5],
+        [x-len/2,b.y+b.height+.4,len,1.5],
+        [b.x+b.width+.48,y-len/2,1.5,len,true],
+        [b.x-1.98,y-len/2,1.5,len,true],
+        [b.x+b.width+.38,y-.75,len,1.5],
+        [b.x-len-.38,y-.75,len,1.5],
+      ]
+      for(const [ax,ay,width,height,rotate] of candidates) {
+        const a={x:ax,y:ay,width,height}
+        if(!fits(a))continue
+        occupied.push(a)
+        return `<g transform="translate(${ax+width/2} ${ay+height/2}) rotate(${rotate?90:0})">${text(0,.36,s,size,'#f4fff8','middle',labelStyle)}</g>`
+      }
+    }
+    return ''
+  }
+}
+
+function partSymbol(c,b) {
+  if (c.pads.length!==2) return ''
+  const [a,z]=c.pads
+  const length=Math.hypot(z.x-a.x,z.y-a.y)
+  const angle=Math.atan2(z.y-a.y,z.x-a.x)*180/Math.PI
+  const mx=(a.x+z.x)/2,my=(a.y+z.y)/2
+  let shape=''
+  if(c.kind==='resistor'){
+    const bw=Math.min(5,length-2)
+    shape=rect(-bw/2,-.9,bw,1.8,.32,'#deba8b','#f6e0bd',.09)+
+      text(0,.3,c.ref,.82,'#482f20','middle','font-weight="bold"')
+  }else if(c.kind==='button') shape=circle(0,0,Math.min(1.9,b.width*.34,b.height*.34),'#254144','#9ab2af',.2)
+  else if(c.kind==='led') shape=circle(0,0,Math.min(b.width,b.height)*.45,'#b23b36','#fedbb3',.15)+circle(0,-.45,.45,'#ff9385')
+  return `<g transform="translate(${mx} ${my}) rotate(${angle})">${shape}</g>`
+}
+
+export function pcb(board,layer='all',selected='',diff=null,net='') {
+  const {widthMm:w,heightMm:h}=board
+  const full=layer==='all', place=labels(board)
+  const copper=board.traces.filter(t=>full||t.layer===layer)
+    .sort((a,b)=>Number(a.layer==='top')-Number(b.layer==='top'))
+    .map(t=>{
+      const color = diff?.newLines.has(t)?'#fff673':t.layer==='top'?'#ffad6c':'#58d6ff'
+      const alpha = net && net!==t.net ? .16 : 1
+      return `<g data-net="${esc(t.net)}" opacity="${alpha}">${polyline(t,net===t.net?'#f8ffa2':color)}</g>`
+    }).join('')
+  const ghosts = diff ? `<g class="ghost">
+      ${diff.oldLines.map(t=>polyline(t,'#ff9980','stroke-dasharray=".52 .33"')).join('')}
+      ${diff.removed.map(c=>{
+        const b=c.body||fallbackBody(c)
+        return `<g stroke-dasharray=".5 .33">${rect(b.x,b.y,b.width,b.height,0,'none','#ffb19a',.17)}
+        ${c.pads.map(p=>circle(p.x,p.y,p.diameter/2,'none','#ffb19a',.19)).join('')}
+        ${text(c.x,Math.max(1.2,b.y-.6),'− '+c.ref,1.1,'#ffbfaf','middle',labelStyle)}</g>`
+      }).join('')}</g>` : ''
   const comps=board.components.map(c=>{
-    const b=c.body
-    const highlight=selected===c.ref || (changed && c.ref==='J2')
-    return `<g data-ref="${c.ref}"><title>${c.ref} · ${c.value}</title>
-      ${rect(b.x-.6,b.y-.5,b.width+1.2,b.height+1,.4,highlight?'#f7da4c30':'transparent',highlight?'#fff67e':'none',.15)}
-      ${full?moduleSilk(c):''}
-      ${c.pads.map(p=>circle(p.x,p.y,p.diameter/2,'url(#gold)','#ffdf8c',.08)+circle(p.x,p.y,p.drill/2,'#0b3030','#966c26',.08)).join('')}
-    </g>`
+    const b=c.body||fallbackBody(c)
+    const kind=kindOf(c)
+    const frame = c.ref===selected?'#fff':diff?.added.has(c.ref)?'#fff673':diff?.changed.has(c.ref)?'#d7a9ff':null
+    const marked=net && !c.pads.some(p=>p.net===net)
+    const inner=kind==='controller'?controllerSilk(c,b):partSymbol(c,b)+place(c,b)
+    const pads=c.pads.map(p=>{
+      const first=String(p.number)==='1' && kind!=='controller'
+      const prior=diff?.rewired.get(p)
+      return `<g ${p.net?'data-net="'+esc(p.net)+'"':''}>
+        <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')}</title>
+        ${prior?circle(p.x,p.y,p.diameter/2+.24,'none','#d7a9ff',.23):''}
+        ${net && net===p.net?circle(p.x,p.y,p.diameter/2+.25,'#fff58c'):''}
+        ${first?rect(p.x-p.diameter/2-.22,p.y-p.diameter/2-.22,p.diameter+.44,p.diameter+.44,0,'none','#f2f5d1',.084):''}
+        ${circle(p.x,p.y,p.diameter/2,'url(#gold)','#ffdf8c',.08)}
+        ${circle(p.x,p.y,p.drill/2,'#0b3030','#966c26',.08)}</g>`
+    }).join('')
+    return `<g data-ref="${esc(c.ref)}" opacity="${marked ? .4 : 1}">
+      <title>${esc(c.ref+' · '+c.value)}</title>
+      ${rect(b.x,b.y,b.width,b.height,.15,frame?'#f7da4c30':'transparent',frame||(full?'#bee0d0':'none'),frame ? .23 : .11)}
+      ${full?inner:''}${pads}</g>`
   }).join('')
-  const silk=full ? text(7.5,h-6.45,'WishPCB',2.1,'#e9fff5','start','font-weight="700"') +
-    text(7.5,h-4.4,'ENV  /  MONITOR    •    2L',.9,'#b9decc') +
-    `<path d="M7.6 ${h-9.5}H22" stroke="#b7e7cc" stroke-width=".14"/>` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="载板布线顶视图" viewBox="-6.8 -6.5 ${w+11} ${h+10}">
     <defs><linearGradient id="green" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#127566"/><stop offset="1" stop-color="#064c48"/></linearGradient>
     <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#ffe396"/><stop offset=".55" stop-color="#dda948"/><stop offset="1" stop-color="#fac766"/></linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".78" stdDeviation=".64" flood-color="#173636" flood-opacity=".23"/></filter></defs>
-    ${dims(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
-    ${board.holes.map(p=>circle(p.x,p.y,2.05,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
-    ${traces}${ghost}${comps}${silk}</svg>`
+    ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
+    ${board.holes.map(p=>circle(p.x,p.y,p.drill/2+.5,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
+    ${copper}${ghosts}${comps}</svg>`
 }
 
-export function schematic({components}) {
-  const ink='#183d42',green='#00765c'
-  const rows=components.slice(1)
-  const y1=rows.length===2?77:143
-  const lines=components[0].pads.filter(p=>p.net).map((p,i)=>{
-    const y=y1+21*i, x=234+i*29
-    const terminals=rows.flatMap((c,k) => {
-      const pin=c.pads.find(e=>e.net===p.net)
-      return pin?[{y:y1+k*157+21*i,pin}]:[]
-    })
-    return `<path d="M159 ${y}H422 ${rows.length===2?'M'+x+' '+y+'v157H422':''}" stroke="${green}" stroke-width="1.75" fill="none"/>
-      ${rows.length===2?circle(x,y,3.15,green):''}${text(150,y+4,p.name,12,ink,'end')}
-      ${text(172,y-5,p.net,11,green)}
-      ${terminals.map(t=>circle(422,t.y,2.6,green)+text(432,t.y+4,t.pin.number+'  '+p.net,12,ink)).join('')}`
-  }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="接口原理图" viewBox="0 0 590 360">
-    ${rect(33,y1-23,126,110,4,'#fff',ink,1.6)}${text(33,y1-34,'U1 · ESP32-C3',14,ink)}
-    ${rows.map((c,i)=>rect(422,y1+i*157-23,131,110,4,'#fff',ink,1.6)+text(422,y1+i*157-34,c.ref+' · '+c.value,14,ink)+text(435,y1+i*157+77,c.address,10,green)).join('')}
-    ${lines}${text(34,338,'I²C  /  100 kHz      ·      3.3 V',13,ink)}</svg>`
+// A lane per net keeps discrete circuits, fan-outs, and shared rails distinct.
+// Only connections from the pin list get a junction dot. Crossings have no dot.
+export function schematic(board,selected='',net='') {
+  const ink='#183d42', nets=netsOf(board)
+  const columns=[[],[]], heights=[0,0]
+  for (const c of board.components) {
+    const pins=c.pads.filter(p=>p.net)
+    const h=(Math.max(2,pins.length)+1)*22
+    const side=heights[0]<=heights[1]?0:1
+    columns[side].push({c,pins,y:heights[side],h})
+    heights[side]+=h+44
+  }
+  const block=148
+  const gap=Math.max(72,Math.max(...nets.map(n=>n.length))*7.2+12)
+  const spacing=Math.min(33,Math.max(17,160/Math.max(1,nets.length)))
+  const left=block+16, right=left+2*gap+(nets.length-1)*spacing
+  const maxHeight=Math.max(...heights)
+  const paths = new Map(nets.map((n,i)=>[n,{x:left+gap+i*spacing,legs:[]}]))
+  const blocks=[]
+  for(const [side,col] of columns.entries()) {
+    const x=side?right:left-block
+    const textX=side?x+10:left-10
+    for(const {c,pins,y,h} of col) {
+      // Offset the facing pins by half a pitch to prevent overlapping horizontal wires.
+      const top=y+Math.floor((maxHeight-heights[side])/44)*22+34+side*11
+      const title=c.ref+' · '+c.value
+      const focus=c.ref===selected
+      const chip=rect(x,top,block,h,4,focus?'#e4f6ef':'white',focus?'#008267':ink,focus?2.7:1.3)
+      const details=[]
+      details.push(text(x,top-10,title,Math.min(14,(block*1.6)/Math.max(1,title.length)),ink,'start','font-weight="600"'))
+      if(c.address) details.push(text(x+block/2,top+h-9,c.address,10,'#087e69','middle'))
+      pins.forEach((p,i)=>{
+        const yy=top+i*22+20
+        const name=p.name===String(p.number)?p.name:p.number+'  '+p.name
+        paths.get(p.net).legs.push({side,y:yy,p,ref:c.ref})
+        details.push(text(textX,yy+4,name,Math.min(12,(block-18)*1.6/name.length),ink,side?'start':'end'))
+      })
+      if(!pins.length)details.push(text(x+block/2,top+32,'NC',12,ink,'middle'))
+      blocks.push(`<g data-ref="${esc(c.ref)}"><title>${esc(title)}</title>${chip}${details.join('')}</g>`)
+    }
+  }
+  let wires=''
+  const palette=['#007b63','#216798','#9f5638','#8f578f','#317972','#42679f','#925021']
+  for(const [i,n] of nets.entries()) {
+    const {x,legs}=paths.get(n)
+    const [top,bottom]=extent(legs,ys)
+    const color=palette[i%palette.length]
+    const dim=net?net!==n:selected && !legs.some(l=>l.ref===selected)
+    const path=`M${x} ${top}V${bottom} `+legs.map(l=>`M${x} ${l.y}H${l.side?right:left}`).join(' ')
+    wires+=`<g data-net="${esc(n)}" opacity="${dim ? .2 : 1}">
+      <title>${esc(n+' · '+legs.map(l=>l.ref+'.'+l.p.number).join(' ↔ '))}</title>
+      <path d="${path}" stroke="${color}" stroke-width="${net===n?2.65:1.7}" fill="none"/>
+      ${legs.map(l=>circle(x,l.y,3,color)+circle(l.side?right:left,l.y,2.5,color)+
+        text(l.side?right-8:left+8,l.y-4,n,11,color,l.side?'end':'start')).join('')}</g>`
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按引脚连接生成的简化原理图" viewBox="0 0 ${right+block+16} ${Math.max(220,maxHeight+9)}">
+    ${blocks}${wires}</svg>`
 }
