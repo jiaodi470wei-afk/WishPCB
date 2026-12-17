@@ -38,7 +38,8 @@ async function inspect(args = {}) {
   try {
     const session = await own()
     if (!session || (session.path && slash(session.path) !== args.path)) throw new Error('验证窗口归属不符')
-    return await call('invoke', '--session', String(sessionId), '--args', JSON.stringify(args),
+    const sessionPathVerified = !!session.path && slash(session.path) === args.path
+    return await call('invoke', '--session', String(sessionId), '--args', JSON.stringify({...args,sessionPathVerified}),
       '--timeout', '80000', '--code', 'return await (' + inspectEditor.toString() + ')(eda, __CLI__.args)')
   } finally {
     if (await own()) {

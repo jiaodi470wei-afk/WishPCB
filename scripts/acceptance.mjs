@@ -20,10 +20,18 @@ const json=x=>JSON.stringify(x,null,2)+'\n'
 const args=process.argv.slice(2)
 const native=args.includes('--native')
 const live=args.includes('--stdin')
+const previous=args.find(a=>/^--resume=acceptance-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(a))
+if(previous&&live)throw new Error('复验现有工程和输入新任务不能同时运行')
 if(args.includes('--tasks')){console.log(json(tasks.map(({id,parent,prompt})=>({id,parent,prompt}))));process.exit()}
-if(args.some(a=>!['--native','--stdin'].includes(a)))throw new Error('用法 node scripts/acceptance.mjs [--stdin] [--native]，或 --tasks')
-let source=''
-if(live){
+if(args.some(a=>a!==previous&&!['--native','--stdin'].includes(a)))throw new Error('用法 node scripts/acceptance.mjs [--stdin | --resume=acceptance-时间戳] [--native]，或 --tasks')
+let source='',prior
+if(previous){
+  prior=JSON.parse(await readFile(resolve('artifacts',previous.slice(9),'report.json'),'utf8'))
+  assert.equal(prior.tasksSha256,sha(json(tasks)))
+  assert.equal(prior.tasks.length,tasks.length)
+  source=json(prior.tasks.map(row=>row.request.intent))
+  assert.equal(prior.responsesSha256,sha(source))
+} else if(live){
   if(process.stdin.isTTY)throw new Error('请通过标准输入传入宿主的 6 个意图对象组成的 JSON 数组')
   process.stdin.setEncoding('utf8')
   for await(const chunk of process.stdin){source+=chunk.toString();if(source.length>32000)throw new Error('输入过长')}
@@ -32,9 +40,10 @@ const intents=JSON.parse(source.replace(/^\uFEFF/,''))
 assert.ok(Array.isArray(intents)&&intents.length===tasks.length)
 const git=(...a)=>{try{return execFileSync('git',a,{windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{return null}}
 const report={startedAt:new Date().toISOString(),command:['node','scripts/acceptance.mjs',...args].join(' '),
-  mode:live?'host-provided':'fixture-replay',git:git('rev-parse','HEAD'),gitStatusClean:git('status','--porcelain')==='',
+  mode:prior?'existing-snapshots':live?'host-provided':'fixture-replay',git:git('rev-parse','HEAD'),gitStatusClean:git('status','--porcelain')==='',
   version:JSON.parse(await readFile(new URL('../package.json',import.meta.url))).version,node:process.version,
   tasksSha256:sha(json(tasks)),responsesSha256:sha(json(intents)),tasks:[],nativeRequested:native,pass:false}
+if(prior)report.initialRun={git:prior.git,mode:prior.mode,startedAt:prior.startedAt,gitStatusClean:prior.gitStatusClean}
 const folder=resolve('artifacts','acceptance-'+report.startedAt.replaceAll(':','-'))
 await mkdir(folder,{recursive:true})
 const save=()=>writeFile(resolve(folder,'report.json'),json(report))
@@ -46,7 +55,9 @@ try {
     const request={prompt:task.prompt,intent:intents[index],parent:parent?.id}
     const baseline=parent&&await readFiles(parent)
     const ids=task.reject&&(await readdir(root)).sort()
-    const result=await runAgent(JSON.stringify(request))
+    // 只复用校验过的不可变快照。锁定冲突每次从同一父版重新触发。
+    const saved=prior?.tasks[index]
+    const result=saved&&!task.reject ? {id:saved.id,ok:saved.ok} : await runAgent(JSON.stringify(request),{dir:root})
     if(parent)assert.deepEqual(await readFiles(parent),baseline)
     const row={task,request,ok:result.ok}
     report.tasks.push(row)
@@ -60,6 +71,13 @@ try {
       assert.ok(result.ok,result.error)
       const v=await loadDesign(result.id)
       const files=await readFiles(v)
+      assert.equal(v.prompt,request.prompt)
+      assert.equal(v.parent,request.parent??null)
+      assert.equal(v.parsed.source,'host')
+      if(saved){
+        assert.equal(saved.stamp,files['sha256.txt'].toString().trim())
+        assert.deepEqual(v.parsed.intent,request.intent)
+      }
       designs.set(task.id,v)
       assert.deepEqual(v.board.components.map(c=>c.value),task.models)
       assert.equal(v.bom.unit,task.cost)

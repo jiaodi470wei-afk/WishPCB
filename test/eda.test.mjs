@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createBoard } from '../src/board.mjs'
 import { plan } from '../src/planner.mjs'
 import { buildEda } from '../src/eda/index.mjs'
-import { evaluateNative } from '../src/eda/native.mjs'
+import { evaluateNative, inspectEditor } from '../src/eda/native.mjs'
 import { id } from '../src/eda/records.mjs'
 
 function parse(source) {
@@ -171,4 +171,27 @@ test('校验器拒绝缺失网络、位置偏差、错误告警与未完整执�
     mutate(modified)
     assert.equal(evaluateNative(board, modified).ok, false)
   }
+})
+
+test('工程 UUID 与路径分离时，必须确认会话、目标路径和图纸归属才能读取画布',async t=>{
+  const path='C:/demo/WishPCB/WishPCB.eprj3',uuid='abc1'.repeat(16)
+  const args={path,sessionPathVerified:true,sheet:'page',pcb:'layout'}
+  const data=[{schematic:{page:[{uuid:'page'}]},pcb:{uuid:'layout'}}]
+  let now=0,ready=true
+  t.mock.method(Date,'now',()=>now+=6000)
+  const eda={
+    sys_Environment:{isHalfOfflineMode:()=>true},
+    dmt_Project:{
+      getReadyState:async target=>!target||target===path?'ready':'notLoaded',
+      getCurrentProjectInfo:async()=>({uuid,data}),
+      getProjectInfo:async target=>({uuid:target}),
+      waitForReady:async target=>target===path&&ready
+    },
+    dmt_EditorControl:{openDocument:async()=>{throw new Error('已进入指定画布')}}
+  }
+  await assert.rejects(inspectEditor(eda,args),/已进入指定画布/)
+  await assert.rejects(inspectEditor(eda,{...args,pcb:'other'}),/工程树未就绪/)
+  await assert.rejects(inspectEditor(eda,{...args,sessionPathVerified:false}),/不是验证副本/)
+  ready=false
+  await assert.rejects(inspectEditor(eda,args),/不是验证副本/)
 })

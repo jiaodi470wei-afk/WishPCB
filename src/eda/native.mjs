@@ -23,8 +23,14 @@ export async function inspectEditor(eda, args) {
     if (state === 'ready' && info?.uuid && info.data?.[0]?.pcb) {
       const target = await project.getProjectInfo(args.path)
       const current = await project.getProjectInfo(info.uuid)
-      // 新复制的工程在索引完成前，路径与内部 UUID 可能暂时不一致。
-      if (matches(info) || matches(current) || target?.uuid === info.uuid) {
+      // 本地文件可能有两种标识。路径和内部 UUID 不同的情况下，额外要求
+      // CLI 会话路径精确匹配，客户端也确认指定路径就绪且仍是当前工程。
+      const identified = matches(info) || matches(current) || target?.uuid === info.uuid
+      const alias = !identified && args.sessionPathVerified === true && matches(target) &&
+        current?.uuid === info.uuid && /^[a-f0-9]{64}$/i.test(info.uuid) &&
+        await project.waitForReady(args.path, 2000) && await project.getReadyState(args.path) === 'ready' &&
+        (await project.getCurrentProjectInfo())?.uuid === info.uuid
+      if (identified || alias) {
         board = info.data[0]
         break
       }
