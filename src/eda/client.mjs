@@ -44,6 +44,11 @@ export async function probeConnection(cli=call) {
     detail:'客户端已连接，CLI 版本匹配。打开副本和原生检查还需本地工程目录与外部交互权限。'}
 }
 
+function invokeEditor(cli,sessionId,args) {
+  return cli('invoke','--session',String(sessionId),'--args',JSON.stringify(args),
+    '--timeout','80000','--code','return await (' + inspectEditor.toString() + ')(eda, __CLI__.args)')
+}
+
 // 以会话编号、来源和隐藏标志确定归属，绝不复用或关闭已存在的编辑器。
 export async function inspect(args = {}) {
   const old = await call('session', 'list')
@@ -56,8 +61,7 @@ export async function inspect(args = {}) {
     const session = await own()
     if (!session || (session.path && slash(session.path) !== args.path)) throw new Error('验证窗口归属不符')
     const sessionPathVerified = !!session.path && slash(session.path) === args.path
-    return await call('invoke', '--session', String(sessionId), '--args', JSON.stringify({...args,sessionPathVerified}),
-      '--timeout', '80000', '--code', 'return await (' + inspectEditor.toString() + ')(eda, __CLI__.args)')
+    return await invokeEditor(call,sessionId,{...args,sessionPathVerified})
   } finally {
     if (await own()) {
       const result = await call('session', 'close', '--session', String(sessionId), '--destroy', 'true')
@@ -77,16 +81,33 @@ export async function clientDirectory() {
 // 用户在工作台点击打开时保留一份独立编辑副本，绝不把不可变快照交给双向同步窗口。
 export async function openEditable(v,files,{directory=clientDirectory,cli=call}={}) {
   if(!/^v[1-9][0-9]{0,5}-[0-9a-f]{12}$/.test(v.id))throw new Error('工程编号无效')
+  const name='WishPCB/WishPCB.eprj3'
+  const {profile}=JSON.parse(files[name])
+  const [sheet]=Object.keys(profile.sheets),[pcb]=Object.keys(profile.pcbs)
+  if(!sheet||!pcb)throw new Error('工程缺少原理图或 PCB')
   const {base}=await directory()
+  const previous=await cli('session','list')
   const folder=await mkdtemp(join(base,'WishPCB-'+v.id+'-'))
-  for(const name of Object.keys(buildEda(v.board))){
-    const path=join(folder,name)
+  for(const file of Object.keys(buildEda(v.board))){
+    const path=join(folder,file)
     await mkdir(dirname(path),{recursive:true})
-    await writeFile(path,files[name],{flag:'wx'})
+    await writeFile(path,files[file],{flag:'wx'})
   }
-  const project=slash(join(folder,'WishPCB/WishPCB.eprj3'))
+  const project=slash(join(folder,name))
   const session=await cli('open','--path',project,'--headless','false')
   if(!session.sessionId||session.headless!==false||slash(session.path)!==project)
     throw new Error('未能确认编辑副本已打开')
-  return {folder:basename(folder),name:'WishPCB/WishPCB.eprj3'}
+  // 可见窗口交给用户。只在本次新建、路径相符的窗口打开图页，失败时保留副本供手动打开。
+  const copy={folder:basename(folder),name,tabsReady:false}
+  if(previous.some(s=>s.sessionId===session.sessionId))return copy
+  try{
+    const current=(await cli('session','list')).find(s=>s.sessionId===session.sessionId)
+    if(current?.origin!=='cli'||current.status!=='alive'||current.headless!==false||
+      !current.path||slash(current.path)!==project)return copy
+    const view=await invokeEditor(cli,session.sessionId,{
+      path:project,sessionPathVerified:true,sheet,pcb,viewOnly:true
+    })
+    copy.tabsReady=view?.sheet===sheet&&view?.pcb===pcb
+  }catch{ /* 已创建独立副本，不能将图页加载失败误报成工程未创建。 */ }
+  return copy
 }

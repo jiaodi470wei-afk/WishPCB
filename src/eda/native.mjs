@@ -15,8 +15,10 @@ export async function inspectEditor(eda, args) {
   const matches = info => normalized(info?.uuid) === args.path
   const end = Date.now() + 20000
   let board
+  let projectId
   let attempted = false
   let mismatch = false
+  if (args.viewOnly && !args.sessionPathVerified) throw new Error('未确认编辑副本路径')
   while (Date.now() < end) {
     const state = await project.getReadyState()
     const info = await project.getCurrentProjectInfo()
@@ -32,11 +34,14 @@ export async function inspectEditor(eda, args) {
         (await project.getCurrentProjectInfo())?.uuid === info.uuid
       if (identified || alias) {
         board = info.data[0]
+        projectId = info.uuid
         break
       }
       mismatch = true
     }
-    // 部分版本的 open --path 只建立会话。只在空白临时窗口显式打开同一份副本。
+    if (args.viewOnly && mismatch)
+      throw new Error('当前窗口已经切换工程')
+    // 部分版本的 open --path 只建立会话。只在新建的空白窗口显式打开同一份副本。
     if (!attempted && !mismatch && !info?.uuid && state === 'notLoaded' && Date.now() > end - 19000) {
       const target = await project.getProjectInfo(args.path)
       if (matches(target) && !(await project.getCurrentProjectInfo())?.uuid) {
@@ -55,6 +60,25 @@ export async function inspectEditor(eda, args) {
     const editor = eda.dmt_EditorControl
     const tab = await editor.openDocument(uuid)
     if (!tab || !await editor.waitForDocumentReady(tab, 12000)) throw new Error('画布未就绪')
+    return tab
+  }
+  if (args.viewOnly) {
+    // 只展开可编辑图页。显示操作不触发检查、导出、保存或关闭窗口。
+    const editor = eda.dmt_EditorControl
+    const ensureCurrent = async () => {
+      const info = await project.getCurrentProjectInfo()
+      if (info?.uuid !== projectId || info.data?.[0]?.schematic?.page?.[0]?.uuid !== page ||
+        info.data[0].pcb?.uuid !== args.pcb) throw new Error('编辑副本已切换')
+    }
+    for (const uuid of [page, args.pcb]) {
+      await ensureCurrent()
+      const tab = await openDoc(uuid)
+      await ensureCurrent()
+      if (!await editor.activateDocument(tab)) throw new Error('图页未激活')
+      try { await editor.zoomToAllPrimitives?.(tab) } catch { /* 旧版可手动适应画布 */ }
+    }
+    await ensureCurrent()
+    return {sheet:page,pcb:args.pcb}
   }
   async function netlist(api) {
     const file = await api.getNetlistFile('WishPCB', 'JLCEDA')

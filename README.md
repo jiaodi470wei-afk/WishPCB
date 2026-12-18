@@ -77,7 +77,7 @@ node src/cli.mjs revise <V4> "增加一个按键，安装孔和 USB-C 不动。"
 
 ## 导出与核对
 
-- 工程保存在 `workspace/<ID>/`。快照包含需求原文，请勿输入密钥或个人信息。可从任意版本派生新分支。工作台「用 EDA 打开副本」会在本地工程目录建立一份独立副本。导出后打开 `WishPCB/WishPCB.eprj3` 并保留相邻文件。外部手改内容尚不能合并回快照。
+- 工程保存在 `workspace/<ID>/`。快照包含需求原文，请勿输入密钥或个人信息。可从任意版本派生新分支。工作台「用 EDA 打开副本」会在本地工程目录建立一份独立副本，依次打开原理图和 PCB。也可解压导出包，打开 `WishPCB/WishPCB.eprj3` 并保留相邻文件。外部手改内容尚不能合并回快照。
 - 生成时检测 CLI，对原理图配置、图页、PCB 做格式校验。勾选「生成后用本机 EDA 自动复验」或在「检查」中单独运行，读取 ERC、DRC、网表、几何、锁定状态及实际制造文件。命令行用 `node scripts/export.mjs <ID> --native` 复验并严格打包。已有完整记录可用 `--checked`。
 - ZIP 包含原理图和 PCB 源文件、选型依据、BOM、接线、坐标、`metrics.json`、改版报告和 `fab/` 制造预览。带主控的新版工程附带 [MicroPython 自检样例](firmware/README.md)。原生复验成功且文件完整时，`native/` 另附实际导出的 Gerber、钻孔、测试网表、坐标、载板物料和 PNG/PDF 原理图。
 

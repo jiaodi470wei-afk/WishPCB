@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { generate, listDesigns, loadDesign, readFiles, examples, root } from './store.mjs'
+import { openEditable, probeConnection } from './eda/client.mjs'
 import { Conflict } from './planner.mjs'
 
 const [command = 'help', ...args] = process.argv.slice(2)
@@ -29,8 +30,17 @@ try {
     const v = await loadDesign(args[0])
     await readFiles(v)
     console.log(JSON.stringify(v, null, 2))
+  } else if (command === 'open') {
+    if (args.length !== 1) throw new Error('用法 node src/cli.mjs open <版本号>')
+    const v = await loadDesign(args[0])
+    const files = await readFiles(v)
+    const status = await probeConnection()
+    if (!status.local) throw new Error(status.detail)
+    const {folder,name,tabsReady} = await openEditable(v,files)
+    console.log('嘉立创本地工程目录下的可编辑副本', join(folder,name))
+    console.log(tabsReady ? '已打开原理图 P1 和 PCB1。' : '未确认图页就绪，请在该副本的工程树双击 P1 和 PCB1。')
   } else {
-    console.log('node src/cli.mjs demo | new "需求" | revise <版本号> "改版要求" | list | inspect <版本号>')
+    console.log('node src/cli.mjs demo | new "需求" | revise <版本号> "改版要求" | list | inspect <版本号> | open <版本号>')
     if (command !== 'help') process.exitCode = 1
   }
 } catch (e) {

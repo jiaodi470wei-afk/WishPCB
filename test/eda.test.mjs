@@ -195,3 +195,41 @@ test('工程 UUID 与路径分离时，必须确认会话、目标路径和图�
   ready=false
   await assert.rejects(inspectEditor(eda,args),/不是验证副本/)
 })
+
+test('可编辑视图等待两张图就绪，仅在原工程显示画布，不触发复验',async()=>{
+  const path='C:/demo/WishPCB/WishPCB.eprj3'
+  const args={path,sessionPathVerified:true,viewOnly:true,sheet:'sheet',pcb:'pcb'}
+  const data=[{schematic:{page:[{uuid:'sheet'}]},pcb:{uuid:'pcb'}}]
+  const calls=[]
+  let current=path,change=false
+  const eda={
+    sys_Environment:{isHalfOfflineMode:()=>true},
+    dmt_Project:{
+      getReadyState:async()=>'ready',getCurrentProjectInfo:async()=>({uuid:current,data}),
+      getProjectInfo:async uuid=>({uuid})
+    },
+    dmt_EditorControl:{
+      openDocument:async uuid=>{calls.push('open '+uuid);return 'tab-'+uuid},
+      waitForDocumentReady:async tab=>{calls.push('ready '+tab);return true},
+      activateDocument:async tab=>{calls.push('activate '+tab);return true},
+      zoomToAllPrimitives:async tab=>{calls.push('fit '+tab);if(change)current='another-project'}
+    }
+  }
+  assert.deepEqual(await inspectEditor(eda,args),{sheet:'sheet',pcb:'pcb'})
+  const sequence=['open sheet','ready tab-sheet','activate tab-sheet','fit tab-sheet']
+  assert.deepEqual(calls,[...sequence,...sequence.map(s=>s.replace('sheet','pcb'))])
+  calls.length=0
+  await assert.rejects(inspectEditor(eda,{...args,sessionPathVerified:false}),/副本路径/)
+  await assert.rejects(inspectEditor(eda,{...args,pcb:'other'}),/工程树未就绪/)
+  assert.deepEqual(calls,[])
+  change=true
+  await assert.rejects(inspectEditor(eda,args),/副本已切换/)
+  assert.deepEqual(calls,sequence)
+  calls.length=0
+  await assert.rejects(inspectEditor(eda,args),/切换工程/)
+  assert.deepEqual(calls,[])
+  current=path
+  eda.dmt_EditorControl.waitForDocumentReady=async()=>false
+  await assert.rejects(inspectEditor(eda,args),/画布未就绪/)
+  assert.deepEqual(calls,['open sheet'])
+})

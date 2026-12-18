@@ -346,7 +346,10 @@ $('editCopy').onclick=async()=>{
   try{
     const result=await request('open/'+version.id,{})
     connection=null
-    if(version===design)feedback('已打开可编辑副本，位于本地工程目录的 '+result.folder+'。快照保留原样。')
+    if(version===design)feedback((result.tabsReady
+      ? '已在嘉立创打开 P1 原理图和 PCB1。'
+      : '已新建副本，未确认图页就绪。请在嘉立创工程树双击 P1 和 PCB1。')+
+      '副本位于本地工程目录的 '+result.folder+'，原快照已保留。')
   }catch(e){connection=e.connection??null;if(version===design)feedback(e.message)}
   finally{checking=false;$('editCopy').textContent='用 EDA 打开副本';pending(loading||busy);inspect()}
 }

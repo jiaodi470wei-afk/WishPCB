@@ -79,20 +79,69 @@ test('打开 EDA 时只复制四份工程文件，编辑副本不改变基线或
   const v=await generate({prompt:examples[3]},options)
   const files=await readFiles(v,options.dir)
   const calls=[]
+  const sessions=[]
+  const {profile}=JSON.parse(files['WishPCB/WishPCB.eprj3'])
+  const sheet=Object.keys(profile.sheets)[0],pcb=Object.keys(profile.pcbs)[0]
   const open=()=>openEditable(v,files,{
     directory:async()=>({base:options.dir}),
-    cli:async(...args)=>{calls.push(args);return {sessionId:'demo',path:args[2],headless:false}}
+    cli:async(...args)=>{
+      calls.push(args)
+      if(args[0]==='session'&&args[1]==='list')return [...sessions]
+      if(args[0]==='open'){
+        const session={sessionId:'copy-'+sessions.length,path:args[2],headless:false,origin:'cli',status:'alive'}
+        sessions.push(session)
+        return session
+      }
+      assert.equal(args[0],'invoke')
+      assert.equal(args[2],sessions.at(-1).sessionId)
+      assert.deepEqual(JSON.parse(args[args.indexOf('--args')+1]),
+        {path:sessions.at(-1).path,sessionPathVerified:true,viewOnly:true,sheet,pcb})
+      return {sheet,pcb}
+    }
   })
   const first=await open(),second=await open()
+  assert.equal(first.tabsReady,true)
+  assert.equal(second.tabsReady,true)
   assert.notEqual(first.folder,second.folder)
   const folder=join(options.dir,first.folder)
   assert.deepEqual(await readdir(folder),['WishPCB'])
-  assert.deepEqual(calls[0],['open','--path',join(folder,first.name).replaceAll('\\','/'),'--headless','false'])
+  assert.deepEqual(calls.map(a=>a[0]),['session','open','session','invoke','session','open','session','invoke'])
+  assert.deepEqual(calls[1],['open','--path',join(folder,first.name).replaceAll('\\','/'),'--headless','false'])
   for(const name of Object.keys(files).filter(n=>n.startsWith('WishPCB/'))){
     assert.deepEqual(await readFile(join(folder,name)),files[name])
   }
   await writeFile(join(folder,'WishPCB/pcb/PCB1.epcb2'),'编辑器保存')
   assert.deepEqual(await readFiles(v,options.dir),files)
+})
+
+test('可见副本拒绝操作已存在或归属不符的窗口，图页失败仍保留副本',async t=>{
+  const options=await work(t)
+  const v=await generate({prompt:examples[0]},options)
+  const files=await readFiles(v,options.dir)
+  for(const issue of ['previous','user','headless','wrongPath','closed','noSession','invalidReply','timeout']){
+    const calls=[]
+    let opened
+    const copy=await openEditable(v,files,{
+      directory:async()=>({base:options.dir}),
+      cli:async(...args)=>{
+        calls.push(args.slice(0,2).join(' '))
+        if(args[0]==='open')return opened={sessionId:'copy',path:args[2],headless:false}
+        if(args[0]==='session'&&args[1]==='list'){
+          if(!opened)return issue==='previous'?[{sessionId:'copy'}]:[]
+          if(issue==='noSession')return []
+          return [{...opened,headless:issue==='headless',origin:issue==='user'?'user':'cli',
+            status:issue==='closed'?'closed':'alive',path:issue==='wrongPath'?'elsewhere':opened.path}]
+        }
+        if(issue==='timeout')throw new Error('private endpoint')
+        return {sheet:'other',pcb:'wrong'}
+      }
+    })
+    assert.equal(copy.tabsReady,false)
+    assert.ok(calls.every(c=>['session list','open --path','invoke --session'].includes(c)))
+    assert.equal(calls.includes('invoke --session'),['invalidReply','timeout'].includes(issue))
+    assert.deepEqual(await readFile(join(options.dir,copy.folder,copy.name)),files[copy.name])
+    assert.deepEqual(Object.keys(copy).sort(),['folder','name','tabsReady'])
+  }
 })
 
 test('严格导出要求匹配快照、原生复验、原图和制造记录，浏览器与命令行下载完全一致',async t=>{
