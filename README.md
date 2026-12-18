@@ -22,7 +22,7 @@ node src/server.mjs
 ```
 
 3. 网页默认使用本地规则，不需要模型密钥。要让模型根据**产品用途**推断所需功能，在 Codex 中打开本仓库，使用[项目自带的 Skill](.agents/skills/wishpcb/SKILL.md)。也可以在工作台点「复制给 Codex」，粘贴到会话中。生成后点版本记录旁的「刷新」。解析、工程生成和本地复验的分工见[调用说明](docs/agent.md)。
-4. 原生复验还需要[嘉立创 EDA 专业版桌面客户端](https://prodocs.lceda.cn/cn/api/guide/cli.html)。先启动专业版，运行 `lceda-pro doctor` 和 `lceda-pro mode query`。需客户端连接成功、CLI 版本匹配、半离线或全离线本地工程模式，并允许外部交互。工作台不改动全局模式。没有可用的本地工程接口时仍可生成和导出预览。
+4. 原生复验还需要[嘉立创 EDA 专业版桌面客户端](https://prodocs.lceda.cn/cn/api/guide/cli.html)。启动专业版，在工作台选中工程并点击「检查 → 检测连接」，也可运行 `lceda-pro doctor` 和 `lceda-pro mode query`。需客户端连接成功、CLI 版本匹配、半离线或全离线本地工程模式，并允许外部交互。工作台不改动全局模式。没有可用的本地工程接口时仍可生成和导出预览。详见[运行模式与常见问题](docs/eda.md#在本机复验)。
 
 ## 用模型试一轮
 

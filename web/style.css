@@ -86,6 +86,9 @@ article{display:flex;min-width:0;min-height:0;flex-direction:column}
 #badge{font:11px Consolas,monospace;color:var(--green)}
 #native,.base{margin:12px 0 8px;color:var(--green);border-color:#abcac0;width:100%}
 #native:disabled{cursor:wait}
+.connection{display:flex;gap:10px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.connection button{height:30px;padding:0 10px;color:var(--green)}
+#content .hint{font-size:13px;line-height:1.6;padding:9px 10px;background:var(--hint);border-radius:6px}
 #content{min-height:0;overflow:auto;scrollbar-width:thin}
 .amount{font-size:13px;color:var(--muted)}.amount strong{font-size:25px;color:#163a38;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .meter{height:6px;border-radius:5px;overflow:hidden;background:#e5eceb;margin:9px 0}

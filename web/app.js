@@ -15,10 +15,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
 const money = n => '¥'+n.toFixed(2)
 let original=false,design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
+let connection=null, probing=false
 async function request(path,body){
   const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:JSON.stringify(body)}:{})
   const obj=await res.json()
-  if(!res.ok) throw new Error(obj.error || '请求失败')
+  if(!res.ok) throw Object.assign(new Error(obj.error || '请求失败'),{connection:obj.connection})
   return obj
 }
 function feedback(message=''){
@@ -146,7 +147,13 @@ function inspect(){
     return
   }
   if(panel==='checks'){
-    el.innerHTML=`<section><h3>嘉立创 EDA 原生检查</h3>${d.native ?
+    const date=d.native?.checkedAt && new Date(d.native.checkedAt)
+    const checkedAt=date&&Number.isFinite(date.getTime())?date.toLocaleString('zh-CN',{hour12:false}):'时间未记录'
+    el.innerHTML=`<section><h3>嘉立创 EDA 原生检查</h3>
+      <div class="connection"><button id="probe" ${checking||probing?'disabled':''}>${probing?'检测中…':'检测连接'}</button>
+      <small role="status">${probing?'正在读取客户端模式':connection?esc(connection.label):'需要本地工程模式'}</small></div>
+      ${!probing&&connection?'<p class="hint">'+esc(connection.detail)+'</p>':''}
+      ${d.native ? '<small>上次检查 · '+esc(checkedAt)+'</small>'+
       row('原理图 ERC',esc(d.native.ercCount)+' 项问题')+row('PCB DRC',esc(d.native.drcCount)+' 项违规')+
       row('原理图与 PCB 网表',d.native.netsMatch?'匹配':'待复核')+
       row('孔位、走线与锁定',d.native.geometryMatch?'匹配':'待复核')+
@@ -156,7 +163,7 @@ function inspect(){
       d.native.manufacturing?'<p>原生制造文件待复核。'+esc(d.native.manufacturing.detail)+'</p>':'')+
       '<small>客户端 '+esc(d.native.version)+' · '+(d.native.ok?'已通过':'待处理')+'</small>'
       :'<p>此快照还没有匹配的原生检查记录。</p>'}
-      <button id="native" ${checking?'disabled':''}>${checking?'正在回读 EDA…':d.native?'重新检查':'运行原生检查'}</button>
+      <button id="native" ${checking||probing?'disabled':''}>${checking?'正在回读 EDA…':d.native?'重新检查':'运行原生检查'}</button>
       <small>通过本机 EDA 在独立隐藏窗口检查临时副本。</small></section>
       <section><h3>载板规则 · ${d.checks.length} 项</h3>${d.checks.map(c=>`<details><summary>${icon('check')}${esc(c.label)}</summary><p>${esc(c.detail)}</p></details>`).join('')}</section>
       <section><h3>EDA 文件格式</h3><p>${esc(d.eda.detail)}</p>${d.eda.files.map(f=>row(esc(f.path.split('/').pop()),f.errors+' 错误 · '+f.warnings+' 警告')).join('')}
@@ -263,19 +270,19 @@ function historyRows(){
   $('total').textContent=data.versions.length
 }
 function pending(value) {
-  value=value||checking
+  value=value||checking||probing
   $('editCopy').disabled=value||!design||checking
   $('run').disabled=value
   $('prompt').readOnly=value
   $('provider').disabled=value
-  $('new').disabled=busy||checking
+  $('new').disabled=busy||checking||probing
   $('copyWish').disabled=value
   $('reload').disabled=value
   $('autoCheck').disabled=value||checking
   for(const b of $('quick').children)b.disabled=value
 }
 async function select(id) {
-  if(busy||checking) return
+  if(busy||checking||probing) return
   const myTicket=++ticket
   loading=true; pending(true)
   try {
@@ -292,7 +299,7 @@ async function select(id) {
   finally {if(myTicket===ticket){loading=false;pending(false)}}
 }
 $('run').onclick=async()=>{
-  if (busy||loading) return
+  if (busy||loading||checking||probing) return
   busy=true; pending(true); feedback()
   let verify=false
   const label=$('run').querySelector('span'), old=label.textContent
@@ -332,23 +339,34 @@ $('export').onclick=async e=>{
   }catch(err){feedback('导出失败。'+err.message)}
 }
 $('editCopy').onclick=async()=>{
-  if(!design||checking||busy||loading)return
+  if(!design||checking||busy||loading||probing)return
   const version=design
   checking=true; feedback();pending(true)
   $('editCopy').textContent='正在打开…'
   try{
     const result=await request('open/'+version.id,{})
+    connection=null
     if(version===design)feedback('已打开可编辑副本，位于本地工程目录的 '+result.folder+'。快照保留原样。')
-  }catch(e){if(version===design)feedback(e.message)}
+  }catch(e){connection=e.connection??null;if(version===design)feedback(e.message)}
   finally{checking=false;$('editCopy').textContent='用 EDA 打开副本';pending(loading||busy);inspect()}
 }
+async function detectConnection(){
+  if(checking||probing||busy||loading)return
+  probing=true; pending(true); inspect()
+  try{
+    connection=await request('eda-status',{})
+    if(connection.local)feedback()
+  }catch(e){connection=null;feedback(e.message)}
+  finally{probing=false;pending(loading||busy);if(panel==='checks')inspect()}
+}
 async function verifyNative(){
-  if(!design || checking || busy || loading)return
+  if(!design || checking || busy || loading || probing)return
   const selectedVersion=design
   checking=true; pending(true); feedback(); inspect()
   try{
     selectedVersion.native=await request('native/'+selectedVersion.id,{})
-  } catch(e){feedback(e.message)}
+    connection=null
+  } catch(e){connection=e.connection??null;feedback(e.message)}
   finally{checking=false;pending(loading||busy);draw();inspect()}
 }
 $('copyWish').onclick=async()=>{
@@ -404,6 +422,7 @@ $('graphic').onpointermove=e=>{
 }
 $('graphic').onpointerup=$('graphic').onlostpointercapture=()=>{drag=null}
 document.addEventListener('click',e=>{
+  if(e.target.id==='probe')return detectConnection()
   if(e.target.id==='native')return verifyNative()
   if(moved && $('graphic').contains(e.target))return
   const ref=e.target.closest('[data-ref]')?.dataset.ref

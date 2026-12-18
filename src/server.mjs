@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
 import { nativeReport, bundle, review } from './bundle.mjs'
 import { readFabrication } from './eda/manufacture.mjs'
-import { openEditable } from './eda/client.mjs'
+import { openEditable, probeConnection } from './eda/client.mjs'
 import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
 const run = promisify(execFile)
@@ -18,8 +18,10 @@ const assets = new Map([
   ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
 
-export function start(port = 4173, dir = root) {
+export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
   let checking = false
+  let pendingProbe
+  const connection=()=>pendingProbe??=probe().finally(()=>{pendingProbe=undefined})
   const app = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -60,6 +62,7 @@ export function start(port = 4173, dir = root) {
       if (req.method === 'POST') {
         if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
           return send({error:'需要本地工作台请求'},403)
+        if(path==='/api/eda-status')return send(await connection())
         const edit = path.match(/^\/api\/open\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
         if(edit && dir === root){
           if(checking)return send({error:'嘉立创 EDA 正在处理其他工程。'},409)
@@ -67,8 +70,10 @@ export function start(port = 4173, dir = root) {
           try {
             const v=await loadDesign(edit[1],dir)
             const files=await readFiles(v,dir)
+            const status=await connection()
+            if(!status.local)return send({error:status.detail,connection:status},422)
             try{return send(await openEditable(v,files),201)}
-            catch{return send({error:'未能确认副本已打开。请启动嘉立创 EDA 专业版并确认本地工程可用，或先导出工程。'},422)}
+            catch{return send({error:'未能确认副本已打开。请检查本地工程目录及外部交互权限，或先导出工程。'},422)}
           }finally{checking=false}
         }
         const check = path.match(/^\/api\/native\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
@@ -78,12 +83,14 @@ export function start(port = 4173, dir = root) {
           try {
             const v = await loadDesign(check[1], dir)
             await readFiles(v,dir)
+            const status=await connection()
+            if(!status.local)return send({error:status.detail,connection:status},422)
             const last = await nativeReport(v,dir)
             const script = fileURLToPath(new URL('../scripts/verify-native.mjs',import.meta.url))
             const failed = await run(process.execPath,[script,v.id],{windowsHide:true}).then(()=>false,()=>true)
             const next = await nativeReport(v,dir)
             if(!next || next.checkedAt===last?.checkedAt || (failed && next.ok))
-              return send({error:'未取得新检查结果。请确认嘉立创 EDA 专业版已启动且可用本地工程。'},422)
+              return send({error:'未取得新检查结果。请核对本地工程目录和外部交互权限。已保存的记录不代表本次通过。'},422)
             return send(next)
           } finally { checking = false }
         }

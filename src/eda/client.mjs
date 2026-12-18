@@ -22,6 +22,28 @@ export async function call(...args) {
   return value
 }
 
+// 仅在客户端已连接时查询模式。断开时直接调用 mode query 可能启动后台服务。
+// 这里不打开会话，不读取工程目录，也不向前端返回本机路径或端点。
+export async function probeConnection(cli=call) {
+  const issue=(code,label,detail)=>({local:false,code,label,detail})
+  let doctor
+  try { doctor=await cli('doctor') }
+  catch { return issue('unavailable','CLI 不可用','找不到可用的 lceda-pro 命令。请检查专业版安装目录与 PATH。') }
+  if(doctor?.connected!==true)
+    return issue('disconnected','未连接','请先启动嘉立创 EDA 专业版，进入半离线或全离线模式后再检测。')
+  if(doctor.versionMatch!==true)
+    return issue('mismatch','版本不匹配','请确认使用的 CLI 与已启动的嘉立创 EDA 专业版版本一致。')
+  let mode
+  try { mode=(await cli('mode','query'))?.mode } catch { /* 使用下方可公开的简短提示 */ }
+  if(mode==='ONLINE')
+    return issue('online','全在线模式','当前为全在线模式，无法访问本地工程。请在专业版切换至半离线或全离线模式。若刚启动，请等待加载完成后重试。')
+  if(mode!=='HALF_OFFLINE'&&mode!=='OFFLINE')
+    return issue('unknown','模式未知','未读到专业版的运行模式。请等待客户端加载完成后重试。')
+  return {local:true,code:mode==='HALF_OFFLINE'?'half_offline':'offline',
+    label:mode==='HALF_OFFLINE'?'半离线模式':'全离线模式',
+    detail:'客户端已连接，CLI 版本匹配。打开副本和原生检查还需本地工程目录与外部交互权限。'}
+}
+
 // 以会话编号、来源和隐藏标志确定归属，绝不复用或关闭已存在的编辑器。
 export async function inspect(args = {}) {
   const old = await call('session', 'list')
