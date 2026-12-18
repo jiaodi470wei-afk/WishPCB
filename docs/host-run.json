@@ -1,0 +1,726 @@
+{
+  "startedAt": "2026-12-17T10:52:46.641Z",
+  "command": "node scripts/acceptance.mjs --extended --isolated --stdin --host-model=OpenAI/Codex-GPT-6 --native",
+  "mode": "host-provided",
+  "git": "ffc548a7d27b5a7cdbd395efd67791b03c1281cd",
+  "gitStatusClean": true,
+  "version": "0.2.0",
+  "node": "v24.15.0",
+  "tasksSha256": "8a44ca0069dce618499450fec9d1e4952fc250affbd07de2fb91c4d4acff6f99",
+  "responsesSha256": "affeafe1d197cc290b083564f47c50146cb56fbe15f580cfedf0338068e4a2cd",
+  "tasks": [
+    {
+      "task": {
+        "id": "expander",
+        "prompt": "做一个无主控 I²C 扩展板，检测光照和姿态，尺寸 45 × 32 mm，预算 25 元。",
+        "models": [
+          "I2C IN",
+          "BH1750",
+          "MPU6050"
+        ],
+        "cost": 13.7
+      },
+      "request": {
+        "prompt": "做一个无主控 I²C 扩展板，检测光照和姿态，尺寸 45 × 32 mm，预算 25 元。",
+        "intent": {
+          "motion": true,
+          "light": true,
+          "controller": "passive",
+          "widthMm": 45,
+          "heightMm": 32,
+          "budgetCny": 25
+        }
+      },
+      "ok": true,
+      "id": "v1-ac47f8a949c2",
+      "stamp": "5a63d8d042633eecbcb6f657d14f0a8d91614930e30cc0b4b6b34ae262f6ab02",
+      "unit": 13.7,
+      "parts": [
+        "I2C IN",
+        "BH1750",
+        "MPU6050"
+      ],
+      "format": true,
+      "checks": 12,
+      "boardSha256": "31262d3285607bc6fce75c345c54a7adf0b3bfbbd2d856a388d197c5d0295b67",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:53:34.242Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 12,
+        "traceSegments": 8,
+        "manufacturing": {
+          "ok": true,
+          "plated": 12,
+          "nonPlated": 4,
+          "segments": 8,
+          "ipcPins": 12,
+          "components": 3,
+          "hashes": {
+            "gerber.zip": "2a383b75444ec4f67dd848dd3807e4caa660db945cf7505aae678b6834861317",
+            "test.ipc": "6d4a1f4975ba585bd77af5833d08096602e4bc00956d44c5e0362c5c49e3ae23",
+            "pick.tsv": "99d28ac861545a491a53c2066bf57dac03d5d4549c8d5ffbacc8f06f7d1e12e0",
+            "bom.tsv": "dee2b47d08abb3215010fd08e5e9ef98f7542ea6dd15a4e48beb8de294e26ead",
+            "schematic.png": "75bbabd9501862fd25912bd8c36f27c6fbf75729590d324c2ddcfd8849a68e33",
+            "schematic.pdf": "88437d21299fbb73bcf84548620e3f40a7f17ff011c07ee3a357f9dff9af0a9e"
+          }
+        }
+      },
+      "zip": "expander.zip",
+      "zipSha256": "57a2b967b434f71a511fc7b9407e52ce65a88ce24dc0b376a6860e8bb56fa1d4"
+    },
+    {
+      "task": {
+        "id": "controls",
+        "prompt": "用 RP2040 做一个带按键和红色指示灯的 USB-C 控制板，50 × 35 mm，预算 60 元。",
+        "models": [
+          "Seeed XIAO RP2040",
+          "470R",
+          "RED",
+          "KEY"
+        ],
+        "cost": 33.61
+      },
+      "request": {
+        "prompt": "用 RP2040 做一个带按键和红色指示灯的 USB-C 控制板，50 × 35 mm，预算 60 元。",
+        "intent": {
+          "controller": "xiao",
+          "led": true,
+          "button": true,
+          "widthMm": 50,
+          "heightMm": 35,
+          "budgetCny": 60
+        }
+      },
+      "ok": true,
+      "id": "v1-2d47d6d5fc7f",
+      "stamp": "6f0dfec8c7015f5c50c851bf65d34610d4ab790ca3ce00abdd6791d81383dc23",
+      "unit": 33.61,
+      "parts": [
+        "Seeed XIAO RP2040",
+        "470R",
+        "RED",
+        "KEY"
+      ],
+      "format": true,
+      "checks": 13,
+      "boardSha256": "3bcaa7c203785df5ce68f0e5dd1b7a40cb15d5e729c32cbaa0d8a8ae4a5013f1",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:53:53.211Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 20,
+        "traceSegments": 15,
+        "manufacturing": {
+          "ok": true,
+          "plated": 20,
+          "nonPlated": 4,
+          "segments": 15,
+          "ipcPins": 20,
+          "components": 4,
+          "hashes": {
+            "gerber.zip": "3ea47d6357b1bcf512dcd329cda837dde5a448a1b180891617b37e71c4603d8f",
+            "test.ipc": "a071ad26d7267fd45bebd3052c5ef6f773579dc93c126255eb1f11e20d90d0b3",
+            "pick.tsv": "16b76dd7dd539b3deba4f92af3e79c0c0a60082597ed3697c154197192380745",
+            "bom.tsv": "c8e95c66d3f1d4165cb593fd971136153c19f27a40ab6c1b1081fc79243557c8",
+            "schematic.png": "8c674a9705da18d1632d38fc10a5c014493ed2fdbf1172cc29771298068a7763",
+            "schematic.pdf": "7a481a7e4b718883d6df90fa783510cbbc5a252eed7d3b5d9207d6d1592f87f2"
+          }
+        }
+      },
+      "zip": "controls.zip",
+      "zipSha256": "e37253ef5bfa135e24a7540361aa4b8f88c41088e4f3f1dbb6a28714729397f6"
+    },
+    {
+      "task": {
+        "id": "station",
+        "prompt": "做一块能用 Wi-Fi 的登山板，测温湿度，还要估测海拔，60 × 40 mm，单板预算 55 元。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "BME280"
+        ],
+        "cost": 24.6
+      },
+      "request": {
+        "prompt": "做一块能用 Wi-Fi 的登山板，测温湿度，还要估测海拔，60 × 40 mm，单板预算 55 元。",
+        "intent": {
+          "wifi": true,
+          "temperature": true,
+          "pressure": true,
+          "budgetCny": 55,
+          "widthMm": 60,
+          "heightMm": 40
+        }
+      },
+      "ok": true,
+      "id": "v1-450e4c798995",
+      "stamp": "7c86cbf2243f832304cf7c530704adceb31e9830e1badf395c0dc8cfed2819d6",
+      "unit": 24.6,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "BME280"
+      ],
+      "format": true,
+      "checks": 12,
+      "boardSha256": "03662131ac7ec13d2d7ca067cfd7ab324fd57498151b60137bbe499ba0755a59",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:54:11.206Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 20,
+        "traceSegments": 4,
+        "manufacturing": {
+          "ok": true,
+          "plated": 20,
+          "nonPlated": 4,
+          "segments": 4,
+          "ipcPins": 20,
+          "components": 2,
+          "hashes": {
+            "gerber.zip": "1274cb98cef648d91e6af819cc3702a59ac56f60ba2febaadf89292bc99323ea",
+            "test.ipc": "07646703174e7b36b3ac930ad1c65ade6cdc7f91cdf1a1e807c9eb49fb007f72",
+            "pick.tsv": "dd3c8f29496eab0512316c6a60171f869ee2f51419f20d4384faab1bfe9c7695",
+            "bom.tsv": "12791be294b6f492812233dab8f3ed24a89dbc181e99bc1e8daaf96c46c3cb70",
+            "schematic.png": "5f79e69ce00568efba90491f892e014c1cdcff9024a98523c507b2dfb31b2baf",
+            "schematic.pdf": "ae1ba325423a5807e29041fe41230fcab3df838eae3b83f0a895effb9577b5c9"
+          }
+        }
+      },
+      "zip": "station.zip",
+      "zipSha256": "238aea33ff9da4165949e648981835a3e984f7db82c000a79b7c24fff381d4d8"
+    },
+    {
+      "task": {
+        "id": "screen",
+        "parent": "station",
+        "prompt": "配一块小屏让我能直接看清读数，板框、安装孔和 USB-C 接口不动。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "BME280",
+          "SSD1306"
+        ],
+        "cost": 34.55
+      },
+      "request": {
+        "prompt": "配一块小屏让我能直接看清读数，板框、安装孔和 USB-C 接口不动。",
+        "intent": {
+          "display": true,
+          "moveUsb": false,
+          "moveHoles": false
+        },
+        "parent": "v1-450e4c798995"
+      },
+      "ok": true,
+      "preserved": true,
+      "id": "v2-35e10577afc9",
+      "stamp": "db64ecfaf4c3cfc42c884012a120d1c955ed51385d3e231ccf1a075c5c72172c",
+      "unit": 34.55,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "BME280",
+        "SSD1306"
+      ],
+      "format": true,
+      "checks": 12,
+      "boardSha256": "914a263f7b67687dc9fa52fd0d0613e94ce72031e5caf03afd2c1f438ba30b7a",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:54:29.353Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 24,
+        "traceSegments": 8,
+        "manufacturing": {
+          "ok": true,
+          "plated": 24,
+          "nonPlated": 4,
+          "segments": 8,
+          "ipcPins": 24,
+          "components": 3,
+          "hashes": {
+            "gerber.zip": "7423bf0c7f994fe2897f51385097161b01b8cea6b47319878e30abf027b864e3",
+            "test.ipc": "0fc69248ecc63e745dc653d91c471e703aecd2426915e4cb5785019b8778878e",
+            "pick.tsv": "cd03933a4ff37e0a2c511a82aa4320319bb59a6a4b778bd4d0b64357e922ee7e",
+            "bom.tsv": "f30101fbcbfc34b889eb8cf9eac2e7d0d774cb310652672507d5e63f9e1c3d9d",
+            "schematic.png": "d40321530ee588cb4f47d7fd0bbf7fe1ac70b9b58facea38f5b7535edd30f176",
+            "schematic.pdf": "1aad1027aa731a40fe378f8d210be90753fe242aa4b5c785e71e923d7222c345"
+          }
+        }
+      },
+      "zip": "screen.zip",
+      "zipSha256": "c29e7652556554ee19736dbb1154866b4cf15e923c0fa7899d0fcf613d7f5c64"
+    },
+    {
+      "task": {
+        "id": "lock",
+        "parent": "screen",
+        "prompt": "把 USB-C 接口向右移动 3 mm",
+        "reject": "USB-C 接口固定"
+      },
+      "request": {
+        "prompt": "把 USB-C 接口向右移动 3 mm",
+        "intent": {
+          "moveUsb": true
+        },
+        "parent": "v2-35e10577afc9"
+      },
+      "ok": false,
+      "reason": "USB-C 接口固定在 U1 上，本次改版不能移动它。请保留原位置。",
+      "parentUnchanged": true
+    },
+    {
+      "task": {
+        "id": "undo",
+        "parent": "screen",
+        "prompt": "移除 OLED 显示屏",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "BME280"
+        ],
+        "cost": 24.6
+      },
+      "request": {
+        "prompt": "移除 OLED 显示屏",
+        "intent": {
+          "display": false
+        },
+        "parent": "v2-35e10577afc9"
+      },
+      "ok": true,
+      "restored": true,
+      "id": "v3-cf8a42fca23f",
+      "stamp": "47c89ef20fcc9c2eade9465c93a8b8948f892621e7a1e219db3dccaa3ca5b6cb",
+      "unit": 24.6,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "BME280"
+      ],
+      "format": true,
+      "checks": 12,
+      "boardSha256": "03662131ac7ec13d2d7ca067cfd7ab324fd57498151b60137bbe499ba0755a59",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:54:47.733Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 20,
+        "traceSegments": 4,
+        "manufacturing": {
+          "ok": true,
+          "plated": 20,
+          "nonPlated": 4,
+          "segments": 4,
+          "ipcPins": 20,
+          "components": 2,
+          "hashes": {
+            "gerber.zip": "26cd687ea8c19f3c612cc507464425259e24c12bc2bd53984352ba1765ea573b",
+            "test.ipc": "14b545bdbef4938911a6d5b5e99f94e6a67f1fcfd8bd1e50a4f7ac21bb59ddd5",
+            "pick.tsv": "dd3c8f29496eab0512316c6a60171f869ee2f51419f20d4384faab1bfe9c7695",
+            "bom.tsv": "12791be294b6f492812233dab8f3ed24a89dbc181e99bc1e8daaf96c46c3cb70",
+            "schematic.png": "5f79e69ce00568efba90491f892e014c1cdcff9024a98523c507b2dfb31b2baf",
+            "schematic.pdf": "d4ecad3f17cf3bf1a4bd25306466282beec96803e069b9f7f89dde4e5733c71c"
+          }
+        }
+      },
+      "zip": "undo.zip",
+      "zipSha256": "6517456210826e1e946e39bd5fb18c03d5dda39e8a50a4f24ab08fdce4f4ee17"
+    },
+    {
+      "task": {
+        "id": "ambient",
+        "prompt": "做一块 USB-C 供电、能感应明暗的板子，尺寸 50 × 35 mm，单板预算 15 元。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "GL5528",
+          "4K7",
+          "10K",
+          "100nF"
+        ],
+        "cost": 13.04
+      },
+      "request": {
+        "prompt": "做一块 USB-C 供电、能感应明暗的板子，尺寸 50 × 35 mm，单板预算 15 元。",
+        "intent": {
+          "widthMm": 50,
+          "heightMm": 35,
+          "ambient": true,
+          "budgetCny": 15
+        }
+      },
+      "ok": true,
+      "id": "v1-152457f0c530",
+      "stamp": "cae9fd5bdb2f526d964aa13d6b2cb132667bf3f03481d440522541d079c0c888",
+      "unit": 13.04,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "GL5528",
+        "4K7",
+        "10K",
+        "100nF"
+      ],
+      "format": true,
+      "checks": 12,
+      "boardSha256": "f21d7fbe9089d1319f5cd84b8aac8fa27aa048f9eae4ea48f9003626e8d97dad",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:55:07.063Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 24,
+        "traceSegments": 20,
+        "manufacturing": {
+          "ok": true,
+          "plated": 24,
+          "nonPlated": 4,
+          "segments": 20,
+          "ipcPins": 24,
+          "components": 5,
+          "hashes": {
+            "gerber.zip": "701eca64ab31a5ba35ca3d09aa25fb7f00af50f1bdd26547692f898585d792b0",
+            "test.ipc": "889f12887244971af4ff45e8f0cac5ae56da1a8b206dbae9f29756ce3e23816e",
+            "pick.tsv": "8da42dc17692e3c1e6a6bb9efc415d45952374d006fa95cf25e615d4413cc753",
+            "bom.tsv": "2a3e40ee89cdfb2bb11cb5e03665a2129c4cb1294c0d004b07ffb829821c167d",
+            "schematic.png": "cfbf827918c80e445c9bb8ff1303619c3c7ede05d96e3adb5bda3483aca8f9ed",
+            "schematic.pdf": "d79350e777eb623e974e58700a561ff224ea68162d6d1e80f11fc90fcb16b36a"
+          }
+        }
+      },
+      "zip": "ambient.zip",
+      "zipSha256": "2bea383be25b610ebd66b88449ee65128302885cc6e4e63a555c261f3e378da7"
+    },
+    {
+      "task": {
+        "id": "night",
+        "parent": "ambient",
+        "prompt": "加一个指示灯，天黑亮红灯，天亮熄灭，LED 电流上限 2 mA，安装孔和 USB-C 不动。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "910R",
+          "RED",
+          "GL5528",
+          "4K7",
+          "10K",
+          "100nF"
+        ],
+        "cost": 13.2
+      },
+      "request": {
+        "prompt": "加一个指示灯，天黑亮红灯，天亮熄灭，LED 电流上限 2 mA，安装孔和 USB-C 不动。",
+        "intent": {
+          "led": true,
+          "ledMaxMa": 2,
+          "ambient": true,
+          "moveHoles": false,
+          "moveUsb": false
+        },
+        "parent": "v1-152457f0c530"
+      },
+      "ok": true,
+      "id": "v2-1163dd0b2780",
+      "stamp": "b1bc75c1ed95a08f5e1064fcc7399aacacf5690c80a1af7ba1ee3c8d7bca5d96",
+      "unit": 13.2,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "910R",
+        "RED",
+        "GL5528",
+        "4K7",
+        "10K",
+        "100nF"
+      ],
+      "format": true,
+      "checks": 14,
+      "boardSha256": "2fa9734f4dc94fe06bb701cc95a30ae5d4c95e6cb64e834abf9a4e3626167e97",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:55:26.247Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 28,
+        "traceSegments": 29,
+        "manufacturing": {
+          "ok": true,
+          "plated": 28,
+          "nonPlated": 4,
+          "segments": 29,
+          "ipcPins": 28,
+          "components": 7,
+          "hashes": {
+            "gerber.zip": "057512bbea69ff35c56511cdd0afe779d517683af17f030a01851abb3d85f878",
+            "test.ipc": "02a17e85603504be0aeb8ea5cadc366bf23891ce48e69c0da71cb52c8860bcd9",
+            "pick.tsv": "48c3c4e19c9172557330979c7c591bdce4b1c367dd7a8972099d2df4aad415ba",
+            "bom.tsv": "c2e39902407b5ad794e20d02cabe04128c2ae26d3622c790bf4facd8edef6d5d",
+            "schematic.png": "d19929794805398a30ae1aed5b60243520bac2a40db33d27bfcbb5a21d0a2677",
+            "schematic.pdf": "244867b6dc8ca7c84355ba5c952d5e19c6388cf3f466d043d594dcdff21499f1"
+          }
+        }
+      },
+      "zip": "night.zip",
+      "zipSha256": "f7ff04b3dbfc55a1ac536384424ccef36eba046cb46b06a7941c73fe5526deaa"
+    },
+    {
+      "task": {
+        "id": "limit",
+        "parent": "night",
+        "prompt": "把 LED 电流上限降到 1 mA，其他部分保持不变。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "1800R",
+          "RED",
+          "GL5528",
+          "4K7",
+          "10K",
+          "100nF"
+        ],
+        "cost": 13.2
+      },
+      "request": {
+        "prompt": "把 LED 电流上限降到 1 mA，其他部分保持不变。",
+        "intent": {
+          "ledMaxMa": 1,
+          "led": true
+        },
+        "parent": "v2-1163dd0b2780"
+      },
+      "ok": true,
+      "onlyChanged": "R1",
+      "id": "v3-d5466d4955c4",
+      "stamp": "ca7642e136dfe378e92e2211bad307b8c833c57f86692736224d364bf7c05a6f",
+      "unit": 13.2,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "1800R",
+        "RED",
+        "GL5528",
+        "4K7",
+        "10K",
+        "100nF"
+      ],
+      "format": true,
+      "checks": 14,
+      "boardSha256": "7ad68ade262ad8ec6b3f63c5f813bc7c25917fc847be711408715bec83daf6ce",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:55:45.230Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 28,
+        "traceSegments": 29,
+        "manufacturing": {
+          "ok": true,
+          "plated": 28,
+          "nonPlated": 4,
+          "segments": 29,
+          "ipcPins": 28,
+          "components": 7,
+          "hashes": {
+            "gerber.zip": "bb81b5f73d825bfdd500ca0a7e78b766df6da573bdc630d808cbde2e2500fbcd",
+            "test.ipc": "74958a64ed2cfd309469028b7e47000be4136604c065b9625a3c7cb73895dab1",
+            "pick.tsv": "b97e6f9f9e90e43042696016ffb8fa2da561243d2766c5439a8bcfb12774f5a0",
+            "bom.tsv": "8166ce88c42b66419cf654096a2ec55002f1b25ed56450f3a5fa29c10662ce74",
+            "schematic.png": "86e6b37b76332481d8a58eb709c8418b8db256fcd34084606aa75ae3a083c217",
+            "schematic.pdf": "b879d96b58cbecf94a5e974215808097f5bd85915432b5cae8163267ef2a39f9"
+          }
+        }
+      },
+      "worstMa": [
+        1.926,
+        0.974
+      ],
+      "zip": "limit.zip",
+      "zipSha256": "b13d753174943d71d582011163ef2deb4ca1a8845587bb7ad7d84ab9cb9a466d"
+    },
+    {
+      "task": {
+        "id": "freeze",
+        "parent": "limit",
+        "prompt": "锁定 R1 和 D1，锁定全部现有走线。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "1800R",
+          "RED",
+          "GL5528",
+          "4K7",
+          "10K",
+          "100nF"
+        ],
+        "cost": 13.2
+      },
+      "request": {
+        "prompt": "锁定 R1 和 D1，锁定全部现有走线。",
+        "intent": {
+          "lockRefs": [
+            "D1",
+            "R1"
+          ],
+          "lockRoutes": true
+        },
+        "parent": "v3-d5466d4955c4"
+      },
+      "ok": true,
+      "locked": {
+        "components": 7,
+        "traces": 10
+      },
+      "id": "v4-d65a287a879c",
+      "stamp": "a04d657ac32269770cf81f75619085361d79b89f9666ec813120645b7088cb07",
+      "unit": 13.2,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "1800R",
+        "RED",
+        "GL5528",
+        "4K7",
+        "10K",
+        "100nF"
+      ],
+      "format": true,
+      "checks": 14,
+      "boardSha256": "910953d7fff79861da9d11d7b53249a7ffc6f5a84ad68d057bd36ddad1b67420",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:56:04.938Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 28,
+        "traceSegments": 29,
+        "manufacturing": {
+          "ok": true,
+          "plated": 28,
+          "nonPlated": 4,
+          "segments": 29,
+          "ipcPins": 28,
+          "components": 7,
+          "hashes": {
+            "gerber.zip": "bb2f41c5029b048e38abaabf1275be9c3d0f96c606d8faa5e4239ea45177e69a",
+            "test.ipc": "eb6846f79cca1eab4dea44965aab341212499181ccea21fecd1f2d3089e6e0d1",
+            "pick.tsv": "b97e6f9f9e90e43042696016ffb8fa2da561243d2766c5439a8bcfb12774f5a0",
+            "bom.tsv": "8166ce88c42b66419cf654096a2ec55002f1b25ed56450f3a5fa29c10662ce74",
+            "schematic.png": "86e6b37b76332481d8a58eb709c8418b8db256fcd34084606aa75ae3a083c217",
+            "schematic.pdf": "87ffbb97f1f99df3f26594510789a4880c72a59f03a9c1a2a11f6f6d318f296d"
+          }
+        }
+      },
+      "zip": "freeze.zip",
+      "zipSha256": "abc1367062d716a193a50535846bd2bc2c96a85cf0a9c52b2b7646213d0b9033"
+    },
+    {
+      "task": {
+        "id": "conflict",
+        "parent": "freeze",
+        "prompt": "LED 电流上限改成 0.6 mA。",
+        "reject": "R1 阻值已锁定"
+      },
+      "request": {
+        "prompt": "LED 电流上限改成 0.6 mA。",
+        "intent": {
+          "led": true,
+          "ledMaxMa": 0.6
+        },
+        "parent": "v4-d65a287a879c"
+      },
+      "ok": false,
+      "reason": "R1 阻值已锁定，请在新建设计中调整指示灯上限。",
+      "parentUnchanged": true
+    },
+    {
+      "task": {
+        "id": "key",
+        "parent": "freeze",
+        "prompt": "增加一个按键，安装孔和 USB-C 不动。",
+        "models": [
+          "ESP32-C3 SuperMini",
+          "1800R",
+          "RED",
+          "KEY",
+          "GL5528",
+          "4K7",
+          "10K",
+          "100nF"
+        ],
+        "cost": 13.45
+      },
+      "request": {
+        "prompt": "增加一个按键，安装孔和 USB-C 不动。",
+        "intent": {
+          "button": true,
+          "moveUsb": false,
+          "moveHoles": false
+        },
+        "parent": "v4-d65a287a879c"
+      },
+      "ok": true,
+      "preserved": true,
+      "id": "v5-1a223ed85e12",
+      "stamp": "21dd233ed1b34c6de736b4b4695711c0b99a4d8e3aa947e6ef8408f014efc5fc",
+      "unit": 13.45,
+      "parts": [
+        "ESP32-C3 SuperMini",
+        "1800R",
+        "RED",
+        "KEY",
+        "GL5528",
+        "4K7",
+        "10K",
+        "100nF"
+      ],
+      "format": true,
+      "checks": 15,
+      "boardSha256": "418dd21cb78cb1996637e3768000749f52e2e8a31d9c570c3e110df43023698a",
+      "native": {
+        "version": "4.1.126.e878aa07",
+        "checkedAt": "2026-12-17T10:56:24.193Z",
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "geometryMatch": true,
+        "pinCount": 30,
+        "traceSegments": 37,
+        "manufacturing": {
+          "ok": true,
+          "plated": 30,
+          "nonPlated": 4,
+          "segments": 37,
+          "ipcPins": 30,
+          "components": 8,
+          "hashes": {
+            "gerber.zip": "965e533a4e5f3da93a234dbbf3b4da9ddb8c5d7b3d76fbb35ead3ad162a823b9",
+            "test.ipc": "3bb42ee01d21cdcea74f98a55a1606252e7e7ffcb462c84cfabcb0970513a831",
+            "pick.tsv": "7914fe910b98e3a6082924067370c4cda3651e10d079b0e2311da07af3bdd659",
+            "bom.tsv": "ab4f9a59762266bf79e91da5cc91ae282f730c242f69eaef43fc214873c25775",
+            "schematic.png": "d854573d51bae16cf894c11480938290d3f121ef4460c064374742e7ba2b55db",
+            "schematic.pdf": "b2145c1d1b8efe298f9fa8e86be8bcbbc2d0a429b3a565b79f5a042663b2a530"
+          }
+        }
+      },
+      "zip": "key.zip",
+      "zipSha256": "89b63d634986016ebe91955fcb989fb502a27fa7db439c68cb900eb62353eebd"
+    }
+  ],
+  "nativeRequested": true,
+  "pass": true,
+  "hostModelDeclared": "OpenAI/Codex-GPT-6",
+  "isolated": true,
+  "finishedAt": "2026-12-17T10:56:25.010Z"
+}

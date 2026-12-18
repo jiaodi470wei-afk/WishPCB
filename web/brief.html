@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>愿板 WishPCB · 目标验收与复现</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f33;--green:#00775d;--muted:#456267;--line:#ccdeda;--pale:#e2f5ec;--mono:Consolas,monospace;font:clamp(15px,1.23vw,22px)/1.6 'Microsoft YaHei UI','Segoe UI',sans-serif;color:var(--ink);background:#f6f9f7}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+header,footer,nav,.brand,.outcome,.section-head,.start,.headline,.fact{display:flex;align-items:center}
+header,footer{padding:0 5vw;justify-content:space-between}
+header{border-bottom:1px solid var(--line);min-height:5rem;background:white}
+.brand{font-weight:700;font-size:1.25rem;letter-spacing:-.02em;gap:.58rem}
+.brand svg{width:2.15rem}
+.brand small{font:normal .85rem var(--mono);color:var(--muted);padding-left:.35rem}
+nav{gap:.36rem}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+nav a{padding:.38rem .9rem;border-radius:2rem;color:#496567;font-size:.87rem}
+nav a[aria-current]{color:#fff;background:var(--green)}
+main{flex:1;display:flex;align-items:center;padding:2rem 5vw}
+section{width:100%;margin:auto;max-width:1700px}
+section[hidden]{display:none}
+section:target{scroll-margin-top:6rem}
+.start,.headline{display:grid;grid-template-columns:43fr 55fr;gap:2rem}
+.plot{background:radial-gradient(#bed5d1 .9px,transparent .95px) 0 0/18px 18px,#eef5f3;border:1px solid #cedfd9;border-radius:1rem;padding:1rem 1.4rem}
+.plot svg{width:100%;display:block;font-family:var(--mono)}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(2.45rem,3.8vw,3.55rem);line-height:1.3;letter-spacing:-.04em;margin:.68rem 0 1.28rem}
+h2{font-size:2rem;line-height:1.4;letter-spacing:-.03em}
+h3{font-size:1.08rem;color:var(--green)}
+.label{color:var(--green);font-weight:700;letter-spacing:.05em}
+.intro{color:var(--muted);font-size:1.13rem;line-height:1.85;max-width:26em}
+.outcome{margin-top:2.1rem;gap:1.55rem}
+.fact{align-items:flex-start;flex-direction:column;border-left:2px solid #75b5a5;padding-left:1rem;font-size:.88rem;color:var(--muted)}
+.fact b{font:700 2rem/1.28 var(--mono);color:var(--ink);letter-spacing:-.03em}
+footer{min-height:3.6rem;border-top:1px solid var(--line);gap:1rem;color:var(--muted);font-size:.83rem}
+footer b{color:var(--green)}
+footer a{font-family:var(--mono)}
+.section-head{justify-content:space-between;gap:2rem;margin-bottom:1.4rem}
+.section-head p{color:var(--muted);font-size:.9rem}
+.headline{grid-template-columns:1fr 1.15fr;align-items:stretch}
+.codebox{border-radius:1rem;background:#103b3e;color:#ebfffb;padding:1.65rem 2rem;display:flex;flex-direction:column;justify-content:space-between}
+.codebox h3{color:#7be0b8}
+pre{font:1.25rem/1.65 var(--mono);margin:.8rem 0;white-space:pre-wrap}
+.mono,code{font-family:var(--mono)}
+.codebox p{color:#b1d7d1;font-size:.83rem}
+.panel{border:1px solid var(--line);background:white;border-radius:1rem;padding:1.5rem 1.64rem}
+blockquote{margin:.48rem 0 1.3rem;font-size:1.28rem;font-weight:600;line-height:1.65}
+.win{padding:.86rem 1rem;background:var(--pale);border-radius:.52rem;margin:.65rem 0 .8rem;font-weight:700}
+.win,.alt p{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.win b,.alt b{font-family:var(--mono);white-space:nowrap}
+.alt p{font-size:.87rem;color:var(--muted);margin:.24rem 0}
+.note{font-size:.91rem;line-height:1.7;color:var(--muted);margin:1.12rem 0 0}
+.tablebox{overflow:auto;background:white;border-radius:.72rem;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+td,th{padding:.38rem 1.08rem;border-bottom:1px solid #dbe7e4}
+td:first-child{color:var(--muted);font-family:var(--mono)}
+th{color:#406266;font-size:.88rem;background:#e7f0ed}
+tr:last-child td{border:0}
+:is(th,td):nth-child(-n+3){text-align:left}
+.ok,.blocked{font-weight:700}
+.ok{color:var(--green)}.blocked{color:#92510a}
+tr:has(.blocked){background:#fff7e9}
+.commands{display:grid;gap:.68rem;counter-reset:step}
+.instruction{counter-increment:step;background:#fff;display:grid;align-items:center;grid-template-columns:2.6rem 17rem 1fr;border-radius:.72rem;border:1px solid var(--line);padding:1rem 1.2rem;gap:.8rem}
+.instruction::before{content:counter(step,decimal-leading-zero);font:600 1.22rem var(--mono);color:var(--green)}
+.instruction b{font-size:1.05rem}
+.instruction small{display:block;color:var(--muted);font-size:.82rem;margin-top:.16rem}
+code{font-size:1.04rem;color:#115c51;overflow-wrap:anywhere}
+.repo{display:block;font:600 1.17rem/1.6 var(--mono);margin:.7rem 0 1.25rem}
+@media(max-width:1000px){main{padding:1.5rem 4vw}header,footer{flex-wrap:wrap;padding:.75rem 4vw;gap:.55rem}.start,.headline{grid-template-columns:1fr}.intro{max-width:none}nav{flex-wrap:wrap}nav a{padding:.3rem .48rem}.instruction{grid-template-columns:2rem 1fr}.instruction code{grid-column:2}.section-head{align-items:flex-start;flex-direction:column;gap:.5rem}.plot svg{max-height:54vh}.outcome{gap:1rem}.fact{padding-left:.6rem}.fact b{font-size:1.5rem}.repo,footer a{overflow-wrap:anywhere}.panel,.codebox{padding:1.12rem}.headline{gap:1rem}}
+@media(max-height:820px) and (min-width:1001px){
+  main{padding-block:1rem} header{min-height:4rem}footer{min-height:3rem}
+  td,th{padding-block:.29rem}.section-head{margin-bottom:1rem}
+}
+@media screen and (max-width:920px){
+  table,tbody{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+  tr{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.2rem .4rem;padding:.8rem;border-bottom:1px solid var(--line);white-space:normal}
+  tr:last-child{border:none}
+  td,td:nth-child(n+1){border:none;text-align:left;padding:0;display:block;overflow-wrap:anywhere;font-size:.83rem}
+  td:first-child{display:none}td:nth-child(2){font-size:.95rem;font-weight:700}
+  td:nth-child(3){grid-column:1/-1;color:var(--muted)}
+  td:nth-child(7){grid-row:1;grid-column:2;text-align:right}
+  td:nth-child(4)::before{content:"焊盘 / 线段  "}td:nth-child(5)::before{content:"ERC / DRC  "}
+  td:nth-child(5){grid-column:1}td:nth-child(6){grid-row:3;grid-column:2;text-align:right}
+  tr:has(.blocked) td:nth-child(n+4):not(:last-child){display:none}
+  table{counter-reset:row}tr{counter-increment:row}td:nth-child(2)::before{content:counter(row,decimal-leading-zero) "  ";color:var(--muted);font:400 .85rem var(--mono)}
+}
+@media print{section,section[hidden]{display:block;break-after:page;margin:1.5em 0}main{display:block}nav{display:none}body{display:block}:root{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" role="img" aria-label="愿板"><rect width="40" height="40" rx="10" fill="#00775d"/><path d="M8 24l8-10 9 12 7-13" fill="none" stroke="white" stroke-width="2.7"/><g stroke="white" fill="#00775d" stroke-width="2.6"><circle cx="8" cy="24" r="2.4"/><circle cx="16" cy="14" r="2.4"/><circle cx="25" cy="26" r="2.4"/><circle cx="32" cy="13" r="2.4"/></g></svg>愿板 WishPCB <small>v[[version]]</small></div>
+<nav aria-label="验收报告"><a href="#start">应用场景</a><a href="#model">模型选型</a><a href="#results">12 步验收</a><a href="#guide">复现指南</a></nav></header>
+<main>
+<section id="start">
+<div class="start">
+<div><div class="label">许愿式硬件开发  /  AI Agent 赛道</div>
+<h1>从一句需求到<br>可编辑的电路板</h1>
+<p class="intro">让硬件初学者和原型团队先说清功能、尺寸和预算。愿板生成嘉立创 EDA 工程，改版时保留已经锁定的器件和走线。</p>
+<div class="outcome"><div class="fact"><b>3</b>平台方案</div><div class="fact"><b>10</b>工程版本</div><div class="fact"><b>2</b>冲突拦截</div></div></div>
+<figure class="plot">[[board]]<figcaption>明暗感应提示板 V5　·　50 × 35 mm　·　板上光敏电路、红灯与按键</figcaption></figure>
+</div></section>
+<section id="model">
+<div class="section-head"><h2>“估测海拔”如何变成器件选择</h2><p>[[date]] · [[model]] · 宿主输入记录回放</p></div>
+<div class="headline"><div class="codebox"><h3>宿主提取的需求字段</h3><pre>[[intent]]</pre><p>模型提取产品用途，规划器负责选型、布局和约束检查。<br>复算使用记录中的字段，不再调用模型。</p></div>
+<div class="panel"><h3>产品需求原文</h3><blockquote>“[[prompt]]”</blockquote><h3>选中的主控与外接模块</h3>
+<div class="win"><span>[[chosen]]</span><b>¥[[price]]</b></div>
+<p>气压可以用于估算海拔。一个 BME280 模块覆盖温度、湿度和气压，能少用一条外接线束。</p><div class="alt">[[alternatives]]</div></div></div>
+<p class="note">采用样例单价，未含制板、加工及运费。海拔换算、参考气压校准与屏幕应用需要另行实现。</p>
+</section>
+<section id="results">
+<div class="section-head"><h2>10 份工程通过复验，2 次变更被拦截</h2><p>[[date]] · 嘉立创专业版 [[editor]] · [[code]]</p></div>
+<div class="tablebox"><table><thead><tr><th>序号</th><th>需求或变更</th><th>板图摘要 / 拒绝原因</th><th>焊盘 / 铜线段</th><th>ERC / DRC</th><th>物料估算</th><th>结论</th></tr></thead>
+<tbody>[[table]]</tbody></table></div>
+<p class="note">第 3、6 步板图哈希相同，撤回屏幕后恢复原设计。第 9 步只改变 R1，电流上界估算由 1.926 mA 降至 0.974 mA。</p>
+</section>
+<section id="guide">
+<div class="section-head"><h2>在本机复现愿板</h2><p>安装 Node.js 22 或更新版，进入仓库根目录</p></div>
+<a class="repo" href="[[repo]]">github.com/jiaodi470wei-afk/WishPCB</a>
+<div class="commands">
+<div class="instruction"><div><b>打开工作台</b><small>浏览器访问 127.0.0.1:4173</small></div><code>node src/server.mjs</code></div>
+<div class="instruction"><div><b>让宿主解析一句需求</b><small>在打开仓库的 Codex 中输入</small></div><code>$wishpcb 做一块天黑亮红灯的板，单板预算 15 元。</code></div>
+<div class="instruction"><div><b>离线复算板图和冲突</b><small>读取已保存的宿主回答</small></div><code>node scripts/audit.mjs</code></div>
+<div class="instruction"><div><b>重跑原生复验与打包</b><small>使用固定样例和本机专业版</small></div><code>node scripts/acceptance.mjs --extended --isolated --native</code></div>
+</div><p class="note">原生检查需要本地工程权限和匹配的嘉立创 CLI。当前支持器件库内的双层通孔板，尚未打样或完成整机实测。详细步骤和原始记录见仓库 README。</p>
+</section>
+</main>
+<footer><b>#嘉立创EDA AI生态热身赛</b><span>使用方向键或顶部导航切换</span><a href="[[repo]]/blob/main/docs/host-run.json">docs/host-run.json ↗</a></footer>
+<script>
+const links=[...document.querySelectorAll('nav a')]
+function draw(){
+  const active=links.find(a=>a.hash===location.hash)||links[0]
+  for(const link of links){
+    if(link===active)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+    document.querySelector(link.hash).hidden=link!==active
+  }
+  window.scrollTo(0,0)
+}
+draw()
+addEventListener('hashchange',draw)
+addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return
+  e.preventDefault()
+  const i=links.findIndex(a=>a.hasAttribute('aria-current'))
+  location.hash=links[(i+(e.key==='ArrowLeft'?-1:1)+links.length)%links.length].hash
+})
+</script>
+</body></html>
