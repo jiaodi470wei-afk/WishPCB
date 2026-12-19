@@ -1,5 +1,7 @@
 # 用 Codex 宿主生成愿板工程
 
+0.3 支持独立 5 V 闪灯、板载测温与高温提示、I²C 上拉，以及保持锁定对象的图纸优化。见[本轮宿主输入与实测](engineering-03.md)及[四条意图记录](host-03.json)。
+
 在本仓库中打开 Codex，使用 [wishpcb Skill](../.agents/skills/wishpcb/SKILL.md)。运行环境需 Node.js 22 或更新版本。宿主大模型提取本轮需求，`scripts/agent.mjs` 将原文和字段交给与网页相同的规划、检查和导出流程。脚本不额外调用云端模型 API。宿主本身的数据处理和费用仍遵循你使用的服务。
 
 可以依次向 Codex 发送以下请求。

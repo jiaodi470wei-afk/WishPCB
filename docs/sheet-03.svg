@@ -1,0 +1,474 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从原生工程读取的原理图" class="sheet" viewBox="-11 -11 1042 1079">
+<rect x="-10" y="-10" width="1040" height="1077" rx="3" fill="#fffefa" stroke="none" stroke-width="0.1"/>
+<g font-family="Arial, Microsoft YaHei, sans-serif">
+<g  opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="0,0 1020,0 1020,1057 0,1057 0,0" stroke="#16354E" stroke-width="1.35" />
+<polyline points="0,68 1020,68" stroke="#16354E" stroke-width="1.2" />
+<polyline points="0,1007 1020,1007" stroke="#16354E" stroke-width="1.1" />
+<polyline points="163,49 163,19" stroke="#99B1BD" stroke-width="1" />
+<polyline points="395,68 395,1007" stroke="#99B1BD" stroke-width="1.06" />
+<polyline points="50,103 50,89" stroke="#00766E" stroke-width="1.6" />
+<polyline points="24,358 368,358" stroke="#99B1BD" stroke-width="0.8" />
+<polyline points="24,491 368,491" stroke="#99B1BD" stroke-width="0.8" />
+<polyline points="24,634 368,634" stroke="#99B1BD" stroke-width="0.8" />
+<polyline points="446,103 446,89" stroke="#00766E" stroke-width="1.6" />
+<polyline points="920,187 940,187" stroke="#176744" stroke-width="1.65" />
+<polyline points="924,190.39999999999998 936,190.39999999999998" stroke="#176744" stroke-width="1.65" />
+<polyline points="928,193.79999999999995 932,193.79999999999995" stroke="#176744" stroke-width="1.65" />
+<polyline points="395,233 1020,233" stroke="#99B1BD" stroke-width="0.85" />
+<polyline points="446,268 446,254" stroke="#00766E" stroke-width="1.6" />
+<polyline points="535,502 555,502" stroke="#176744" stroke-width="1.65" />
+<polyline points="539,505.4 551,505.4" stroke="#176744" stroke-width="1.65" />
+<polyline points="543,508.79999999999995 547,508.79999999999995" stroke="#176744" stroke-width="1.65" />
+<polyline points="395,533 1020,533" stroke="#99B1BD" stroke-width="0.85" />
+<polyline points="446,568 446,554" stroke="#00766E" stroke-width="1.6" />
+<polyline points="525,727 545,727" stroke="#176744" stroke-width="1.65" />
+<polyline points="529,730.4 541,730.4" stroke="#176744" stroke-width="1.65" />
+<polyline points="533,733.8 537,733.8" stroke="#176744" stroke-width="1.65" />
+<polyline points="395,787 1020,787" stroke="#99B1BD" stroke-width="0.85" />
+<polyline points="446,822 446,808" stroke="#00766E" stroke-width="1.6" />
+</g>
+<text x="23" y="34" font-size="23" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">WISHPCB</text>
+<text x="183" y="34" font-size="19" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="700">板载测温  ·  指示灯  ·  I²C × 1</text>
+<text x="992" y="34" font-size="13" fill="#476479" text-anchor="end" dominant-baseline="central" font-weight="700">SCHEMATIC     /     ESP32-C3</text>
+<text x="23" y="1032" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">60 × 40 mm     /     2 LAYERS     /     THT</text>
+<text x="412" y="1032" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">同名网络标签相连     ·     × 为未用引脚</text>
+<text x="992" y="1032" font-size="11" fill="#476479" text-anchor="end" dominant-baseline="central" font-weight="700">SHEET     01   /   01</text>
+<text x="24" y="96" font-size="14" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">01</text>
+<text x="62" y="96" font-size="14" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="700">主控与供电</text>
+<text x="25" y="381" font-size="12" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">USB-C  5 V     /     逻辑电平  3.3 V</text>
+<text x="25" y="410" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">GPIO4</text>
+<text x="122" y="410" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">SDA</text>
+<text x="259" y="410" font-size="10" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">PIN  04</text>
+<text x="25" y="429" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">GPIO3</text>
+<text x="122" y="429" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">SCL</text>
+<text x="259" y="429" font-size="10" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">PIN  05</text>
+<text x="25" y="448" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">GPIO1</text>
+<text x="122" y="448" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">ONEWIRE</text>
+<text x="259" y="448" font-size="10" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">PIN  07</text>
+<text x="25" y="467" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">GPIO5</text>
+<text x="122" y="467" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">LED_OUT</text>
+<text x="259" y="467" font-size="10" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">PIN  09</text>
+<text x="25" y="514" font-size="12" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">上电检查与测点</text>
+<text x="25" y="540" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">U1.2</text>
+<text x="123" y="540" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">公共地   /   测量参考端</text>
+<text x="25" y="562" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">U1.3</text>
+<text x="123" y="562" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">3.3 V   /   外设供电</text>
+<text x="25" y="584" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">U2.2</text>
+<text x="123" y="584" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">DQ   /   总线空闲时为高电平</text>
+<text x="25" y="606" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">D1.2</text>
+<text x="123" y="606" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">LED 阳极   /   输出高电平点亮</text>
+<text x="25" y="657" font-size="12" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">外接模块与地址设置</text>
+<text x="25" y="683" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">J1  ·  SSD1306</text>
+<text x="123" y="683" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">0x3C    128×64，SA0 接低</text>
+<text x="25" y="705" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">SDA / SCL</text>
+<text x="123" y="705" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">总线仅保留一组 4.7 kΩ 上拉至 3.3 V</text>
+<text x="25" y="727" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="700">接口线序</text>
+<text x="123" y="727" font-size="11" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="500">按信号逐一接线，勿按排针顺序对插</text>
+<text x="420" y="96" font-size="14" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">02</text>
+<text x="458" y="96" font-size="14" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="700">红灯限流</text>
+<text x="986" y="96" font-size="10" fill="#476479" text-anchor="end" dominant-baseline="central" font-weight="500">GPIO</text>
+<text x="420" y="261" font-size="14" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">03</text>
+<text x="458" y="261" font-size="14" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="700">板载数字测温</text>
+<text x="986" y="261" font-size="10" fill="#476479" text-anchor="end" dominant-baseline="central" font-weight="500">1-WIRE    /    GPIO1</text>
+<text x="633" y="432" font-size="11" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">DQ 上拉至 3.3 V</text>
+<text x="633" y="454" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">三脚独立供电</text>
+<text x="420" y="561" font-size="14" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">04</text>
+<text x="458" y="561" font-size="14" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="700">总线上拉与排针旁路</text>
+<text x="986" y="561" font-size="10" fill="#476479" text-anchor="end" dominant-baseline="central" font-weight="500">I²C    /    3V3</text>
+<text x="430" y="760" font-size="11" fill="#476479" text-anchor="start" dominant-baseline="central" font-weight="500">R6、R7 已装时请断开线束模块和主机侧的额外上拉。</text>
+<text x="420" y="815" font-size="14" fill="#00766E" text-anchor="start" dominant-baseline="central" font-weight="700">05</text>
+<text x="458" y="815" font-size="14" fill="#16354E" text-anchor="start" dominant-baseline="central" font-weight="700">外接模块与总线</text>
+<text x="986" y="815" font-size="10" fill="#476479" text-anchor="end" dominant-baseline="central" font-weight="500">3V3    /    100 kHz</text>
+<text x="722" y="987" font-size="10" fill="#476479" text-anchor="middle" dominant-baseline="central" font-weight="500">0x3C  ·  OLED 显示</text>
+</g>
+<g data-net="GND" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="295,192 365,192" stroke="transparent" stroke-width="9"/>
+<polyline points="295,192 365,192" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="363" y="185.89999999999998" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">GND</text>
+</g>
+<g data-net="3V3" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="295,212 365,212" stroke="transparent" stroke-width="9"/>
+<polyline points="295,212 365,212" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="363" y="205.89999999999998" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">3V3</text>
+</g>
+<g data-net="SDA" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="295,232 365,232" stroke="transparent" stroke-width="9"/>
+<polyline points="295,232 365,232" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="363" y="225.89999999999998" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">SDA</text>
+</g>
+<g data-net="SCL" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="295,252 365,252" stroke="transparent" stroke-width="9"/>
+<polyline points="295,252 365,252" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="363" y="245.89999999999998" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">SCL</text>
+</g>
+<g data-net="ONEWIRE" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="295,292 365,292" stroke="transparent" stroke-width="9"/>
+<polyline points="295,292 365,292" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="363" y="285.9" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">ONEWIRE</text>
+</g>
+<g data-net="LED_OUT" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="95,172 25,172" stroke="transparent" stroke-width="9"/>
+<polyline points="95,172 25,172" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="27" y="165.89999999999998" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">LED_OUT</text>
+</g>
+<g data-net="LED_OUT" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="440,162 565,162" stroke="transparent" stroke-width="9"/>
+<polyline points="440,162 565,162" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="441" y="155.89999999999998" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">LED_OUT</text>
+</g>
+<g data-net="LED_A" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="645,162 765,162" stroke="transparent" stroke-width="9"/>
+<polyline points="645,162 765,162" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="702" y="155.89999999999998" font-size="10" fill="#12549D" text-anchor="middle" dominant-baseline="central" font-weight="500">LED_A</text>
+</g>
+<g data-net="GND" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="845,162 930,162" stroke="transparent" stroke-width="9"/>
+<polyline points="845,162 930,162" stroke="#176744" stroke-width="1.25" />
+<polyline points="930,162 930,187" stroke="transparent" stroke-width="9"/>
+<polyline points="930,162 930,187" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="925" y="155.89999999999998" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">GND</text>
+</g>
+<g data-net="3V3" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="445,322 545,322" stroke="transparent" stroke-width="9"/>
+<polyline points="445,322 545,322" stroke="#176744" stroke-width="1.25" />
+<polyline points="545,322 690,322" stroke="transparent" stroke-width="9"/>
+<polyline points="545,322 690,322" stroke="#176744" stroke-width="1.25" />
+<polyline points="690,322 850,322" stroke="transparent" stroke-width="9"/>
+<polyline points="690,322 850,322" stroke="#176744" stroke-width="1.25" />
+<polyline points="545,322 545,362" stroke="transparent" stroke-width="9"/>
+<polyline points="545,322 545,362" stroke="#176744" stroke-width="1.25" />
+</g>
+<circle cx="545" cy="322" r="3.05" fill="#116b4c" stroke="none" stroke-width="0.1"/>
+<text x="450" y="315.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">3V3</text>
+</g>
+<g data-net="ONEWIRE" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="690,402 850,402" stroke="transparent" stroke-width="9"/>
+<polyline points="690,402 850,402" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="803" y="395.9" font-size="10" fill="#12549D" text-anchor="middle" dominant-baseline="central" font-weight="500">ONEWIRE</text>
+</g>
+<g data-net="GND" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="850,482 545,482" stroke="transparent" stroke-width="9"/>
+<polyline points="850,482 545,482" stroke="#176744" stroke-width="1.25" />
+<polyline points="545,482 545,442" stroke="transparent" stroke-width="9"/>
+<polyline points="545,482 545,442" stroke="#176744" stroke-width="1.25" />
+<polyline points="545,482 545,502" stroke="transparent" stroke-width="9"/>
+<polyline points="545,482 545,502" stroke="#176744" stroke-width="1.25" />
+</g>
+<circle cx="545" cy="482" r="3.05" fill="#116b4c" stroke="none" stroke-width="0.1"/>
+<text x="780" y="475.9" font-size="10" fill="#12549D" text-anchor="middle" dominant-baseline="central" font-weight="500">GND</text>
+</g>
+<g data-net="3V3" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="440,607 535,607" stroke="transparent" stroke-width="9"/>
+<polyline points="440,607 535,607" stroke="#176744" stroke-width="1.25" />
+<polyline points="535,607 710,607" stroke="transparent" stroke-width="9"/>
+<polyline points="535,607 710,607" stroke="#176744" stroke-width="1.25" />
+<polyline points="710,607 895,607" stroke="transparent" stroke-width="9"/>
+<polyline points="710,607 895,607" stroke="#176744" stroke-width="1.25" />
+<polyline points="895,607 895,622" stroke="transparent" stroke-width="9"/>
+<polyline points="895,607 895,622" stroke="#176744" stroke-width="1.25" />
+<polyline points="535,607 535,622" stroke="transparent" stroke-width="9"/>
+<polyline points="535,607 535,622" stroke="#176744" stroke-width="1.25" />
+<polyline points="710,607 710,622" stroke="transparent" stroke-width="9"/>
+<polyline points="710,607 710,622" stroke="#176744" stroke-width="1.25" />
+</g>
+<circle cx="535" cy="607" r="3.05" fill="#116b4c" stroke="none" stroke-width="0.1"/>
+<circle cx="710" cy="607" r="3.05" fill="#116b4c" stroke="none" stroke-width="0.1"/>
+<text x="445" y="600.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">3V3</text>
+</g>
+<g data-net="GND" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="535,702 535,717" stroke="transparent" stroke-width="9"/>
+<polyline points="535,702 535,717" stroke="#176744" stroke-width="1.25" />
+<polyline points="535,717 465,717" stroke="transparent" stroke-width="9"/>
+<polyline points="535,717 465,717" stroke="#176744" stroke-width="1.25" />
+<polyline points="535,717 535,727" stroke="transparent" stroke-width="9"/>
+<polyline points="535,717 535,727" stroke="#176744" stroke-width="1.25" />
+</g>
+<circle cx="535" cy="717" r="3.05" fill="#116b4c" stroke="none" stroke-width="0.1"/>
+<text x="470" y="710.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">GND</text>
+</g>
+<g data-net="SDA" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="710,702 710,717" stroke="transparent" stroke-width="9"/>
+<polyline points="710,702 710,717" stroke="#176744" stroke-width="1.25" />
+<polyline points="710,717 790,717" stroke="transparent" stroke-width="9"/>
+<polyline points="710,717 790,717" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="785" y="710.9" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">SDA</text>
+</g>
+<g data-net="SCL" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="895,702 895,717" stroke="transparent" stroke-width="9"/>
+<polyline points="895,702 895,717" stroke="#176744" stroke-width="1.25" />
+<polyline points="895,717 975,717" stroke="transparent" stroke-width="9"/>
+<polyline points="895,717 975,717" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="970" y="710.9" font-size="10" fill="#12549D" text-anchor="end" dominant-baseline="central" font-weight="500">SCL</text>
+</g>
+<g data-net="GND" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="670,892 620,892" stroke="transparent" stroke-width="9"/>
+<polyline points="670,892 620,892" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="625" y="885.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">GND</text>
+</g>
+<g data-net="3V3" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="670,912 620,912" stroke="transparent" stroke-width="9"/>
+<polyline points="670,912 620,912" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="625" y="905.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">3V3</text>
+</g>
+<g data-net="SDA" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="670,932 620,932" stroke="transparent" stroke-width="9"/>
+<polyline points="670,932 620,932" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="625" y="925.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">SDA</text>
+</g>
+<g data-net="SCL" opacity="1">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="670,952 620,952" stroke="transparent" stroke-width="9"/>
+<polyline points="670,952 620,952" stroke="#176744" stroke-width="1.25" />
+</g>
+<text x="625" y="945.9" font-size="10" fill="#12549D" text-anchor="start" dominant-baseline="central" font-weight="500">SCL</text>
+</g>
+<g data-ref="U1" opacity="1">
+<rect x="86" y="152" width="218" height="180" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="115,157 275,157 275,327 115,327 115,157" stroke="#92332f" stroke-width="1.2" />
+<polyline points="295,172 275,172" stroke="#92332f" stroke-width="1.25" />
+<polyline points="291,168 299,176" stroke="#178165" stroke-width="1" />
+<polyline points="291,176 299,168" stroke="#178165" stroke-width="1" />
+<polyline points="295,192 275,192" stroke="#92332f" stroke-width="1.25" />
+<polyline points="295,212 275,212" stroke="#92332f" stroke-width="1.25" />
+<polyline points="295,232 275,232" stroke="#92332f" stroke-width="1.25" />
+<polyline points="295,252 275,252" stroke="#92332f" stroke-width="1.25" />
+<polyline points="295,272 275,272" stroke="#92332f" stroke-width="1.25" />
+<polyline points="291,268 299,276" stroke="#178165" stroke-width="1" />
+<polyline points="291,276 299,268" stroke="#178165" stroke-width="1" />
+<polyline points="295,292 275,292" stroke="#92332f" stroke-width="1.25" />
+<polyline points="295,312 275,312" stroke="#92332f" stroke-width="1.25" />
+<polyline points="291,308 299,316" stroke="#178165" stroke-width="1" />
+<polyline points="291,316 299,308" stroke="#178165" stroke-width="1" />
+<polyline points="95,172 115,172" stroke="#92332f" stroke-width="1.25" />
+<polyline points="95,192 115,192" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,188 99,196" stroke="#178165" stroke-width="1" />
+<polyline points="91,196 99,188" stroke="#178165" stroke-width="1" />
+<polyline points="95,212 115,212" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,208 99,216" stroke="#178165" stroke-width="1" />
+<polyline points="91,216 99,208" stroke="#178165" stroke-width="1" />
+<polyline points="95,232 115,232" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,228 99,236" stroke="#178165" stroke-width="1" />
+<polyline points="91,236 99,228" stroke="#178165" stroke-width="1" />
+<polyline points="95,252 115,252" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,248 99,256" stroke="#178165" stroke-width="1" />
+<polyline points="91,256 99,248" stroke="#178165" stroke-width="1" />
+<polyline points="95,272 115,272" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,268 99,276" stroke="#178165" stroke-width="1" />
+<polyline points="91,276 99,268" stroke="#178165" stroke-width="1" />
+<polyline points="95,292 115,292" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,288 99,296" stroke="#178165" stroke-width="1" />
+<polyline points="91,296 99,288" stroke="#178165" stroke-width="1" />
+<polyline points="95,312 115,312" stroke="#92332f" stroke-width="1.25" />
+<polyline points="91,308 99,316" stroke="#178165" stroke-width="1" />
+<polyline points="91,316 99,308" stroke="#178165" stroke-width="1" />
+</g>
+<text x="285" y="166" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="269" y="172" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">5V</text>
+<text x="285" y="186" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="269" y="192" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">GND</text>
+<text x="285" y="206" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="269" y="212" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">3V3</text>
+<text x="285" y="226" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">4</text>
+<text x="269" y="232" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">GPIO4</text>
+<text x="285" y="246" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">5</text>
+<text x="269" y="252" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">GPIO3</text>
+<text x="285" y="266" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">6</text>
+<text x="269" y="272" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">GPIO2</text>
+<text x="285" y="286" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">7</text>
+<text x="269" y="292" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">GPIO1</text>
+<text x="285" y="306" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">8</text>
+<text x="269" y="312" font-size="10" fill="#203f57" text-anchor="end" dominant-baseline="central" font-weight="500">GPIO0</text>
+<text x="105" y="166" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">9</text>
+<text x="121" y="172" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO5</text>
+<text x="105" y="186" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">10</text>
+<text x="121" y="192" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO6</text>
+<text x="105" y="206" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">11</text>
+<text x="121" y="212" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO7</text>
+<text x="105" y="226" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">12</text>
+<text x="121" y="232" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO8</text>
+<text x="105" y="246" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">13</text>
+<text x="121" y="252" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO9</text>
+<text x="105" y="266" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">14</text>
+<text x="121" y="272" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO10</text>
+<text x="105" y="286" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">15</text>
+<text x="121" y="292" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO20</text>
+<text x="105" y="306" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">16</text>
+<text x="121" y="312" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GPIO21</text>
+<text x="115" y="145" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">U1</text>
+<text x="143" y="145" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">ESP32-C3 SuperMini</text>
+</g>
+<g data-ref="J1" opacity="1">
+<rect x="665" y="872" width="110" height="100" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="690,877 770,877 770,967 690,967 690,877" stroke="#92332f" stroke-width="1.2" />
+<polyline points="670,892 690,892" stroke="#92332f" stroke-width="1.25" />
+<polyline points="670,912 690,912" stroke="#92332f" stroke-width="1.25" />
+<polyline points="670,932 690,932" stroke="#92332f" stroke-width="1.25" />
+<polyline points="670,952 690,952" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="680" y="886" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="696" y="892" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GND</text>
+<text x="680" y="906" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="696" y="912" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">3V3</text>
+<text x="680" y="926" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="696" y="932" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">SDA</text>
+<text x="680" y="946" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">4</text>
+<text x="696" y="952" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">SCL</text>
+<text x="690" y="865" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">J1</text>
+<text x="718" y="865" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">SSD1306</text>
+</g>
+<g data-ref="R1" opacity="1">
+<rect x="560" y="150" width="90" height="24" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="585,155 625,155 625,169 585,169 585,155" stroke="#92332f" stroke-width="1.2" />
+<polyline points="565,162 585,162" stroke="#92332f" stroke-width="1.25" />
+<polyline points="645,162 625,162" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="575" y="156" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="635" y="156" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="585" y="134" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">R1</text>
+<text x="613" y="134" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">470R</text>
+</g>
+<g data-ref="D1" opacity="1">
+<rect x="760" y="134" width="90" height="44" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="795,173 795,151 815,162 795,173 795,173" stroke="#92332f" stroke-width="1.5" />
+<polyline points="815,173 815,151" stroke="#92332f" stroke-width="1.5" />
+<polyline points="785,162 795,162" stroke="#92332f" stroke-width="1.5" />
+<polyline points="815,162 825,162" stroke="#92332f" stroke-width="1.5" />
+<polyline points="801,151 813,139" stroke="#92332f" stroke-width="1.5" />
+<polyline points="807,139 813,139 813,145" stroke="#92332f" stroke-width="1.5" />
+<polyline points="810,151 822,139" stroke="#92332f" stroke-width="1.5" />
+<polyline points="816,139 822,139 822,145" stroke="#92332f" stroke-width="1.5" />
+<polyline points="845,162 825,162" stroke="#92332f" stroke-width="1.25" />
+<polyline points="765,162 785,162" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="835" y="156" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="830" y="171" font-size="10" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">K</text>
+<text x="775" y="156" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="780" y="171" font-size="10" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">A</text>
+<text x="785" y="122" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">D1</text>
+<text x="813" y="122" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">RED</text>
+</g>
+<g data-ref="U2" opacity="1">
+<rect x="845" y="303" width="130" height="198" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="870,308 970,308 970,496 870,496 870,308" stroke="#92332f" stroke-width="1.2" />
+<polyline points="850,482 870,482" stroke="#92332f" stroke-width="1.25" />
+<polyline points="850,402 870,402" stroke="#92332f" stroke-width="1.25" />
+<polyline points="850,322 870,322" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="860" y="476" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="876" y="482" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">GND</text>
+<text x="860" y="396" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="876" y="402" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">DQ</text>
+<text x="860" y="316" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="876" y="322" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">VDD</text>
+<text x="870" y="296" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">U2</text>
+<text x="898" y="296" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">DS18B20+</text>
+</g>
+<g data-ref="R5" opacity="1">
+<rect x="678" y="317" width="24" height="90" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="697,342 697,382 683,382 683,342 697,342 697,342" stroke="#92332f" stroke-width="1.5" />
+<polyline points="690,322 690,342" stroke="#92332f" stroke-width="1.25" />
+<polyline points="690,402 690,382" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="683" y="332" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="683" y="392" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="709" y="353" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">R5</text>
+<text x="709" y="371" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">4K7</text>
+</g>
+<g data-ref="C2" opacity="1">
+<rect x="528" y="357" width="34" height="90" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="545,382 545,398" stroke="#92332f" stroke-width="1.5" />
+<polyline points="557,398 533,398" stroke="#92332f" stroke-width="1.5" />
+<polyline points="545,422 545,406" stroke="#92332f" stroke-width="1.5" />
+<polyline points="557,406 533,406" stroke="#92332f" stroke-width="1.5" />
+<polyline points="545,362 545,382" stroke="#92332f" stroke-width="1.25" />
+<polyline points="545,442 545,422" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="538" y="372" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="538" y="432" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="564" y="393" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">C2</text>
+<text x="564" y="411" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">100nF</text>
+</g>
+<g data-ref="R6" opacity="1">
+<rect x="698" y="617" width="24" height="90" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="717,642 717,682 703,682 703,642 717,642 717,642" stroke="#92332f" stroke-width="1.5" />
+<polyline points="710,622 710,642" stroke="#92332f" stroke-width="1.25" />
+<polyline points="710,702 710,682" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="703" y="632" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="703" y="692" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="729" y="653" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">R6</text>
+<text x="729" y="671" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">4K7</text>
+</g>
+<g data-ref="R7" opacity="1">
+<rect x="883" y="617" width="24" height="90" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="902,642 902,682 888,682 888,642 902,642 902,642" stroke="#92332f" stroke-width="1.5" />
+<polyline points="895,622 895,642" stroke="#92332f" stroke-width="1.25" />
+<polyline points="895,702 895,682" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="888" y="632" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="888" y="692" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="914" y="653" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">R7</text>
+<text x="914" y="671" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">4K7</text>
+</g>
+<g data-ref="C3" opacity="1">
+<rect x="518" y="617" width="34" height="90" rx="4" fill="transparent" stroke="none" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="535,642 535,658" stroke="#92332f" stroke-width="1.5" />
+<polyline points="547,658 523,658" stroke="#92332f" stroke-width="1.5" />
+<polyline points="535,682 535,666" stroke="#92332f" stroke-width="1.5" />
+<polyline points="547,666 523,666" stroke="#92332f" stroke-width="1.5" />
+<polyline points="535,622 535,642" stroke="#92332f" stroke-width="1.25" />
+<polyline points="535,702 535,682" stroke="#92332f" stroke-width="1.25" />
+</g>
+<text x="528" y="632" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="528" y="692" font-size="8" fill="#203f57" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="554" y="653" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="700">C3</text>
+<text x="554" y="671" font-size="10" fill="#203f57" text-anchor="start" dominant-baseline="central" font-weight="500">100nF</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,536 @@
+{
+  "source": "local",
+  "cases": [
+    {
+      "label": "pulse",
+      "prompt": "做一块 5 V 纯硬件闪灯板，每秒闪两次，50×35 mm，预算 10 元。",
+      "id": "v1-0facf4547965",
+      "parent": null,
+      "title": "独立红灯闪烁板 · 2 Hz",
+      "unit": 6.76,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "TIMING",
+        "OUT",
+        "RESET",
+        "CTRL",
+        "DISCH",
+        "5V",
+        "LED_A"
+      ],
+      "pins": 28,
+      "segments": 65,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1460.66,
+        "regions": 1,
+        "thermalSpokes": 23,
+        "groundPads": 6,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 574,
+        "textSegments": 727,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:02:02.072Z",
+      "sha256": "dc1ef5e419c7f91200958e1821e2956e675ffc51152c373cce9ccfcd3a042845",
+      "zip": "pulse.zip"
+    },
+    {
+      "label": "slower",
+      "prompt": "闪烁频率改为 1 Hz，板框和孔位保持不变。",
+      "id": "v2-a12c90af6bc5",
+      "parent": "v1-0facf4547965",
+      "title": "独立红灯闪烁板 · 1 Hz",
+      "unit": 6.76,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "TIMING",
+        "OUT",
+        "RESET",
+        "CTRL",
+        "DISCH",
+        "5V",
+        "LED_A"
+      ],
+      "pins": 28,
+      "segments": 65,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1460.66,
+        "regions": 1,
+        "thermalSpokes": 23,
+        "groundPads": 6,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 574,
+        "textSegments": 755,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:02:36.267Z",
+      "sha256": "6f22960b68c5a470e3536ca8fcfb28eac2cc0ed2cf3ad73498cf6d4353e88a4f",
+      "zip": "slower.zip"
+    },
+    {
+      "label": "hold",
+      "prompt": "增加一个按键，按住常亮。",
+      "id": "v3-67b153c9e9dd",
+      "parent": "v2-a12c90af6bc5",
+      "title": "独立红灯闪烁板 · 1 Hz",
+      "unit": 7.01,
+      "parts": 12,
+      "nets": [
+        "GND",
+        "TIMING",
+        "OUT",
+        "RESET",
+        "CTRL",
+        "DISCH",
+        "5V",
+        "LED_A"
+      ],
+      "pins": 30,
+      "segments": 71,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1453.71,
+        "regions": 1,
+        "thermalSpokes": 27,
+        "groundPads": 7,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 766,
+        "textSegments": 818,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:03:32.857Z",
+      "sha256": "2e656854f7bd8dc8d824202a9d960c2c80ed09d0d1faf52b28386153f573a4f6",
+      "zip": "hold.zip"
+    },
+    {
+      "label": "freeze",
+      "prompt": "锁定 R2、R3、C1，锁定全部现有走线。",
+      "id": "v4-d7f5e4e8280a",
+      "parent": "v3-67b153c9e9dd",
+      "title": "独立红灯闪烁板 · 1 Hz",
+      "unit": 7.01,
+      "parts": 12,
+      "nets": [
+        "GND",
+        "TIMING",
+        "OUT",
+        "RESET",
+        "CTRL",
+        "DISCH",
+        "5V",
+        "LED_A"
+      ],
+      "pins": 30,
+      "segments": 71,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1453.71,
+        "regions": 1,
+        "thermalSpokes": 27,
+        "groundPads": 7,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 766,
+        "textSegments": 818,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:04:06.347Z",
+      "sha256": "afd6435092ff4aaac411b4877ee15274f81355abf9734dd28d060bcebf873d4d",
+      "zip": "freeze.zip"
+    },
+    {
+      "label": "conflict",
+      "prompt": "把闪烁频率改为 8 Hz。",
+      "parent": "v4-d7f5e4e8280a",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "budget",
+      "prompt": "做一块 5 V 红灯闪烁板，2 Hz，尺寸 54×34 mm，单板预算 6.10 元。",
+      "id": "v1-5c429d5cdc45",
+      "parent": null,
+      "title": "独立红灯闪烁板 · 2 Hz",
+      "unit": 6.06,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "TIMING",
+        "OUT",
+        "RESET",
+        "CTRL",
+        "DISCH",
+        "5V",
+        "LED_A"
+      ],
+      "pins": 28,
+      "segments": 65,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1542.91,
+        "regions": 1,
+        "thermalSpokes": 23,
+        "groundPads": 6,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 574,
+        "textSegments": 699,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:05:02.674Z",
+      "sha256": "4233beb3964c669261b28e0d4eeb2dc240f6703ab6cd45e5a5a9611a00a62c67",
+      "zip": "budget.zip"
+    },
+    {
+      "label": "thermometer",
+      "prompt": "用 DS18B20 做板载测温，配外接 OLED、按键和红灯，尺寸 60 × 40 mm，单板预算 48 元。",
+      "id": "v1-942933b800f6",
+      "parent": null,
+      "title": "OLED 显示、红色指示灯、按键、板载测温板",
+      "unit": 44.9,
+      "parts": 8,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LED_OUT",
+        "KEY",
+        "LED_A"
+      ],
+      "pins": 33,
+      "segments": 43,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1980.36,
+        "regions": 1,
+        "thermalSpokes": 24,
+        "groundPads": 6,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 868,
+        "textSegments": 1432,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:05:57.016Z",
+      "sha256": "917d28d69197929d634751b4ce5ffed997ceb757d372f60abfa0329bac3e1b03",
+      "zip": "thermometer.zip"
+    },
+    {
+      "label": "alert",
+      "prompt": "做一块温度计，用 OLED 显示温度，超过 30 ℃ 亮红灯，尺寸 55 × 38 mm，预算 48 元。",
+      "id": "v1-91483f67bf90",
+      "parent": null,
+      "title": "OLED 显示、红色指示灯、板载测温板",
+      "unit": 44.65,
+      "parts": 7,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LED_OUT",
+        "LED_A"
+      ],
+      "pins": 31,
+      "segments": 33,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1687.71,
+        "regions": 1,
+        "thermalSpokes": 20,
+        "groundPads": 5,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 676,
+        "textSegments": 1396,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:06:53.455Z",
+      "sha256": "56a587c20992f59617edea983bae005fb01073a4d3fcb75176d79a1502e62101",
+      "zip": "alert.zip"
+    },
+    {
+      "label": "retune",
+      "prompt": "把高温报警阈值改为 32 ℃，保留器件和安装孔。",
+      "id": "v2-360e0782ac01",
+      "parent": "v1-91483f67bf90",
+      "title": "OLED 显示、红色指示灯、板载测温板",
+      "unit": 44.65,
+      "parts": 7,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LED_OUT",
+        "LED_A"
+      ],
+      "pins": 31,
+      "segments": 33,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1687.71,
+        "regions": 1,
+        "thermalSpokes": 20,
+        "groundPads": 5,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 676,
+        "textSegments": 1396,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:07:27.019Z",
+      "sha256": "46019a527db26e162edd44bc38eae33fc3c29e0e7d92a252c1976b82af57dc7e",
+      "zip": "retune.zip"
+    },
+    {
+      "label": "ambient",
+      "prompt": "做一块天黑自动亮红灯的明暗感应板，带按键，LED 电流上限 1 mA，50 × 35 mm。",
+      "id": "v1-aa235eb8092a",
+      "parent": null,
+      "title": "明暗感应、红色指示灯、按键板",
+      "unit": 13.45,
+      "parts": 8,
+      "nets": [
+        "GND",
+        "3V3",
+        "LIGHT_ADC",
+        "LED_OUT",
+        "KEY",
+        "LED_A",
+        "LDR_DIV"
+      ],
+      "pins": 30,
+      "segments": 34,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1356.14,
+        "regions": 1,
+        "thermalSpokes": 20,
+        "groundPads": 5,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 739,
+        "textSegments": 1191,
+        "minMaskGapMm": 0.238
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:08:22.603Z",
+      "sha256": "afc652776939ed6d82af9fc7cb5c21c8ca44bb276675597f554227a203bd8b43",
+      "zip": "ambient.zip"
+    },
+    {
+      "label": "bus",
+      "prompt": "无主控 I²C 扩展板，检测姿态、光照，带实时时钟，45×32 mm，预算25元。",
+      "id": "v1-f63bb0c0f52b",
+      "parent": null,
+      "title": "光照、姿态、实时时钟扩展板",
+      "unit": 21.05,
+      "parts": 4,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 16,
+      "segments": 12,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1193.91,
+        "regions": 1,
+        "thermalSpokes": 16,
+        "groundPads": 4,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 320,
+        "textSegments": 1058,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:09:16.438Z",
+      "sha256": "265fe5ab71fcbfa11101ab19b67a565d8161e93fccf9dbe861a935bd60392f84",
+      "zip": "bus.zip"
+    },
+    {
+      "label": "weather",
+      "prompt": "做一块能用 Wi-Fi 的温湿度和气压监测板，配 OLED 显示，60 × 40 mm，单板预算 55 元。",
+      "id": "v1-452ce8f0ce49",
+      "parent": null,
+      "title": "温湿度、气压、OLED 显示板",
+      "unit": 34.55,
+      "parts": 3,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 24,
+      "segments": 8,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2012.29,
+        "regions": 1,
+        "thermalSpokes": 12,
+        "groundPads": 3,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 559,
+        "textSegments": 1474,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:10:09.280Z",
+      "sha256": "cf2ed81dee551f1fb272001b8c00b1e31653739f20e1648c22099cdf30c89b1c",
+      "zip": "weather.zip"
+    },
+    {
+      "label": "rp2040",
+      "prompt": "用 RP2040 做明暗感应，天黑亮红灯，用 DS18B20 测温，加按键，65×45 mm。",
+      "id": "v1-b444fbbd6fa4",
+      "parent": null,
+      "title": "明暗感应、红色指示灯、按键、板载测温板",
+      "unit": 56.19,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "3V3",
+        "ONEWIRE",
+        "LED_OUT",
+        "KEY",
+        "LIGHT_ADC",
+        "LED_A",
+        "LDR_DIV"
+      ],
+      "pins": 35,
+      "segments": 66,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2515.77,
+        "regions": 1,
+        "thermalSpokes": 27,
+        "groundPads": 7,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 803,
+        "textSegments": 1194,
+        "minMaskGapMm": 0.167
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:11:03.207Z",
+      "sha256": "b672345cec1e51d71377b7191482346975f833008e12314101e68751b48dc079",
+      "zip": "rp2040.zip"
+    },
+    {
+      "label": "combined",
+      "prompt": "用 ESP32-C3 做一块 Wi-Fi 监测板，板载测温、光敏、红灯和按键，外接 OLED、时钟和气压传感器，尺寸 76×48mm，单板预算 90 元。",
+      "id": "v1-ac374107c56f",
+      "parent": null,
+      "title": "气压、OLED 显示、实时时钟、明暗感应、红色指示灯、按键、板载测温板",
+      "unit": 58.19,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LIGHT_ADC",
+        "LED_OUT",
+        "KEY",
+        "LED_A",
+        "LDR_DIV"
+      ],
+      "pins": 49,
+      "segments": 86,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3059.93,
+        "regions": 1,
+        "thermalSpokes": 38,
+        "groundPads": 10,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 821,
+        "textSegments": 2033,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:12:02.322Z",
+      "sha256": "2a28c8ffd31712e38da73bfb82c9984b930c2f743d66bffa0855f4b1c0a5b40e",
+      "zip": "combined.zip"
+    }
+  ]
+}

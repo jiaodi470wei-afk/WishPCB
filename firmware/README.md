@@ -4,7 +4,9 @@
 
 新版含主控的设计会生成 `workspace/<版本号>/firmware/main.py`。它由本目录的 `bringup.py` 与工程自己的 GPIO、I²C 地址表组成。无主控扩展板需要外部主机，不附加本地程序。生成程序优先按实际焊盘映射检查以下功能。
 
-- 有 I²C 时扫描并列出缺失的地址。地址应答不能确认器件型号。各模块的测量、显示、时钟或网络应用需要另外实现。
+- 有 I²C 时以 100 kHz 扫描并列出缺失的地址。按 [SSD1306](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf) 的 128 × 64、0x3C 配置，使用 [framebuf](https://docs.micropython.org/en/latest/library/framebuf.html) 在外接屏上显示自检状态、缺失设备数量和已配置的板载温度、ADC、按键或指示灯状态。其他外接模块只做地址扫描，仍需各自的测量驱动。地址应答不能确认器件型号。
+- [DS18B20+](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) 用三线独立供电。按装配图俯视，TO-92 平面朝图下方，从左至右为 GND、DQ、3V3。中脚向平面侧预弯 1.27 mm。R5 用 4.7 kΩ 把 DQ 上拉到 3V3，C2 就近旁路 100 nF。SuperMini 接 GPIO1，XIAO RP2040 接 GPIO4。检查 MicroPython 是否包含 [onewire 与 ds18x20](https://docs.micropython.org/en/latest/esp8266/tutorial/onewire.html)。程序要求总线上恰有一颗系列码为 0x28 的器件，发起转换后至少等待 800 ms 再读值。
+- 高温指示支持「超过」与「达到」两种条件，熄灯回差为 1 ℃。依赖传感器、软件和供电正常，仅用于观察。温度阈值改版后需重新部署生成的 `firmware/main.py`，不提供安全报警、保护或温控功能。
 - 按键使用内部上拉和两次采样消抖。只有按键和灯时，灯显示按键状态。只有灯时程序使其闪烁。
 - 明暗板每轮取八次 ADC 均值，低于 6000 开灯，高于 11000 关灯，中间区域保留状态。两值是 16 位原始读数的示例门限，需要在实际外壳和环境中校准。有光敏电阻时红灯响应明暗，按键状态单独通过串口输出。
 

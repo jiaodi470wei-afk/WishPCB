@@ -1,5 +1,7 @@
 # WishPCB 0.2 验收与复现
 
+这里保留 0.2 的宿主运行记录。新版本的四次宿主输入、十四次本地输入、原生检查及逐版复算方法见 [0.3 开发与复验](engineering-03.md)。
+
 [原始运行报告](host-run.json) · [验收脚本](../scripts/acceptance.mjs) · [本轮源码](https://github.com/jiaodi470wei-afk/WishPCB/tree/ffc548a7d27b5a7cdbd395efd67791b03c1281cd) · [模型接入](agent.md)
 
 2026 年 12 月 17 日 18:52–18:56（UTC+8），在干净的 Git 工作区和独立的空工程目录，使用 Node.js v24.15.0 和嘉立创 EDA 专业版 4.1.126.e878aa07 运行。12 个步骤达到预期。其中 10 个步骤生成独立工程，2 个步骤拒绝冲突。

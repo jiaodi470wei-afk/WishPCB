@@ -1,6 +1,6 @@
 ---
 name: wishpcb
-description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 ESP32-C3、XIAO RP2040 和无主控 I²C 扩展板，以及本项目的验收演示。
+description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯和本项目的验收演示。
 ---
 
 # 愿板 WishPCB
@@ -23,15 +23,21 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 | --- | --- |
 | `temperature`、`pressure`、`light`、`motion`、`display`、`clock` | 外接温湿度、气压、照度、六轴姿态、OLED、实时时钟。估测海拔需要气压，直接看清读数可选 OLED，说明实际算法与校准另需实现。 |
 | `ambient`、`led`、`button` | 板上光敏分压、红色指示灯、按键。天黑亮红灯需 `ambient` 与 `led`，定量照度用 `light`。 |
-| `wifi`、`controller` | 要求无线联网时 `wifi=true`。仅在用户指定平台时传 `esp32c3`、`xiao`（RP2040）或 `passive`（3.3 V 外部主机供电，无 USB）。 |
+| `wifi`、`controller` | 要求无线联网时 `wifi=true`。指定平台时传 `esp32c3`、`xiao`（RP2040）或 `passive`（3.3 V 外部主机供电，无 USB）。独立 5 V 闪灯首版使用 `tlc555`。 |
+| `blinkHz` | 独立闪灯频率为 0.5–10 Hz，按住常亮用 `button=true`。只改频率时仅传 `blinkHz`。两脚输入，不能和 USB-C、无线或传感器组合。 |
+| `thermometer`、`alarmC`、`alarmStrict`、`cancelAlarm` | 板载测温用 `thermometer=true`，DS18B20+ 三线供电，无需放进 `models`。高温亮红灯同时传 `thermometer=true`、`led=true` 和 −10 至 85 的摄氏阈值 `alarmC`。「超过」传 `alarmStrict=true`，「达到」传 false。改版仅调整阈值且未说比较方式则省略 `alarmStrict`。取消功能时用 `cancelAlarm=true`。 |
+| `pullups` | 明确要求 I²C 板载上拉时传 true。加 R6、R7 两颗 4.7 kΩ 到 3V3 和旁路 C3。移除传 false。外接模块及主机已有上拉时要核算并联阻值。 |
+| `refine` | 在已有父版上单独要求「优化原理图和 PCB」时，只传 `refine=true`。按功能排版并更新地铜及未锁定走线。连接专业版本地工程模式才能生成新的实际填充。 |
 | `models` | 只填明确点名的外设，去重并按字典序排列的大写数组。可选 SHT30、AHT20、BME280、BMP280、BH1750、MPU6050、SSD1306、DS3231。同时传对应功能，BME280 对应温湿度与气压。 |
 | `widthMm`、`heightMm`、`quantity`、`budgetCny`、`ledMaxMa` | 板宽和板高用毫米，数量为正整数，单板预算以元计，红灯电流上限 0.5–4 mA。 |
 | `moveUsb`、`moveHoles` | 明确要求移动时填 `true`，明确要求原位不动填 `false`。保留有冲突的移动要求并报告拒绝原因。 |
 | `lockRefs`、`lockRoutes` | 要求追加锁定父版器件时传排序去重的大写位号数组。明确要求锁定全部已有走线则传 `lockRoutes=true`。分支可从锁定前的版本另建。 |
 | `unsupported` | 无法落实的硬件、语义冲突和超范围条件列入字符串数组，不能默默忽略。 |
 
-功能字段为布尔值。添加时填 `true`，明确移除填 `false`。保留、作为背景、未提及则省略。调整 LED 电流上限时同时传 `led=true`。每个功能最多一路。首版器件和走线自动锁定，允许启用先前空闲的主控引脚。
+功能字段为布尔值。添加时填 `true`，明确移除填 `false`。保留、作为背景、未提及则省略。调整 LED 电流上限时同时传 `led=true`。每个功能最多一路。首版器件和走线默认锁定，允许启用先前空闲的主控引脚。独立闪灯首版的 R1、R2、R3、C1 保留调参空间，可以追加锁定。无法满足的改动保留父版并报告冲突。
 
 ## 宿主验收
+
+0.3 的小车扩展与温度计场景用 `node scripts/board-lab.mjs --bus --tasks` 取得原文。按标签组织四个独立意图对象，交给 `node scripts/board-lab.mjs --bus --stdin --host-model=实际宿主名称和版本`。需连接专业版本地工程模式。仅复算已有记录时运行 `node --test test/lab-replay.test.mjs`，不将回放标为新的宿主回答。
 
 用户明确要求跑验收时，执行 `node scripts/acceptance.mjs --extended --tasks`。独立阅读输出的 12 条请求，按顺序提取 12 个意图对象组成的数组，用标准输入交给 `node scripts/acceptance.mjs --extended --isolated --stdin --host-model=实际宿主名称和版本 --native`。模型标注只记录可确认的信息，无法确认就省略该选项并说明。无可用客户端可省略 `--native`。不要将 `examples/` 中的离线样例作为宿主的新回答，保留真实报告并区分离线回放。

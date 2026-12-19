@@ -1,5 +1,7 @@
 # 愿板 WishPCB 目标验收表
 
+[0.3 开发与复验](engineering-03.md)补充了独立定时电路、板载测温、可选 I²C 上拉、实铺铜、装配图和跨版本回归结果。下文中的 0.2 记录保留原始统计范围。
+
 [使用说明](../README.md) · [十二步实测与复现](validation.md) · [原始记录](host-run.json) · [比赛要求](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
 
 目标用户是使用嘉立创 EDA 制作原型板的开发者和硬件初学者。首轮需求通常只交代用途、尺寸和预算，装配后还需加功能或调整指标。验收重点是从需求到能在专业版继续编辑的工程，以及改动前后可检查的差异。

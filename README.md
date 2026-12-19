@@ -1,14 +1,24 @@
 # 愿板 WishPCB
 
-**一句话生成可编辑的嘉立创 EDA 工程。** 为硬件初学者和原型团队提供选型、布局布线、成本估算与增量改版。当前支持三种平台、八种外接模块，以及光敏分压、红灯限流和按键电路。
+**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算限流与定时参数，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
 > 做一块 USB-C 供电的提示板，天黑亮红灯，天亮熄灭，单板预算 15 元。
 
-平台未指定时，愿板比较候选主控和器件。这个例子选用 ESP32-C3 SuperMini，在板上放置 GL5528 光敏电阻、分压与滤波元件、红灯和限流电阻，单板物料估算 13.20 元。下图是分步加入红灯、降低电流上限、追加锁定、再增加按键后的第 5 版。
+平台未指定时，愿板比较候选主控和器件。这个例子选用 ESP32-C3 SuperMini，在板上放置 GL5528 光敏电阻、分压与滤波元件、红灯和限流电阻，单板物料估算 13.20 元。下图为追加按键、将红灯电流上限改到 1 mA 后的装配与走线预览。图形来自可编辑工程。
 
-![明暗感应板第五版与嘉立创原生电气、设计规则和制造数据复核结果](docs/workbench.png)
+![带光敏电阻、滤波、红灯和按键的双层板](docs/board-03.svg)
+
+## 试三种不同的设计
+
+| 输入一句话 | 应得到的电路 | 可以继续说 |
+| --- | --- | --- |
+| 用 5 V 做一块不用单片机的闪灯板，每秒闪两次，50 × 35 mm | TLC555CP、定时阻容、限流、复位和旁路，按器件值回算频率 | 改成 1 Hz。再加按键，按住常亮。 |
+| 做一个数显温度计，超过 30 ℃ 亮红灯，55 × 38 mm | 直焊 DS18B20+、DQ 上拉、旁路、红灯及 SSD1306 外接端口 | 把高温报警阈值改为 32 ℃，保留孔位。 |
+| 给小车做无主控 I²C 扩展板，测环境光和车身倾斜，55 × 35 mm | J0 主机口，两个线束端口外接 BH1750 和 MPU6050 | 增加 I²C 板载上拉电阻，板框和安装孔保持不变。 |
+
+用「新建设计」开始一个独立项目。在已有版本继续输入会派生改版。点网络或焊盘可在原理图和 PCB 上追踪连接，点「EDA 原图」查看专业版实际导出图。工作台支持滚轮缩放、拖动画布和展开查看。更多实例和实测数据见 [0.3 工程记录](docs/engineering-03.md)。
 
 ## 安装和运行
 
@@ -79,7 +89,8 @@ node src/cli.mjs revise <V4> "增加一个按键，安装孔和 USB-C 不动。"
 
 - 工程保存在 `workspace/<ID>/`。快照包含需求原文，请勿输入密钥或个人信息。可从任意版本派生新分支。工作台「用 EDA 打开副本」会在本地工程目录建立一份独立副本，依次打开原理图和 PCB。也可解压导出包，打开 `WishPCB/WishPCB.eprj3` 并保留相邻文件。外部手改内容尚不能合并回快照。
 - 生成时检测 CLI，对原理图配置、图页、PCB 做格式校验。勾选「生成后用本机 EDA 自动复验」或在「检查」中单独运行，读取 ERC、DRC、网表、几何、锁定状态及实际制造文件。命令行用 `node scripts/export.mjs <ID> --native` 复验并严格打包。已有完整记录可用 `--checked`。
-- ZIP 包含原理图和 PCB 源文件、选型依据、BOM、接线、坐标、`metrics.json`、改版报告和 `fab/` 制造预览。带主控的新版工程附带 [MicroPython 自检样例](firmware/README.md)。原生复验成功且文件完整时，`native/` 另附实际导出的 Gerber、钻孔、测试网表、坐标、载板物料和 PNG/PDF 原理图。
+- ZIP 包含原理图和 PCB 源文件、选型依据、BOM、接线、坐标、`metrics.json`、改版报告和 `fab/` 裸走线预览。带主控的新版工程附带 [MicroPython 自检样例](firmware/README.md)。原生复验通过时，`native/` 另附光绘、钻孔、测试网表、坐标、载板物料、原理图 PNG/PDF 和 PCB PNG。实铺铜及丝印应核对 `native/gerber.zip`。
+- 连接专业版本地工程模式后，新设计会在独立副本重建 GND 覆铜。仅有铺铜边界或使用旧工程时，可输入「优化原理图和PCB」，保留器件与已锁定走线。用 `fit-check.svg` 查看孔位，选实际大小打印 `fit-check.pdf`，先量 50 mm 标尺再核对实物。
 
 ## 复现和测试
 
@@ -102,9 +113,9 @@ node scripts/benchmark.mjs
 
 ## 适用边界
 
-当前在[器件目录](src/catalog.mjs)内组合矩形双层通孔载板，每个功能最多一路。板宽 20–120 mm、板高 16–100 mm，能否放置与布线还要通过实际几何检查。预算与批量未指定时按单板 60 元、100 套估算。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
+当前在[器件目录](src/catalog.mjs)和[定时电路](src/timer.mjs)内组合矩形双层通孔板，每个功能最多一路。主控与扩展板宽 20–120 mm、高 16–100 mm，默认预算 60 元。5 V 独立闪灯板宽 44–120 mm、高 30–100 mm，默认预算 20 元、频率 1 Hz，可指定 0.5–10 Hz。需实际通过布局与走线检查。数量默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
 
-[SuperMini](https://deepbluembedded.com/esp32-c3-pinout-super-mini-datasheet-schematic/) 使用 GPIO4、GPIO3 作为 SDA、SCL，[XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) 使用 GPIO6、GPIO7。传感器和显示模块通过 3.3 V 线束外接，按 GND、3V3、SDA、SCL 逐一对线。请按购买批次核实封装、地址跳线、上拉、供电余量、天线净空和外壳。项目尚未完成实物打样、烧录和板厂 DFM，原生检查只覆盖载板设计与导出的一致性。
+[SuperMini](https://deepbluembedded.com/esp32-c3-pinout-super-mini-datasheet-schematic/) 使用 GPIO4、GPIO3 作为 SDA、SCL，[XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) 使用 GPIO6、GPIO7。I²C 模块通过 3.3 V 线束外接，按 GND、3V3、SDA、SCL 逐一对线。光敏分压与 DS18B20+ 在板上。请按购买批次核实封装、地址跳线、上拉、供电余量、天线净空和外壳。项目尚未完成实物打样、烧录和板厂 DFM，原生检查覆盖载板设计与导出的一致性。
 
 [嘉立创 EDA AI 驱动硬件开发工具生态热身赛](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · AI Agent 赛道
 

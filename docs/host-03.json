@@ -1,0 +1,184 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "base": {
+      "controller": "passive",
+      "light": true,
+      "motion": true,
+      "widthMm": 55,
+      "heightMm": 35,
+      "budgetCny": 20
+    },
+    "pullups": {
+      "pullups": true,
+      "moveHoles": false
+    },
+    "restore": {
+      "pullups": false
+    },
+    "monitor": {
+      "thermometer": true,
+      "display": true,
+      "led": true,
+      "alarmC": 30,
+      "alarmStrict": true,
+      "pullups": true,
+      "widthMm": 60,
+      "heightMm": 40
+    }
+  },
+  "cases": [
+    {
+      "label": "base",
+      "prompt": "给小车做无主控 I²C 扩展板，测环境光，还要感知车身倾斜，55 × 35 mm，预算 20 元。",
+      "id": "v1-c965327bdd47",
+      "parent": null,
+      "title": "光照、姿态扩展板",
+      "unit": 13.7,
+      "parts": 3,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 12,
+      "segments": 8,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1681.79,
+        "regions": 1,
+        "thermalSpokes": 12,
+        "groundPads": 3,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 546,
+        "textSegments": 823,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:13:03.989Z",
+      "sha256": "4c03c2094f8e52ef5b33f5a222588158abc2e8bbbfb2374f7001198e3d64d552",
+      "zip": "base.zip"
+    },
+    {
+      "label": "pullups",
+      "prompt": "增加 I²C 板载上拉电阻，板框和安装孔保持不变。",
+      "id": "v2-45817ba4dd89",
+      "parent": "v1-c965327bdd47",
+      "title": "光照、姿态、I²C 板载上拉扩展板",
+      "unit": 13.89,
+      "parts": 6,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 18,
+      "segments": 27,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1643.83,
+        "regions": 1,
+        "thermalSpokes": 16,
+        "groundPads": 4,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 574,
+        "textSegments": 916,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:13:57.028Z",
+      "sha256": "36eaf8b72fcbef17041ac5d33ed7511a38e55606193b802ca2f01407ace45c8a",
+      "zip": "pullups.zip"
+    },
+    {
+      "label": "restore",
+      "prompt": "移除 I²C 板载上拉，其他保持不变。",
+      "id": "v3-f1f0d363042d",
+      "parent": "v2-45817ba4dd89",
+      "title": "光照、姿态扩展板",
+      "unit": 13.7,
+      "parts": 3,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 12,
+      "segments": 8,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1681.79,
+        "regions": 1,
+        "thermalSpokes": 12,
+        "groundPads": 3,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 546,
+        "textSegments": 823,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:14:50.388Z",
+      "sha256": "5cc33d57f06829527509230e0caae623d776963df3ae342989224a8f2ac9a1b1",
+      "zip": "restore.zip"
+    },
+    {
+      "label": "monitor",
+      "prompt": "做一个桌面数显温度计，超过 30 ℃ 亮红灯，带 I²C 板载上拉，60 × 40 mm。",
+      "id": "v1-1f0172c0b62e",
+      "parent": null,
+      "title": "OLED 显示、红色指示灯、板载测温、I²C 板载上拉板",
+      "unit": 44.84,
+      "parts": 10,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LED_OUT",
+        "LED_A"
+      ],
+      "pins": 37,
+      "segments": 51,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1945.79,
+        "regions": 1,
+        "thermalSpokes": 23,
+        "groundPads": 6,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 704,
+        "textSegments": 1489,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T05:15:45.261Z",
+      "sha256": "8829e487c209bf01ee35a38227f100183b14000bda96f19990e87a2011f48173",
+      "zip": "monitor.zip"
+    }
+  ]
+}
