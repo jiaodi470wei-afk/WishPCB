@@ -1,0 +1,217 @@
+{
+  "source": "local",
+  "cases": [
+    {
+      "label": "bike",
+      "prompt": "给自行车做一块紧凑型无主控扩展板，测光照和姿态，预算 20 元。",
+      "id": "v1-b814bc22b74b",
+      "parent": null,
+      "title": "光照、姿态扩展板",
+      "unit": 13.7,
+      "parts": 3,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 12,
+      "segments": 8,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 261.14,
+        "regions": 1,
+        "thermalSpokes": 12,
+        "groundPads": 3,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 314,
+        "textSegments": 103,
+        "minMaskGapMm": 0.23
+      },
+      "widthMm": 24,
+      "heightMm": 18,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T10:03:44.192Z",
+      "sha256": "d8b68d2b591b696b64670cfbcfd828db2aeee44b806e3cdf113112054295e1d1",
+      "zip": "bike.zip"
+    },
+    {
+      "label": "desk",
+      "prompt": "做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。",
+      "id": "v1-042c97178e24",
+      "parent": null,
+      "title": "OLED 显示、红色指示灯、板载测温板",
+      "unit": 44.65,
+      "parts": 7,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LED_OUT",
+        "LED_A"
+      ],
+      "pins": 31,
+      "segments": 58,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 771.81,
+        "regions": 1,
+        "thermalSpokes": 20,
+        "groundPads": 5,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 444,
+        "textSegments": 974,
+        "minMaskGapMm": 0.23
+      },
+      "widthMm": 38,
+      "heightMm": 32,
+      "trials": 10,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T10:04:30.309Z",
+      "sha256": "3b5ead354814b7eace780c49c0c56173dd96f10eb68e0ee7bd76a23637235299",
+      "zip": "desk.zip"
+    },
+    {
+      "label": "mini",
+      "prompt": "做一块 5 V 独立闪灯板，每秒闪两次，按住常亮，越小越好。",
+      "id": "v1-bf8301298647",
+      "parent": null,
+      "title": "独立红灯闪烁板 · 2 Hz",
+      "unit": 7.01,
+      "parts": 12,
+      "nets": [
+        "GND",
+        "TIMING",
+        "OUT",
+        "RESET",
+        "CTRL",
+        "DISCH",
+        "5V",
+        "LED_A"
+      ],
+      "pins": 30,
+      "segments": 69,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1184.63,
+        "regions": 1,
+        "thermalSpokes": 27,
+        "groundPads": 7,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 766,
+        "textSegments": 655,
+        "minMaskGapMm": 0.175
+      },
+      "widthMm": 46,
+      "heightMm": 32,
+      "trials": 2,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T10:05:13.902Z",
+      "sha256": "eac293f2d169d37bcc25c783251a75b56450cf24d3def157e70d2659fc08d3f6",
+      "zip": "mini.zip"
+    },
+    {
+      "label": "gauge",
+      "prompt": "给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。",
+      "id": "v1-5e218e84ff6a",
+      "parent": null,
+      "title": "姿态、OLED 显示、实时时钟、明暗感应、红色指示灯、按键、板载测温、I²C 板载上拉板",
+      "unit": 61.43,
+      "parts": 17,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL",
+        "ONEWIRE",
+        "LIGHT_ADC",
+        "LED_OUT",
+        "KEY",
+        "LED_A",
+        "LDR_DIV"
+      ],
+      "pins": 55,
+      "segments": 105,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1840.96,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 806,
+        "textSegments": 1663,
+        "minMaskGapMm": 0.23
+      },
+      "widthMm": 60,
+      "heightMm": 40,
+      "trials": 3,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T10:05:58.372Z",
+      "sha256": "65f51ab3c2f000d16b09daaef6a297e8c16afb77e1d176a74cfd2f63a406448c",
+      "zip": "gauge.zip"
+    },
+    {
+      "label": "fixed-width",
+      "prompt": "用 RP2040 做紧凑型温度计，板宽 40 mm。",
+      "id": "v1-19b71e13b34b",
+      "parent": null,
+      "title": "板载测温板",
+      "unit": 55.24,
+      "parts": 4,
+      "nets": [
+        "GND",
+        "3V3",
+        "ONEWIRE"
+      ],
+      "pins": 21,
+      "segments": 22,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 858.64,
+        "regions": 1,
+        "thermalSpokes": 11,
+        "groundPads": 3,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 379,
+        "textSegments": 916,
+        "minMaskGapMm": 0.167
+      },
+      "widthMm": 40,
+      "heightMm": 28,
+      "trials": 5,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T10:06:41.543Z",
+      "sha256": "c151cb9bd6df1866b387f38385de0c3ecb2208d85dd07c6bc6b751c387e081cd",
+      "zip": "fixed-width.zip"
+    }
+  ]
+}

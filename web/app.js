@@ -1,6 +1,7 @@
-import { pcb, schematic, kindOf, netsOf, compareBoards } from './board.js'
+import { pcb, schematic, kindOf, netsOf, compareBoards, projectTitle } from './board.js'
 const $ = id => document.getElementById(id)
 const icons={
+  chevron:'M6 9l6 6 6-6',search:'M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0',
   expand:'M4 10V4h6m4 16h6v-6M4 4l6 6m4 4 6 6',shrink:'M10 4v6H4m10 10v-6h6M4 4l6 6m4 4 6 6',
   plus:'M12 5v14M5 12h14', right:'M4 12h16m-6-6 6 6-6 6', down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   chip:'M5 5h14v14H5zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z',
@@ -17,6 +18,7 @@ const money = n => '¥'+n.toFixed(2)
 let original=false,design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
 let connection=null, probing=false
+const drafts=new Map()
 async function request(path,body){
   const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:JSON.stringify(body)}:{})
   const obj=await res.json()
@@ -33,7 +35,7 @@ function prompt(s) {
 }
 const locked = c => c.locked ?? c.ref!=='J2'
 const typeNames={timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
-const titleOf=v=>v.title || ((v.spec?.light ?? v.light)?'温湿度 + 光照':'温湿度监测')
+const titleOf=projectTitle
 function providers(){
   const select=$('provider')
   for(const option of select.options){
@@ -101,6 +103,7 @@ function fitLinks(d){
   if(d.invalid||!d.files?.['fit-check.pdf'])return ''
   return '<section class="fit-links"><h3>装配与孔位</h3><div><a href="/api/fit/'+d.id+'" target="_blank" rel="noopener">中文核对图</a>'+
     '<a href="/api/fit-pdf/'+d.id+'" target="_blank" rel="noopener">1∶1 打印 PDF</a></div>'+
+    '<a class="guide" href="/api/guide/'+d.id+'" target="_blank" rel="noopener">装配与接线对照表</a>'+
     '<small>A4 实际大小打印。先测 50 mm 标尺，再比对孔位与引脚。</small></section>'
 }
 function netList(d,nets){
@@ -122,9 +125,14 @@ function component(c,description){
 function selectionPanel({selection,board,prompt,parsed}){
   const choices=selection?.choices||[]
   const alternatives=selection?.alternatives||[]
+  const sizing=selection?.sizing
   const provider=parsed.source==='host'?'宿主意图':parsed.source==='local'?'本地规则':parsed.model||parsed.source
   return `<section><h3>本版需求 <small>${esc(provider)}</small></h3><p>${esc(prompt)}</p></section>
     <section><h3>选型依据</h3><p>${esc(selection?.reason||'历史工程未记录选型依据，以下列出实际采用的器件。')}</p></section>
+    ${sizing?`<section class="sizing"><h3>板框试排 <small>${sizing.trials.length} 个候选</small></h3>
+    <p>${sizing.fixedWidth?'固定宽度，仅试排高度。':sizing.fixedHeight?'固定高度，仅试排宽度。':'按面积从小到大试排。'}只在给定候选范围内选取。</p>
+    ${sizing.trials.map(t=>t.ok?`<div class="row"><b>${t.widthMm} × ${t.heightMm} mm</b><b>已选用</b></div>`:
+      `<details><summary>${t.widthMm} × ${t.heightMm} mm · 未通过</summary><p>${esc(t.reason)}</p></details>`).join('')}</section>`:''}
     <section><h3>已选器件 <small>${board.components.length}</small></h3>
     ${board.components.map(c=>{
       const choice=choices.find(o=>o.ref===c.ref)
@@ -189,6 +197,9 @@ function inspect(){
       :'<p>此快照还没有匹配的原生检查记录。</p>'}
       <button id="native" ${checking||probing?'disabled':''}>${checking?'正在回读 EDA…':d.native?'重新检查':'运行原生检查'}</button>
       <small>通过本机 EDA 在独立隐藏窗口检查临时副本。</small></section>
+      ${d.view?.terminals?`<section><h3>图纸逐针核对</h3>
+      ${row('原理图与 PCB',d.view.terminals.pins+' 个引脚一致')}${row('有名网络',d.view.terminals.nets+' 个')}${row('未连接标记',d.view.terminals.nc+' 个')}
+      <small>核对图页导线端点、网络名、器件标识及封装焊盘。未使用的引脚须带 NC 标记。</small></section>`:''}
       <section><h3>载板规则 · ${d.checks.length} 项</h3>${d.checks.map(c=>`<details><summary>${icon('check')}${esc(c.label)}</summary><p>${esc(c.detail)}</p></details>`).join('')}</section>
       <section><h3>EDA 文件格式</h3><p>${esc(d.eda.detail)}</p>${d.eda.files.map(f=>row(esc(f.path.split('/').pop()),f.errors+' 错误 · '+f.warnings+' 警告')).join('')}
       <p>格式检查仅保证文件结构。请另行复核器件封装和实板功能。</p></section>`
@@ -223,6 +234,8 @@ function suggestions(d){
   const samples=data.examples
   if(!d)return [['温湿度板',samples[0]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
     ['板载测温',samples[8]],['明暗感应',samples[7]],['板载上拉',samples[10]],
+    ['紧凑温度计','做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。'],
+    ['自动选板框','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
     ['温湿度与光照','做一块 50 × 35 mm 温湿度监测板，加入光照传感器。']].filter(([,s])=>s)
   const names={ambient:'明暗感应',light:'光照',temperature:'温湿度',thermometer:'板载测温',pressure:'气压',motion:'姿态',display:'OLED 显示',clock:'时钟',button:'按键',led:'指示灯',pullups:'I²C 板载上拉'}
   const chips=[]
@@ -296,7 +309,7 @@ function render(previous) {
   $('locks').hidden=!d
   $('lockRows').innerHTML=d?lockRows(d):''
   const chips=suggestions(d)
-  prompt(d?'':chips[0]?.[1]||'')
+  prompt(drafts.get(d?.id??null)??(d?'':chips[0]?.[1]||''))
   $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'描述产品的功能、板框和预算。'
   $('summaryPrompt').hidden=!d
   $('summaryPrompt').innerHTML=d?'<b>本版需求</b>'+esc(d.prompt):''
@@ -320,6 +333,65 @@ function historyRows(){
     <span>V${v.revision}</span><div>${esc(titleOf(v))}<small>${new Date(v.created).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${v.id.slice(-5)}</small></div></button>`).join('') || '<small>生成后将自动保留每个版本。</small>'
   $('total').textContent=data.versions.length
 }
+const normalSearch=value=>String(value).normalize('NFKC').toLowerCase().replace(/(\d)\s*[×*x]\s*(?=\d)/g,'$1x').replace(/[-\s]/g,'')
+function showMatches(){
+  const byId=new Map(data.versions.map(v=>[v.id,v]))
+  function rootOf(v){
+    const visited=new Set()
+    while(v.parent&&byId.has(v.parent)&&!visited.has(v.id)){
+      visited.add(v.id)
+      v=byId.get(v.parent)
+    }
+    return v.id
+  }
+  const sameOnly=$('thisProject').getAttribute('aria-pressed')==='true'
+  const family=design&&rootOf(design)
+  const words=$('searchProject').value.trim().replace(/(\d)\s*[×*x]\s*(?=\d)/gi,'$1x').split(/\s+/).map(normalSearch)
+  const matches=data.versions.filter(v=>{
+    if(sameOnly&&rootOf(v)!==family)return false
+    const size=v.spec.widthMm+'x'+v.spec.heightMm+'mm'
+    const search=normalSearch([titleOf(v),v.title,v.id,v.prompt,size,v.spec.controller,...(v.parts??[])].join('|'))
+    return words.every(w=>search.includes(w))
+  })
+  $('projectCount').textContent=new Set(matches.map(rootOf)).size+' 个工程 · '+matches.length+' 个版本'
+  $('projectMatches').innerHTML=matches.map(v=>{
+    const parent=byId.get(v.parent)
+    const subtitle=[v.spec.widthMm+' × '+v.spec.heightMm+' mm',v.parts?.[0],v.unit!=null?money(v.unit):'',parent?'来自 V'+parent.revision+' · '+parent.id.slice(-5):'首版'].filter(Boolean).join('  /  ')
+    return `<button class="match" data-id="${esc(v.id)}" aria-current="${v.id===design?.id}">
+      <span class="pill">V${v.revision}</span><span><b>${esc(titleOf(v))}</b><small>${esc(subtitle)}</small>
+      <span class="match-wish">${esc(v.prompt)}</span></span><small>${v.id===design?.id?'当前版本':esc(v.id.slice(-5))}</small></button>`
+  }).join('')||'<p>没有匹配的版本。试试「温度计」「RP2040」或「60×40」。</p>'
+  $('projectMatches').scrollTop=0
+}
+function projectScope(same){
+  $('thisProject').setAttribute('aria-pressed',String(same))
+  $('everyProject').setAttribute('aria-pressed',String(!same))
+  showMatches()
+}
+function switchProject(){
+  if(loading||busy||checking||probing||$('projects').open||$('expand').getAttribute('aria-pressed')==='true')return
+  $('searchProject').value=''
+  $('thisProject').disabled=!design
+  projectScope(false)
+  $('projects').showModal()
+  $('searchProject').focus()
+}
+$('findProject').onclick=$('switchProject').onclick=switchProject
+$('closeProjects').onclick=()=>$('projects').close()
+$('everyProject').onclick=()=>projectScope(false)
+$('thisProject').onclick=()=>projectScope(true)
+$('searchProject').oninput=showMatches
+$('searchProject').onkeydown=e=>{
+  if(e.isComposing||e.key!=='Enter')return
+  e.preventDefault()
+  $('projectMatches').querySelector('button')?.click()
+}
+$('projectMatches').onclick=e=>{
+  const button=e.target.closest('[data-id]')
+  if(!button)return
+  $('projects').close()
+  if(button.dataset.id!==design?.id)select(button.dataset.id)
+}
 function pending(value) {
   value=value||checking||probing
   $('editCopy').disabled=value||!design||checking
@@ -329,6 +401,7 @@ function pending(value) {
   $('new').disabled=busy||checking||probing
   $('copyWish').disabled=value
   $('reload').disabled=value
+  $('findProject').disabled=$('switchProject').disabled=value
   $('autoCheck').disabled=value||checking
   for(const b of $('quick').children)b.disabled=value
 }
@@ -342,6 +415,7 @@ async function select(id) {
     const parent=version?.parent
     const previous=parent?(design?.id===parent?design:await request('design/'+parent).catch(()=>null)):null
     if(myTicket!==ticket)return
+    if($('count').textContent&&design?.id!==version?.id)drafts.set(design?.id??null,$('prompt').value)
     design=version
     render(previous)
     if(parent&&!previous)feedback('父版本不可用，已保留当前工程的图纸与明细。')
@@ -362,6 +436,7 @@ $('run').onclick=async()=>{
       feedback('工程已生成，历史列表暂未同步。')
     }
     const previous=design
+    drafts.delete(previous?.id??null)
     design=next
     mode='pcb'; $('layer').value='all'
     for(const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('active',b.dataset.mode===mode)
@@ -473,6 +548,10 @@ function expand(enabled){
 }
 $('expand').onclick=()=>expand($('expand').getAttribute('aria-pressed')!=='true')
 document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){
+    e.preventDefault()
+    switchProject()
+  }
   if(e.key==='Escape'&&$('expand').getAttribute('aria-pressed')==='true')expand(false)
 })
 $('canvas').addEventListener('wheel',e=>{

@@ -2,7 +2,8 @@ import { isDeepStrictEqual as same } from 'node:util'
 import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
 import { layout, clearZones, fabricationZones, wireLength, busPaths } from './layout.mjs'
 import { checkFab } from './fab.mjs'
-import {timerPlan,checkTimer} from './timer.mjs'
+import {timerPlan,checkTimer,TimerLayoutError} from './timer.mjs'
+import {assemblyGraphics} from './eda/artwork.mjs'
 
 export class Conflict extends Error {
   constructor(detail, checks = []) {
@@ -264,7 +265,53 @@ function explain(c,spec){
   return {led:'低电流红色指示',button:'常开按键，按下接地',resistor:'按 '+ledDesign(spec.ledMaxMa).maxMa+' mA 上限选取 E24 阻值'}[c.kind]
 }
 
+class LayoutConflict extends Conflict {}
+
+// 一个明确指定的轴就能固定该轴。全尺寸、已锁定工程和旧记录始终只求解一次。
+// 仅对几何失败尝试其他板框，预算、功能、电气和锁定错误照常返回。
 export function plan(intent,base=null,{schema=3}={}) {
+  if(!intent||Array.isArray(intent)||typeof intent!=='object'||schema<3)return fixedPlan(intent,base,schema)
+  const {compact,...requested}=intent
+  if(Object.hasOwn(intent,'compact')&&compact!==true)throw new Conflict('请明确是否需要紧凑板框。')
+  if(base&&compact)throw new Conflict('现有板框和安装孔已锁定。紧凑选型请新建设计。')
+  const fixedWidth=Object.hasOwn(requested,'widthMm'),fixedHeight=Object.hasOwn(requested,'heightMm')
+  if(base||fixedWidth&&fixedHeight||requested.refine||requested.unsupported?.length)
+    return fixedPlan(requested,base,schema)
+  const timer=requested.controller==='tlc555'||Object.hasOwn(requested,'blinkHz')
+  const small=timer?[[44,30],[46,32],[48,32]]:
+    [[24,18],[26,20],[30,22],[32,26],[32,28],[35,28],[35,30],[38,28],[40,30],[38,32],[42,32],[45,32],[48,32]]
+  const normal=[[50,35],[55,38],[60,40],[65,45],[72,46],[76,48],[85,55],[100,65],[120,80],[120,100]]
+  const sizes=new Map()
+  for(const [w,h] of compact?[...small,...normal]:normal){
+    const widthMm=fixedWidth?requested.widthMm:w
+    const heightMm=fixedHeight?requested.heightMm:h
+    sizes.set(widthMm+'x'+heightMm,{widthMm,heightMm})
+  }
+  const trials=[]
+  for(const size of [...sizes.values()].sort((a,b)=>a.widthMm*a.heightMm-b.widthMm*b.heightMm)){
+    const {widthMm,heightMm}=size
+    try{
+      const v=fixedPlan({...requested,...size},null,schema)
+      if(compact||trials.length){
+        const legend=assemblyGraphics(v.board)
+        const missing=v.board.components.filter(c=>!legend.get(c.ref)?.label)
+        if(missing.length)throw new LayoutConflict('没有足够空间放置位号 '+missing.map(c=>c.ref).join('、'))
+        const reason=(compact?'按候选板框面积从小到大试排':'默认尺寸放不下，逐级试排未指定的尺寸')+
+          '，在第 '+(trials.length+1)+' 次选用 '+widthMm+' × '+heightMm+' mm。'
+        v.selection.sizing={compact:!!compact,fixedWidth,fixedHeight,trials:[...trials,{widthMm,heightMm,ok:true}]}
+        v.selection.reason=reason+v.selection.reason
+        v.changes.unshift(reason)
+      }
+      return v
+    }catch(e){
+      if(!(e instanceof LayoutConflict))throw e
+      trials.push({widthMm,heightMm,ok:false,reason:e.message})
+    }
+  }
+  throw new Conflict('已试排 '+trials.length+' 个候选板框，未找到可行布局。'+trials.at(-1).reason)
+}
+
+function fixedPlan(intent,base,schema) {
   const changes=[]
   const modern=schema>=3
   if(intent?.refine===true){
@@ -278,7 +325,7 @@ export function plan(intent,base=null,{schema=3}={}) {
   base=applyLocks(intent,base,changes)
   if(intent?.controller==='tlc555'||base?.spec.controller==='tlc555'||Object.hasOwn(intent??{},'blinkHz')){
     try{return timerPlan(intent,base,changes)}
-    catch(e){throw new Conflict(e.message)}
+    catch(e){throw e instanceof TimerLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
   }
   const requirements=validate(intent,base,changes.length)
   const pool=candidates(requirements,base,modern)
@@ -295,11 +342,15 @@ export function plan(intent,base=null,{schema=3}={}) {
       chosen=candidate
       board=next
       checks=reviewed
-    } catch(e){candidate.reason=e.message}
+    } catch(e){candidate.reason=e.message;candidate.geometryFailed=true}
   }
   if(!chosen){
     const lowest=Math.min(...pool.map(c=>c.unit))
-    throw new Conflict(lowest>requirements.budgetCny?'单板物料预算不足，最低估算 ¥'+lowest.toFixed(2)+'。':pool.find(c=>c.unit<=requirements.budgetCny).reason)
+    if(lowest>requirements.budgetCny)throw new Conflict('单板物料预算不足，最低估算 ¥'+lowest.toFixed(2)+'。')
+    const affordable=pool.filter(c=>c.unit<=requirements.budgetCny)
+    const fault=affordable.find(c=>!c.geometryFailed)
+    if(fault)throw new Conflict(fault.reason)
+    throw new LayoutConflict(affordable[0].reason)
   }
   const {spec,bom}=chosen
   const title=meanings(flags.filter(k=>spec[k]))+(spec.controller==='passive'?'扩展板':'板')

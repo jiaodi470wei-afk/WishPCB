@@ -1,4 +1,24 @@
 // Both drawings consume the actual design snapshot. Coordinates in the PCB view are mm.
+// 短标题只用于浏览。需求原文和历史快照中的完整功能列表保留不变。
+export function projectTitle({title,spec:s={},light}){
+  const fallback=title||((s.light??light)?'温湿度 + 光照':'温湿度监测')
+  if(!s.controller||s.controller==='tlc555')return fallback
+  const platform=s.controller==='xiao'?'RP2040':'ESP32-C3'
+  const ports=[s.motion,s.temperature,s.light,s.pressure,s.clock,s.display].filter(Boolean).length
+  if(s.controller==='passive'){
+    const suffix=s.pullups?' · 板载上拉':''
+    if(ports>2)return '多功能 I²C 扩展板'+suffix
+    return fallback.replace('、I²C 板载上拉','')+suffix
+  }
+  if(s.ambient&&s.thermometer)return platform+(ports?' 综合监测板':' 明暗与温度监测板')
+  if(s.thermometer&&ports<=Number(s.display)){
+    const main=s.display?'数显温度计':'DS18B20 测温板'
+    return main+(s.alarmC!=null?' · '+s.alarmC+' ℃ 提示':s.button?' · 带按键':'')
+  }
+  if(s.temperature&&s.pressure&&ports<=3)return platform+' 气象监测板'
+  if(s.ambient&&!ports)return '明暗感应板'+(s.button?' · 带按键':'')
+  return fallback.length>22?platform+' 综合监测板':fallback
+}
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const text = (x,y,s,size=1,color='#f4fff8',anchor='start',extra='') =>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`

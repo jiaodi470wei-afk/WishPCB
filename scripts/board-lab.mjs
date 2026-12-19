@@ -38,10 +38,18 @@ const busCases=[
   ['restore','移除 I²C 板载上拉，其他保持不变。','pullups'],
   ['monitor','做一个桌面数显温度计，超过 30 ℃ 亮红灯，带 I²C 板载上拉，60 × 40 mm。']
 ]
-const args=process.argv.slice(2),onlyBus=args.includes('--bus')
-const suite=onlyBus?busCases:cases
+const sizingCases=[
+  ['bike','给自行车做一块紧凑型无主控扩展板，测光照和姿态，预算 20 元。'],
+  ['desk','做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。'],
+  ['mini','做一块 5 V 独立闪灯板，每秒闪两次，按住常亮，越小越好。'],
+  ['gauge','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
+  ['fixed-width','用 RP2040 做紧凑型温度计，板宽 40 mm。']
+]
+const args=process.argv.slice(2),onlyBus=args.includes('--bus'),onlySizing=args.includes('--sizing')
+if(onlyBus&&onlySizing)throw new Error('请分开运行 --bus 和 --sizing。')
+const suite=onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -61,7 +69,7 @@ if(model){
   for(const [key,prompt,parent] of suite)validateReply(responses[key],prompt,!!parent)
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -114,6 +122,15 @@ for(const [label,prompt,from] of suite){
   assert.equal(view.plane.length,v.copper.parts)
   assert.ok(files['fit-check.pdf']&&files['fit-check.svg'])
   const metrics=measures(v)
+  if(onlySizing){
+    const {widthMm,heightMm}=v.spec
+    const {trials,compact,fixedWidth}=v.selection.sizing
+    assert.deepEqual(trials.at(-1),{widthMm,heightMm,ok:true})
+    assert.ok(trials.slice(0,-1).every(t=>!t.ok&&t.reason))
+    if(label==='gauge')assert.ok(!compact&&widthMm*heightMm>50*35)
+    else assert.ok(compact&&widthMm*heightMm<50*35)
+    if(label==='fixed-width')assert.ok(fixedWidth&&trials.every(t=>t.widthMm===40))
+  }
   if(label==='slower'){
     assert.deepEqual(parent.board.traces,v.board.traces)
     assert.deepEqual(parent.board.components.map(c=>c.pads),v.board.components.map(c=>c.pads))
@@ -153,6 +170,7 @@ for(const [label,prompt,from] of suite){
   const nets=[...new Set(v.board.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean))]
   rows.push({label,prompt,id:v.id,parent:v.parent,title:v.title,unit:v.bom.unit,parts:v.board.components.length,nets,
     pins:proof.pinCount,segments:proof.traceSegments,erc:proof.ercCount,drc:proof.drcCount,plane,legend,
+    ...(onlySizing?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
     version:proof.version,checkedAt:proof.checkedAt,sha256:sha(zipped),zip})
   console.log(label,v.id,'ERC',proof.ercCount,'DRC',proof.drcCount,'GND',plane.groundPads,'热焊',plane.thermalSpokes,'最小丝印间距',legend.minMaskGapMm)
   complete.set(label,v)
@@ -168,4 +186,4 @@ await save(join(folder,'README.md'),['# 愿板 · 多场景实机复验','',
     '| ['+r.label+']('+r.zip+') | '+r.prompt+' | '+r.parts+' | '+r.nets.length+' | '+r.plane.groundPads+' | '+r.plane.thermalSpokes+
     ' | '+r.erc+' / '+r.drc+' | ¥'+r.unit.toFixed(2)+' |'),
   '','每个压缩包包含可编辑的 WishPCB/WishPCB.eprj3 和配套目录。请在副本中修改。使用 100% 打印 fit-check.pdf 并测量标尺。制造资料以 native/gerber.zip 为准。',''].join('\n'))
-console.log('完成 '+complete.size+' 份实机复验'+(onlyBus?'和一次上拉撤销比对。':'和一次冲突拦截。'),name)
+console.log('完成 '+complete.size+' 份实机复验'+(onlyBus?'和一次上拉撤销比对。':onlySizing?'及板框试排复算。':'和一次冲突拦截。'),name)

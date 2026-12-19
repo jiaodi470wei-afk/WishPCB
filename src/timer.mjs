@@ -162,6 +162,8 @@ export function checkTimer(board,spec,before){
   return [...checks,...locality(board),...checkFab(board)]
 }
 
+export class TimerLayoutError extends Error {}
+
 export function timerPlan(input,base,changes){
   const before=base?.board
   const allowed=['controller','blinkHz','quantity','widthMm','heightMm','budgetCny','ledMaxMa','led','button','lockRefs','lockRoutes','unsupported']
@@ -185,7 +187,9 @@ export function timerPlan(input,base,changes){
   const selected=partsFor(spec,timing,before)
   const {components,bom}=selected
   ask(bom.unit<=spec.budgetCny,'单板预算不足，当前物料估算 ¥'+bom.unit.toFixed(2)+'。')
-  const board=anchoredLayout(spec,components,placements(spec),before,locality)
+  let board
+  try{board=anchoredLayout(spec,components,placements(spec),before,locality)}
+  catch(e){throw new TimerLayoutError(e.message)}
   const checks=checkTimer(board,spec,before)
   for(const c of checks)ask(c.ok,c.label+'未通过。'+c.detail)
   if(!base)changes.push('生成 '+spec.widthMm+' × '+spec.heightMm+' mm 独立闪灯板，J1 输入稳压 5 V，不需要固件')

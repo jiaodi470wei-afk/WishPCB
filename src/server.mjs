@@ -11,6 +11,7 @@ import { openEditable, probeConnection } from './eda/client.mjs'
 import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
+import { guide } from './guide.mjs'
 const run = promisify(execFile)
 
 const assets = new Map([
@@ -51,10 +52,16 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
+          if(match[1]==='guide'){
+            if(!v.board.artwork)return send({error:'请先优化历史版本的图纸与 PCB。'},404)
+            const html=guide(v,await readFiles(v,dir))
+            res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
+            return res.end(html)
+          }
           if (match[1] === 'fit'||match[1] === 'fit-pdf') {
             const pdf=match[1]==='fit-pdf'
             const name='fit-check.'+(pdf?'pdf':'svg')

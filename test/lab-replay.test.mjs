@@ -12,13 +12,17 @@ const read = async name => JSON.parse(await readFile(new URL('../docs/'+name+'-0
 const suite = fileURLToPath(new URL('../scripts/board-lab.mjs',import.meta.url))
 const hashes = await read('board-hashes')
 
-for (const source of ['host','local']) {
-  test((source==='host'?'宿主四次输入':'本地十四次输入')+'可离线重现各版物料、所有焊盘与走线',async()=>{
-    const report = await read(source)
+for (const [suiteName,description,args,count] of [
+  ['host','宿主四次输入',['--bus'],4],
+  ['local','本地十四次输入',[],14],
+  ['sizing','板框五次试排',['--sizing'],5]
+]) {
+  test(description+'可离线重现各版物料、所有焊盘与走线',async()=>{
+    const report = await read(suiteName)
+    const source = suiteName==='host'?'host':'local'
     assert.equal(report.source,source)
-    const args = source==='host'?['--bus']:[]
     const tasks = JSON.parse(execFileSync(process.execPath,[suite,...args,'--tasks'],{encoding:'utf8'}))
-    assert.equal(report.cases.length,source==='host'?4:14)
+    assert.equal(report.cases.length,count)
     assert.equal(tasks.length,report.cases.length)
     if(source==='host')assert.deepEqual(Object.keys(report.responses).sort(),tasks.map(t=>t.label).sort())
     const versions = new Map()
@@ -46,6 +50,9 @@ for (const source of ['host','local']) {
       assert.deepEqual([...new Set(pads.map(p=>p.net).filter(Boolean))],row.nets)
       assert.equal(board.traces.reduce((n,t)=>n+t.points.length-1,0),row.segments)
       assert.equal(pads.filter(p=>p.net==='GND').length,row.plane.groundPads)
+      if(suiteName==='sizing'){
+        assert.deepEqual([board.widthMm,board.heightMm,v.selection.sizing.trials.length],[row.widthMm,row.heightMm,row.trials])
+      }
       if(label==='pullups'){
         assert.equal(v.delta,.19)
         assert.deepEqual(board.traces.slice(0,prev.board.traces.length),prev.board.traces)
@@ -62,6 +69,6 @@ for (const source of ['host','local']) {
       }
       versions.set(label,{...v,id:row.id})
     }
-    assert.equal(versions.size,source==='host'?4:13)
+    assert.equal(versions.size,count-(suiteName==='local'?1:0))
   })
 }

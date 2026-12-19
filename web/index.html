@@ -8,7 +8,7 @@
 <body>
 <header>
   <div class="brand"><img src="/icon.svg" alt="" width="35" height="35">愿板 <strong>WishPCB</strong></div>
-  <div class="project"><span>/</span><b id="title">硬件设计工作台</b><span class="pill" id="revision">新设计</span></div>
+  <div class="project"><span>/</span><button id="switchProject" title="查找工程或版本 · Ctrl K" aria-haspopup="dialog"><b id="title">硬件设计工作台</b><i data-icon="chevron"></i></button><span class="pill" id="revision">新设计</span></div>
   <div class="actions"><button id="new"><i data-icon="plus"></i>新建设计</button><button id="editCopy" title="在嘉立创 EDA 本地工程目录新建可编辑副本" disabled>用 EDA 打开副本</button><a class="primary" id="export" aria-disabled="true"><i data-icon="down"></i><span id="exportName">导出工程</span></a></div>
 </header>
 <main>
@@ -32,7 +32,7 @@
     <h3>锁定约束 <i data-icon="lock"></i></h3>
     <div id="lockRows"></div>
   </section>
-  <section class="history"><h3><span>版本记录 <small id="total"></small></span><button id="reload" title="读取由 Codex 或命令行生成的新版本">刷新</button></h3><div id="versions"></div></section>
+  <section class="history"><h3><span>版本记录 <small id="total"></small></span><span class="tools"><button id="findProject" aria-haspopup="dialog">查找</button><button id="reload" title="读取由 Codex 或命令行生成的新版本">刷新</button></span></h3><div id="versions"></div></section>
 </aside>
 <article>
   <div class="toolbar">
@@ -60,4 +60,10 @@
 </aside>
 </main>
 <footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span>WishPCB 0.3</span></footer>
+<dialog id="projects" aria-labelledby="projectListTitle">
+  <div class="pick-head"><h2 id="projectListTitle">切换工程</h2><button id="closeProjects" aria-label="关闭工程列表">×</button></div>
+  <div class="searchbox"><i data-icon="search"></i><input id="searchProject" type="search" placeholder="输入用途、器件型号、尺寸或版本号" aria-label="搜索工程" autofocus autocomplete="off"></div>
+  <div class="pick-filter"><div class="segmented"><button id="everyProject" aria-pressed="true">全部</button><button id="thisProject" aria-pressed="false">同一工程</button></div><small id="projectCount" aria-live="polite"></small></div>
+  <div id="projectMatches"></div>
+</dialog>
 </body></html>

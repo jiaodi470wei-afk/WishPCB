@@ -1,5 +1,6 @@
 import { describe, id } from './records.mjs';
 import { pcb } from './pcb.mjs';
+import { records, auditTerminals } from './terminals.mjs';
 import { schematic } from './schematic.mjs';
 
 const ids = { board: id('board'), sch: id('sch'), sheet: id('sheet'), pcb: id('pcb') };
@@ -27,10 +28,12 @@ export function buildEda(board) {
   const { footprints, pcb: layout } = pcb(board, components, ids);
   // 每份源文件都内嵌自身引用的库文档，防止跨工程或离线打开时丢失器件定义。
   const library = components.map((c, i) => [symbols[i], footprints[i], c.dev].join('')).join('');
-  return {
+  const files = {
     'WishPCB/WishPCB.eprj3': project(),
     'WishPCB/sch/Schematic1/Schematic1.ecfg': config,
     'WishPCB/sch/Schematic1/P1.esch2': library + sheet,
     'WishPCB/pcb/PCB1.epcb2': library + layout,
   };
+  if (board.artwork) auditTerminals(board, records(files['WishPCB/sch/Schematic1/P1.esch2']), records(files['WishPCB/pcb/PCB1.epcb2']));
+  return files;
 }

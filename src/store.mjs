@@ -115,8 +115,9 @@ export async function listDesigns(dir = root) {
   let invalid = 0
   for (const id of ids) {
     try {
-      const { revision, created, prompt, parent, spec, title } = await loadDesign(id, dir)
-      versions.push({id, revision, created, prompt, parent, spec, title, light:spec.light})
+      const { revision, created, prompt, parent, spec, title,board,bom } = await loadDesign(id, dir)
+      const parts=[...new Set(board.components.map(c=>c.value))]
+      versions.push({id,revision,created,prompt,parent,spec,title,light:spec.light,parts,unit:bom.unit})
     } catch { invalid++ }
   }
   versions.sort((a,b) => b.created.localeCompare(a.created))

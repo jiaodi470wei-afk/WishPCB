@@ -1,19 +1,6 @@
 import {id} from './records.mjs'
 import {readGround,pcbName} from './ground.mjs'
-
-// 直接取受哈希保护的两个 EDA 源文件。浏览器只接收本项目支持的图元和几何数据。
-function records(bytes){
-  const docs=new Map()
-  let doc
-  for(const row of bytes.toString().trim().split(/\r?\n/)){
-    const [meta,data]=row.slice(0,-1).split('||').map(p=>JSON.parse(p))
-    if(meta.type==='DOCHEAD'){
-      doc=[]
-      docs.set(data.uuid,doc)
-    }else doc.push({...data,kind:meta.type,id:meta.id})
-  }
-  return docs
-}
+import {records,auditTerminals} from './terminals.mjs'
 
 function sheetView(board,docs){
   const page=docs.get(id('sheet'))
@@ -141,9 +128,11 @@ export function projectView(board,files){
   if(!board.artwork)return
   const pcb=files[pcbName]
   const row=pcb.toString().split('\n').find(s=>s.startsWith('{"type":"POURED"'))
+  const sch=records(files['WishPCB/sch/Schematic1/P1.esch2']),layout=records(pcb)
   return {
-    sheet:sheetView(board,records(files['WishPCB/sch/Schematic1/P1.esch2'])),
-    legend:legend(records(pcb),board),
+    terminals:auditTerminals(board,sch,layout),
+    sheet:sheetView(board,sch),
+    legend:legend(layout,board),
     plane:planePaths(row,board.heightMm)
   }
 }

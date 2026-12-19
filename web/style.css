@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{font:14px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#192f32;--green:#00775e;--line:#dfe6e6;--muted:#66797e;--hint:#f3f7f6}
-body{margin:0;height:100dvh;display:grid;grid-template-rows:68px minmax(0,1fr) 32px;background:white}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px minmax(0,1fr) 32px;background:white}
 button,select,textarea,a{color:inherit;font:inherit}
 button,select,a{cursor:pointer}
 button,a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:white;gap:7px;font-size:13px;font-weight:500;line-height:1;height:36px;padding:0 14px;text-decoration:none}
@@ -147,6 +147,7 @@ textarea::placeholder{color:#708487}
 .metrics tr.impact{background:#eff8f5}
 .fit-links>div{display:flex;gap:8px;margin-bottom:8px}
 .fit-links a{display:flex;justify-content:center;align-items:center;flex:1;border:1px solid #bcd6cf;border-radius:7px;color:var(--green);height:34px;font-weight:600;font-size:12px;white-space:nowrap}
+.fit-links .guide{margin-bottom:8px;background:#f4faf7}
 .fit-links a:hover,.connections button:hover,.connections [aria-pressed=true]{background:#e7f5f1;color:var(--green)}
 .connections button{display:grid;grid-template-columns:6em 1fr;align-items:baseline;width:100%;text-align:left;border:0;height:auto;min-height:30px;padding:6px 5px;font-size:12px;line-height:1.5}
 .connections button b{font:600 12px Consolas,monospace}
@@ -163,3 +164,28 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
   .summary{min-height:72px}
 }
 .metrics tr.impact td:last-child{font-weight:650;color:var(--green)}
+#switchProject{min-width:0;border:none;font-size:14px;padding:0 6px;margin:0 -6px}
+#switchProject i{color:var(--muted);flex:none}
+.history .tools{display:flex;gap:6px}
+#findProject{background:var(--hint);color:var(--green);font-size:12px;height:26px;padding:0 9px;border:0}
+#findProject:hover,#reload:hover{background:#e1f1ed}
+#projects{width:min(620px,94vw);max-width:94vw;max-height:84dvh;border:none;padding:20px 22px 10px;border-radius:16px;color:inherit;box-shadow:0 24px 84px #0d272c42}
+#projects[open]{display:flex;flex-direction:column}
+#projects::backdrop{background:#122a345e}
+.pick-head,.pick-filter,.searchbox{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-shrink:0}
+.pick-head h2{font-size:18px;margin:0}.pick-head button{width:30px;height:30px;border:none;font-size:22px;font-weight:400;color:var(--muted)}
+.searchbox{border:1px solid var(--line);border-radius:9px;padding:4px 12px;margin:15px 0;color:var(--muted)}
+.searchbox:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #d9f3ea}
+.searchbox input{border:none;outline:none;font:inherit;height:32px;color:#18352e;min-width:0;width:100%}
+.pick-filter{margin-bottom:10px}.pick-filter small{font-size:12px;margin:0}
+.pick-filter [aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 4px #14352e15}
+#projectMatches{overflow:auto;min-height:74px;scrollbar-width:thin;overscroll-behavior:contain}
+#projectMatches>p{padding:22px 0;text-align:center}
+.match{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;text-align:left;line-height:1.6;height:auto;padding:12px 9px;border:0;border-top:1px solid #e9efef;border-radius:0}
+.match:focus-visible{outline-offset:-2px}.match[aria-current=true]{background:#eff9f6}.match .pill{text-align:center}
+.match small,.match-wish,.match b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+.match small{font-size:12px;color:var(--muted);margin-block:2px}.match-wish{font-size:12px;color:#39665d}
+.match[aria-current=true]>small{color:var(--green)}.match:hover{background:#e5f3ef}
+.sizing details{padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.sizing .row{color:var(--green);margin-top:12px}.sizing summary{cursor:pointer}
+@media(max-width:540px){#projects{padding:15px 12px 8px}.match{padding:10px 6px;gap:7px;grid-template-columns:32px minmax(0,1fr)}.match>small{display:none}.match small{font-size:11px}.pick-filter small{font-size:11px}}
