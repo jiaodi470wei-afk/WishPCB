@@ -74,10 +74,16 @@ export function topLegend(board) {
     const dx = 0.54 * c.ref.length;
     const candidates = [[x + w/2, y - 1.1], [x + w/2, y + h + 1.1],
       [x + w + dx + 0.5, y + h/2], [x - dx - 0.5, y + h/2]];
-    if (['button', 'resistor'].includes(c.kind) && w > 2 * dx + 0.8 && h > 2.1)
+    if (!board.artwork && ['button', 'resistor'].includes(c.kind) && w > 2 * dx + 0.8 && h > 2.1)
       candidates.push([x + w/2, y + h/2, bodies.get(c.ref)]);
     if (w > 2 * dx) {
       for (const edge of [x + dx, x + w - dx]) candidates.push([edge, y - 1.1], [edge, y + h + 1.1]);
+    }
+    if(board.artwork){
+      for(let delta=.95;delta<h/2-.55;delta+=.95)for(const sign of [1,-1]){
+        candidates.push([x+w+dx+.5,y+h/2+delta*sign],[x-dx-.5,y+h/2+delta*sign]);
+      }
+      if(c.kind==='controller')candidates.push([c.x,c.y+4.28,bodies.get(c.ref)]);
     }
     for (const [cx, cy, ownBody] of candidates) {
       if (!free(box(cx, cy, dx, 0.65), ownBody)) continue;

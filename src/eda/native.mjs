@@ -85,6 +85,28 @@ export async function inspectEditor(eda, args) {
     if (!file) throw new Error('未导出网表')
     return JSON.parse(await file.text()).components
   }
+  async function copper() {
+    const pours=(await eda.pcb_PrimitivePour.getAll()).map(p=>[p.getState_PrimitiveId(),
+      p.getState_Net(),p.getState_Layer(),p.getState_PreserveSilos()])
+    const fills=(await eda.pcb_PrimitivePoured.getAll()).map(p=>[p.getState_PourPrimitiveId(),
+      p.getState_Layer(),p.getState_PourFills().length])
+    return {pours,fills}
+  }
+  if(args.rebuildOnly){
+    // 只在新建的、隐藏的临时工程上执行。普通读取和用户可见副本不写入任何图元。
+    const tab=await openDoc(args.pcb)
+    if(!args.sessionPathVerified||!await eda.dmt_EditorControl.activateDocument(tab)||
+      (await project.getCurrentProjectInfo())?.uuid!==projectId)throw new Error('未确认铺铜副本')
+    const state=await copper()
+    if(state.pours.length!==1||state.pours[0][1]!=='GND'||state.pours[0][2]!==2||state.pours[0][3])
+      throw new Error('底层地平面设置不符')
+    await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
+    await sleep(450)
+    const source=await eda.sys_FileManager.getDocumentSource()
+    const rows=source.split('\n').filter(s=>s.startsWith('{"type":"POURED"'))
+    if(rows.length!==1)throw new Error('本地编辑器未生成单独的底层覆铜')
+    return {...await copper(),record:rows[0]}
+  }
   const outputs={}
   async function capture(name,produce){
     if(!args.manufacturing)return
@@ -104,7 +126,11 @@ export async function inspectEditor(eda, args) {
   const erc = await eda.sch_Drc.check(true, false, true)
   await capture('schematic.png',()=>eda.sch_ManufactureData.getPngFile('WishPCB',{width:1800}))
   await capture('schematic.pdf',()=>eda.sch_ManufactureData.getExportDocumentFile('WishPCB','PDF'))
-  await openDoc(board.pcb.uuid)
+  const tab=await openDoc(board.pcb.uuid)
+  if(args.manufacturing||args.ground){
+    if(!await eda.dmt_EditorControl.activateDocument(tab))throw new Error('未能激活 PCB')
+  }
+  const ground=args.ground?await copper():undefined
   const pcb = await netlist(eda.pcb_ManufactureData)
   const drc = await eda.pcb_Drc.checkDetailed()
   const components = (await eda.pcb_PrimitiveComponent.getAll()).map(c => [
@@ -123,7 +149,13 @@ export async function inspectEditor(eda, args) {
   await capture('test.ipc',()=>eda.pcb_ManufactureData.getIpcD356AFile('WishPCB'))
   await capture('pick.tsv',()=>eda.pcb_ManufactureData.getPickAndPlaceFile('WishPCB','csv','mm'))
   await capture('bom.tsv',()=>eda.pcb_ManufactureData.getBomFile('WishPCB','csv'))
-  return { outputs, sch, pcb, erc, drc, components, pads, lines, runtime: env.getEditorCurrentVersion() }
+  await capture('pcb.png',async()=>{
+    const editor=eda.dmt_EditorControl
+    await editor.zoomToAllPrimitives(tab)
+    await sleep(400)
+    return await editor.getCurrentRenderedAreaImage()
+  })
+  return { outputs, sch, pcb, erc, drc, components, pads, lines, ground, runtime: env.getEditorCurrentVersion() }
 }
 
 function matchesBoard(board, netlist) {
@@ -177,10 +209,14 @@ export function evaluateNative(board, raw) {
   const drcCount = drc?.totalCount ?? null
   const netsMatch = matchesBoard(board, raw.sch) && matchesBoard(board, raw.pcb)
   const geometryMatch = geometry(board, raw)
-  const ok = netsMatch && geometryMatch && ercCount === 0 && drcCount === 0 && drc.failedItems === 0
+  const {pours=[],fills=[]}=raw.ground??{}
+  const groundMatch=!board.ground||(pours.length===1&&fills.length===1&&pours[0][0]===id('ground','bottom')
+    &&pours[0][1]==='GND'&&pours[0][2]===2&&pours[0][3]===false&&fills[0][0]===pours[0][0]&&fills[0][1]===2&&fills[0][2]>0)
+  const ok = netsMatch && geometryMatch && groundMatch && ercCount === 0 && drcCount === 0 && drc.failedItems === 0
     && drc.state === 'passed' && Array.isArray(drc.violations) && drc.violations.length === 0
   return {
     ok, ercCount, drcCount, netsMatch, geometryMatch,
+    ...(board.ground?{groundMatch,groundFills:fills[0]?.[2]??0}:{}),
     componentCount: raw.components.length, pinCount: raw.pads.filter(p => p[5]).length,
     traceSegments: raw.lines.length, drcState: drc?.state, failedItems: drc?.failedItems,
     runtime: raw.runtime, checkedAt: new Date().toISOString(),

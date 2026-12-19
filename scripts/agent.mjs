@@ -52,7 +52,7 @@ export async function runAgent(raw, options = { dir: workspace }) {
       title:v.title, selection:v.selection, source: v.parsed.source, intent: v.parsed.intent, spec: v.spec, changes: v.changes,
       bom: { unitCny: v.bom.unit, batchCny: v.bom.batch, deltaCny: v.delta, estimated: v.bom.estimated },
       checks: v.checks.map(c => ({ id: c.id, ok: c.ok })),
-      eda: v.eda,
+      eda: v.eda, copper:v.copper,
       project: folder + 'WishPCB/WishPCB.eprj3',
       report: folder + 'report.md',
       files: Object.keys(v.files).map(path => folder + path)

@@ -23,7 +23,7 @@ function project() {
 /** 生成独立的嘉立创 EDA 文件夹工程。只返回文件映射，不写磁盘或打开编辑器。 */
 export function buildEda(board) {
   const components = board.components.map(describe);
-  const { config, symbols, sheet } = schematic(components, ids);
+  const { config, symbols, sheet } = schematic(components, ids, board);
   const { footprints, pcb: layout } = pcb(board, components, ids);
   // 每份源文件都内嵌自身引用的库文档，防止跨工程或离线打开时丢失器件定义。
   const library = components.map((c, i) => [symbols[i], footprints[i], c.dev].join('')).join('');

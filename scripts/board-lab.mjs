@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, writeFile, readdir, realpath } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { join, resolve } from 'node:path'
+import { promisify } from 'node:util'
+import { generate, loadDesign, readFiles, examples } from '../src/store.mjs'
+import { bundle } from '../src/bundle.mjs'
+import { projectView } from '../src/eda/view.mjs'
+import { plan } from '../src/planner.mjs'
+import { validateReply } from '../src/intent.mjs'
+import { measures } from '../src/metrics.mjs'
+
+const run=promisify(execFile)
+const sha=data=>createHash('sha256').update(data).digest('hex')
+const json=data=>JSON.stringify(data,null,2)+'\n'
+const verifier=fileURLToPath(new URL('./verify-native.mjs',import.meta.url))
+const cases=[
+  ['pulse','做一块 5 V 纯硬件闪灯板，每秒闪两次，50×35 mm，预算 10 元。'],
+  ['slower','闪烁频率改为 1 Hz，板框和孔位保持不变。','pulse'],
+  ['hold','增加一个按键，按住常亮。','slower'],
+  ['freeze','锁定 R2、R3、C1，锁定全部现有走线。','hold'],
+  ['conflict','把闪烁频率改为 8 Hz。','freeze'],
+  ['budget','做一块 5 V 红灯闪烁板，2 Hz，尺寸 54×34 mm，单板预算 6.10 元。'],
+  ['thermometer',examples[8]],
+  ['alert',examples[9]],
+  ['retune','把高温报警阈值改为 32 ℃，保留器件和安装孔。','alert'],
+  ['ambient',examples[7]],
+  ['bus','无主控 I²C 扩展板，检测姿态、光照，带实时时钟，45×32 mm，预算25元。'],
+  ['weather',examples[3]],
+  ['rp2040','用 RP2040 做明暗感应，天黑亮红灯，用 DS18B20 测温，加按键，65×45 mm。'],
+  ['combined','用 ESP32-C3 做一块 Wi-Fi 监测板，板载测温、光敏、红灯和按键，外接 OLED、时钟和气压传感器，尺寸 76×48mm，单板预算 90 元。']
+]
+const busCases=[
+  ['base','给小车做无主控 I²C 扩展板，测环境光，还要感知车身倾斜，55 × 35 mm，预算 20 元。'],
+  ['pullups','增加 I²C 板载上拉电阻，板框和安装孔保持不变。','base'],
+  ['restore','移除 I²C 板载上拉，其他保持不变。','pullups'],
+  ['monitor','做一个桌面数显温度计，超过 30 ℃ 亮红灯，带 I²C 板载上拉，60 × 40 mm。']
+]
+const args=process.argv.slice(2),onlyBus=args.includes('--bus')
+const suite=onlyBus?busCases:cases
+const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
+const arg=args.filter(a=>!['--bus','--stdin',model].includes(a))
+if(args.includes('--tasks')){
+  console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
+  process.exit(0)
+}
+if(args.includes('--stdin')!==!!model)throw new Error('宿主验证需要 --stdin 和 --host-model=名称，一起提供。')
+let responses
+if(model){
+  if(process.stdin.isTTY)throw new Error('请通过标准输入传入每条需求的 JSON 意图对象')
+  let data=''
+  process.stdin.setEncoding('utf8')
+  for await(const s of process.stdin){
+    data+=s
+    if(data.length>32768)throw new Error('输入过长')
+  }
+  responses=JSON.parse(data.replace(/^\uFEFF/,''))
+  assert.deepEqual(Object.keys(responses).sort(),suite.map(c=>c[0]).sort())
+  for(const [key,prompt,parent] of suite)validateReply(responses[key],prompt,!!parent)
+}
+if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
+  throw new Error('用法 node scripts/board-lab.mjs [--bus] [--resume=board-lab-时间戳]')
+const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
+const folder=resolve('artifacts',name)
+const dir=join(folder,'workspace')
+await mkdir(resolve('artifacts'),{recursive:true})
+if(!arg.length)await mkdir(folder)
+if(await realpath(folder)!==folder)throw new Error('请使用独立的本地验收目录')
+console.log(name)
+const complete=new Map(),rows=[]
+async function save(target,data){
+  try{await writeFile(target,data,{flag:'wx'})}
+  catch(e){if(e.code!=='EEXIST'||!(await readFile(target)).equals(Buffer.from(data)))throw e}
+}
+async function verify(v){
+  const source=join(folder,'artifacts','native-'+v.id+'.json')
+  if(arg.length){
+    try{return await bundle(v,{dir,requireNative:true})}catch{/* 缺少有效记录，重新检查。 */}
+  }
+  try{await run(process.execPath,[verifier,v.id],{cwd:folder,windowsHide:true,timeout:240000})}
+  catch(e){
+    const r=await readFile(source,'utf8').then(JSON.parse,()=>null)
+    throw new Error(v.id+' 未通过原生复验。'+(r?.manufacturing?.detail??e.stderr??'请检查客户端'))
+  }
+  return bundle(v,{dir,requireNative:true})
+}
+for(const [label,prompt,from] of suite){
+  const parent=complete.get(from)
+  const request={prompt,parent:parent?.id??null,provider:responses?'host':'local',hostIntent:responses?.[label]}
+  if(label==='conflict'){
+    const before=await readFiles(parent,dir)
+    const list=(await readdir(dir)).sort()
+    await assert.rejects(generate(request,{dir}),/锁定的定时元件/)
+    assert.deepEqual((await readdir(dir)).sort(),list)
+    assert.deepEqual(await readFiles(parent,dir),before)
+    rows.push({label,prompt,parent:parent.id,rejected:true,unchanged:true})
+    console.log(label,'按预期拦截，父版文件未改变')
+    continue
+  }
+  const stage=join(folder,label+'.id')
+  const last=arg.length?await readFile(stage,'utf8').then(s=>s.trim(),e=>{if(e.code!=='ENOENT')throw e}):null
+  const v=last?await loadDesign(last,dir):await generate(request,{dir})
+  await save(stage,v.id+'\n')
+  assert.equal(v.prompt,prompt)
+  assert.equal(v.parent,request.parent)
+  assert.equal(v.parsed.source,request.provider)
+  if(responses)assert.deepEqual(v.parsed.intent,validateReply(responses[label],prompt,!!parent))
+  assert.ok(v.eda.ok&&v.copper?.filled&&v.checks.every(c=>c.ok),'请连接处于本地工程模式的嘉立创 EDA 后重新生成')
+  assert.deepEqual(plan(validateReply(v.parsed.intent,prompt,!!parent),parent).board,v.board)
+  const files=await readFiles(v,dir)
+  const view=projectView(v.board,files)
+  assert.equal(view.plane.length,v.copper.parts)
+  assert.ok(files['fit-check.pdf']&&files['fit-check.svg'])
+  const metrics=measures(v)
+  if(label==='slower'){
+    assert.deepEqual(parent.board.traces,v.board.traces)
+    assert.deepEqual(parent.board.components.map(c=>c.pads),v.board.components.map(c=>c.pads))
+    assert.ok(Math.abs(metrics.nominalHz.value-1)<=.03)
+    assert.equal(v.copper.source,'identical-geometry')
+  }
+  if(label==='hold')assert.ok(v.spec.button&&parent.board.traces.every(t=>v.board.traces.some(n=>n.id===t.id)))
+  if(label==='freeze')assert.ok(v.board.traces.every(t=>t.locked)&&v.board.components.filter(c=>['R2','R3','C1'].includes(c.ref)).every(c=>c.locked))
+  if(label==='budget')assert.ok(v.bom.unit<=6.1&&v.board.components.some(c=>c.ref==='C1'&&c.value==='220nF'))
+  if(label==='retune'){
+    assert.deepEqual(v.board,parent.board)
+    assert.equal(v.spec.alarmC,32)
+    assert.equal(v.spec.alarmStrict,true)
+    assert.notEqual(v.files['firmware/main.py'],parent.files['firmware/main.py'])
+    for(const f of Object.keys(v.files).filter(n=>n.startsWith('WishPCB/')||n==='BOM.csv'))assert.equal(v.files[f],parent.files[f])
+  }
+  if(label==='bus')assert.equal(v.board.components.find(c=>c.value==='MPU6050').address,'0x69')
+  if(label==='pullups'){
+    assert.equal(v.spec.pullups,true)
+    assert.deepEqual(v.board.components.slice(0,parent.board.components.length),parent.board.components)
+    assert.deepEqual(v.board.traces.slice(0,parent.board.traces.length),parent.board.traces)
+    assert.equal(v.board.traces.length,parent.board.traces.length+6)
+    assert.equal(v.delta,.19)
+  }
+  if(label==='restore'){
+    const original=complete.get('base')
+    assert.deepEqual(v.board,original.board)
+    assert.deepEqual(v.bom,original.bom)
+    for(const [f,digest] of Object.entries(original.files))
+      if(f!=='report.md'&&f!=='selection.json')assert.equal(v.files[f],digest,f)
+  }
+  if(v.spec.thermometer)assert.ok(files['firmware/main.py'].includes('"ONEWIRE":'+(v.spec.controller==='xiao'?4:1)))
+  const {proof,zipped}=await verify(v)
+  const {plane,legend}=proof.manufacturing
+  const zip=label+'.zip'
+  await save(join(folder,zip),zipped)
+  const nets=[...new Set(v.board.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean))]
+  rows.push({label,prompt,id:v.id,parent:v.parent,title:v.title,unit:v.bom.unit,parts:v.board.components.length,nets,
+    pins:proof.pinCount,segments:proof.traceSegments,erc:proof.ercCount,drc:proof.drcCount,plane,legend,
+    version:proof.version,checkedAt:proof.checkedAt,sha256:sha(zipped),zip})
+  console.log(label,v.id,'ERC',proof.ercCount,'DRC',proof.drcCount,'GND',plane.groundPads,'热焊',plane.thermalSpokes,'最小丝印间距',legend.minMaskGapMm)
+  complete.set(label,v)
+}
+await save(join(folder,'index.json'),json({source:responses?'host':'local',
+  ...(responses?{hostModelDeclared:model.slice(13),responses}:{}),cases:rows}))
+await save(join(folder,'README.md'),['# 愿板 · 多场景实机复验','',
+  (responses?'使用宿主模型提取意图，型号由调用者声明。':'使用本地规则解析中文需求。')+
+  '逐板在嘉立创 EDA 专业版生成地铜、复查 ERC 和 DRC，再解析光绘、钻孔、网表和物料。仅验证了软件和导出文件，未装配上电。金额为样例估算。','',
+  '| 工程包 | 本次输入 | 位号 | 网络 | 接地孔 | 热焊线 | ERC / DRC | 单板估算 |',
+  '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ...rows.map(r=>r.rejected?'| 锁定冲突 | '+r.prompt+' | 拒绝 | 保留父版 | — | — | — | — |':
+    '| ['+r.label+']('+r.zip+') | '+r.prompt+' | '+r.parts+' | '+r.nets.length+' | '+r.plane.groundPads+' | '+r.plane.thermalSpokes+
+    ' | '+r.erc+' / '+r.drc+' | ¥'+r.unit.toFixed(2)+' |'),
+  '','每个压缩包包含可编辑的 WishPCB/WishPCB.eprj3 和配套目录。请在副本中修改。使用 100% 打印 fit-check.pdf 并测量标尺。制造资料以 native/gerber.zip 为准。',''].join('\n'))
+console.log('完成 '+complete.size+' 份实机复验'+(onlyBus?'和一次上拉撤销比对。':'和一次冲突拦截。'),name)

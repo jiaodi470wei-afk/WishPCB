@@ -1,5 +1,5 @@
 import { componentLocked, document, id, segments, traceLocked } from './records.mjs';
-import { topLegend } from './silk.mjs';
+import { addGround, boardGraphics, drawGraphics, assemblyGraphics } from './artwork.mjs';
 
 // 嘉立创 PCB 文件统一使用 mil。画布和制造文件以左下角为原点，封装以器件中心为原点。
 const mil = mm => Number((mm / 0.0254).toFixed(6));
@@ -17,17 +17,18 @@ const layers = [
   [11, 'OUTLINE', '#ff55ef'], [12, 'MULTI', '#ced1d5'],
 ];
 
-function canvas(doc, board = false) {
+function canvas(doc, board = false, enhanced = false) {
   doc.add('CANVAS', 'CANVAS', {
     originX: 0, originY: 0, unit: 'mm', gridXSize: 5, gridYSize: 5, snapXSize: 5, snapYSize: 5,
     gridType: 'GRID', multiGridType: 'NONE', highlightValue: 0.5, layerBrightness: 'NORMAL',
   });
   const stack = board ? [...layers, [361, 'SUBSTRATE', '#927d59']] : layers;
   for (const [layerId, layerType, color] of stack) {
+    const ink = enhanced && ({1:'#F26549',2:'#22587E',3:'#FFE399',11:'#D256A7',12:'#FFE1A4'})[layerId] || color;
     doc.add('LAYER', [layerId], {
       layerId, layerType, layerName: layerType.replaceAll('_', ' '),
       use: true, show: layerId !== 361, locked: false,
-      activeColor: color, activateTransparency: 1, inactiveColor: color, inactiveTransparency: 0.5,
+      activeColor: ink, activateTransparency: 1, inactiveColor: ink, inactiveTransparency: enhanced ? .9 : .5,
     });
   }
   if (board) {
@@ -57,10 +58,10 @@ function pad(centerX, centerY, { number, drill, diameter }, plated) {
   };
 }
 
-function attribute(doc, parentId, key, value, x = null, y = null) {
+function attribute(doc, parentId, key, value, x = null, y = null, large = false) {
   doc.add('ATTR', parentId + id('attr', key), {
     ...base, parentId, layerId: 3, x, y, key, value, keyVisible: false, valueVisible: x !== null,
-    fontFamily: 'default', fontSize: 34, strokeWidth: 5, bold: false, italic: false,
+    fontFamily: 'default', fontSize: large ? 44 : 34, strokeWidth: large ? 6.2 : 5, bold: false, italic: false,
     origin: 'CENTER_MIDDLE', angle: 0, reverse: false, expansion: 0, mirror: false,
   });
 }
@@ -69,11 +70,13 @@ function footprint(c, legend) {
   const doc = document('FOOTPRINT', c.packageId, {
     title: c.footprint, description: c.value, tags: [], source: '',
   });
-  canvas(doc);
+  canvas(doc, false, !!legend?.labels);
   for (const p of c.pads) {
     doc.add('PAD', p.padId, pad(mil(p.x - c.x), mil(c.y - p.y), p, true));
   }
-  if (legend) {
+  if (legend?.labels) {
+    drawGraphics(doc,c.packageId,legend,x=>mil(x-c.x),y=>mil(c.y-y));
+  } else if (legend) {
     legend.paths.forEach(({ points, width }, i) => {
       for (let n = 1; n < points.length; n++) {
         const [x1, y1] = points[n - 1], [x2, y2] = points[n];
@@ -107,7 +110,7 @@ function place(doc, c, yUp, index, legend) {
   });
   attribute(doc, parent, 'Footprint', c.packageId);
   const label = legend ? legend.label : { x: c.x, y: c.pads.length > 8 ? c.y : (c.body?.y ?? c.y) - 1 };
-  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null);
+  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null, !!legend?.labels);
   attribute(doc, parent, 'Device', c.device);
   for (const p of c.pads) {
     doc.add('PAD_NET', [parent, p.number, p.padId], { padNet: p.net || '', padLen: 0 });
@@ -119,7 +122,7 @@ export function pcb(board, components, ids) {
     title: 'PCB1', source: '', board: ids.board, parent: '', zIndex: 1,
   });
   const yUp = y => mil(board.heightMm - y);
-  canvas(doc, true);
+  canvas(doc, true, !!board.artwork);
   const names = new Set(components.flatMap(c => c.pads.map(p => p.net)).filter(Boolean));
   for (const name of names) doc.add('NET', [name], net);
   doc.add('POLY', id('outline'), {
@@ -129,7 +132,11 @@ export function pcb(board, components, ids) {
   for (const hole of board.holes) {
     doc.add('PAD', id('npth', hole.id), pad(mil(hole.x), yUp(hole.y), hole, false));
   }
-  const legend = topLegend(board);
+  const legend = assemblyGraphics(board);
+  if (board.artwork && legend) {
+    drawGraphics(doc,ids.pcb,boardGraphics(board,legend),mil,yUp);
+  }
+  if (board.ground) addGround(doc,board);
   components.forEach((c, index) => place(doc, c, yUp, index, legend?.get(c.ref)));
   for (const t of board.traces) {
     if (!names.has(t.net)) throw new Error(`未找到走线网络 ${t.net} 的焊盘`);

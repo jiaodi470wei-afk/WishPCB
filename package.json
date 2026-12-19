@@ -1,6 +1,6 @@
 {
   "name": "wishpcb",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "愿板 · 支持约束锁定与增量改版的硬件设计智能体",
@@ -10,6 +10,7 @@
     "demo": "node src/cli.mjs demo",
     "benchmark": "node scripts/benchmark.mjs",
     "verify:eda": "node scripts/verify-native.mjs",
+    "lab": "node scripts/board-lab.mjs",
     "test": "node --test test/*.test.mjs"
   }
 }

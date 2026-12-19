@@ -1,7 +1,8 @@
 import { isDeepStrictEqual as same } from 'node:util'
 import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
-import { layout } from './layout.mjs'
+import { layout, clearZones, fabricationZones, wireLength, busPaths } from './layout.mjs'
 import { checkFab } from './fab.mjs'
+import {timerPlan,checkTimer} from './timer.mjs'
 
 export class Conflict extends Error {
   constructor(detail, checks = []) {
@@ -56,7 +57,9 @@ function validate(intent,base,addedLocks) {
       if(val.length)throw new Conflict(val.join('。'))
     } else if(key==='lockRefs'||key==='lockRoutes'){
       continue // applyLocks 已校验父版位号和保护范围。
-    } else if([...flags,'wifi','moveUsb','moveHoles'].includes(key)){
+    } else if(key==='alarmC'){
+      if(!Number.isFinite(val)||val< -10||val>85||val!==+val.toFixed(2))throw new Conflict('高温提示阈值支持 −10 至 85 ℃，最多两位小数。请另行核对实物测温误差。')
+    } else if([...flags,'wifi','moveUsb','moveHoles','alarmStrict','cancelAlarm'].includes(key)){
       if(typeof val!=='boolean')throw new Conflict('开关参数类型不正确')
     } else if(numbers.includes(key)){
       if(!Number.isFinite(val)||val<=0||val>1000000||(key==='quantity'&&!Number.isInteger(val)))
@@ -72,6 +75,19 @@ function validate(intent,base,addedLocks) {
   const previous=base?{...defaults,controller:'esp32c3',models:[],...base.spec}:null
   const spec={...(previous??defaults)}
   for(const key of [...numbers,...flags,'controller','wifi'])if(Object.hasOwn(intent,key))spec[key]=intent[key]
+  if(Object.hasOwn(intent,'cancelAlarm')){
+    if(!intent.cancelAlarm||previous?.alarmC==null||intent.alarmC!=null||intent.alarmStrict!=null)
+      throw new Conflict('只能单独取消已有的高温提示。')
+    delete spec.alarmC
+    delete spec.alarmStrict
+  }
+  if(intent.alarmStrict!=null&&intent.alarmC==null)throw new Conflict('改变高温提示条件时请同时给出温度阈值。')
+  if(intent.alarmC!=null){
+    spec.alarmC=intent.alarmC
+    spec.alarmStrict=intent.alarmStrict??previous?.alarmStrict??false
+  }
+  if(spec.alarmC!=null&&(!spec.thermometer||!spec.led||spec.ambient))
+    throw new Conflict('高温提示需要板载 DS18B20 和一颗独立红灯。请先取消高温提示，再改为明暗控制或移除器件。')
   if(base&&(spec.widthMm!==previous.widthMm||spec.heightMm!==previous.heightMm))throw new Conflict('板框已锁定。要修改尺寸，请新建一个设计。')
   if([spec.widthMm,spec.heightMm].some(v=>v!==+v.toFixed(3)))throw new Conflict('板框尺寸最多精确到 0.001 mm')
   if(spec.widthMm<20||spec.widthMm>120||spec.heightMm<16||spec.heightMm>100)
@@ -84,6 +100,8 @@ function validate(intent,base,addedLocks) {
   if(resistor&&fixed(resistor)&&spec.led&&resistor.value!==ledDesign(spec.ledMaxMa).ohms+'R')
     throw new Conflict('R1 阻值已锁定，请在新建设计中调整指示灯上限。')
   if(!flags.some(k=>spec[k]))throw new Conflict('请至少选择一个检测、显示、时钟、按键或指示功能。')
+  if(spec.pullups&&!['temperature','light','pressure','motion','display','clock'].some(k=>spec[k]))
+    throw new Conflict('板载上拉需要 I²C 外设接口，请指定要连接的模块。')
   const requested=intent.models??[]
   const retain=(previous?.models??[]).filter(n=>modules[n].functions.every(k=>spec[k]))
   spec.models=[...new Set([...retain,...requested])].sort()
@@ -103,7 +121,8 @@ function geometry(board,spec,before){
   if(board.widthMm!==w||board.heightMm!==h||board.holes.length!==4)return false
   if(!board.holes.every((hole,i)=>hole.id==='H'+(i+1)&&hole.drill===2.7&&
     hole.x===+([3,w-3,3,w-3][i]).toFixed(3)&&hole.y===+([3,3,h-3,h-3][i]).toFixed(3)))return false
-  if(!before)return board.components[0].body.y===0 && board.components.every(fixed)
+  if(!before)return (board.components[0].body.y===0 ||
+    (board.artwork&&board.components[0].kind==='upstream'&&board.components[0].y===+(h/2).toFixed(3))) && board.components.every(fixed)
   const keep=before.components.every(old=>{
     const c=board.components.find(x=>x.ref===old.ref)
     if(!c)return !fixed(old)
@@ -123,14 +142,17 @@ function geometry(board,spec,before){
 }
 
 export function checkDesign(board,spec,before) {
+  if(spec.controller==='tlc555')return checkTimer(board,spec,before)
   const checks=[]
   const check=(id,label,ok,detail)=>checks.push({id,label,ok:!!ok,detail})
   const parts=board.components, headers=sensors(board), names=headers.map(c=>c.value)
   const bom=costSheet(spec,parts)
-  const expected=materialize(spec,names,board)
+  const expected=materialize(spec,names,board,{modern:!!board.artwork})
   const match=expected.length===parts.length&&expected.every((c,i)=>{
     const actual=parts[i]
-    return c.ref===actual.ref&&c.value===actual.value&&c.footprint===actual.footprint&&
+    return c.ref===actual.ref&&c.kind===actual.kind&&c.value===actual.value&&c.footprint===actual.footprint&&
+      c.body.width===actual.body.width&&c.body.height===actual.body.height&&c.pitchAxis===actual.pitchAxis&&
+      Math.abs(actual.body.x-actual.x-c.body.x)<.001&&Math.abs(actual.body.y-actual.y-c.body.y)<.001&&
       actual.pads.length===c.pads.length&&c.pads.every((p,j)=>{
         const q=actual.pads[j]
         return q.number===p.number&&q.name===p.name&&q.net===p.net&&q.drill===p.drill&&q.diameter===p.diameter&&
@@ -139,20 +161,27 @@ export function checkDesign(board,spec,before) {
   })
   const mapping=parts[0].pads.filter(p=>p.net&&p.net!==p.name).map(p=>p.name+' → '+p.net)
   check('pins','接口与引脚映射',match,match?[...mapping,...(headers.length?['排针 1–4 脚依次为 GND、3V3、SDA、SCL']:[])].join('，'):'引脚与预定网络不符')
-  const provided=parts.flatMap(c=>modules[c.value]?.functions??(c.kind==='led'||c.kind==='button'?[c.kind]:c.kind==='photoresistor'?['ambient']:[]))
+  const provided=parts.flatMap(c=>modules[c.value]?.functions??(['led','button','thermometer'].includes(c.kind)?[c.kind]:c.kind==='photoresistor'?['ambient']:c.ref==='R6'?['pullups']:[]))
   check('coverage','功能覆盖',flags.every(k=>spec[k]===provided.includes(k))&&spec.models.every(m=>names.includes(m))&&
     (!spec.wifi||controllers[spec.controller].wifi),meanings(flags.filter(k=>spec[k])))
   const addresses=headers.map(c=>c.address)
   const valid=headers.every(c=>c.address===modules[c.value].address||(c.value==='MPU6050'&&c.address==='0x69'))
   check('address','I²C 地址',valid&&new Set(addresses).size===headers.length,
     headers.map(c=>c.ref+' '+c.address+' '+(c.address==='0x69'?'AD0 接高':modules[c.value].setting)).join('，')||'无 I²C 外设')
-  const ma=names.reduce((sum,n)=>sum+modules[n].ma,0)+(spec.led?ledDesign(spec.ledMaxMa).maxMa:0)+(spec.button?1:0)+(spec.ambient?1:0)
+  const ma=names.reduce((sum,n)=>sum+modules[n].ma,0)+(spec.led?ledDesign(spec.ledMaxMa).maxMa:0)+(spec.button?1:0)+(spec.ambient?1:0)+(spec.thermometer?3:0)
   check('rail','外设供电预算',ma<=100,'3.3 V 外设预留 '+ma+' / 100 mA，需确认'+(spec.controller==='passive'?'外部电源':'主控稳压器')+'余量。')
   if(headers.length){
     const cap=50+headers.length*25
     const rise=0.8473*4700*cap/1000
     check('bus','上拉与上升时间估算',rise<=1000&&3300/4700<=3,
       '100 kHz，整条总线仅留一组 4.7 kΩ 至 3.3 V 的上拉，其余断开。估计 '+cap+' pF，上升约 '+Math.round(rise)+' ns，须实测。')
+    if(spec.pullups){
+      const {supply,ground,sda,scl,ok}=busPaths(board)
+      check('pullups','板载上拉与排针旁路',ok&&
+        rise*1.01<=1000&&['R6','R7'].every(ref=>parts.some(c=>c.ref===ref&&c.value==='4K7')),
+        'R6 接 SDA，R7 接 SCL，到接口分别 '+sda.toFixed(2)+' 和 '+scl.toFixed(2)+' mm。C3 至电源和地分别 '+supply.toFixed(2)+
+        ' 和 '+ground.toFixed(2)+' mm。装上 R6、R7 时断开模块上的上拉。外接模块仍须自行去耦。')
+    }
   }
   if(spec.led){
     const {ohms,nominal,worst,maxMa,powerMw}=ledDesign(spec.ledMaxMa)
@@ -171,27 +200,51 @@ export function checkDesign(board,spec,before) {
     }
     check('adc','明暗分压与滤波',sensor?.value==='GL5528'&&pin&&max<2.5,
       (pin?.name??'ADC')+' 采样，R3 4.7 kΩ、R4 10 kΩ 按 1% 计算。光敏电阻按 1 MΩ、10 kΩ 估算约 '+input(1e6).toFixed(3)+' V、'+input(1e4).toFixed(2)+' V，短路及容差上界 '+max.toFixed(3)+' V。C1 100 nF 滤波。只判断相对明暗，请按环境标定。')
+    if(board.artwork){
+      const a=wireLength(board,'LIGHT_ADC','U1.'+pin?.number,'C1.1')
+      const b=wireLength(board,'LIGHT_ADC','U1.'+pin?.number,'R3.2')
+      check('adc-wire','ADC 采样路径',a<=12&&b<=42,'从 ADC 脚沿铜线到 C1 为 '+a.toFixed(2)+' mm，到 R3 为 '+b.toFixed(2)+' mm。布线目标分别不超过 12 和 42 mm。')
+    }
   }
   if(spec.button)check('key','按键电平',parts.some(c=>c.ref==='SW1'&&c.pads[1].net==='GND'),'常开按键，固件须开启内部上拉并消抖，低电平有效。')
+  if(spec.thermometer){
+    const sensor=parts.find(c=>c.kind==='thermometer'),data=parts[0].pads.find(p=>p.net==='ONEWIRE')
+    const rail=wireLength(board,'3V3','U2.3','C2.1'),gnd=wireLength(board,'GND','U2.1','C2.2')
+    const distance=sensor?Math.hypot(sensor.x-parts[0].x,sensor.y-parts[0].y):0
+    check('temperature-probe','板载温度计接线与去耦',sensor?.value==='DS18B20+'&&data&&distance>=15&&rail<=11&&gnd<=11&&
+      parts.some(c=>c.ref==='R5'&&c.value==='4K7')&&parts.some(c=>c.ref==='C2'&&c.value==='100nF'),
+      (data?.name??'GPIO')+' 接 DQ，4.7 kΩ 上拉至 3.3 V。C2 至电源和地分别为 '+rail.toFixed(2)+' 和 '+gnd.toFixed(2)+
+      ' mm。U2 与主控中心相距 '+distance.toFixed(2)+' mm，请实测板上发热偏差。')
+    if(spec.alarmC!=null)check('temperature-indicator','温度提示与指示灯',spec.led&&!spec.ambient&&
+      spec.alarmC>=-10&&spec.alarmC<=85&&parts[0].pads.some(p=>p.net==='LED_OUT'),
+      'U2 读数'+(spec.alarmStrict?'超过':'达到')+' '+spec.alarmC+' ℃ 时 D1 点亮，降到 '+ +(spec.alarmC-1).toFixed(2)+' ℃ 时熄灭。仅供提示，未校准，不适用于安全保护。')
+  }
   check('cost','单板物料预算',bom.unit<=spec.budgetCny,'估算 ¥'+bom.unit.toFixed(2)+'，上限 ¥'+spec.budgetCny+'，未含板费、加工、运费。')
-  const inside=parts.every(({body:b})=>b.x>=0&&b.y>=0&&b.x+b.width<=board.widthMm&&b.y+b.height<=board.heightMm)
+  const inside=parts.every(({body:b},i)=>b.x>=0&&b.y>=0&&b.x+b.width<=board.widthMm&&b.y+b.height<=board.heightMm&&
+    board.holes.every(p=>Math.hypot(Math.max(0,b.x-p.x,p.x-b.x-b.width),Math.max(0,b.y-p.y,p.y-b.y-b.height))>=2.849)&&
+    parts.slice(i+1).every(({body:r})=>b.x+b.width+1.649<=r.x||r.x+r.width+1.649<=b.x||
+      b.y+b.height+1.649<=r.y||r.y+r.height+1.649<=b.y))
   check('body','器件外形',inside,inside?'载板器件均在板框内，I²C 模块通过线束外接。':'器件超出板框')
   const kept=geometry(board,spec,before)
   check('locks','约束保护',kept,kept?'保护板框、四个安装孔、已锁定器件和既有分支。':'锁定对象或既有走线被改动')
+  if(board.artwork){
+    check('zones','安装与射频净空',same(fabricationZones(board),board.ground)&&clearZones(board),
+      '四处安装孔周围禁铺铜。'+(spec.controller==='esp32c3'?'天线投影内两层避线且底层禁铺，需用实物复核天线位置、近场环境和外壳遮挡。':''))
+  }
   return [...checks,...checkFab(board)]
 }
 
-function candidates(spec,base){
+function candidates(spec,base,modern){
   const platforms=spec.controller?[spec.controller]:['esp32c3','xiao']
   const results=[]
   for(const controller of platforms){
     if(spec.wifi&&!controllers[controller].wifi)continue
-    if(controller==='passive'&&(spec.led||spec.button||spec.ambient))continue
+    if(controller==='passive'&&(spec.led||spec.button||spec.ambient||spec.thermometer))continue
     for(const names of combinations(spec,base?.board)){
       const functions=names.flatMap(s=>modules[s].functions)
       if(functions.length!==new Set(functions).size)continue
       const next={...spec,controller}
-      const components=materialize(next,names,base?.board)
+      const components=materialize(next,names,base?.board,{modern})
       const bom=costSheet(next,components)
       // 优先减少外接线束，同等数量下优先沿用已验证的 SHT30 接口，再比较物料费用。
       const rank=names.length*1000+(names.includes('AHT20')?10:0)+bom.unit
@@ -205,22 +258,37 @@ function explain(c,spec){
   if(c.kind==='controller')return c.value.includes('ESP32')?'集成 USB-C 供电和 Wi-Fi，满足本轮接口需求':'USB-C 供电，按 RP2040 引脚分配'
   if(c.kind==='upstream')return '由外部主机提供 3.3 V 和 I²C 信号'
   if(c.kind==='header')return meanings(c.features)+'，地址 '+c.address+'，预留 '+modules[c.value].ma+' mA'
+  if(c.feature==='pullups')return {R6:'SDA 经 4.7 kΩ 上拉至 3.3 V',R7:'SCL 经 4.7 kΩ 上拉至 3.3 V',C3:'排针电源旁路，不能替代模块侧去耦'}[c.ref]
+  if(c.feature==='thermometer')return {U2:'三线供电的板载数字测温，1-Wire 通信',R5:'将 DQ 通过 4.7 kΩ 上拉至 3.3 V',C2:'就近旁路温度计的电源与地'}[c.ref]
   if(c.feature==='ambient')return {R2:'光照越强阻值越小，采样电压上升',R3:'限制强光端的输入电压',R4:'下拉分压，设定感应范围',C1:'对 ADC 输入做低通滤波'}[c.ref]
   return {led:'低电流红色指示',button:'常开按键，按下接地',resistor:'按 '+ledDesign(spec.ledMaxMa).maxMa+' mA 上限选取 E24 阻值'}[c.kind]
 }
 
-export function plan(intent,base=null) {
+export function plan(intent,base=null,{schema=3}={}) {
   const changes=[]
+  const modern=schema>=3
+  if(intent?.refine===true){
+    if(!base||!modern||Object.keys(intent).length!==1)throw new Conflict('请单独对已有版本执行图纸和布线优化。')
+    // 这是一次显式优化。保留所有器件、位置与锁定走线，重新搜索其余分支。
+    const before=base.board,held=before.traces.filter(lockedTrace)
+    base={...base,board:{...before,traces:held}}
+    changes.push('更新功能分区图、装配丝印和底层 GND 铜区。保留 '+held.length+' 条锁定走线，重新布设 '+(before.traces.length-held.length)+' 条未锁定走线')
+    intent={}
+  }
   base=applyLocks(intent,base,changes)
+  if(intent?.controller==='tlc555'||base?.spec.controller==='tlc555'||Object.hasOwn(intent??{},'blinkHz')){
+    try{return timerPlan(intent,base,changes)}
+    catch(e){throw new Conflict(e.message)}
+  }
   const requirements=validate(intent,base,changes.length)
-  const pool=candidates(requirements,base)
+  const pool=candidates(requirements,base,modern)
   if(!pool.length)throw new Conflict('所选平台、指定型号与功能冲突。无主控板仅支持 I²C，Wi-Fi 需要 ESP32-C3，既有模块不能被隐式替换。')
   let chosen,board,checks
   for(const candidate of pool){
     if(candidate.unit>requirements.budgetCny){candidate.reason='超出单板预算';continue}
     if(chosen){candidate.reason='备选，按模块数、接口偏好及成本排序，未布线';continue}
     try{
-      const next=layout({...candidate.spec,components:candidate.components},base?.board)
+      const next=layout({...candidate.spec,components:candidate.components,modern},base?.board)
       const reviewed=checkDesign(next,candidate.spec,base?.board)
       const failed=reviewed.filter(c=>!c.ok)
       if(failed.length){candidate.reason=failed.map(c=>c.label+'未通过。'+c.detail).join(' ');continue}
@@ -240,6 +308,8 @@ export function plan(intent,base=null) {
   const removed=old.filter(c=>!board.components.some(n=>n.ref===c.ref))
   for(const c of board.components.filter(n=>!old.some(o=>o.ref===n.ref)))changes.push('新增 '+c.ref+' '+c.value)
   for(const c of removed)changes.push('移除 '+c.ref+' '+c.value)
+  if(spec.alarmC!==base?.spec.alarmC||spec.alarmStrict!==base?.spec.alarmStrict)
+    changes.push(spec.alarmC==null?'取消高温提示，恢复自检模式':'固件设置 U2 读数'+(spec.alarmStrict?'超过':'达到')+' '+spec.alarmC+' ℃ 时点亮 D1')
   if(base){
     const r1=board.components.find(c=>c.ref==='R1')
     const former=old.find(c=>c.ref==='R1')

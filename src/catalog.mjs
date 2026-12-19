@@ -1,9 +1,11 @@
 // 价格单位为分。外设采用 3.3 V I²C 线束，金额含线束，不代表实时采购报价。
 export const features = {
   temperature:'温湿度', light:'光照', pressure:'气压', motion:'姿态',
-  display:'OLED 显示', clock:'实时时钟', ambient:'明暗感应', led:'红色指示灯', button:'按键'
+  display:'OLED 显示', clock:'实时时钟', ambient:'明暗感应', led:'红色指示灯', button:'按键',thermometer:'板载测温',
+  pullups:'I²C 板载上拉'
 }
 export const controllers = {
+  tlc555: {name:'TLC555CP',price:395,pins:4,wifi:false},
   esp32c3: {name:'ESP32-C3 SuperMini', price:1180, pins:8, wifi:true},
   xiao: {name:'Seeed XIAO RP2040', price:3250, pins:7, wifi:false},
   passive: {name:'I2C IN', price:15, wifi:false}
@@ -54,6 +56,10 @@ function controller(spec,hasBus) {
   }
   if(spec.led)nets[xiao?'GPIO26':'GPIO5']='LED_OUT'
   if(spec.button)nets[xiao?'GPIO27':'GPIO6']='KEY'
+  if(spec.thermometer){
+    nets['3V3']='3V3'
+    nets[xiao?'GPIO4':'GPIO1']='ONEWIRE'
+  }
   const pads = [...right,...left].map((name,i)=>pad(i+1,name,nets[name]??null,
     i<right.length?7.62:-7.62,(xiao?-7.62:-8.25)+(i%right.length)*2.54))
   return part('U1','controller',model.name,xiao?'XIAO-2x07-P2.54-W15.24':'SuperMini-2x08-P2.54-W15.24',
@@ -63,7 +69,7 @@ function controller(spec,hasBus) {
 // 按覆盖集合枚举，任何候选都必须满足所有功能与指定型号，改版继承已选模块。
 export function combinations(spec,previous) {
   const old=previous?.components.filter(c=>/^J[1-9]/.test(c.ref))??[]
-  const needs=Object.keys(features).filter(k=>spec[k]&&!['led','button','ambient'].includes(k))
+  const needs=Object.keys(features).filter(k=>spec[k]&&!['led','button','ambient','thermometer','pullups'].includes(k))
   const keep=old.filter(c=>modules[c.value].functions.every(k=>needs.includes(k)))
   const required=new Set([...keep.map(c=>c.value),...spec.models])
   const options=[]
@@ -78,7 +84,7 @@ export function combinations(spec,previous) {
   return options
 }
 
-export function materialize(spec,names,previous) {
+export function materialize(spec,names,previous,{modern=false}={}) {
   const parts=[controller(spec,names.length>0)]
   const old=previous?.components??[]
   const used=new Set(old.map(c=>c.ref))
@@ -106,11 +112,39 @@ export function materialize(spec,names,previous) {
     discrete('R3','resistor','4K7','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LDR_DIV','LIGHT_ADC'])
     discrete('R4','resistor','10K','Axial-P7.62',9.6,2.8,7.62,['1','2'],['LIGHT_ADC','GND'])
     discrete('C1','capacitor','100nF','Ceramic-P5.08',7,3.5,5.08,['1','2'],['LIGHT_ADC','GND'])
+    // XIAO 的 ADC 在左排。把通孔封装的引脚沿 Y 排列，给板边的滤波电容留出空间。
+    const prior=old.find(c=>c.ref==='C1')
+    if(prior?.pitchAxis==='y'||(!prior&&modern&&spec.controller==='xiao')){
+      const c=parts.at(-1)
+      c.footprint+='-V'
+      c.pitchAxis='y'
+      c.body={x:-1.7,y:-3.5,width:3.4,height:7}
+      for(const p of c.pads){p.y=p.x;p.x=0}
+    }
+  }
+  if(spec.thermometer){
+    // TO-92 平面朝向板图下方。中间 DQ 引脚向平面侧预弯 1.27 mm，给钻孔留足焊环。
+    const sensor=part('U2','thermometer','DS18B20+','TO-92-3-Staggered-P1.27',5.8,5.2,
+      [['GND','GND',-1.27,0],['DQ','ONEWIRE',0,1.27],['VDD','3V3',1.27,0]].map(
+        ([key,net,x,y],i)=>({...pad(i+1,key,net,x,y),drill:.85,diameter:1.4})),lock(old.find(c=>c.ref==='U2')))
+    parts.push(sensor)
+    discrete('R5','resistor','4K7','Axial-P7.62-RL',9.6,2.8,-7.62,['1','2'],['3V3','ONEWIRE'])
+    discrete('C2','capacitor','100nF','Ceramic-P5.08-RL',7,3.5,-5.08,['1','2'],['3V3','GND'])
+  }
+  if(spec.pullups){
+    for(const [ref,net] of [['R6','SDA'],['R7','SCL']])
+      discrete(ref,'resistor','4K7','Axial-P7.62-RL',9.6,2.8,-7.62,['1','2'],['3V3',net])
+    const cap=part('C3','capacitor','100nF','Ceramic-P5.08-VR',3.4,7,
+      [pad(1,'1','3V3',0,2.54),pad(2,'2','GND',0,-2.54)],lock(old.find(c=>c.ref==='C3')))
+    cap.pitchAxis='y'
+    parts.push(cap)
   }
   for(const c of parts) {
     if(c.kind==='header')c.features=modules[c.value].functions.slice()
     if(['resistor','led','button'].includes(c.kind))c.features=[c.kind==='button'?'button':'led']
     if(['R2','R3','R4','C1'].includes(c.ref))c.features=['ambient']
+    if(['U2','R5','C2'].includes(c.ref))c.features=['thermometer']
+    if(['R6','R7','C3'].includes(c.ref))c.features=['pullups']
     if(c.features?.length===1)c.feature=c.features[0]
   }
   return parts
@@ -126,10 +160,11 @@ export function costSheet(spec,parts) {
     } else if(ref.startsWith('J')){
       rows.push([ref,'直排针 1×4 · 2.54 mm',1,15])
       if(ref!=='J0')rows.push([ref+' 外接',c.value+' 模块及连接线',1,modules[c.value].price])
-    } else if(ref==='R1')rows.push([ref,'轴向电阻 '+ledDesign(spec.ledMaxMa).ohms+' Ω 1/4 W · 跨距 7.62 mm',1,4])
+    } else if(ref==='R1')rows.push([ref,'小型轴向电阻 '+ledDesign(spec.ledMaxMa).ohms+' Ω ≥1/8 W · 本体长 ≤4.2 mm · 跨距 7.62 mm',1,4])
+    else if(ref==='U2')rows.push([ref,'DS18B20+ 数字温度计 · TO-92 · 参考 C9753',1,2190])
     else if(ref==='R2')rows.push([ref,'GL5528 光敏电阻 · 3.4 mm · 参考 C10081',1,35])
-    else if(ref==='R3'||ref==='R4')rows.push([ref,'轴向电阻 '+(ref==='R3'?'4.7':'10')+' kΩ 1% · 跨距 7.62 mm',1,5])
-    else if(ref==='C1')rows.push([ref,'陶瓷电容 100 nF ≥10 V · 跨距 5.08 mm',1,9])
+    else if(['R3','R4','R5','R6','R7'].includes(ref))rows.push([ref,'小型轴向电阻 '+(ref==='R4'?'10':'4.7')+' kΩ 1% · 本体长 ≤4.2 mm · 跨距 7.62 mm',1,5])
+    else if(['C1','C2','C3'].includes(ref))rows.push([ref,'陶瓷电容 100 nF ≥10 V · 跨距 5.08 mm',1,9])
     else if(ref==='D1')rows.push([ref,'红色 LED Φ3 · 2.54 mm',1,12])
     else if(ref==='SW1')rows.push([ref,'两脚常开轻触按键 · 跨距 6.50 mm',1,25])
   }

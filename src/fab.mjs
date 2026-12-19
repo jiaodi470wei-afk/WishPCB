@@ -262,6 +262,7 @@ export function buildFab(board) {
     'WishPCB-NPTH.drl': drillFile(board, holes, 'NPTH'),
     'assembly.svg': assembly(board, legend),
     'README.txt': `WishPCB　双层通孔板制造预览　${w} × ${h} mm
+${board.ground?'此目录仅供检查显式走线和装配位置，不含底层实铺铜及完整丝印。复验后请核对 native 目录中的原生光绘压缩包。':''}
 
 GTL / GBL 为顶层和底层铜。GTS / GBS 为双面阻焊开窗，径向扩窗 ${rules.expansion} mm。
 GKO 为闭合板框，按线中心加工。PTH 为金属化焊盘孔，NPTH 为非金属化机械孔。

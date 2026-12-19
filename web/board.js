@@ -123,9 +123,45 @@ function partSymbol(c,b) {
   return `<g transform="translate(${mx} ${my}) rotate(${angle})">${shape}</g>`
 }
 
-export function pcb(board,layer='all',selected='',diff=null,net='') {
+function nativeInk(collection){
+  if(!collection)return ''
+  const shapes=collection.paths.map(mark=>mark.circle?circle(...mark.circle,'none','#fff1bf',mark.width):
+    '<polyline points="'+esc(mark.points.join(' '))+'" stroke="#fff1bf" stroke-width="'+Number(mark.width)+'" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+  const labels=collection.labels.map(t=>text(t.x,t.y+t.size*.30,t.value,t.size*1.02,'#fff3c8','middle',
+    'font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14"'))
+  return '<g pointer-events="none">'+shapes.join('')+labels.join('')+'</g>'
+}
+
+function pagePreview(view,selected,net){
+  const {height:h,width:w,groups}=view
+  const page=groups.map(g=>{
+    const active=net&&(net===g.net||g.nets?.includes(net))
+    const fade=net&&!active&&(g.net||g.ref)
+    const hit=g.net?'data-net="'+esc(g.net)+'"':g.ref?'data-ref="'+esc(g.ref)+'"':''
+    const chosen=g.ref&&g.ref===selected
+    const box=g.bounds?rect(g.bounds[0]-5,g.bounds[1]-5,g.bounds[2]-g.bounds[0]+10,g.bounds[3]-g.bounds[1]+10,4,
+      chosen?'#fcdf7290':active?'#cef1e2':'transparent',chosen?'#be8d00':'none',1.4):''
+    const label=g.labels.map(t=>text(t.at[0],t.at[1],t.text,t.size,active?'#075341':esc(t.color),t.anchor,
+      'dominant-baseline="central" font-weight="'+(t.bold?700:500)+'"')).join('')
+    const paths=g.paths.map(p=>{
+      const coords=esc(p.points.join(' '))
+      return (g.net?'<polyline points="'+coords+'" stroke="transparent" stroke-width="9"/>':'')+
+        '<polyline points="'+coords+'" stroke="'+(active?'#009065':esc(p.color))+'" stroke-width="'+(active?2.25:Number(p.width))+'" />'
+    }).join('')
+    const dots=g.dots.map(([x,y])=>circle(x,y,3.05,active?'#009065':'#116b4c')).join('')
+    return '<g '+hit+' opacity="'+(fade?.23:1)+'">'+box+'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+paths+'</g>'+dots+label+'</g>'
+  })
+  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从原生工程读取的原理图" class="sheet" viewBox="-11 -11 '+(w+22)+' '+(h+22)+'">'+
+    rect(-10,-10,w+20,h+20,3,'#fffefa')+'<g font-family="Arial, Microsoft YaHei, sans-serif">'+page.join('')+'</g></svg>'
+}
+
+export function pcb(board,layer='all',selected='',diff=null,net='',view) {
   const {widthMm:w,heightMm:h}=board
-  const full=layer==='all', place=labels(board)
+  const full=layer==='all', place=view?null:labels(board)
+  const plane=!view||layer==='top'||diff?'':view.plane.map(p=>{
+    const color=net==='GND'?'#9df8c1':'#49bcdd'
+    return '<path d="'+esc(p.path)+'" fill-rule="evenodd" fill="'+(p.fill?color:'none')+'" stroke="'+color+'" stroke-width="'+Number(p.width)+'" stroke-linejoin="round" stroke-linecap="round"/>'
+  }).join('')
   const copper=board.traces.filter(t=>full||t.layer===layer)
     .sort((a,b)=>Number(a.layer==='top')-Number(b.layer==='top'))
     .map(t=>{
@@ -146,9 +182,9 @@ export function pcb(board,layer='all',selected='',diff=null,net='') {
     const kind=kindOf(c)
     const frame = c.ref===selected?'#fff':diff?.added.has(c.ref)?'#fff673':diff?.changed.has(c.ref)?'#d7a9ff':null
     const marked=net && !c.pads.some(p=>p.net===net)
-    const inner=kind==='controller'?controllerSilk(c,b):partSymbol(c,b)+place(c,b)
+    const inner=view?nativeInk(view.legend[c.ref]):kind==='controller'?controllerSilk(c,b):partSymbol(c,b)+place(c,b)
     const pads=c.pads.map(p=>{
-      const first=String(p.number)==='1' && kind!=='controller'
+      const first=!view&&String(p.number)==='1' && kind!=='controller'
       const prior=diff?.rewired.get(p)
       return `<g ${p.net?'data-net="'+esc(p.net)+'"':''}>
         <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')}</title>
@@ -160,7 +196,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='') {
     }).join('')
     return `<g data-ref="${esc(c.ref)}" opacity="${marked ? .4 : 1}">
       <title>${esc(c.ref+' · '+c.value)}</title>
-      ${rect(b.x,b.y,b.width,b.height,.15,frame?'#f7da4c30':'transparent',frame||(full?'#bee0d0':'none'),frame ? .23 : .11)}
+      ${rect(b.x,b.y,b.width,b.height,.15,frame?'#f7da4c30':'transparent',frame||(full&&!view?'#bee0d0':'none'),frame ? .23 : .11)}
       ${full?inner:''}${pads}</g>`
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="载板布线顶视图" viewBox="-6.8 -6.5 ${w+11} ${h+10}">
@@ -169,12 +205,14 @@ export function pcb(board,layer='all',selected='',diff=null,net='') {
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".78" stdDeviation=".64" flood-color="#173636" flood-opacity=".23"/></filter></defs>
     ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
     ${board.holes.map(p=>circle(p.x,p.y,p.drill/2+.5,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
-    ${copper}${ghosts}${comps}</svg>`
+    <g pointer-events="none" opacity="${net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
+    ${copper}${ghosts}${comps}${full&&view?nativeInk(view.legend.board):''}</svg>`
 }
 
 // A lane per net keeps discrete circuits, fan-outs, and shared rails distinct.
 // Only connections from the pin list get a junction dot. Crossings have no dot.
-export function schematic(board,selected='',net='') {
+export function schematic(board,selected='',net='',view) {
+  if(view?.sheet)return pagePreview(view.sheet,selected,net)
   const ink='#183d42', nets=netsOf(board)
   const columns=[[],[]], heights=[0,0]
   for (const c of board.components) {

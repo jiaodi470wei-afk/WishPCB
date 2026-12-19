@@ -10,6 +10,7 @@ import { readFabrication } from './eda/manufacture.mjs'
 import { openEditable, probeConnection } from './eda/client.mjs'
 import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
+import { projectView } from './eda/view.mjs'
 const run = promisify(execFile)
 
 const assets = new Map([
@@ -21,6 +22,13 @@ const assets = new Map([
 export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
   let checking = false
   let pendingProbe
+  async function describe(v){
+    let files
+    try{files=await readFiles(v,dir)}
+    catch{return {...v,metrics:await review(v,dir),native:null,invalid:'工程文件与快照不符。当前显示快照，不能派生或导出，原生检查结果已失效。'}}
+    const view=v.board.artwork?projectView(v.board,files):undefined
+    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view}
+  }
   const connection=()=>pendingProbe??=probe().finally(()=>{pendingProbe=undefined})
   const app = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
@@ -43,16 +51,26 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|schematic)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
-          if (match[1] === 'design') return send({...v,metrics:await review(v,dir),native:await nativeReport(v,dir)})
-          if(match[1]==='schematic'){
+          if (match[1] === 'design') return send(await describe(v))
+          if (match[1] === 'fit'||match[1] === 'fit-pdf') {
+            const pdf=match[1]==='fit-pdf'
+            const name='fit-check.'+(pdf?'pdf':'svg')
+            const files=await readFiles(v,dir)
+            if(!files[name])return send({error:'本版没有孔位图'},404)
+            res.writeHead(200,{'Content-Type':pdf?'application/pdf':'image/svg+xml; charset=utf-8',
+              'Content-Disposition':'inline; filename="'+v.id+'-'+name+'"'})
+            return res.end(files[name])
+          }
+          if(match[1]==='schematic'||match[1]==='pcb'){
             const proof = await nativeReport(v,dir)
             const native=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
-            if(!native['native/schematic.png'])return send({error:'没有匹配的原生图纸'},404)
+            const name='native/'+match[1]+'.png'
+            if(!native[name])return send({error:'没有匹配的原生图纸'},404)
             res.writeHead(200,{'Content-Type':'image/png'})
-            return res.end(native['native/schematic.png'])
+            return res.end(native[name])
           }
           const {zipped}=await bundle(v,{dir})
           res.writeHead(200, {'Content-Type':'application/zip', 'Content-Disposition':'attachment; filename="WishPCB-'+v.id+'.zip"'})
@@ -89,7 +107,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             const script = fileURLToPath(new URL('../scripts/verify-native.mjs',import.meta.url))
             const failed = await run(process.execPath,[script,v.id],{windowsHide:true}).then(()=>false,()=>true)
             const next = await nativeReport(v,dir)
-            if(!next || next.checkedAt===last?.checkedAt || (failed && next.ok))
+            if(!next || next.checkedAt===last?.checkedAt || (failed && next.ok && next.manufacturing?.ok))
               return send({error:'未取得新检查结果。请核对本地工程目录和外部交互权限。已保存的记录不代表本次通过。'},422)
             return send(next)
           } finally { checking = false }
@@ -102,8 +120,12 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           if (raw.length > 12000) return send({error:'输入过长'},413)
         }
         const {prompt, parent, provider} = JSON.parse(raw)
-        const design=await generate({prompt,parent,provider},{dir})
-        return send({...design,metrics:await review(design,dir)},201)
+        if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
+        checking=true
+        try{
+          const design=await generate({prompt,parent,provider},{dir})
+          return send(await describe(design),201)
+        }finally{checking=false}
       }
       send({error:'找不到内容'},404)
     } catch (e) {

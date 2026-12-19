@@ -68,8 +68,14 @@ test('原生检查记录必须对应本版设计与文件，失效的结果不�
   assert.equal((await bundle()).includes('native-check.json'),false)
   record.hash = (await readFile(join(dir,v.id,'sha256.txt'),'utf8')).trim()
   await writeFile(path,JSON.stringify(record))
-  assert.equal((await get()).ok,true)
+  // 只有地线和 POUR 边界的三版工程不能借用缺少实铺数据的旧验证记录。
+  assert.equal((await get()).ok,false)
+  assert.equal((await get()).groundMatch,false)
   assert.equal((await bundle()).includes('native-check.json'),true)
+  record.groundMatch=true
+  record.groundFills=99
+  await writeFile(path,JSON.stringify(record))
+  assert.equal((await get()).ok,false)
   await writeFile(join(dir,v.id,'WishPCB/pcb/PCB1.epcb2'),'编辑过的文件')
   assert.equal(await get(),null)
 })
@@ -144,10 +150,20 @@ test('可见副本拒绝操作已存在或归属不符的窗口，图页失败�
   }
 })
 
-test('严格导出要求匹配快照、原生复验、原图和制造记录，浏览器与命令行下载完全一致',async t=>{
+test('旧版严格导出要求匹配快照、原生复验、原图和制造记录，浏览器与命令行下载完全一致',async t=>{
   const options=await work(t)
   const dir=join(options.dir,'workspace')
   const v=await generate({prompt:examples[5]},{...options,dir})
+  // 用旧版记录验证兼容性。第三版的正式光绘复读由 board-lab 以真实 EDA 导出物验证。
+  v.schema=2
+  delete v.board.ground
+  delete v.board.artwork
+  delete v.copper
+  delete v.files['fit-check.svg']
+  delete v.files['fit-check.pdf']
+  const snap=JSON.stringify(v,null,2)+'\n'
+  await writeFile(join(dir,v.id,'design.json'),snap)
+  await writeFile(join(dir,v.id,'sha256.txt'),createHash('sha256').update(snap).digest('hex')+'\n')
   const checked=()=>bundle(v,{dir,requireNative:true})
   await assert.rejects(checked,/缺少/)
   const base=join(options.dir,'artifacts','native-'+v.id)

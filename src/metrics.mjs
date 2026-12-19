@@ -1,4 +1,6 @@
 import { modules } from './catalog.mjs'
+import {timerMetrics} from './timer.mjs'
+import {wireLength} from './layout.mjs'
 
 // 从最终器件值、网络和实际折线路径独立回算单板指标，便于改版前后逐项对照。
 export function measures(v) {
@@ -15,7 +17,25 @@ export function measures(v) {
     n+Math.hypot(p[0]-t.points[i][0],p[1]-t.points[i][1]),0),0)
   add('price','单板物料','元',bom.unit,2)
   add('budget','预算余量','元',spec.budgetCny-bom.unit,2)
-  if(spec.led){
+  const timer=spec.controller==='tlc555'
+  if(timer){
+    const m=timerMetrics(board)
+    add('targetHz','目标频率','Hz',spec.blinkHz,3)
+    add('nominalHz','标称频率','Hz',m.hz,3)
+    add('lowHz','RC 估计下限','Hz',m.hzMin,3)
+    add('highHz','RC 估计上限','Hz',m.hzMax,3)
+    add('onMs','每次亮灯','ms',m.onMs,1)
+    add('offMs','每次熄灭','ms',m.offMs,1)
+    add('duty','亮灯比例','%',m.lit*100,1)
+    add('ra','R2 充电','kΩ',m.ra/1000,2)
+    add('rb','R3 充放电','kΩ',m.rb/1000,2)
+    add('ct','C1 定时','µF',m.uf,2)
+    add('ohms','R1 阻值','Ω',m.led)
+    add('maxMa','LED 约束','mA',spec.ledMaxMa,2)
+    add('nominalMa','LED 估计值','mA',m.nominalMa,3)
+    add('worstMa','LED 电流上界','mA',m.worstMa,3)
+    add('power','R1 最大耗散','mW',m.powerMw,2)
+  }else if(spec.led){
     const ohms=Number(byRef('R1')?.value?.replace(/R$/,''))
     add('ohms','R1 阻值','Ω',ohms)
     add('maxMa','LED 约束','mA',spec.ledMaxMa??4,2)
@@ -23,7 +43,15 @@ export function measures(v) {
     add('worstMa','LED 容差上界','mA',(3.3*1.05-1.8)*1000/(.95*ohms),3)
     add('power','R1 最大耗散','mW',(3.3*1.05-1.8)**2*1000/(.95*ohms),2)
   }
+  if(spec.alarmC!=null){
+    add('alarmC','高温提示阈值','℃',spec.alarmC,2)
+    add('clearC','熄灭阈值','℃',spec.alarmC-1,2)
+  }
   if(spec.ambient){
+    if(board.artwork){
+      const adc=byRef('U1').pads.find(p=>p.net==='LIGHT_ADC')
+      add('inputLength','ADC 至 C1 铜线','mm',wireLength(board,'LIGHT_ADC','U1.'+adc.number,'C1.1'),2)
+    }
     const kOhms=ref=>Number(byRef(ref)?.value?.replace('K','.'))
     const [r3,r4]=[kOhms('R3'),kOhms('R4')]
     const nf=Number(byRef('C1')?.value?.replace(/nF$/,''))
@@ -35,8 +63,8 @@ export function measures(v) {
     add('busCap','总线电容','pF',50+25*devices.length)
     add('rise','I²C 上升时间','ns',.8473*4.7*entries.busCap.value)
   }
-  add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
-    (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0),2)
+  if(!timer)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
+    (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0)+(spec.thermometer?3:0),2)
   add('parts','载板器件','件',parts.length)
   add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.length,0))
   add('length','铜线总长','mm',distance,2)

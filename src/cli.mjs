@@ -8,6 +8,7 @@ async function make(prompt, parent = null) {
   const v = await generate({prompt, parent, provider:process.env.WISH_PROVIDER || 'local'})
   console.log(v.id, v.parsed.source, v.parsed.model || '', v.changes.join('，'))
   console.log('单板估算 ¥' + v.bom.unit.toFixed(2), v.checks.length + ' 项检查通过。' + v.eda.detail)
+  if(v.copper)console.log(v.copper.detail)
   console.log(join(root, v.id, 'WishPCB', 'WishPCB.eprj3'))
   return v
 }

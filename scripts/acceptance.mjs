@@ -59,7 +59,7 @@ if(previous){
 const intents=JSON.parse(source.replace(/^\uFEFF/,''))
 assert.ok(Array.isArray(intents)&&intents.length===tasks.length)
 const git=(...a)=>{try{return execFileSync('git',a,{windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{return null}}
-const report={startedAt:new Date().toISOString(),command:['node','scripts/acceptance.mjs',...args].join(' '),
+const report={designSchema:prior?(prior.designSchema??2):3,startedAt:new Date().toISOString(),command:['node','scripts/acceptance.mjs',...args].join(' '),
   mode:prior?'existing-snapshots':live?'host-provided':'fixture-replay',git:git('rev-parse','HEAD'),gitStatusClean:git('status','--porcelain')==='',
   version:JSON.parse(await readFile(new URL('../package.json',import.meta.url))).version,node:process.version,
   tasksSha256:sha(json(tasks)),responsesSha256:sha(json(intents)),tasks:[],nativeRequested:native,pass:false}
@@ -167,6 +167,10 @@ try {
       assert.ok(v.eda.ok&&r.id===row.id&&r.hash===row.stamp&&r.ok&&r.ercCount===0&&r.drcCount===0&&r.netsMatch&&r.geometryMatch)
       const {version,checkedAt,ercCount,drcCount,netsMatch,geometryMatch,pinCount,traceSegments}=r
       row.native={version,checkedAt,ercCount,drcCount,netsMatch,geometryMatch,pinCount,traceSegments}
+      if(v.schema>=3){
+        assert.ok(v.copper?.filled&&r.groundMatch===true&&r.groundFills===v.copper.parts)
+        Object.assign(row.native,{groundMatch:r.groundMatch,groundFills:r.groundFills})
+      }
       assert.ok(r.manufacturing?.ok,r.manufacturing?.detail)
       row.native.manufacturing=r.manufacturing
       Object.assign(files,await readFabrication(records,v.id,r))

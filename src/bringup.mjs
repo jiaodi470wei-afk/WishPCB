@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 const code=readFileSync(new URL('../firmware/bringup.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
 
-export function bringup(board){
+export function bringup(board,spec={}){
   const parts=board.components
   const controller=parts.find(c=>c.kind==='controller')
   if(!controller)return {}
@@ -11,7 +11,10 @@ export function bringup(board){
     .map(p=>[p.net,Number(p.name.slice(4))]))
   const expected=Object.fromEntries(parts.filter(c=>c.kind==='header')
     .map(c=>[c.value,Number.parseInt(c.address,16)]))
+  if(spec.alarmC!=null&&(!Number.isFinite(spec.alarmC)||spec.alarmC< -10||spec.alarmC>85||
+      pins.ONEWIRE==null||pins.LED_OUT==null||pins.LIGHT_ADC!=null))throw new Error('高温提示的阈值或 GPIO 配置无效')
   const main='\n\n\nPINS = '+JSON.stringify(pins)+'\nEXPECTED = '+JSON.stringify(expected)+
-    '\n\nif __name__ == "__main__":\n    run(PINS, EXPECTED)\n'
+    '\nALARM_C = '+(spec.alarmC??'None')+'\nSTRICT = '+(spec.alarmStrict?'True':'False')+
+    '\n\nif __name__ == "__main__":\n    run(PINS, EXPECTED, ALARM_C, STRICT)\n'
   return {'firmware/main.py':code+main}
 }

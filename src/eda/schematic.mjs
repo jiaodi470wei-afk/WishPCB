@@ -1,4 +1,5 @@
 import { document, id } from './records.mjs';
+import { drawSheet } from './drawing.mjs';
 
 // 原理图本地坐标按 0.01 英寸计，Y 正向朝上。引脚和导线共用同一个端点计算。
 const base = { yAxisDirection: 'up', locked: false, zIndex: 1 };
@@ -17,7 +18,19 @@ function attr(doc, parentId, key, value, position = {}) {
 
 function pinLayout(component) {
   const n = component.pads.length;
-  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor'].includes(component.kind)) {
+  if(component.kind==='thermometer'){
+    const pins=component.pads.map(p=>({...p,x:-70,y:(+p.number-2)*80,side:-1}))
+    return {pins,radius:50,top:94}
+  }
+  if(component.kind==='timer'){
+    const rows=[[-1,-60],[1,0],[1,-60],[-1,20],[-1,-20],[1,30],[1,60],[-1,60]]
+    const pins=component.pads.map(p=>{
+      const [side,y]=rows[+p.number-1]
+      return {...p,x:side*80,y,side}
+    })
+    return {pins,radius:60,top:76}
+  }
+  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','polar'].includes(component.kind)) {
     const pins = component.pads.map(pad => {
       // 正向电流从左至右，D1 的 1 脚（阴极）在右。
       const side = (pad.number === '1') === (component.kind === 'led') ? 1 : -1;
@@ -42,14 +55,18 @@ function pinLayout(component) {
   return { pins, radius, top: 10 * rows + 5 };
 }
 
-function symbolBody(doc, { partId, kind }, { radius, top, discrete }) {
+function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) {
   function path(key, points, closed = false) {
+    // 专业版导出原理图 PNG 时不一定绘制 closed 的最后一边，显式补上回到起点的线段。
+    if(closed)points=[...points,points[0]];
     doc.add('POLY', id(partId, key), {
       ...base, ...style, partId, closed, fillColor: '', strokeWidth: 1.5,
-      points: points.map(([x, y]) => ({ x, y })),
+      points: points.map(([x, y]) => vertical ? {x:y,y:-x} : { x, y }),
     });
   }
-  if (discrete && kind === 'led') {
+  if(vertical && kind==='resistor'){
+    path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true)
+  } else if (discrete && kind === 'led') {
     path('anode', [[-10, -11], [-10, 11], [10, 0]], true);
     path('cathode', [[10, -11], [10, 11]]);
     path('left', [[-20, 0], [-10, 0]]);
@@ -58,11 +75,15 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete }) {
       path('ray' + x, [[x, 11], [x + 12, 23]]);
       path('arrow' + x, [[x + 6, 23], [x + 12, 23], [x + 12, 17]]);
     }
-  } else if (discrete && kind === 'capacitor') {
+  } else if (discrete && ['capacitor','polar'].includes(kind)) {
     path('terminal1', [[-20,0],[-4,0]]);
     path('plate1', [[-4,12],[-4,-12]]);
     path('terminal2', [[20,0],[4,0]]);
     path('plate2', [[4,12],[4,-12]]);
+    if(kind==='polar'){
+      path('positive-a',[[-16,-16],[-8,-16]])
+      path('positive-b',[[-12,-12],[-12,-20]])
+    }
   } else if (discrete && kind === 'photoresistor') {
     path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true);
     for (const x of [-8,4]) {
@@ -96,11 +117,11 @@ function makeSymbol(c, layout) {
   attr(doc, partId, 'Designator', c.ref.replace(/\d+$/, '?'), { partId, x: -radius, y: top + 12 });
   for (const { pinId, number, name, net, x, y, side } of pins) {
     doc.add('PIN', pinId, {
-      ...base, partId, display: true, x, y, length: 20, rotation: side > 0 ? 180 : 0,
+      ...base, partId, display: true, x, y, length: 20, rotation: layout.vertical ? (side>0?90:270) : side > 0 ? 180 : 0,
       color: null, pinShape: 'NONE',
     });
     attr(doc, pinId, 'Pin Number', number, {
-      partId, x: x - side * 10, y: y + 6, fontSize: 8, align: 'CENTER_MIDDLE',
+      partId, x: layout.vertical ? -7 : x - side * 10, y: layout.vertical ? y+side*10 : y + 6, fontSize: 8, align: 'CENTER_MIDDLE',
     });
     const label = discrete
       ? (c.kind === 'led' ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
@@ -123,8 +144,8 @@ function position(c, index) {
   return slot ? [530 + Math.floor((slot - 1) / 2) * 260, 280 - ((slot - 1) % 2) * 170] : [170, 200];
 }
 
-function place(sheet, c, index, { radius, top, pins }) {
-  const [x, y] = position(c, index);
+function place(sheet, c, index, { radius, top, pins, vertical }, pos) {
+  const [x, y] = pos?[pos.x,pos.y]:position(c, index);
   const parent = sheet.add('COMPONENT', id('schematic', c.ref), {
     ...base, x, y, locked: c.locked ?? false, rotation: 0, isMirror: false, partId: c.partId, attrs: c.attrs,
   });
@@ -133,8 +154,10 @@ function place(sheet, c, index, { radius, top, pins }) {
     Value: c.value, 'Add into BOM': 'yes', 'Convert to PCB': 'yes',
   };
   for (const [k, v] of Object.entries(hidden)) attr(sheet, parent, k, v);
-  attr(sheet, parent, 'Designator', c.ref, { x: x - radius, y: y + top + 12, fontWeight: true });
-  attr(sheet, parent, 'Name', c.value, { x: x - radius + 28, y: y + top + 12 });
+  const x0=vertical?x+19:x-radius, y0=vertical?y+9:y+top+12
+  attr(sheet, parent, 'Designator', c.ref, { x:x0, y:y0, fontWeight: true });
+  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+28, y: vertical?y-9:y0 });
+  if(pos)return
 
   for (const pin of pins) {
     if (!pin.net) continue;
@@ -150,7 +173,7 @@ function place(sheet, c, index, { radius, top, pins }) {
   }
 }
 
-export function schematic(components, ids) {
+export function schematic(components, ids, board) {
   const config = document('SCH', ids.sch, {
     title: 'Schematic1', board: ids.board, source: '', zIndex: 1,
   });
@@ -158,9 +181,20 @@ export function schematic(components, ids) {
     title: 'P1', schematic: ids.sch, source: '', zIndex: 1,
   });
   sheet.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
-  const symbols = components.map((c, i) => {
+  const layouts=new Map(components.map(c=>{
     const layout = pinLayout(c);
-    place(sheet, c, i, layout);
+    if(board?.artwork&&(c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
+      (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||
+      (components[0].kind==='timer'&&['C1','C3','C4'].includes(c.ref)))){
+      layout.vertical=true
+      layout.pins=layout.pins.map(p=>({...p,x:0,y:-p.x}))
+    }
+    return [c.ref,layout]
+  }))
+  const placed=board?.artwork?drawSheet(sheet,board,components,layouts,attr):null
+  const symbols = components.map((c, i) => {
+    const layout=layouts.get(c.ref)
+    place(sheet, c, i, layout,placed?.get(c.ref));
     return makeSymbol(c, layout);
   });
   return { config: String(config), symbols, sheet };

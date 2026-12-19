@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createBoard } from '../src/board.mjs'
-import { plan } from '../src/planner.mjs'
+import { plan as currentPlan } from '../src/planner.mjs'
 import { buildEda } from '../src/eda/index.mjs'
 import { evaluateNative, inspectEditor } from '../src/eda/native.mjs'
 import { id } from '../src/eda/records.mjs'
@@ -35,6 +35,52 @@ function decode(board) {
   const lib = new Map(pcb.slice(0, -1).map(d => [d.uuid, d]))
   return { lib, sch: sch.at(-1).records, pcb: pcb.at(-1).records }
 }
+
+test('分区原理图逐针检查 50 mil 栅格、NET 标签、NC、丝印与板上焊盘',()=>{
+  for(const intent of [
+    {blinkHz:2,button:true},
+    {controller:'passive',clock:true,light:true,motion:true,widthMm:45,heightMm:32},
+    {thermometer:true,display:true,button:true,led:true,widthMm:60,heightMm:40},
+    {controller:'xiao',ambient:true,thermometer:true,led:true,button:true,widthMm:65,heightMm:45},
+    {ambient:true,thermometer:true,led:true,button:true,clock:true,pressure:true,display:true,widthMm:76,heightMm:48}
+  ]){
+    const {board}=currentPlan(intent)
+    const {lib,sch,pcb}=decode(board)
+    const gather=type=>[...pcb.values()].filter(o=>o.type===type)
+    assert.deepEqual(gather('POUR').map(r=>[r.netName,r.layerId,r.keepIsland]),[['GND',2,false]])
+    assert.equal(gather('REGION').length,board.ground.keepouts.length)
+    assert.ok(gather('STRING').length>0)
+    const endpoints=new Map()
+    for(const line of [...sch.values()].filter(r=>r.type==='LINE')){
+      const net=sch.get(id(line.lineGroup,'NET')).value
+      assert.ok(net)
+      assert.ok(line.startX===line.endX||line.startY===line.endY)
+      for(const [x,y] of [[line.startX,line.startY],[line.endX,line.endY]]){
+        assert.ok(x%5===0&&y%5===0)
+        const k=x+','+y
+        assert.ok(!endpoints.has(k)||endpoints.get(k)===net)
+        endpoints.set(k,net)
+      }
+    }
+    for(const c of board.components){
+      const sym=lib.get(id('symbol',c.ref)),foot=lib.get(id('footprint',c.ref))
+      const at=sch.get(id('schematic',c.ref))
+      const key=id('component',c.ref)
+      assert.equal(pcb.get(key).attrs['Unique ID'],sch.get(id(id('schematic',c.ref),'Unique ID')).value)
+      assert.ok([...foot.records.values()].some(r=>r.type==='POLY'&&r.layerId===3))
+      for(const r of sym.records.values())if(r.type==='POLY'&&r.closed)assert.deepEqual(r.points[0],r.points.at(-1))
+      for(const p of c.pads){
+        const pad=id(foot.uuid,p.number),pin=id(sym.uuid,p.number),loc=sym.records.get(pin)
+        assert.equal(foot.records.get(pad).num,p.number)
+        const net=pcb.get(JSON.stringify(['PAD_NET',key,p.number,pad])).padNet
+        assert.equal(net,p.net??'')
+        const k=(at.x+loc.x)+','+(at.y+loc.y)
+        assert.equal(endpoints.get(k)??'',net,c.ref+'.'+p.number+' 电气端点')
+        assert.equal(sym.records.has(id(pin,'NO_CONNECT')),!net)
+      }
+    }
+  }
+})
 
 for (const light of [false, true]) {
   test('EDA 文件夹工程的图页、库与逐引脚网络一致 · ' + (light ? '光照版' : '首版'), () => {
@@ -83,7 +129,8 @@ test('光照改版保留首版所有原理图和 PCB 图元及其锁定状态', 
   assert.ok(lines.every(l => l.locked))
 })
 
-test('多种主控、扩展端口和独立元器件的符号、锁定与网表一致', () => {
+test('兼容第二版工程的主控、扩展端口、单引脚网络标签及旧封装线段', () => {
+  const plan=(intent,parent)=>currentPlan(intent,parent,{schema:2})
   const passive = plan({ controller: 'passive', light: true, motion: true, clock: true })
   const xiao = plan({ controller: 'xiao', temperature: true, light: true, led: true, button: true })
   const first = plan({ controller: 'esp32c3', temperature: true })

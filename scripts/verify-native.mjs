@@ -9,10 +9,12 @@ import { buildEda } from '../src/eda/index.mjs'
 import { evaluateNative } from '../src/eda/native.mjs'
 import { storeFabrication } from '../src/eda/manufacture.mjs'
 import { verifyEda } from '../src/eda/verify.mjs'
+import { prepareGround } from '../src/eda/ground.mjs'
 
 const slash = path => path.replaceAll('\\', '/')
 
 async function verify({ board, files, id, hash }, parent, version) {
+  if(!hash&&board.ground)await prepareGround(board,files)
   const folder = await mkdtemp(join(parent, 'WishPCB-validation-'))
   const written = []
   try {
@@ -27,7 +29,7 @@ async function verify({ board, files, id, hash }, parent, version) {
     const { profile } = JSON.parse(files['WishPCB/WishPCB.eprj3'])
     const result = await inspect({
       path: slash(join(folder, 'WishPCB/WishPCB.eprj3')),
-      manufacturing: !!hash,
+      manufacturing: !!hash, ground:!!board.ground,
       sheet: Object.keys(profile.sheets)[0], pcb: Object.keys(profile.pcbs)[0],
     })
     const report={ id, hash, version, ...evaluateNative(board, result) }
@@ -93,7 +95,7 @@ async function main() {
       await writeFile(resolve('artifacts', 'native-' + design.id + '.json'), data)
     }
     console.log(data)
-    if (!report.ok) process.exitCode = 1
+    if (!report.ok || (report.hash&&!report.manufacturing?.ok)) process.exitCode = 1
   }
 }
 

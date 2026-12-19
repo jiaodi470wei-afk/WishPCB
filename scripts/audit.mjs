@@ -21,6 +21,7 @@ export async function audit(report, packages) {
   assert.equal(report.tasksSha256,fingerprint(report.tasks.map(r=>r.task)),'验收任务列表已变化')
   assert.equal(report.responsesSha256,fingerprint(report.tasks.map(r=>r.request.intent)),'模型回答已变化')
   const designs=new Map()
+  const options={schema:report.designSchema??2}
   for(const row of report.tasks){
     const {task,request}=row
     const parent=designs.get(task.parent)
@@ -31,10 +32,10 @@ export async function audit(report, packages) {
     if(task.reject){
       assert.equal(row.ok,false)
       assert.equal(row.parentUnchanged,true)
-      assert.throws(()=>plan(intent,parent),e=>e instanceof Conflict&&e.message===row.reason&&e.message.includes(task.reject))
+      assert.throws(()=>plan(intent,parent,options),e=>e instanceof Conflict&&e.message===row.reason&&e.message.includes(task.reject))
       continue
     }
-    const v=plan(intent,parent)
+    const v=plan(intent,parent,options)
     assert.equal(row.ok,true)
     assert.equal(fingerprint(v.board),row.boardSha256,task.id+' 的板图哈希不同')
     assert.deepEqual(v.board.components.map(c=>c.value),task.models)
@@ -52,6 +53,18 @@ export async function audit(report, packages) {
       const lines=Array.from(segments(v.board.traces)).length
       assert.deepEqual([native.pinCount,native.traceSegments],[pins,lines])
       const m=native.manufacturing
+      if(options.schema>=3){
+        assert.equal(m.plane.net,'GND')
+        assert.equal(m.plane.layer,2)
+        assert.equal(m.plane.groundPads,v.board.components.flatMap(c=>c.pads).filter(p=>p.net==='GND').length)
+        assert.ok(m.plane.thermalSpokes>=m.plane.groundPads&&m.plane.regions>=1&&m.plane.areaMm2>0)
+        assert.ok(m.legend.minMaskGapMm>=.07&&m.legend.shapes>0&&m.legend.textSegments>0)
+        assert.match(m.hashes['pcb.png'],/^[0-9a-f]{64}$/)
+        if(native.groundFills!==undefined){
+          assert.equal(native.groundMatch,true)
+          assert.equal(native.groundFills,m.plane.regions+m.plane.thermalSpokes)
+        }
+      }
       assert.deepEqual([m.plated,m.nonPlated,m.ipcPins,m.segments,m.components],[pins,4,pins,lines,v.board.components.length])
       for(const name of ['gerber.zip','test.ipc','pick.tsv','bom.tsv','schematic.png','schematic.pdf'])
         assert.match(m.hashes[name],/^[0-9a-f]{64}$/)

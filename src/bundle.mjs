@@ -2,7 +2,10 @@ import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { loadDesign, readFiles, root } from './store.mjs'
 import { archive } from './zip.mjs'
-import { readFabrication } from './eda/manufacture.mjs'
+import { readFabrication, inspectFabrication } from './eda/manufacture.mjs'
+import { isDeepStrictEqual as same } from 'node:util'
+import { pcbName, readGround } from './eda/ground.mjs'
+import { segments } from './eda/records.mjs'
 import { Conflict } from './planner.mjs'
 import { comparison } from './metrics.mjs'
 
@@ -18,22 +21,47 @@ export async function review(v,dir=root) {
   return comparison(v,parent)
 }
 
+function matchesGround(v,files,r){
+  if(!(v.schema>=3))return r.groundMatch!==false
+  if(!v.board.ground||v.copper?.filled!==true||r.groundMatch!==true||r.groundFills!==v.copper.parts)return false
+  const rows=files[pcbName].toString().split('\n').filter(s=>s.startsWith('{"type":"POURED"'))
+  return rows.length===1&&readGround(rows[0]).length===r.groundFills
+}
+
+function matchesProduction(v,r){
+  const m=r.manufacturing
+  if(!m?.ok||!(v.schema>=3))return !!m?.ok
+  const pads=v.board.components.flatMap(c=>c.pads)
+  const plane=m.plane
+  return m.plated===pads.length&&m.ipcPins===pads.length&&r.pinCount===pads.length&&
+    m.nonPlated===v.board.holes.length&&m.components===v.board.components.length&&
+    m.segments===r.traceSegments&&m.segments===Array.from(segments(v.board.traces)).length&&
+    plane?.net==='GND'&&plane.layer===2&&plane.regions>=1&&plane.areaMm2>0&&
+    plane.groundPads===pads.filter(p=>p.net==='GND').length&&plane.thermalSpokes>=plane.groundPads&&
+    plane.thermalSpokes+plane.regions===r.groundFills&&m.legend?.shapes>0&&m.legend.textSegments>0&&m.legend.minMaskGapMm>=.07&&
+    ['pcb.png','schematic.png','schematic.pdf'].every(name=>!!m.hashes?.[name])
+}
+
 export async function nativeReport(v, dir = root) {
   try {
     const source = join(dir, '..', 'artifacts', 'native-' + v.id + '.json')
     const r = JSON.parse(await readFile(source, 'utf8'))
     const stamp = await readFile(join(dir, v.id, 'sha256.txt'), 'utf8')
     if (r.id !== v.id || r.hash !== stamp.trim()) return null
-    await readFiles(v, dir)
-    const {ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt} = r
+    const files=await readFiles(v, dir)
+    const {ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,groundFills} = r
+    const groundMatch=matchesGround(v,files,r)
     let manufacturing=r.manufacturing
+    if(manufacturing?.ok&&(!groundMatch||!matchesProduction(v,r)))
+      manufacturing={ok:false,detail:'地铜、热焊、丝印、原图或制造记录不匹配，请先检查该版是否已实铺。'}
     if(manufacturing?.ok){
       try{await readFabrication(join(dir,'..','artifacts'),v.id,r)}
       catch{manufacturing={ok:false,detail:'原生生产资料有变化，请重新运行原生检查。'}}
     }
     return {
-      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true,
-      ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,manufacturing
+      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true && groundMatch,
+      ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,manufacturing,
+      ...(v.schema>=3?{groundMatch,groundFills}:{})
     }
   } catch { return null }
 }
@@ -48,7 +76,15 @@ export async function bundle(v, {dir=root, requireNative=false}={}) {
     throw new Conflict('缺少与本版本匹配的完整原生检查和制造文件，请先运行原生复验。')
   if(proof)files['native-check.json']=Buffer.from(JSON.stringify({id:v.id,hash:files['sha256.txt'].toString().trim(),...proof},null,2)+'\n')
   if(proof?.ok&&proof.manufacturing?.ok){
-    try{Object.assign(files,await readFabrication(join(dir,'..','artifacts'),v.id,proof))}
+    try{
+      const production=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
+      if(v.schema>=3){
+        const raw=Object.fromEntries(Object.entries(production).map(([name,data])=>[name.slice(7),data]))
+        const {hashes,...metrics}=proof.manufacturing
+        if(!same(metrics,inspectFabrication(v.board,raw)))throw new Error('原生复验数据与光绘不符')
+      }
+      Object.assign(files,production)
+    }
     catch{throw new Conflict('原生制造资料有变化，请先复验。')}
   }
   if(requireNative&&(!files['native/schematic.png']||!files['native/schematic.pdf']))

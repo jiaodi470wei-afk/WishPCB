@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { segments } from './records.mjs'
+import { checkInk,checkPlane } from './plot-check.mjs'
 
 // 仅解析本机专业版的双层通孔板导出格式，不将压缩包中的路径用作磁盘路径。
 const files=['gerber.zip','test.ipc','pick.tsv','bom.tsv']
@@ -98,9 +99,12 @@ export function inspectFabrication(board,raw){
   const w=mm(board.widthMm),h=mm(board.heightMm)
   const outline=[[0,0],[0,h],[w,h],[w,0],[0,0]]
   requireMatch(!edges.flashes.length&&sameRows(edges.lines,outline.slice(1).map((b,i)=>segment(outline[i],b,.1))),'板框不符')
-  let total=0
+  let total=0,plane,legend
   for(const [layer,ext,mask] of [['top','.GTL','.GTS'],['bottom','.GBL','.GBS']]){
-    const {flashes,lines}=copper(available(ext))
+    const rawCopper=available(ext)
+    const split=board.ground&&layer==='bottom'?checkPlane(board,rawCopper):null
+    if(split)plane=split.plane
+    const {flashes,lines}=copper(split?.plain??rawCopper)
     // 专业版的铜层在非金属化孔位置会额外闪画与钻径同大的圆。
     requireMatch(sameRows(flashes,all.map(expected))||sameRows(flashes,pads.map(expected)),ext+' 焊盘不符')
     const traces=[...segments(board.traces.filter(t=>t.layer===layer))].map(({trace,x1,y1,x2,y2})=>
@@ -110,7 +114,8 @@ export function inspectFabrication(board,raw){
     requireMatch(!solder.lines.length&&sameRows(solder.flashes,all.map(p=>[...xy(p),mm((p.diameter??p.drill)+.1)])),mask+' 阻焊开窗不符')
     total+=lines.length
   }
-  if(board.components.some(c=>c.kind))available('.GTO')
+  if(board.artwork)legend=checkInk(board,available('.GTO'))
+  else if(board.components.some(c=>c.kind))available('.GTO')
   const ipc=raw['test.ipc'].toString().split(/\r?\n/).filter(s=>s.startsWith('317')).map(s=>{
     const m=s.match(/^317(\S+)\s+(\S+)\s*-(\d+)\s+D(\d+)PA00X\s*(\d+)Y\s*(\d+)X(\d+)Y/)
     requireMatch(m,'IPC-D-356A 测试点格式不符')
@@ -135,7 +140,8 @@ export function inspectFabrication(board,raw){
     const item=bom.find(r=>r[3].split(/[,，]\s*/).includes(c.ref))
     requireMatch(item[4]===c.footprint&&item[5]===c.value,c.ref+' 原生 BOM 不符')
   }
-  return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length,components:refs.length}
+  return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length,components:refs.length,
+    ...(plane?{plane}:{}),...(legend?{legend}:{})}
 }
 
 export async function storeFabrication(dir,id,board,outputs){
@@ -145,8 +151,11 @@ export async function storeFabrication(dir,id,board,outputs){
   const pdf=Buffer.from(outputs?.['schematic.pdf']??'','base64')
   if(image.length>32&&image.subarray(0,8).toString('hex')==='89504e470d0a1a0a')
     raw['schematic.png']=image
+  const pcb=Buffer.from(outputs?.['pcb.png']??'','base64')
+  if(pcb.length>32&&pcb.subarray(0,8).toString('hex')==='89504e470d0a1a0a')raw['pcb.png']=pcb
   if(pdf.subarray(0,5).toString()==='%PDF-'&&pdf.subarray(-64).toString().includes('%%EOF'))
     raw['schematic.pdf']=pdf
+  if(board.artwork)requireMatch(raw['pcb.png']&&raw['schematic.png']&&raw['schematic.pdf'],'原生 PCB 图、原理图或 PDF 缺失，请重新检查')
   const folder=join(dir,'native-'+id)
   await mkdir(folder,{recursive:true})
   const hashes={}
@@ -160,7 +169,7 @@ export async function storeFabrication(dir,id,board,outputs){
 export async function readFabrication(dir,id,record){
   if(!record?.ok||!record.manufacturing?.ok)return {}
   const raw={}
-  const attachments=['schematic.png','schematic.pdf'].filter(n=>record.manufacturing.hashes?.[n])
+  const attachments=['schematic.png','schematic.pdf','pcb.png'].filter(n=>record.manufacturing.hashes?.[n])
   for(const n of [...files,...attachments]){
     const content=await readFile(join(dir,'native-'+id,n))
     requireMatch(hash(content)===record.manufacturing.hashes[n],'原生制造文件已变化，请重新检查')

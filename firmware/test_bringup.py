@@ -1,8 +1,29 @@
 import unittest
-from bringup import next_light, scan
+from bringup import next_light, scan, start_temperature
 
 
 class BringupTests(unittest.TestCase):
+    def test_start_temperature(self):
+        class Probe:
+            def __init__(self, roms):
+                self.roms, self.conversions = roms, 0
+
+            def scan(self):
+                return self.roms
+
+            def convert_temp(self):
+                self.conversions += 1
+
+        rom = bytes([0x28, 0, 0, 0, 0, 0, 0, 1])
+        sensor = Probe([rom])
+        self.assertEqual(start_temperature(sensor), rom)
+        self.assertEqual(sensor.conversions, 1)
+        for found in [[], [b""], [b"\x10"], [rom, rom]]:
+            bad = Probe(found)
+            with self.assertRaises(ValueError):
+                start_temperature(bad)
+            self.assertEqual(bad.conversions, 0)
+
     def test_hysteresis(self):
         state = False
         results = []

@@ -10,7 +10,37 @@ const pin = (ref, p) => ref + '.' + p.number
 const locked = c => c.locked ?? ['U1','J1'].includes(c.ref)
 const isHeader = c => c.kind==='header' || (c.pads.length===4 && c.body.width<4)
 const power = name => /^(GND|3V3|VCC|5V|VBUS|\+?3\.3V)$/i.test(name)
-const steel = board => board.holes.map(h => ({a:point(h),b:point(h),radius:h.drill/2 + .45}))
+const steel = board => board.holes.map(h => ({a:point(h),b:point(h),radius:h.drill/2 + (board.ground?.keepouts?.length ? .9 : .45)}))
+
+// 实物的天线位置和外壳仍需用采购样板复核。两层均避让天线下方，底层另设禁铺区。
+export function fabricationZones(board) {
+  const keepouts=board.holes.map(h=>({name:h.id,x:h.x,y:h.y,circle:round(h.drill/2+.89)}))
+  const radio=board.components.find(c=>c.kind==='controller'&&c.value==='ESP32-C3 SuperMini')
+  if(radio){
+    const y=round(radio.body.y+radio.body.height-6.1)
+    keepouts.push({name:'RF',x:round(radio.x-5.28),y,width:10.56,height:round(Math.min(8.19,board.heightMm-y-.4))})
+  }
+  return {keepouts}
+}
+
+function exclusions(board) {
+  const obstacles=steel(board)
+  for(const zone of board.ground?.keepouts??[]){
+    if(zone.circle)continue
+    const {x,y,width,height}=zone,n=Math.ceil(height/.5)
+    for(let i=0;i<=n;i++){
+      const row=y+i*height/n
+      obstacles.push({a:[x,row],b:[x+width,row],radius:.36})
+    }
+  }
+  return obstacles
+}
+
+export function clearZones(board) {
+  const zones=exclusions(board)
+  return !strips(board.traces).some(s=>zones.some(ob=>hits(s.a,s.b,{...ob,radius:ob.radius+s.radius-.3}))) &&
+    terminals(board.components).every(p=>zones.every(ob=>d2(p.x,p.y,ob)>=(p.diameter/2+ob.radius)**2))
+}
 
 function translate(component, x, y) {
   const offset = o => ({ ...o, x:round(x + o.x - (component.x ?? 0)), y:round(y + o.y - (component.y ?? 0)) })
@@ -77,6 +107,9 @@ function retain(board, previous) {
 function clearBody(c, board, copper) {
   const b=c.body, maxX=b.x+b.width, maxY=b.y+b.height
   if(b.x<0 || maxX>board.widthMm || b.y<0 || maxY>board.heightMm) return false
+  if(board.artwork && c.kind!=='controller' && Math.min(b.x,b.y,board.widthMm-maxX,board.heightMm-maxY)<.54)return false
+  if(board.ground&&c.kind!=='controller'&&board.ground.keepouts.some(z=>!z.circle&&
+    b.x<z.x+z.width+.15&&maxX>z.x-.15&&b.y<z.y+z.height+.15&&maxY>z.y-.15))return false
   if(board.components.some(({body:o}) => maxX+1.65>o.x && o.x+o.width+1.65>b.x &&
     maxY+1.65>o.y && o.y+o.height+1.65>b.y)) return false
   if(board.holes.some(h => Math.hypot(h.x-clamp(h.x,b.x,maxX),h.y-clamp(h.y,b.y,maxY))<2.85))return false
@@ -84,9 +117,9 @@ function clearBody(c, board, copper) {
     copper.every(ob=>d2(p.x,p.y,ob)>=(p.diameter/2+ob.radius)**2))
 }
 
-function place(c,board,gap) {
+function place(c,board,gap,variant) {
   const {widthMm:w,heightMm:h,components}=board
-  const copper=[...steel(board),...strips(board.traces)]
+  const copper=[...exclusions(board),...strips(board.traces)]
   const pins=terminals(components)
   const shared = c.pads.flatMap(p=>pins.filter(q=>p.net && p.net===q.net).map(q=>[p,q]))
   const candidates=[]
@@ -94,6 +127,48 @@ function place(c,board,gap) {
     c.ref==='D1'?components.find(p=>p.kind==='photoresistor'):null
   const header=isHeader(c)
   const consider=(x,y,cost)=>candidates.push({x:round(x),y:round(y),cost})
+  if(c.feature==='pullups'){
+    const ports=components.filter(p=>p.kind==='header'||p.kind==='upstream').sort((a,b)=>b.x-a.x)
+    for(const [j,p] of ports.entries()){
+      if(c.ref==='C3'){
+        for(const [i,dx] of [5.08,-5.08,6.35,-6.35,7.62,-7.62].entries())
+          consider(p.x+dx,p.y-2.54,-200+12*j+i)
+      }else{
+        const offset=c.ref==='R6'?4.1:9.18
+        for(const [i,dx] of [8.89,10.16,11.43,12.7].entries())consider(p.x+dx,p.y+offset,-100+j*10+i)
+        consider(p.x,p.y+offset+4.57,-96+j*10)
+      }
+    }
+  }
+  // 测温点优先远离主控热源，靠近板边。旁路电容紧贴温度计的电源脚和地脚。
+  const sense=c.feature==='thermometer'&&components.find(part=>part.kind==='thermometer')
+  if(c.kind==='thermometer'){
+    for(const [i,ratio] of [.5,.62,.37,.7,.28].entries())consider(w-6.45,h*ratio,-200+i)
+  }else if(sense){
+    if(c.kind==='capacitor'){
+      for(const [i,d] of [-6.32,6.32,-7.62,7.62].entries())consider(sense.x,sense.y+d,-140+i)
+    }
+    if(c.kind==='resistor')for(const [i,d] of [6.35,-6.35,7.62,-7.62].entries())
+      consider(sense.x,sense.y+d,-120+i)
+  }
+  const adc=board.artwork&&c.feature==='ambient'&&pins.find(p=>p.ref==='U1'&&p.net==='LIGHT_ADC')
+  if(adc&&adc.x<components[0].x&&variant!==2&&['R3','R4'].includes(c.ref)){
+    // XIAO 的 ADC 在左排。优先把分压节点放在这一排下方，另一端再接光敏电阻。
+    const pin=c.pads.find(p=>p.net==='LIGHT_ADC')
+    for(const [i,dy] of [3.4,8.48,13.56].entries()){
+      for(const dx of [0,1.27,-1.27,2.54,3.81]){
+        consider(adc.x-pin.x+dx,components[0].body.height+dy,-80+5*i+Math.abs(dx))
+      }
+    }
+  }
+  if(adc&&c.ref==='C1'){
+    if(c.pitchAxis==='y'){
+      for(const offset of [0,1.27,2.54])consider(2.88,adc.y-c.pads[0].y+offset,-100+offset)
+    }else{
+      for(const offset of [0,1.27,-1.27,2.54,-2.54,3.81,-3.81,5.08,-5.08])
+        consider(components[0].body.x+components[0].body.width+c.body.width/2+2.54,adc.y+offset,-100+Math.abs(offset))
+    }
+  }
   // I²C 端口与上游等节距排针尽量同向排齐。另排时让出对角扇出走廊。
   if(header){
     for (const source of components) {
@@ -101,7 +176,7 @@ function place(c,board,gap) {
       if(i<0)continue
       const q=source.pads.find(t=>t.net===c.pads[i].net)
       const x=source.body.x+source.body.width+(gap-c.body.width/2)
-      const y=Math.max(q.y-c.pads[i].y,c.body.height/2)
+      const y=Math.max(q.y-c.pads[i].y,c.body.height/2+(board.artwork?2.55:0))
       for(const dx of [0,-2.54,-5.08,2.54]) {
         consider(x+dx,y,Math.abs(dx))
         consider(x+dx,y+13.97,12+Math.abs(dx))
@@ -125,7 +200,9 @@ function place(c,board,gap) {
         }
         distance+=nearest
       }
-      const bias=header?24:(c.kind==='led'||c.kind==='button'?0.8*(h-y):0)
+      const bias=c.kind==='thermometer'?2*(w-x):sense?2*Math.hypot(x-sense.x,y-sense.y):
+        header?24:adc?Math.hypot(x-adc.x,y-adc.y)*(c.ref==='C1'?3:.68):
+        (c.kind==='led'||c.kind==='button'?0.8*(h-y):0)
       consider(x,y,bias+distance/c.pads.length)
     }
   }
@@ -138,10 +215,11 @@ function place(c,board,gap) {
 }
 
 function arrange(spec,previous,variant) {
-  const {widthMm:w,heightMm:h,components}=spec
+  const {widthMm:w,heightMm:h,components,modern}=spec
   const holes=previous ? structuredClone(previous.holes) : [[3,3],[w-3,3],[3,h-3],[w-3,h-3]].map(([x,y],i)=>
     ({id:'H'+(i+1),x:round(x),y:round(y),drill:2.7}))
   const board={widthMm:w,heightMm:h,components:[],holes,traces:[]}
+  if(modern)board.artwork={version:1}
   const todo=[]
   for (const c of components) {
     const old=previous?.components.find(o=>o.ref===c.ref)
@@ -151,22 +229,37 @@ function arrange(spec,previous,variant) {
         throw new Error('现有封装或安装位置冲突，无法保留 '+c.ref)
       board.components.push(fixed)
     } else if(c===components[0]){
-      const x=round(6.38-c.body.x), y=round(-c.body.y)
+      const x=round(6.38-c.body.x)
+      const y=modern&&c.kind==='upstream'?round(h/2):round(-c.body.y)
       const first=translate(c,x,y)
       if(!clearBody(first,board,steel(board)))throw new Error('板框不足以安装主控或上游接口。')
       board.components.push(first)
     } else todo.push(c)
+    if(modern&&c===components[0])board.ground=fabricationZones(board)
   }
   board.traces=retain(board,previous)
   const host=board.components[0].body
   // 首排按最多可用空间预留至少四路的节距，避免后续加接口时被锁定铜线隔开。
-  const count=Math.max(4,todo.filter(isHeader).length)
+  const count=Math.max(modern?3:4,todo.filter(isHeader).length)
   const room=w-7.12-(host.x+host.width-1.27)
   const slots=Math.max(1,Math.min(count,Math.floor(room/4.3)))
-  const pitch=clamp(Math.floor(room/slots/step)*step,4.318,10.16)
+  const pitch=clamp(Math.floor(room/slots/step)*step,4.318,modern?11.43:10.16)
   const gap=[pitch,7.62,6.35][variant]
   if(variant===2)todo.sort((a,b)=>Number(isHeader(a))-Number(isHeader(b)))
-  for(const c of todo)board.components.push(place(c,board,gap))
+  if(modern&&todo.some(c=>c.feature==='ambient')){
+    const priority=c=>isHeader(c)?(variant===2?8:0):c.feature==='ambient'?
+      (c.ref==='C1'?-1:['R2','R3','R4'].indexOf(c.ref)+1):5
+    todo.sort((a,b)=>priority(a)-priority(b))
+  }
+  if(modern&&todo.some(c=>c.feature==='thermometer')){
+    const priority=c=>c.feature==='thermometer'?['U2','C2','R5'].indexOf(c.ref):isHeader(c)&&variant===1?-1:3
+    todo.sort((a,b)=>priority(a)-priority(b))
+  }
+  if(modern&&todo.some(c=>c.feature==='pullups')){
+    const priority=c=>isHeader(c)?0:c.feature==='pullups'?['C3','R6','R7'].indexOf(c.ref)+1:variant===2?0:5
+    todo.sort((a,b)=>priority(a)-priority(b))
+  }
+  for(const c of todo)board.components.push(place(c,board,gap,variant))
   const order=components.map(c=>c.ref)
   board.components.sort((a,b)=>order.indexOf(a.ref)-order.indexOf(b.ref))
   return board
@@ -286,9 +379,9 @@ function branch(board,pads,a,b) {
   const padsObs=pads.filter(p=>p!==a&&p!==b).map(p=>({a:point(p),b:point(p),radius:p.diameter/2+.3}))
   const paths=simplePaths(start,end)
   const tracks=strips(board.traces)
-  const layers=power(net)?['bottom','top']:['top','bottom']
+  const layers=power(net)&&!(board.components[0].kind==='timer'&&net==='5V')?['bottom','top']:['top','bottom']
   const options=layers.map(layer=>{
-    const obstacles=[...steel(board),...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
+    const obstacles=[...exclusions(board),...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
       .map(o=>({...o,radius:o.radius+width/2}))
     const sameNet=tracks.filter(o=>o.layer===layer && o.net===net)
     const valid=path=>path?.every((pt,i)=>!i||(
@@ -332,6 +425,20 @@ function route(board,mode) {
   for(const edge of edges){
     if(mode==='bus')edge.cost-=bundles.get(edge.pair)*(board.widthMm+board.heightMm)
     if(mode==='signal' && power(edge.a.net))edge.cost+=board.widthMm+board.heightMm
+    if(board.artwork&&edge.a.net==='LIGHT_ADC'&&edge.a.ref==='U1'&&edge.b.ref==='C1')
+      edge.cost-=6*(board.widthMm+board.heightMm)
+    if(edge.a.ref==='U2'&&edge.b.ref==='C2'&&board.components.some(c=>c.kind==='thermometer'))
+      edge.cost=-5000
+    if(edge.b.ref==='C3'&&edge.a.ref.startsWith('J')&&board.components.some(c=>c.feature==='pullups')){
+      const toCap=p=>Math.hypot(p.x-edge.b.x,p.y-edge.b.y)
+      const ports=groups.get(edge.a.net).filter(p=>p.ref.startsWith('J'))
+      if(toCap(edge.a)===Math.min(...ports.map(toCap)))edge.cost=toCap(edge.a)-4400
+    }
+    if(board.components[0].kind==='timer'){
+      const samePins=['U1.8-C3.1','U1.1-C3.2','U1.5-C2.1','U1.2-U1.6','U1.6-C1.1','U1.6-R3.2','U1.7-R2.2','U1.8-C4.1']
+      const priority=samePins.indexOf(edge.a.id+'-'+edge.b.id)
+      if(priority>=0)edge.cost=-10000+priority
+    }
   }
   for(const {a,b} of edges.sort((x,y)=>x.cost-y.cost)){
     if(roots.get(a)===roots.get(b))continue
@@ -343,7 +450,71 @@ function route(board,mode) {
   }
 }
 
-export function layout({widthMm,heightMm,components},previous=null) {
+// 通孔焊盘允许换层。按布线端点求最短电气路径，不把焊盘间直线距离冒充铜线长度。
+export function wireLength(board,net,start,end) {
+  const distances=new Map([[start,0]])
+  const edges=board.traces.filter(t=>t.net===net).map(t=>{
+    let length=0
+    for(let i=1;i<t.points.length;i++){
+      const [x,y]=t.points[i],[a,b]=t.points[i-1]
+      length+=Math.hypot(x-a,y-b)
+    }
+    return {from:t.from,to:t.to,length}
+  })
+  const d=id=>distances.get(id)??Infinity
+  for(let i=0;i<edges.length;i++)for(const {from,to,length} of edges){
+    if(d(from)+length<d(to))distances.set(to,d(from)+length)
+    if(d(to)+length<d(from))distances.set(from,d(to)+length)
+  }
+  return d(end)
+}
+
+export function busPaths(board) {
+  const ports=board.components.filter(c=>['header','upstream'].includes(c.kind))
+  const leg=(net,ref,pin)=>Math.min(...ports.map(c=>wireLength(board,net,c.ref+'.'+pin,ref)))
+  const supply=leg('3V3','C3.1',2),ground=leg('GND','C3.2',1)
+  const sda=leg('SDA','R6.2',3),scl=leg('SCL','R7.2',4)
+  return {supply,ground,sda,scl,ok:Math.max(supply,ground)<=13&&Math.max(sda,scl)<=30}
+}
+
+// 对定时器等有强位置约束的电路，布局器接受由电气功能计算出的相对锚点。
+// 继续复用间距、锁定、走线和制造检查。只有新增器件能选择新位置。
+export function anchoredLayout(spec,components,anchors,previous,validate) {
+  const {widthMm:w,heightMm:h}=spec
+  const holes=previous?structuredClone(previous.holes):[[3,3],[w-3,3],[3,h-3],[w-3,h-3]].map(([x,y],i)=>
+    ({id:'H'+(i+1),x:round(x),y:round(y),drill:2.7}))
+  let cause
+  for(const positions of anchors){
+    const source={widthMm:w,heightMm:h,components:[],holes,traces:[],artwork:{version:1}}
+    source.ground=fabricationZones(source)
+    try{
+      for(const c of components){
+        const old=previous?.components.find(p=>p.ref===c.ref)
+        if(old&&(old.footprint!==c.footprint||(old.locked&&(c.value!==old.value||!c.locked))))
+          throw new Error(c.ref+' 的封装或锁定值冲突')
+        const [x,y]=old?[old.x,old.y]:positions[c.ref]
+        const next=translate(c,x,y)
+        if(!clearBody(next,source,exclusions(source)))throw new Error('板框内没有足够空间安放 '+c.ref+'，请放宽尺寸。')
+        source.components.push(next)
+      }
+      source.traces=retain(source,previous)
+    }catch(e){cause=e;continue}
+    for(const mode of ['short','signal','bus']){
+      const board=structuredClone(source)
+      try{
+        route(board,mode)
+        if(!previous)for(const t of board.traces)t.locked=true
+        if(!clearZones(board))throw new Error('铜线或焊盘进入安装孔净空区')
+        const failed=[...checkFab(board),...validate(board)].filter(c=>!c.ok)
+        if(failed.length)throw new Error(failed.map(c=>c.label+'未通过。'+c.detail).join('。'))
+        return board
+      }catch(e){cause=e}
+    }
+  }
+  throw cause
+}
+
+export function layout({widthMm,heightMm,components,modern=false},previous=null) {
   if(![widthMm,heightMm].every(n=>Number.isFinite(n)&&n>=12&&n<=200))
     throw new Error('布板尺寸超出 12–200 mm 范围。')
   if(!Array.isArray(components)||!components.length||new Set(components.map(c=>c.ref)).size!==components.length)
@@ -355,16 +526,28 @@ export function layout({widthMm,heightMm,components},previous=null) {
     const current=components.find(c=>c.ref===old.ref)
     if(!current || !locked(current))throw new Error('不能删除或解锁已锁定的器件 '+old.ref)
   }
-  const spec={widthMm,heightMm,components:components.map(c=>translate(c,0,0))}
+  const spec={widthMm,heightMm,modern,components:components.map(c=>translate(c,0,0))}
   let cause
   for(const variant of [0,1,2]){
     let placed
     try{ placed=arrange(spec,previous,variant) }
     catch(e){ cause=e; continue }
-    for(const mode of ['bus','short','signal']){
+    const short=modern&&(!placed.components.some(c=>isHeader(c))||placed.components.some(c=>c.kind==='thermometer'))
+    const modes=short?['short','signal','bus']:['bus','short','signal']
+    for(const mode of modes){
       const board=structuredClone(placed)
       try {
         route(board,mode)
+        const adc=board.components[0].pads.find(p=>p.net==='LIGHT_ADC')
+        if(board.components.some(c=>c.kind==='thermometer')&&(
+          wireLength(board,'3V3','U2.3','C2.1')>11||wireLength(board,'GND','U2.1','C2.2')>11))
+          throw new Error('温度计去耦路径过长，请放宽板框或调整已有布局。')
+        if(board.components.some(c=>c.feature==='pullups')&&!busPaths(board).ok)
+          throw new Error('排针附近没有足够的上拉与旁路空间，请放宽板框或减少模块。')
+        if(modern&&adc&&(wireLength(board,'LIGHT_ADC','U1.'+adc.number,'C1.1')>12||
+          wireLength(board,'LIGHT_ADC','U1.'+adc.number,'R3.2')>42))
+          throw new Error('采样线过长，已有布局下无法让滤波电容靠近 ADC。请增大板框或减少外设。')
+        if(modern&&!clearZones(board))throw new Error('铜线或焊盘进入安装孔或天线净空区。请先优化未锁定走线或回到锁定前的版本。')
         const failed=checkFab(board).filter(c=>!c.ok)
         if(failed.length)throw new Error('未通过布局检查。'+failed.map(c=>c.detail).join('。'))
         return board
