@@ -17,7 +17,7 @@ const run = promisify(execFile)
 const assets = new Map([
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
   ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
-  ['/icon.svg',['icon.svg','image/svg+xml']]
+  ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
 
 export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
@@ -52,15 +52,15 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide|procurement)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
-          if(match[1]==='procurement'){
-            const csv=(await readFiles(v,dir))['procurement.csv']
-            if(!csv)return send({error:'本版未生成备料清单。'},404)
+          if(['procurement','truth-table'].includes(match[1])){
+            const csv=(await readFiles(v,dir))[match[1]+'.csv']
+            if(!csv)return send({error:match[1]==='procurement'?'本版未生成备料清单。':'本版没有按键状态表。'},404)
             res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8',
-              'Content-Disposition':'attachment; filename="'+v.id+'-procurement.csv"'})
+              'Content-Disposition':'attachment; filename="'+v.id+'-'+match[1]+'.csv"'})
             return res.end(csv)
           }
           if(match[1]==='guide'){

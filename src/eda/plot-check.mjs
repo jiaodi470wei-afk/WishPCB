@@ -193,6 +193,20 @@ export function checkPlane(board,text){
     regions:regions.length,thermalSpokes:spokes,groundPads:seeds.length,gridMm:.025}}
 }
 
+// 丝印线与开窗互不重叠仍可能把 LED 装反，直接按光绘中的平边和十字方向核对实物焊盘。
+export function checkLedMark(board,c,polygon,letters){
+  const k=c.pads.find(p=>p.number==='1'),a=c.pads.find(p=>p.number==='2')
+  assert(k?.name==='K'&&a?.name==='A'&&k.y===a.y&&k.x!==a.x,c.ref+' 极性焊盘命名或排列不符')
+  const [x,y]=xy(board,c),sign=Math.sign(k.x-a.x),flat=x+sign*2.6
+  const stroke=(p,q)=>polygon.some(l=>close(l.a,p)&&close(l.b,q)||close(l.a,q)&&close(l.b,p))
+  assert(stroke([flat,y-.77],[flat,y+.77]),c.ref+' 丝印平边未朝向阴极 K')
+  if(c.feature==='panel'){
+    const px=x-sign*3.84
+    assert(stroke([px-.58,y],[px+.58,y])&&stroke([px,y-.58],[px,y+.58]),c.ref+' 丝印正号未朝向阳极 A')
+    assert(letters.some(l=>Math.abs(l.a[0]-(x+sign*3.58))<.64&&Math.abs(l.a[1]-y)<.8),c.ref+' 阴极旁缺少文字')
+  }
+}
+
 export function checkInk(board,text){
   const head=text.indexOf('G04 Text Start*'),tail=text.lastIndexOf('M02*')
   assert(head>0&&tail>head&&text.includes('G04 PolygonModel Start*'),'顶层丝印缺少文字或封装图形')
@@ -214,6 +228,7 @@ export function checkInk(board,text){
   }
   for(const c of board.components){
     const {body:b}=c
+    if(c.kind==='led'&&board.artwork)checkLedMark(board,c,polygon,letters)
     assert(polygon.some(l=>l.a[0]>=b.x-.7&&l.a[0]<=b.x+b.width+.7&&
       board.heightMm-l.a[1]>=b.y-.7&&board.heightMm-l.a[1]<=b.y+b.height+.7),c.ref+' 丝印缺少轮廓')
   }

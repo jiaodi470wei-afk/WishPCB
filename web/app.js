@@ -1,3 +1,4 @@
+import {keyBox,paintKeys,toggleKey} from './try-keys.js'
 import { pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
 const icons={
@@ -86,6 +87,7 @@ function draw(){
   }
   const diff=mode==='diff', net=diff?'':$('net').value
   g.innerHTML=mode==='sch'?schematic(board,selected,net,design.view):pcb(board,diff?'all':$('layer').value,selected,diff?comparison:null,net,design.view)
+  if(!diff)paintKeys(design,mode,g)
   const pins=net?board.components.flatMap(c=>c.pads.filter(p=>p.net===net).map(p=>c.ref+'.'+p.number)):[]
   $('legend').innerHTML=diff?diffLegend():net?esc(net+' · '+pins.join(' ↔ ')):mode==='sch'?(design.view?'工程图页 · 选择网络可联动 PCB':'简化原理图 · 圆点表示连接'):
     [['top','顶层铜'],['bottom',design.view?.plane.length?'底层铜与 GND 覆铜':'底层铜']].filter(([v])=>['all',v].includes($('layer').value)).map(([v,t])=>`<span class="${v}">${t}</span>`).join('')
@@ -211,6 +213,7 @@ function inspect(){
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述想要的功能、供电和板框。愿板会从器件库中选型，生成可编辑的嘉立创原理图和 PCB。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
+      <section><h3>按键指示板</h3><p>1–6 路红黄绿灯，独立按键、同时按下或任意一个按下点亮。支持常亮电源灯和逐键试按。</p></section>
       <section><h3>无程序感应灯</h3><p>天黑、见光、高温或低温点亮红灯。可按触发阻值或一对温度门限选电阻，输入为稳压 5 V。</p></section>
       <section><h3>纯硬件闪灯</h3><p>输入 0.5–10 Hz 目标频率，用 5 V 直流供电。自动选择定时电阻与电容，可加按住常亮的按键。</p></section>
       <section><h3>增量改版</h3><p>每一版都保留原快照。板框、孔位和已锁定的器件与走线受保护。闪灯板预留可调阻容。</p></section>`
@@ -264,7 +267,7 @@ function inspect(){
     return
   }
   const nets=netsOf(board)
-  const power=['tlc555','lm393'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
+  const power=['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
   el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row('通信总线','I²C · 100 kHz'):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
     ${hasBus?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
@@ -273,6 +276,7 @@ function inspect(){
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
     ${metricPanel(d)}
     ${switchPanel(d)}
+    ${keyBox(d)}
     ${fitLinks(d)}
     ${netList(d,nets)}
     <section><h3>单板物料预算</h3><div class="amount"><strong>${money(bom.unit)}</strong> / ${money(s.budgetCny)}</div>
@@ -285,8 +289,8 @@ function inspect(){
 }
 function suggestions(d){
   const samples=data.examples
-  if(!d)return [['温湿度板',samples[0]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
-    ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],
+  if(!d)return [['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
+    ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],['三键任选',samples[17]],['常亮电源灯',samples[18]],
     ['紧凑温度计','做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。'],
     ['自动选板框','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
     ['温湿度与光照','做一块 50 × 35 mm 温湿度监测板，加入光照传感器。']].filter(([,s])=>s)
@@ -294,6 +298,17 @@ function suggestions(d){
   const chips=[]
   const flex=d.board.components.filter(c=>!locked(c))
   if(!d.copper?.filled)chips.push(['优化图纸与铺铜','优化原理图和PCB'])
+  if(d.spec.controller==='panel'){
+    const count=d.spec.channels.length
+    if(count<6&&d.board.heightMm>=29+count*13&&d.board.components.filter(c=>c.kind==='button').length<10)
+      chips.push(['加一路绿灯','再加一路独立按键点亮绿灯，保留板框和已有走线。'])
+    const r=flex.find(c=>c.kind==='resistor'&&d.spec.channelMa[Number(c.ref.slice(1))-1]>1)
+    if(r)chips.push([r.ref+' 限流','把第'+r.ref.slice(1)+'路的电流上限改为 1 mA。'])
+    const lamp=flex.find(c=>c.kind==='led')
+    if(lamp)chips.push(['更改灯色','把第'+lamp.lane+'路换成'+(lamp.value==='RED'?'黄':'红')+'灯。'])
+    if(flex.length)chips.push(['锁定灯和电阻','锁定 '+flex.map(c=>c.ref).join('、')+'。'])
+    return [...chips,['调整数量','批量改为 '+(d.spec.quantity===100?50:100)+' 套']]
+  }
   if(d.spec.controller==='lm393'){
     if(flex.some(c=>c.ref!=='R1')){
       if(d.spec.tripC!=null){
@@ -651,6 +666,17 @@ document.addEventListener('click',e=>{
   if(moved && $('graphic').contains(e.target))return
   const ref=e.target.closest('[data-ref]')?.dataset.ref
   const net=e.target.closest('[data-net]')?.dataset.net
+  const hold=e.target.closest('[data-hold]')?.dataset.hold
+  const direct=!net&&ref?.startsWith('SW')&&mode!=='diff'&&$('graphic').contains(e.target)&&panel==='overview'
+  if(design?.spec.controller==='panel'&&(hold||direct)){
+    const top=$('content').scrollTop
+    toggleKey(design,hold||ref)
+    inspect()
+    draw()
+    $('content').scrollTop=top
+    if(hold)$('content').querySelector('[data-hold="'+hold+'"]')?.focus({preventScroll:true})
+    return
+  }
   const tab=e.target.closest('[data-panel]')?.dataset.panel
   const view=e.target.closest('[data-mode]')?.dataset.mode
   if(net&&mode==='diff')document.querySelector('[data-mode="pcb"]').click()

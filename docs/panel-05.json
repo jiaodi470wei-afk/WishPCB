@@ -1,0 +1,593 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "logic": {
+      "controller": "panel",
+      "channels": [
+        "red/key",
+        "yellow/all2",
+        "green/any2"
+      ],
+      "widthMm": 60,
+      "heightMm": 70,
+      "budgetCny": 12,
+      "quantity": 20
+    },
+    "fourth": {
+      "channels": [
+        "green/key"
+      ]
+    },
+    "trim": {
+      "ledMaxMa": 1,
+      "channelIndex": 4,
+      "panelColor": "red"
+    },
+    "held": {
+      "lockRefs": [
+        "D4",
+        "R4"
+      ],
+      "lockRoutes": true
+    },
+    "conflict": {
+      "channelIndex": 4,
+      "panelColor": "yellow"
+    },
+    "three": {
+      "controller": "panel",
+      "channels": [
+        "red/key",
+        "yellow/key",
+        "green/key"
+      ],
+      "widthMm": 55,
+      "heightMm": 70
+    },
+    "any": {
+      "controller": "panel",
+      "channels": [
+        "green/any3"
+      ],
+      "compact": true
+    },
+    "power": {
+      "controller": "panel",
+      "channels": [
+        "red/on",
+        "yellow/key",
+        "green/key"
+      ]
+    },
+    "ten": {
+      "controller": "panel",
+      "channels": [
+        "green/any3",
+        "red/all3",
+        "yellow/key",
+        "red/key",
+        "yellow/key",
+        "green/key"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "label": "logic",
+      "prompt": "做一块 5 V 按键灯板，第一路按下一个按键亮红灯，第二路两个按键同时按下才亮黄灯，第三路两个按键任意一个按下亮绿灯。板框 60 × 70 mm，单板预算 12 元，20 套。",
+      "id": "v1-154ee34bddda",
+      "parent": null,
+      "title": "3 路按键灯 · 5 键",
+      "unit": 7.93,
+      "parts": 16,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1",
+        "S2_1",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3"
+      ],
+      "pins": 32,
+      "segments": 61,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3842.9,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 1414,
+        "textSegments": 1251,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T05:26:36.107Z",
+      "sha256": "79a38bc6edc0b225652d9b632fd6394c5c596eacbf23ce6328ce22ad84120c44",
+      "zip": "logic.zip",
+      "designSha256": "6c1d92fb62ce261c5015e53a7efd50b161410e55b4be6a24aa90a449b9f27d9e",
+      "netsChecked": 9,
+      "routes": 23,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "states": 32,
+      "maxMa": 12.538,
+      "widthMm": 60,
+      "heightMm": 70,
+      "switches": 5,
+      "lanes": [
+        "red/key",
+        "yellow/all2",
+        "green/any2"
+      ],
+      "limits": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "label": "fourth",
+      "prompt": "再加一路独立按键点亮绿灯，保留板框、安装孔和已有走线。",
+      "id": "v2-6b6c07de22d6",
+      "parent": "v1-154ee34bddda",
+      "title": "4 路按键灯 · 6 键",
+      "unit": 9.76,
+      "parts": 20,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1",
+        "S2_1",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3",
+        "KEY4",
+        "A4"
+      ],
+      "pins": 40,
+      "segments": 76,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3797.53,
+        "regions": 1,
+        "thermalSpokes": 40,
+        "groundPads": 10,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 1658,
+        "textSegments": 1125,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T05:27:24.109Z",
+      "sha256": "4e4ffef055d360e5acfc80b4d23cba0d3f0aed9f0783dc6358478249a8b51e4c",
+      "zip": "fourth.zip",
+      "designSha256": "023534a1ad803ae28b3202233ba98b0a0863b795c402b5d81adc7ae60a485213",
+      "netsChecked": 11,
+      "routes": 29,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "states": 64,
+      "maxMa": 16.718,
+      "widthMm": 60,
+      "heightMm": 70,
+      "switches": 6,
+      "lanes": [
+        "red/key",
+        "yellow/all2",
+        "green/any2",
+        "green/key"
+      ],
+      "limits": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "label": "trim",
+      "prompt": "把第四路的电流上限改为 1 mA，灯换成红色。",
+      "id": "v3-55cec520a5c1",
+      "parent": "v2-6b6c07de22d6",
+      "title": "4 路按键灯 · 6 键",
+      "unit": 9.68,
+      "parts": 20,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1",
+        "S2_1",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3",
+        "KEY4",
+        "A4"
+      ],
+      "pins": 40,
+      "segments": 76,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3797.53,
+        "regions": 1,
+        "thermalSpokes": 40,
+        "groundPads": 10,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 1658,
+        "textSegments": 1126,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T05:27:53.700Z",
+      "sha256": "640599cad72eba9e43c280b90aa5f7687dee7e33dad0aeec10c7b36b84e2c3f7",
+      "zip": "trim.zip",
+      "designSha256": "6d012c4bcc3d5729985648e829e5a000cefdfb5649bea3399942f225373e1f23",
+      "netsChecked": 11,
+      "routes": 29,
+      "materialKinds": 9,
+      "copperSource": "identical-geometry",
+      "states": 64,
+      "maxMa": 14.718,
+      "widthMm": 60,
+      "heightMm": 70,
+      "switches": 6,
+      "lanes": [
+        "red/key",
+        "yellow/all2",
+        "green/any2",
+        "red/key"
+      ],
+      "limits": [
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "label": "held",
+      "prompt": "锁定 D4、R4 和所有现有走线。",
+      "id": "v4-89858c6f49d7",
+      "parent": "v3-55cec520a5c1",
+      "title": "4 路按键灯 · 6 键",
+      "unit": 9.68,
+      "parts": 20,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1",
+        "S2_1",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3",
+        "KEY4",
+        "A4"
+      ],
+      "pins": 40,
+      "segments": 76,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3797.53,
+        "regions": 1,
+        "thermalSpokes": 40,
+        "groundPads": 10,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 1658,
+        "textSegments": 1126,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T09:54:53.715Z",
+      "sha256": "8259eefb3b02176d9d53f639b6e070931b660168e79933d403f4d573074e4f0d",
+      "zip": "held.zip",
+      "designSha256": "e75389d7a0c5bf144f3a9febb84e1c7652060a00606165b5023bca3c280f9e11",
+      "netsChecked": 11,
+      "routes": 29,
+      "materialKinds": 9,
+      "copperSource": "identical-geometry",
+      "states": 64,
+      "maxMa": 14.718,
+      "widthMm": 60,
+      "heightMm": 70,
+      "switches": 6,
+      "lanes": [
+        "red/key",
+        "yellow/all2",
+        "green/any2",
+        "red/key"
+      ],
+      "limits": [
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "label": "conflict",
+      "prompt": "把第四路改成黄灯。",
+      "parent": "v4-89858c6f49d7",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "three",
+      "prompt": "三个按键分别点亮红黄绿三盏灯，松开就灭，稳压 5 V，板框 55 × 70 mm。",
+      "id": "v1-ccdf80235068",
+      "parent": null,
+      "title": "3 路按键灯 · 3 键",
+      "unit": 5.63,
+      "parts": 14,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3"
+      ],
+      "pins": 28,
+      "segments": 48,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3517.43,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 1058,
+        "textSegments": 1122,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T09:55:40.732Z",
+      "sha256": "15cbe2f0e2b78a2b8a5b97cec6065b1a7d256e688df6df71007bfafa4575f28b",
+      "zip": "three.zip",
+      "designSha256": "a391061853d8a2a966d60a9e477af97f3e9beccf744519f646ce5316f6cdea0c",
+      "netsChecked": 8,
+      "routes": 20,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "states": 8,
+      "maxMa": 12.538,
+      "widthMm": 55,
+      "heightMm": 70,
+      "switches": 3,
+      "lanes": [
+        "red/key",
+        "yellow/key",
+        "green/key"
+      ],
+      "limits": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "label": "any",
+      "prompt": "用 5 V 做紧凑型按键灯板，三个按键中任选一个按下就亮绿灯。",
+      "id": "v1-3952d754889f",
+      "parent": null,
+      "title": "1 路按键灯 · 3 键",
+      "unit": 4.35,
+      "parts": 8,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1"
+      ],
+      "pins": 16,
+      "segments": 38,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1690.6,
+        "regions": 1,
+        "thermalSpokes": 16,
+        "groundPads": 4,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 917,
+        "textSegments": 469,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T09:56:26.965Z",
+      "sha256": "1b10a87bce521950290d61af872f0e75d82326f51b22847983ae40a9bb779111",
+      "zip": "any.zip",
+      "designSha256": "298134942fcfc7472571da8f03fe8a7216c5170de4b8ed4a9cda2b14eabf3443",
+      "netsChecked": 4,
+      "routes": 12,
+      "materialKinds": 6,
+      "copperSource": "lceda-pro",
+      "states": 8,
+      "maxMa": 4.179,
+      "widthMm": 67,
+      "heightMm": 29,
+      "switches": 3,
+      "lanes": [
+        "green/any3"
+      ],
+      "limits": [
+        3
+      ]
+    },
+    {
+      "label": "power",
+      "prompt": "做一块 5 V 按键灯板，红色电源指示灯常亮，两个独立按钮分别控制黄灯和绿灯。",
+      "id": "v1-073a14e27eb2",
+      "parent": null,
+      "title": "3 路按键灯 · 2 键",
+      "unit": 4.42,
+      "parts": 12,
+      "nets": [
+        "5V",
+        "GND",
+        "A1",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3"
+      ],
+      "pins": 24,
+      "segments": 41,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3092.29,
+        "regions": 1,
+        "thermalSpokes": 28,
+        "groundPads": 7,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 873,
+        "textSegments": 1073,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T09:57:13.221Z",
+      "sha256": "77f2be4d24a9fb03ef350640a9d8c482e3da73748e7e1e15c84c155a9f6e0319",
+      "zip": "power.zip",
+      "designSha256": "83cc9492ea3b3b8c6e6d465f00f56f6624cb2d669f5be6bb1f2434d24b3deb8c",
+      "netsChecked": 7,
+      "routes": 17,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "states": 4,
+      "maxMa": 11.305,
+      "widthMm": 50,
+      "heightMm": 68,
+      "switches": 2,
+      "lanes": [
+        "red/on",
+        "yellow/key",
+        "green/key"
+      ],
+      "limits": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "label": "ten",
+      "prompt": "5 V 按键逻辑板，第一路三个按键任选一个按下点亮绿灯，第二路三个按键同时按下亮红灯，第三路按住亮黄灯，第四路按住亮红灯，第五路按住亮黄灯，第六路按住亮绿灯。",
+      "id": "v1-891941cfc35b",
+      "parent": null,
+      "title": "6 路按键灯 · 10 键",
+      "unit": 15.64,
+      "parts": 30,
+      "nets": [
+        "5V",
+        "GND",
+        "KEY1",
+        "A1",
+        "S2_1",
+        "S2_2",
+        "KEY2",
+        "A2",
+        "KEY3",
+        "A3",
+        "KEY4",
+        "A4",
+        "KEY5",
+        "A5",
+        "KEY6",
+        "A6"
+      ],
+      "pins": 60,
+      "segments": 108,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 5776.3,
+        "regions": 1,
+        "thermalSpokes": 56,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 2508,
+        "textSegments": 1716,
+        "minMaskGapMm": 0.21
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T09:58:04.169Z",
+      "sha256": "cac7a9cc9f2458d769e1e2a510ca0e79673c5e23ef8f33de9bf8bbd349bb28de",
+      "zip": "ten.zip",
+      "designSha256": "57b22685c00123ebbb866291af61c5fbb602f72c912828b1e422df95aee7c712",
+      "netsChecked": 16,
+      "routes": 44,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "states": 1024,
+      "maxMa": 25.076,
+      "widthMm": 67,
+      "heightMm": 94,
+      "switches": 10,
+      "lanes": [
+        "green/any3",
+        "red/all3",
+        "yellow/key",
+        "red/key",
+        "yellow/key",
+        "green/key"
+      ],
+      "limits": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    }
+  ]
+}

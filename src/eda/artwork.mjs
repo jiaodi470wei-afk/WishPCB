@@ -81,22 +81,28 @@ export function partGraphics(c,legend,board,refs) {
     const value=r>=1000?((r/1000).toString().includes('.')?String(r/1000).replace('.','K'):r/1000+'K'):c.value==='1800R'?'1K8':c.value.replace(/000R$/,'K')
     text(0,0,value,value.length>4?.90:1.08,.15)
   }else if(kind==='led'){
-    // 左端平面是阴极，右侧十字指向正极。圆弧两端在焊盘阻焊开窗之外收口。
-    line([[-2.6,-.77],[-2.6,.77]],.21)
+    // 标记跟随实物焊盘，阴极平边可以朝左或朝右。文字始终正读。
+    const direction=Math.sign(c.pads.find(p=>p.number==='2').x-c.x)
+    const orient=([a,b])=>[direction*a,b]
+    line([[-2.6,-.77],[-2.6,.77]].map(orient),.21)
     for(const s of [-1,1])line(Array.from({length:25},(_,i)=>{
       const t=(21+138*i/24)*deg
       return [2.79*Math.cos(t),s*1.98*Math.sin(t)]
     }),.16)
-    const plus=[[3.84,0],[2.88,-1.94],[2.88,1.94],[2.2,-2.56],[2.2,2.56],[1.55,-3.14],[1.55,3.14]]
+    const plus=[[3.84,0],[2.88,-1.94],[2.88,1.94],[2.2,-2.56],[2.2,2.56],[1.55,-3.14],[1.55,3.14]].map(orient)
       .find(([a,b])=>clear(a,b))
     if(plus){
       const [a,b]=plus
       line([[a-.58,b],[a+.58,b]],.2)
       line([[a,b-.58],[a,b+.58]],.2)
     }
-    const cathode=[[-3.58,0],[-2.84,-2.35],[-2.84,2.35],[-1.8,-3],[-1.8,3]]
+    const cathode=[[-3.58,0],[-2.84,-2.35],[-2.84,2.35],[-1.8,-3],[-1.8,3]].map(orient)
       .find(([a,b])=>clear(a,b,.55,.69))
     if(cathode)text(...cathode,'K',1.12,.16)
+  }else if(kind==='button'&&c.feature==='panel'){
+    box(7.68,6.56,.48)
+    circle(0,0,1.2,.18)
+    for(const a of [-1,1])for(const b of [-1,1])circle(2.47*a,2.15*b,.20,.15)
   }else if(kind==='button'){
     box(9.28,6.05,.65,0,0,.19)
     circle(0,0,1.89,.22)
@@ -197,6 +203,41 @@ export function boardGraphics(board,legend=new Map()) {
       break
     }
   }
+  if(board.components[0].feature==='panel'){
+    const center=(w+16)/2
+    text(center,6.12,'WISHPCB',1.82,.23)
+    text(center,9.45,'KEYS   /   5V',1.04,.15)
+    for(const c of board.components.filter(c=>c.kind==='led')){
+      const keys=board.components.filter(k=>k.kind==='button'&&k.lane===c.lane)
+      const mode=!keys.length?'ON':keys.length===1?'KEY':keys.every(k=>k.pads[1].net==='5V')?'ANY':'ALL'
+      const y=c.y
+      text(3.10,y,String(c.lane).padStart(2,'0'),1.33,.19)
+      text(9.75,y+4.83,mode,1.04,.15)
+      text(c.x,y+3.72,({RED:'RED',YELLOW:'YEL',GREEN:'GRN'})[c.value],1.11,.16)
+      line([[1.7,y-6.55],[w-25.35,y-6.55]],.14)
+      line([[w-13.65,y-6.55],[w-2,y-6.55]],.14)
+      if(!keys.length)line([[7.6,y],[w-25.65,y]],.16)
+    }
+    // 空出的位置预留给改版。板底有足够空间时印上本版的按键对应关系。
+    const lamps=board.components.filter(c=>c.kind==='led')
+    const cols=Math.min(3,lamps.length),rows=Math.ceil(lamps.length/cols),cell=(w-12)/cols
+    const start=lamps.at(-1).y+7.15
+    if(h-start>=rows*5.1+1.5&&cell>=9.5){
+      line([[6.4,start],[w-6.4,start]],.15)
+      const mid=(h+start-1)/2
+      for(const [i,lamp] of lamps.entries()){
+        const row=Math.floor(i/cols),size=Math.min(cols,lamps.length-row*cols)
+        const x=w/2+(i%cols-(size-1)/2)*cell,y=mid+(row-(rows-1)/2)*5.35
+        const keys=board.components.filter(k=>k.kind==='button'&&k.lane===lamp.lane)
+        const op=keys.every(k=>k.pads[1].net==='5V')?' / ':' + '
+        const expression=keys.map(k=>k.ref).join(op)||'POWER'
+        text(x,y-1.04,lamp.ref+'   '+lamp.value,1.05,.15)
+        text(x,y+1.08,expression,1.04,.15)
+        if(i%cols)line([[x-cell/2,y-1.5],[x-cell/2,y+1.5]],.14)
+      }
+    }
+    return {paths,labels}
+  }
   // 先找未被器件占用的矩形。板子较密时省略标记。
   const ambient=board.components.some(c=>c.kind==='photoresistor')
   const timer=board.components.some(c=>c.kind==='timer')
@@ -264,6 +305,11 @@ export function boardGraphics(board,legend=new Map()) {
 export function assemblyGraphics(board){
   const legend=topLegend(board)
   if(board.artwork&&legend){
+    for(const c of board.components)if(c.feature==='panel'){
+      const dy=c.kind==='button'?-4.67:c.kind==='led'?-3.72:c.kind==='capacitor'?-3.06:
+        c.kind==='resistor'?(Number(c.ref.slice(1))>10?2.52:-2.52):0
+      legend.get(c.ref).label={x:c.x,y:round(c.y+dy)}
+    }
     for(const c of board.components)if(c.kind==='power')legend.get(c.ref).label={x:c.x,y:c.y-6.22}
     for(const c of board.components)legend.set(c.ref,partGraphics(c,legend.get(c.ref),board,legend))
   }

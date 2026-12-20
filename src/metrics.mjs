@@ -1,4 +1,5 @@
 import { modules } from './catalog.mjs'
+import {panelMetrics} from './panel.mjs'
 import {thresholdMetrics} from './threshold.mjs'
 import {timerMetrics} from './timer.mjs'
 import {wireLength} from './layout.mjs'
@@ -20,7 +21,20 @@ export function measures(v) {
   add('budget','预算余量','元',spec.budgetCny-bom.unit,2)
   const timer=spec.controller==='tlc555'
   const analog=spec.controller==='lm393'
-  if(analog){
+  const panel=spec.controller==='panel'
+  if(panel){
+    const m=panelMetrics(board,spec)
+    add('channels','指示通道','路',m.rows.length)
+    add('switches','按键','颗',m.switches.length)
+    add('states','按键组合','种',2**m.switches.length)
+    add('supplyMax','全亮稳态上界','mA',m.peakMa,3)
+    for(const {id,limit,r,ma,upper} of m.rows){
+      add('limit'+id,'D'+id+' 约束','mA',limit,2)
+      add('ohms'+id,'R'+id+' 阻值','Ω',r*1000)
+      add('ma'+id,'D'+id+' 估算','mA',ma,3)
+      add('upper'+id,'D'+id+' 上界','mA',upper,3)
+    }
+  }else if(analog){
     const m=thresholdMetrics(board,spec)
     add('targetTrip','目标亮灯',m.unit,spec.tripC??spec.tripKOhm,2)
     add('trip','标称亮灯',m.unit,m.actual,2)
@@ -89,7 +103,7 @@ export function measures(v) {
     add('busCap','总线电容','pF',50+25*devices.length)
     add('rise','I²C 上升时间','ns',.8473*4.7*entries.busCap.value)
   }
-  if(!timer&&!analog)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
+  if(!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
     (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0)+(spec.thermometer?3:0),2)
   add('parts','载板器件','件',parts.length)
   add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.length,0))

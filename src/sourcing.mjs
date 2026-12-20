@@ -1,8 +1,11 @@
-// 感应板的实物参考。标准件按系列订货规则组合，料号不等同于实时库存或报价。
+// 感应板和按键板的实物参考。标准件按系列订货规则组合，料号不等同于实时库存或报价。
 import {kLabel} from './threshold.mjs'
 const murata='https://pim.murata.com/asset/pim4/ceramicCapacitorLead/RDE_X7R_X7S_25V-100V_E_PDF_CERAMICCAPACITORLEAD?lastModifiedDatetime=20250909130222'
 const mfr='https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf'
 const parts={
+  button:['OMRON','B3F-6020','C2733617','常开两脚，6×6 mm，高 5 mm，脚距 5.00 mm，孔径 1.05 mm','https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf'],
+  GREEN:['Kingbright','WP710A10LGD','','低电流绿灯，Φ3 mm，跨距 2.54 mm，平边朝 K','https://www.kingbrightusa.com/images/catalog/spec/WP710A10LGD.pdf'],
+  YELLOW:['Kingbright','WP710A10LYD','','低电流黄灯，Φ3 mm，跨距 2.54 mm，平边朝 K','https://www.kingbrightusa.com/images/catalog/spec/WP710A10LYD.pdf'],
   comparator:['Texas Instruments','LM393P','C5209','直插 PDIP-8，排距 7.62 mm，缺口朝上','https://www.ti.com/lit/ds/symlink/lm393.pdf'],
   power:['XKB Connection','X6511WV-02H-C60D30','C706874','单排 1×2，跨距 2.54 mm，建议孔径 1.02 mm','https://datasheet.lcsc.com/datasheet/pdf/418a918ff249aca424d0b4f258558b75.pdf?productCode=C706874'],
   led:['Kingbright','WP710A10LID','','低电流红灯，Φ3 mm，跨距 2.54 mm，平边朝 K','https://www.kingbrightusa.com/images/catalog/spec/WP710A10LID.pdf'],
@@ -13,9 +16,9 @@ const parts={
 }
 
 export function sourceFor(c){
-  const row=parts[c.kind==='capacitor'?c.value:c.kind]
+  const row=parts[c.kind==='capacitor'||c.kind==='led'&&c.value!=='RED'?c.value:c.kind]
   if(c.kind==='resistor'){
-    const code=c.ref==='R1'?kLabel(parseFloat(c.value)/1000):c.value
+    const code=c.value.endsWith('R')?kLabel(parseFloat(c.value)/1000):c.value
     return {maker:'YAGEO',mpn:'MFR-12FRF52-'+code,lcsc:'',fit:'MFR-12 系列 1/6 W ±1%，轴向预弯至 7.62 mm，按订货规则选值',url:mfr}
   }
   if(!row)throw new Error('缺少参考器件 '+c.ref)

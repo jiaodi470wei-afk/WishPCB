@@ -175,7 +175,7 @@ function place(sheet, c, index, { radius, top, pins, vertical }, pos) {
   for (const [k, v] of Object.entries(hidden)) attr(sheet, parent, k, v);
   const x0=vertical?x+19:x-radius, y0=vertical?y+9:y+top+12
   attr(sheet, parent, 'Designator', c.ref, { x:x0, y:y0, fontWeight: true });
-  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+28, y: vertical?y-9:y0 });
+  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
   if(pos)return
 
   for (const pin of pins) {
@@ -202,8 +202,8 @@ export function schematic(components, ids, board) {
   sheet.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
   const layouts=new Map(components.map(c=>{
     const analog=components[0].kind==='comparator'
-    const layout = pinLayout(analog&&c.ref==='R7'?{...c,flipSymbol:true}:c);
-    if(board?.artwork&&(c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
+    const layout = pinLayout((analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
+    if(board?.artwork&&((c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
       (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||
       (analog&&(['R4','R5','R6','R9','C1','C2','C3'].includes(c.ref)||c.ref==='R2'&&c.pads[1].net==='GND'))||
       (components[0].kind==='timer'&&['C1','C3','C4'].includes(c.ref)))){

@@ -379,7 +379,7 @@ function branch(board,pads,a,b) {
   const padsObs=pads.filter(p=>p!==a&&p!==b).map(p=>({a:point(p),b:point(p),radius:p.diameter/2+.3}))
   const paths=simplePaths(start,end)
   const tracks=strips(board.traces)
-  const layers=power(net)&&!(['comparator','timer'].includes(board.components[0].kind)&&net==='5V')?['bottom','top']:['top','bottom']
+  const layers=power(net)&&!((['comparator','timer'].includes(board.components[0].kind)||board.components[0].feature==='panel')&&net==='5V')?['bottom','top']:['top','bottom']
   const options=layers.map(layer=>{
     const obstacles=[...exclusions(board),...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
       .map(o=>({...o,radius:o.radius+width/2}))

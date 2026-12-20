@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { parseWish, validateReply } from '../src/intent.mjs'
 import { plan } from '../src/planner.mjs'
+import { panelMetrics, panelLogic } from '../src/panel.mjs'
 
 // 仅重算公开输入和板图。ERC、DRC、实际地铜和成品包哈希来自历史记录，重新检查需要专业版。
 const read = async name => JSON.parse(await readFile(new URL('../docs/'+name+'-03.json',import.meta.url),'utf8'))
@@ -106,4 +107,52 @@ test('0.4 宿主感应板记录可按原始意图回放，本地规则也得到�
     versions.set(label,{...v,id:row.id})
   }
   assert.equal(versions.size,7)
+})
+
+test('0.5 组合按键板的宿主与本地解析可回放相同的 8 份电路和锁定冲突',async()=>{
+  const report=JSON.parse(await readFile(new URL('../docs/panel-05.json',import.meta.url),'utf8'))
+  const tasks=JSON.parse(execFileSync(process.execPath,[suite,'--panel','--tasks'],{encoding:'utf8'}))
+  assert.equal(report.source,'host')
+  assert.equal(report.cases.length,9)
+  assert.deepEqual(Object.keys(report.responses).sort(),tasks.map(t=>t.label).sort())
+  const versions=new Map()
+  for(const [i,row] of report.cases.entries()){
+    const {label,prompt,from}=tasks[i],parent=versions.get(from)
+    assert.deepEqual([row.label,row.prompt,row.parent],[label,prompt,parent?.id??null])
+    const intent=validateReply(report.responses[label],prompt,!!parent,parent?.spec)
+    const local=(await parseWish(prompt,{provider:'local',isRevision:!!parent,prior:parent?.spec})).intent
+    const before=structuredClone(parent)
+    if(label==='conflict'){
+      assert.ok(row.rejected&&row.unchanged)
+      for(const revision of [intent,local])assert.throws(()=>plan(revision,parent),/D4.*锁定/)
+      assert.deepEqual(parent,before)
+      continue
+    }
+    const v=plan(intent,parent),{board,bom,spec}=v
+    const replay=plan(local,parent)
+    assert.deepEqual([replay.board,replay.bom,replay.spec],[board,bom,spec])
+    assert.deepEqual(parent,before)
+    const pads=board.components.flatMap(c=>c.pads)
+    assert.equal(createHash('sha256').update(JSON.stringify([board,bom])).digest('hex'),row.designSha256)
+    assert.ok(v.checks.every(c=>c.ok))
+    assert.deepEqual([board.widthMm,board.heightMm,spec.channels,spec.channelMa],[row.widthMm,row.heightMm,row.lanes,row.limits])
+    assert.deepEqual([board.components.length,pads.length,board.traces.length,bom.unit],[row.parts,row.pins,row.routes,row.unit])
+    assert.deepEqual([...new Set(pads.map(p=>p.net))],row.nets)
+    assert.equal(row.netsChecked,row.nets.length)
+    assert.equal(board.traces.reduce((n,t)=>n+t.points.length-1,0),row.segments)
+    assert.equal(new Set(board.components.map(c=>c.source.mpn)).size,row.materialKinds)
+    const logic=panelLogic(board,spec),metrics=panelMetrics(board,spec)
+    assert.ok(logic.ok)
+    assert.deepEqual([logic.states,metrics.switches.length,+metrics.peakMa.toFixed(3)],[row.states,row.switches,row.maxMa])
+    if(parent){
+      const retained=parent.board.traces.map(t=>label==='held'?{...t,locked:true}:t)
+      assert.deepEqual(board.traces.slice(0,retained.length),retained)
+      for(const c of parent.board.components){
+        const p=board.components.find(p=>p.ref===c.ref)
+        assert.deepEqual([p.x,p.y,p.pads],[c.x,c.y,c.pads])
+      }
+    }
+    versions.set(label,{...v,id:row.id})
+  }
+  assert.equal(versions.size,8)
 })

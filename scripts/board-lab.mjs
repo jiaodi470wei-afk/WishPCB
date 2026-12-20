@@ -56,11 +56,22 @@ const analogCases=[
   ['chill',examples[14]]
 ]
 const args=process.argv.slice(2),onlyBus=args.includes('--bus'),onlySizing=args.includes('--sizing')
-const analog=args.includes('--analog')
-if([onlyBus,onlySizing,analog].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing 和 --analog。')
-const suite=analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
+const panels=[
+  ['logic',examples[15]],
+  ['fourth','再加一路独立按键点亮绿灯，保留板框、安装孔和已有走线。','logic'],
+  ['trim','把第四路的电流上限改为 1 mA，灯换成红色。','fourth'],
+  ['held','锁定 D4、R4 和所有现有走线。','trim'],
+  ['conflict','把第四路改成黄灯。','held'],
+  ['three',examples[16]],
+  ['any',examples[17]],
+  ['power',examples[18]],
+  ['ten','5 V 按键逻辑板，第一路三个按键任选一个按下点亮绿灯，第二路三个按键同时按下亮红灯，第三路按住亮黄灯，第四路按住亮红灯，第五路按住亮黄灯，第六路按住亮绿灯。']
+]
+const panel=args.includes('--panel'),analog=args.includes('--analog')
+if([onlyBus,onlySizing,analog,panel].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog 和 --panel。')
+const suite=panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--sizing','--analog','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -80,7 +91,7 @@ if(model){
   for(const [key,prompt,parent] of suite)validateReply(responses[key],prompt,!!parent)
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -111,7 +122,7 @@ for(const [label,prompt,from] of suite){
   if(label==='conflict'){
     const before=await readFiles(parent,dir)
     const list=(await readdir(dir)).sort()
-    await assert.rejects(generate(request,{dir}),analog?/锁定条件/:/锁定的定时元件/)
+    await assert.rejects(generate(request,{dir}),panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
     assert.deepEqual((await readdir(dir)).sort(),list)
     assert.deepEqual(await readFiles(parent,dir),before)
     rows.push({label,prompt,parent:parent.id,rejected:true,unchanged:true})
@@ -133,6 +144,27 @@ for(const [label,prompt,from] of suite){
   assert.equal(view.plane.length,v.copper.parts)
   assert.ok(files['fit-check.pdf']&&files['fit-check.svg'])
   const metrics=measures(v)
+  if(panel){
+    assert.equal(v.spec.controller,'panel')
+    const switches=v.board.components.filter(c=>c.kind==='button').length
+    assert.equal(metrics.states.value,2**switches)
+    assert.ok(!files['firmware/main.py']&&files['procurement.csv']&&v.board.components.every(c=>c.source?.mpn))
+    assert.equal(files['truth-table.csv'].toString().trim().split(/\r?\n/).length,2**switches+1)
+    assert.equal(view.terminals.pins,2*v.board.components.length)
+    assert.equal(view.terminals.nc,0)
+    if(parent){
+      assert.deepEqual(v.board.holes,parent.board.holes)
+      assert.deepEqual(v.board.components.slice(0,parent.board.components.length).map(c=>c.pads),parent.board.components.map(c=>c.pads))
+      // 明确要求锁定全部走线时，仅允许锁标识从 false 变为 true。几何、网络、端点和层仍须逐条一致。
+      const retained=label==='held'?parent.board.traces.map(t=>({...t,locked:true})):parent.board.traces
+      assert.deepEqual(v.board.traces.slice(0,retained.length),retained)
+      if(label!=='fourth')assert.equal(v.board.traces.length,retained.length)
+    }
+    if(label==='fourth')assert.equal(v.board.traces.length-parent.board.traces.length,6)
+    if(label==='trim')assert.deepEqual(v.board.components.filter((c,i)=>c.value!==parent.board.components[i].value).map(c=>c.ref),['R4','D4'])
+    if(label==='held')assert.ok(v.board.traces.every(t=>t.locked))
+    if(label==='ten')assert.equal(metrics.states.value,1024)
+  }
   if(analog){
     assert.equal(v.spec.controller,'lm393')
     assert.ok(files['procurement.csv']&&v.board.components.every(c=>c.source?.mpn))

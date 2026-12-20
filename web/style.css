@@ -207,3 +207,25 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .probes{margin-top:12px;border-top:1px solid #dbe6e3;padding-top:9px}
 .probes button{color:#006452;font-size:11px;font-weight:600;min-height:28px;padding:0 4px;border-radius:4px}
 .probes button:hover,.probes button:focus-visible{background:#dcebe6}
+
+.key-demo h3,.key-label,.key-actions,.key-meta{display:flex;align-items:center;gap:7px}
+.key-demo h3,.key-meta{justify-content:space-between}
+.key-demo h3 button,.key-actions .testpoint{font-size:11px;color:var(--green);background:transparent;border:0;padding:3px;min-height:26px}
+.key-demo h3 button:hover,.key-actions .testpoint:hover{text-decoration:underline}
+.key-demo p{margin:4px 0 12px}
+.key-row{border-top:1px solid #e3ece8;padding:10px 0}
+.key-label b{font-size:13px;letter-spacing:.01em}
+.key-label span{font-size:11px;color:var(--muted)}
+.key-label output{display:inline-flex;margin-left:auto;align-items:center;gap:6px;font-size:11px;color:#62716c}
+.key-label output:before{content:"";width:8px;height:8px;border-radius:50%;background:#bac6c4;display:block}
+.key-label output[data-lit=true]{color:#1b3835;font-weight:650}
+.key-label output[data-lit=true]:before{background:var(--hue);box-shadow:0 0 0 3px color-mix(in srgb,var(--hue) 15%,white)}
+.key-actions{margin-top:7px;gap:5px;flex-wrap:wrap}
+.key-actions [data-hold]{min-height:32px;flex:0 1 48px;min-width:40px;padding:4px;color:#284143;background:#fafcfc;font-size:12px;border:1px solid #d2dfdc;box-shadow:0 2px 0 #d3dfdc;border-radius:6px;justify-content:center;font-weight:600}
+.key-actions [data-hold]:hover{border-color:#00836b}
+.key-actions [data-hold][aria-pressed=true]{background:#006a57;color:white;border-color:#00584a;transform:translateY(1px);box-shadow:inset 0 2px 3px #063f39}
+.key-actions .testpoint{margin-left:auto;font-family:Consolas,monospace}
+.key-meta{border-top:1px solid #e3ece8;color:var(--muted);padding:10px 0 6px;font-size:12px}
+.key-meta a{color:var(--green);font-weight:600}
+#graphic .key-hit{cursor:pointer}
+#graphic .key-hit:hover{filter:brightness(1.25)}

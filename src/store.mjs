@@ -8,6 +8,7 @@ import { verifyEda } from './eda/verify.mjs'
 import { prepareGround } from './eda/ground.mjs'
 import { bringup } from './bringup.mjs'
 import { buildFab } from './fab.mjs'
+import {panelFiles,panelMetrics} from './panel.mjs'
 import {purchasing} from './sourcing.mjs'
 import {thresholdMetrics} from './threshold.mjs'
 import { fitCheck } from './fit.mjs'
@@ -28,7 +29,11 @@ export const examples = [
   '做一块 5 V 纯硬件光敏板，天黑亮红灯、天亮熄灭，触发阻值 15 kΩ，60 × 40 mm，预算 6 元。',
   '用 NTC 热敏电阻做 5 V 高温提示板，升到 35 ℃ 亮红灯，降到 30 ℃ 熄灭，尺寸 55 × 38 mm，单板预算 6 元。',
   '做一块紧凑型光敏板，天亮自动亮红灯，天黑熄灭，光敏门限 10 kΩ，LED 电流上限 2 mA。',
-  '做一块 5 V 纯硬件低温指示板，低于 12 ℃ 亮红灯，回升到 16 ℃ 熄灭，板宽 62 mm。'
+  '做一块 5 V 纯硬件低温指示板，低于 12 ℃ 亮红灯，回升到 16 ℃ 熄灭，板宽 62 mm。',
+  '做一块 5 V 按键灯板，第一路按下一个按键亮红灯，第二路两个按键同时按下才亮黄灯，第三路两个按键任意一个按下亮绿灯。板框 60 × 70 mm，单板预算 12 元，20 套。',
+  '三个按键分别点亮红黄绿三盏灯，松开就灭，稳压 5 V，板框 55 × 70 mm。',
+  '用 5 V 做紧凑型按键灯板，三个按键中任选一个按下就亮绿灯。',
+  '做一块 5 V 按键灯板，红色电源指示灯常亮，两个独立按钮分别控制黄灯和绿灯。'
 ]
 const validId = id => typeof id === 'string' && /^v[1-9][0-9]{0,5}-[0-9a-f]{12}$/.test(id)
 const json = data => JSON.stringify(data, null, 2) + '\n'
@@ -38,7 +43,7 @@ const csv = rows => '\ufeff' + rows.map(row => row.map(value => '"' +
 
 function artifacts({ board, bom, spec, selection, title, schema, files: hashes }) {
   const files = buildEda(board)
-  Object.assign(files,purchasing({board,spec}))
+  Object.assign(files,purchasing({board,spec}),panelFiles({board,spec}))
   for (const [path, data] of Object.entries(buildFab(board))) files['fab/' + path] = data
   files['BOM.csv'] = csv([
     ['位号或用途', '物料', '单板用量', '总用量', '样例单价 CNY', '单板小计 CNY'],
@@ -77,7 +82,18 @@ function analogReport(v){
       (m.ntc?'[JDT MF52A103F3950(J1)](https://datasheet.lcsc.com/datasheet/pdf/53d050474805d1a7514de53424256519.pdf?productCode=C56508589)。':'[GL5528](https://www.lcsc.com/product-detail/Photoresistors_JCHL-Shenzhen-Jing-Chuang-He-Li-Tech-GL5528-10-20_C10081.html)。')]
 }
 
+function panelReport(v){
+  const {rows,peakMa}=panelMetrics(v.board,v.spec)
+  return ['','## 按键和指示灯','',
+    'J1 的 1 脚接稳压 5 V，2 脚接地。无反接保护。B3F-6020 为两脚常开，5.00 mm 引脚间距。D 的 1 脚接阴极平边。无需固件。','',
+    ...rows.map(r=>'- D'+r.id+'　'+r.name+'　'+(r.keys.join('、')||'电源直通')+'。R'+r.id+' 为 '+r.r+' kΩ。按典型压降估算约 '+r.ma.toFixed(2)+' mA，保守上界 '+r.upper.toFixed(2)+' mA。'),
+    '','电流上界取 5.25 V、电阻 −1% 并忽略灯压降。各按键组另接 4.3 kΩ 下拉。全亮稳态上界合计 '+peakMa.toFixed(2)+' mA，未计接通瞬间的电容充电电流。',
+    '核对 procurement.csv 的原厂规格和来料。灯的估计压降采用 2 mA 典型值，实际亮度、压降、触点抖动及并联分流需实测。',
+    'truth-table.csv 每行是一组状态。SW 列的 1 表示按住，D 列的 1 表示点亮。按表手动验证。仅作按键示教，不具备记忆、消抖或安全联锁功能。']
+}
+
 function report(v) {
+  const panel=v.spec.controller==='panel'
   const analog=v.spec.controller==='lm393'
   const timer=v.spec.controller==='tlc555'
   return ['# 愿板 · '+v.title+' · 版本 ' + v.revision, '', '本次需求', '', v.prompt.split(/\r?\n/).map(line=>'    '+line).join('\n'), '',
@@ -87,13 +103,13 @@ function report(v) {
     ...v.selection.alternatives.map(c=>'- 备选 '+c.models+'（¥'+c.unit.toFixed(2)+'） '+c.reason),
     '', '## 工程变更', '',
     ...v.changes.map(s => '- ' + s), '', '## 单板物料估算', '',
-    '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。'+(timer||analog?'':'排针和外接模块分开核算，')+'不含 PCB、制造及运输费用。',
+    '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。'+(timer||analog||panel?'':'排针和外接模块分开核算，')+'不含 PCB、制造及运输费用。',
     '', '## 复验', '', ...v.checks.map(c => '- ' + (c.ok ? '通过' : '待处理') + ' · ' + c.label + '　' + c.detail),
     '', '## 嘉立创 EDA', '', v.eda.detail, '', v.copper?.detail??'', '',
     '打开 WishPCB/WishPCB.eprj3 时请保留相邻子目录。请在副本中编辑，原版本用于增量对比。',
     'fit-check.svg 为中文孔位图，fit-check.pdf 为 A4 矢量打印页。打印时选实际大小 100%，先复测 50 mm 标尺，再核对采购批次实物。孔径是设计值，须预留加工公差。',
     '下单前须复核电路、原厂封装、供电和板厂规则。尚未完成实物验证。fab/ 仅供装配和裸走线预览，复验后请核对 native 目录中光绘压缩包的实铺铜和丝印。',
-    ...(analog?analogReport(v):timer?['','## 上电与测量','',
+    ...(panel?panelReport(v):analog?analogReport(v):timer?['','## 上电与测量','',
       'J1 的 1 脚为稳压直流 5 V，2 脚接地。没有反接保护。断电核对 U1 缺口、C4 正负极、D1 平边和电源极性，确认电源与地无短路后再用限流电源测试。',
       '本板不需要固件。以 J1 的 2 脚为参考地，测 U1 的 8 脚供电和 3 脚输出。低电平时 D1 点亮。'+(v.spec.button?'按住 SW1 时复位拉低，红灯常亮，松开后恢复闪烁。':''),
       '频率按 f = 1 / [ln(2) × (R2 + 2 × R3) × C1] 计算。估算未覆盖温漂和芯片误差。以实测为准，不能当作精密时基。',
@@ -104,7 +120,7 @@ function report(v) {
     ...(v.spec.display&&v.spec.controller!=='passive'?['自检示例支持 3.3 V、0x3C 的 [SSD1306](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf) 128 × 64 内置电荷泵模块，依赖 MicroPython framebuf。可显示缺失地址数、板载温度、ADC、按键及红灯状态。其他 I²C 传感器只做地址自检。']:[]),
     ...(v.spec.thermometer?['U2 使用 [DS18B20+](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) 的 TO-92 版本，平面朝板图下方。左脚为 GND，中脚 DQ 向平面侧预弯 1.27 mm，右脚为 3V3。请对照实物和 1∶1 孔位图检查后焊接。',
       'R5 为 4.7 kΩ 数据上拉。使用独立 3.3 V 电源脚，不支持寄生供电。示例依赖 MicroPython 的 onewire 和 ds18x20 模块，通过串口输出温度。请检查板上热源与实测温偏。']:[]),
-    ...(timer||analog||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
+    ...(timer||analog||panel||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
     ...(v.spec.alarmC!=null?['高温指示将使用 DS18B20 实测值，约每秒读取一次。亮灯条件按本版设定，熄灭阈值低 1 ℃。仅用于实验观察，不能用于过温保护或安全监控。']:[]),
     '所有载板焊点均为通孔。placement.csv 记录封装参考点，原生坐标表的 Mid 是焊盘中心，Ref 是封装参考点。', ''].join('\n')
 }

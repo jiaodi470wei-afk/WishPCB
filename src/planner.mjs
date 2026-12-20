@@ -1,4 +1,5 @@
 import { isDeepStrictEqual as same } from 'node:util'
+import {checkPanel,panelPlan,panelSizes,PanelLayoutError} from './panel.mjs'
 import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
 import { layout, clearZones, fabricationZones, wireLength, busPaths } from './layout.mjs'
 import { checkFab } from './fab.mjs'
@@ -144,6 +145,7 @@ function geometry(board,spec,before){
 }
 
 export function checkDesign(board,spec,before) {
+  if(spec.controller==='panel')return checkPanel(board,spec,before)
   if(spec.controller==='lm393')return checkComparator(board,spec,before)
   if(spec.controller==='tlc555')return checkTimer(board,spec,before)
   const checks=[]
@@ -285,7 +287,11 @@ export function plan(intent,base=null,{schema=3}={}) {
     [[24,18],[26,20],[30,22],[32,26],[32,28],[35,28],[35,30],[38,28],[40,30],[38,32],[42,32],[45,32],[48,32]]
   const normal=[...(analog?[]:[[50,35],[55,38]]),[60,40],[65,45],[72,46],[76,48],[85,55],[100,65],[120,80],[120,100]]
   const sizes=new Map()
-  for(const [w,h] of compact?[...small,...normal]:normal){
+  const panel=requested.controller==='panel'||Object.hasOwn(requested,'channels')
+  let sizesToTry
+  try{sizesToTry=panel?panelSizes(requested,compact):compact?[...small,...normal]:normal}
+  catch(e){throw new Conflict(e.message)}
+  for(const [w,h] of sizesToTry){
     const widthMm=fixedWidth?requested.widthMm:w
     const heightMm=fixedHeight?requested.heightMm:h
     sizes.set(widthMm+'x'+heightMm,{widthMm,heightMm})
@@ -326,6 +332,10 @@ function fixedPlan(intent,base,schema) {
     intent={}
   }
   base=applyLocks(intent,base,changes)
+  if(intent?.controller==='panel'||base?.spec.controller==='panel'||['channels','channelIndex','panelColor'].some(k=>Object.hasOwn(intent??{},k))){
+    try{return panelPlan(intent,base,changes)}
+    catch(e){throw e instanceof PanelLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
+  }
   if(intent?.controller==='lm393'||base?.spec.controller==='lm393'||['trigger','tripC','tripKOhm','releaseC'].some(k=>Object.hasOwn(intent??{},k))){
     try{return comparatorPlan(intent,base,changes)}
     catch(e){throw e instanceof ComparatorLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}

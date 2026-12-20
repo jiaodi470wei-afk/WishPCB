@@ -1,5 +1,6 @@
 import {id} from './records.mjs'
 import {features,modules} from '../catalog.mjs'
+import {panelSheet} from './panel-sheet.mjs'
 import {comparatorSheet} from './comparator-sheet.mjs'
 import {timerMetrics} from '../timer.mjs'
 
@@ -116,6 +117,10 @@ export function drawSheet(sheet,board,parts,layouts,attribute){
   const passive=host?.kind==='upstream'
   const indicator=parts.find(c=>c.kind==='led')
   const button=parts.find(c=>c.kind==='button')
+  if(parts[0].feature==='panel'){
+    panelSheet(board,{put,connect,pen,frame,text,earth,ink,muted,accent})
+    return complete()
+  }
   if(parts[0].kind==='comparator'){
     comparatorSheet(board,{put,tag,connect,title,pen,frame,text,earth,ink,muted,accent})
     return complete()

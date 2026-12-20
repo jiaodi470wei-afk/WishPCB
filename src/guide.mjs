@@ -1,5 +1,6 @@
 import { pcb, schematic, netsOf, projectTitle } from '../web/board.js'
 import { projectView } from './eda/view.mjs'
+import {describeChannels} from '../web/keys.js'
 import {thresholdMetrics} from './threshold.mjs'
 import { modules } from './catalog.mjs'
 
@@ -22,7 +23,12 @@ function tips({board,spec:s}){
   const timer=s.controller==='tlc555'
   const rows=[]
   function item(name,txt){rows.push(`<div class="note"><b>${esc(name)}</b><p>${esc(txt)}</p></div>`)}
-  if(s.controller==='lm393'){
+  if(s.controller==='panel'){
+    item('J1 · 稳压 5 V 输入','1 脚为正，2 脚接地。没有反接保护。LED 的 1 脚朝阴极平边，按键用两脚 B3F-6020。')
+    for(const lane of describeChannels(s.channels))item('D'+lane.id+' · '+lane.name,
+      (lane.count?lane.keys.join('、')+'。'+(lane.mode.startsWith('all')?'所有键按下才亮。':lane.mode.startsWith('any')?'按住任意一键就亮。':'按住点亮，松开熄灭。'):'接通电源即点亮。')+
+      '限流 R'+lane.id+'，LED 上限 '+s.channelMa[lane.id-1]+' mA。')
+  }else if(s.controller==='lm393'){
     const m=thresholdMetrics(board,s)
     item('J1 · 稳压 5 V 输入','1 脚为正，2 脚接地。没有反接保护。U1 缺口向上，7 脚悬空。无需固件。')
     item('R2 · '+(m.ntc?'NTC 10 kΩ':'GL5528'),(m.ntc?'珠体离板通风，引脚预弯为 2.54 mm。':'感光面朝外，隔离 D1 光线。')+
@@ -65,13 +71,14 @@ ${sel} .pins-${i}{display:block}`
   const local=!!archive
   const link=(url,name)=>`<a href="${esc(url)}">${name}</a>`
   const order=files['procurement.csv']?link(local?'../workspace/'+id+'/procurement.csv':'/api/procurement/'+id,'备料表 CSV'):''
+  const truth=files['truth-table.csv']?link(local?'../workspace/'+id+'/truth-table.csv':'/api/truth-table/'+id,'按键状态表 CSV'):''
   const filesLink=local?
     link('../打开愿板.html','所有工程')+link('../artifacts/native-'+id+'/schematic.pdf','原理图 PDF')+
     link('../workspace/'+id+'/fit-check.pdf','1∶1 孔位图')+link('../工程包/'+archive,'工程 ZIP'):
     link('/api/fit-pdf/'+id,'1∶1 孔位图')+link('/api/zip/'+id,'导出 ZIP')
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer"><title>${esc(title)} · 愿板装配对照</title><style>${style}\n${rules}</style></head>
-  <body><main><header><b>愿板 <i>WishPCB</i></b><nav>${filesLink}${order}</nav></header>
+  <body><main><header><b>愿板 <i>WishPCB</i></b><nav>${filesLink}${order}${truth}</nav></header>
   <div class="intro"><div><small>装配对照　/　${esc(id)}</small><h1>${esc(title)}</h1><p>${esc(v.prompt)}</p></div>
   <strong>${spec.widthMm} × ${spec.heightMm} mm<small>${board.components.length} 个器件　${view.terminals.pins} 个焊盘　${nets.length} 个网络</small></strong></div>
   <div class="view"><div class="draw"><div class="mode">

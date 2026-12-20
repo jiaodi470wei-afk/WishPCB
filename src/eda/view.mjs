@@ -5,7 +5,8 @@ import {records,auditTerminals} from './terminals.mjs'
 function sheetView(board,docs){
   const page=docs.get(id('sheet'))
   const attrs=(rows,parent)=>rows.filter(r=>r.kind==='ATTR'&&r.parentId===parent&&r.valueVisible&&r.x!==null)
-  const height=page.find(r=>r.kind==='RECT').dotY1
+  const border=page.find(r=>r.kind==='RECT')
+  const height=border.dotY1,width=border.dotX2-border.dotX1
   const groups=[]
   function group(ref,net){
     const obj={ref,net,paths:[],labels:[],dots:[]}
@@ -63,7 +64,7 @@ function sheetView(board,docs){
     g.bounds=[Math.min(...ends.map(p=>p[0])),Math.min(...ends.map(p=>p[1])),Math.max(...ends.map(p=>p[0])),Math.max(...ends.map(p=>p[1]))]
     g.nets=[...new Set(c.pads.map(p=>p.net).filter(Boolean))]
   }
-  return {width:1020,height,groups}
+  return {width,height,groups}
 }
 
 function legend(docs,board){

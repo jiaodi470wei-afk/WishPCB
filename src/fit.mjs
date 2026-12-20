@@ -75,18 +75,23 @@ function drawing(board){
   head.forEach((value,i)=>text(col[i],rowY,value,3,blue,true,zh[i]))
   line(15,rowY+2,195,rowY+2,blue,.3)
   const step=Math.min(7.4,(256-rowY)/(components.length+.4))
+  const panel=components[0].feature==='panel'
   for(const [i,c] of components.entries()){
     const y=rowY+step*(i+1)+.6
     const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
     values.forEach((v,j)=>{
       const w=(col[j+1]??196)-col[j]-1.5
-      text(col[j],y,v,size(2.86,w/(String(v).length*.61)),j===0?blue:dark,j===0)
+      text(col[j],y,v,panel?Math.min(2.86,step*.68,w/(String(v).length*.61)):size(2.86,w/(String(v).length*.61)),j===0?blue:dark,j===0)
     })
-    line(15,y+1.66,195,y+1.66,faint,.13)
+    const gap=panel?Math.min(1.66,step*.34):1.66
+    line(15,y+gap,195,y+gap,faint,.13)
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
-  if(components.some(c=>c.kind==='thermometer')){
+  if(panel){
+    text(15,270,'J1 pin 1 = +5V, pin 2 = GND. LED pin 1 = K. B3F-6020 switch pitch 5 mm. Check the two-pin variant.',2.85,dark,true,
+      'J1 的 1 脚接稳压 5 V，2 脚接地。灯的 1 脚为阴极。按键用两脚 B3F-6020，跨距 5 mm。')
+  }else if(components.some(c=>c.kind==='thermometer')){
     text(15,270,'U2   /   Flat side down on this drawing. GND, DQ, 3V3 from left. Form the middle lead 1.27 mm toward the flat side.',2.85,dark,true,
       'U2 平面朝图下方。从左到右为 GND、DQ、3V3，中脚向平面侧预弯 1.27 mm。')
   }else if(components[0].kind==='comparator'){
