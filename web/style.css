@@ -225,7 +225,7 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .key-actions [data-hold]:hover{border-color:#00836b}
 .key-actions [data-hold][aria-pressed=true]{background:#006a57;color:white;border-color:#00584a;transform:translateY(1px);box-shadow:inset 0 2px 3px #063f39}
 .key-actions .testpoint{margin-left:auto;font-family:Consolas,monospace}
-.key-meta{border-top:1px solid #e3ece8;color:var(--muted);padding:10px 0 6px;font-size:12px}
+.key-meta{flex-wrap:wrap;border-top:1px solid #e3ece8;color:var(--muted);padding:10px 0 6px;font-size:12px}
 .key-meta a{color:var(--green);font-weight:600}
 #graphic .key-hit{cursor:pointer}
 #graphic .key-hit:hover{filter:brightness(1.25)}

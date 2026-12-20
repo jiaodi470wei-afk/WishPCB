@@ -40,3 +40,22 @@ export function contactGraph(board){
     return {high,lit,short}
   }
 }
+
+// 只移动显示层里的触桥和推杆。行程由符号中的两个固定触点测得，工程原图不变。
+// 单文件试按页也嵌入这段独立函数，因此不要依赖模块内的其他变量。
+export function markContact(g,pressed){
+  const paths=[...g.querySelectorAll('polyline')]
+  const tips=paths.filter(p=>p.points.length===3).map(p=>p.points.getItem(2))
+  if(tips.length!==2||tips[0].y!==tips[1].y)return
+  const left=Math.min(...tips.map(p=>p.x)),right=Math.max(...tips.map(p=>p.x))
+  const pairs=paths.filter(p=>p.points.length===2).map(path=>({path,a:path.points.getItem(0),b:path.points.getItem(1)}))
+  const bridge=pairs.find(({a,b})=>a.y===b.y&&a.y<tips[0].y&&Math.min(a.x,b.x)<=left&&Math.max(a.x,b.x)>=right)
+  if(!bridge)return
+  const mid=(left+right)/2
+  const stem=pairs.find(({a,b})=>a.x===mid&&b.x===mid&&Math.max(a.y,b.y)===bridge.a.y)
+  if(!stem)return
+  for(const {path} of [bridge,stem]){
+    if(pressed)path.setAttribute('transform','translate(0 '+(tips[0].y-bridge.a.y)+')')
+    else path.removeAttribute('transform')
+  }
+}

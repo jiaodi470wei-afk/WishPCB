@@ -2,7 +2,7 @@
 
 0.5 可以说「做一块 5 V 按键灯板，第一路按下亮红灯，第二路两个按键同时按下亮黄灯，第三路两个按键任选亮绿灯」。首版把 `controller` 写为 `"panel"`，`channels` 按顺序写为 `["red/key","yellow/all2","green/any2"]`。追加「再加一路独立按键点亮绿灯」只传 `{"channels":["green/key"]}`。再说「D4 换成红灯，电流上限 1 mA」，传 `{"channelIndex":4,"panelColor":"red","ledMaxMa":1}`。按键板不用额外的 `button` 或 `led` 标志。
 
-[接线和复验方法](engineering-05.md) · [9 条输入和 8 版原生数据](panel-05.json)。工作台试按可保持多个开关接通，`truth-table.csv` 记录所有按法。实际按键松手即复位。
+[接线和复验方法](engineering-05.md) · [9 条输入和 8 版原生数据](panel-05.json)。工作台试按可保持多个开关接通，`truth-table.csv` 记录所有按法。实际按键松手即复位。要把多个版本放在同一离线试按页，可用 `node scripts/panel-preview.mjs <首版ID> <改版ID>`。只向脚本传入版本号，生成的 HTML 无需启动服务。
 
 0.4 可以直接说「用 NTC 做一块 5 V 高温提示板，35 ℃ 亮红灯、30 ℃ 熄灭」，再说「把亮灯温度改为 40 ℃」。改版保留原来的 5 ℃ 温差。也可指定光敏电阻的亮灯阻值。见[接法和校准方法](engineering-04.md)及[本轮 8 条意图与原生检查结果](analog-04.json)。运行 `node --test test/lab-replay.test.mjs` 可在本地回放记录，无需调用模型或启动专业版。
 

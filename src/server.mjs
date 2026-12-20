@@ -12,6 +12,7 @@ import { configuredModels } from './intent.mjs'
 import { Conflict } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import { guide } from './guide.mjs'
+import { panelPreview } from './panel-preview.mjs'
 const run = promisify(execFile)
 
 const assets = new Map([
@@ -52,7 +53,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
@@ -62,6 +63,13 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8',
               'Content-Disposition':'attachment; filename="'+v.id+'-'+match[1]+'.csv"'})
             return res.end(csv)
+          }
+          if(match[1]==='panel-preview'){
+            if(v.spec.controller!=='panel')return send({error:'仅按键指示板可下载离线试按页。'},404)
+            const html=await panelPreview([v.id],{dir})
+            res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
+              'Content-Disposition':'attachment; filename="'+v.id+'-keys.html"'})
+            return res.end(html)
           }
           if(match[1]==='guide'){
             if(!v.board.artwork)return send({error:'请先优化历史版本的图纸与 PCB。'},404)

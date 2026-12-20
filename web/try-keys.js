@@ -1,4 +1,4 @@
-import {contactGraph,describeChannels,colors,modes} from './keys.js'
+import {contactGraph,describeChannels,colors,modes,markContact} from './keys.js'
 
 const held=new Map()
 const ink={red:'#ff634f',yellow:'#ffd555',green:'#4ded94'}
@@ -32,7 +32,8 @@ export function keyBox(d){
   }).join('')
   return `<section class="key-demo"><h3>试按电路 <button type="button" data-hold="clear">全部松开</button></h3>
     <p>点选按键保持按下，再点松开。可同时选多个。</p>
-    ${lines}<div class="key-meta"><span>${metrics.get('states')} 种组合</span><a href="/api/truth-table/${d.id}" download>状态表 CSV ↓</a></div>
+    ${lines}<div class="key-meta"><span>${metrics.get('states')} 种组合</span><a href="/api/truth-table/${d.id}" download>状态表 CSV ↓</a>
+      <a href="/api/panel-preview/${d.id}" download title="保存一个可以在浏览器中单独打开的 HTML 文件">离线试按 ↓</a></div>
     <small>按触点连接演示。实物松手即复位，未模拟抖动和亮度。全亮稳态上界约 ${metrics.get('supplyMax')} mA。</small>
   </section>`
 }
@@ -50,6 +51,7 @@ export function paintKeys(d,mode,g){
     if(key)el.classList.add('key-hit')
     el.dataset.contact=on?'on':'off'
     if(mode==='sch'){
+      if(key)markContact(el,on)
       const box=el.querySelector('rect')
       if(on&&box){
         box.setAttribute('fill',color+'60')

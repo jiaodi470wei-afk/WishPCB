@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@SCRIPT@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>愿板 · 按键试验台</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#123538;--faded:#54706e;--jade:#007454;--stroke:#d1dfda;--paper:#fff}
+body{margin:0;background:#eff4f1;color:var(--ink);font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1540px,95vw);margin:auto}
+button,select{color:inherit;font:inherit;cursor:pointer;border:1px solid var(--stroke);border-radius:8px;background:white;padding:7px 13px;transition:background .12s,color .12s}
+button:hover,select:hover{background:#eef8f4;border-color:#66b19b}
+button:focus-visible,select:focus-visible{outline:3px solid #d8901c;outline-offset:2px}
+header,.title,.bar,.tools,.lamps,.press,.caption,.trace,.state,.actions,footer,.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.title,.caption,.bar,.lamps,footer{justify-content:space-between}
+header{min-height:66px;padding:12px 0;border-bottom:1px solid #d1dfda}
+.brand{display:flex;align-items:center;font-size:19px;font-weight:700;gap:10px;letter-spacing:-.3px}
+.brand span{padding-left:13px;margin-left:4px;border-left:1px solid #b9cdc6;font-weight:500;font-size:16px}
+select{max-width:100%;font-weight:600}
+#save{color:white;background:var(--jade);border-color:var(--jade)}
+#save:hover{background:#07563f}
+h1,h2,p{margin:0}
+.title{margin:16px 0}
+h1{font-size:clamp(20px,1.65vw,26px);line-height:1.35;letter-spacing:-.4px}
+h2{font-size:16px}small,footer,.title p,.pins{color:var(--faded);font-size:13px}
+.title p{margin-top:4px}
+#badge{padding:7px 12px;border-radius:8px;font-size:13px;background:#fff2ce;color:#795211}
+#badge.ok{background:#d6f1e6;color:#006248}
+.deck,article,.inspect{border:1px solid var(--stroke);background:var(--paper);border-radius:14px;min-width:0;overflow:hidden}
+.deck{margin-bottom:14px}
+.bar,.caption{padding:10px 16px}
+.bar{border-bottom:1px solid #e1eae6;background:#fcfdfc}
+.actions,.state{gap:6px}
+.bar button,.trace button,.caption button{padding:5px 10px;font-size:13px}
+#counter{font-weight:600;min-width:98px;text-align:center}
+.bar small{font-size:12px}
+#lanes{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.lane{padding:12px 16px;border-right:1px solid #dbe5e0;border-top:1px solid #e4ede9;margin-top:-1px}
+.lane:last-child{border-right:0}
+.lamps{font-weight:600;font-size:15px;gap:6px}
+.pair{gap:8px}
+.lamps .pair:before{content:"";width:13px;height:13px;border-radius:50%;display:inline-block;background:#e1e8e5;border:1px solid #c3d2cc}
+.lane.on .pair:before{background:var(--light);border-color:var(--shade);box-shadow:0 0 0 4px var(--halo)}
+.lamps output{font-size:12px;color:var(--faded);font-weight:500}
+.on .lamps output{font-weight:700;color:var(--shade)}
+.press{margin-top:9px;min-height:35px;gap:7px}
+.press button{min-width:61px;border-bottom-width:3px;font:600 14px Consolas,monospace;letter-spacing:.15px}
+.press button[aria-pressed=true],.trace button[aria-pressed=true]{color:white;background:#076b58;border-color:#004f41}
+.press small{margin-left:auto;font-size:12px}
+.views{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}
+.caption{min-height:44px;border-bottom:1px solid #e1eae6}
+.caption small{margin-right:auto}
+.drawing{display:flex;justify-content:center;align-items:center;height:clamp(370px,calc(100dvh - 432px),685px);overflow:auto}
+#front{background:radial-gradient(#c6dcd5 .7px,transparent .85px) 0 0/16px 16px #f7fbf9}
+#sheet{background:#fffefa}
+.drawing svg{display:block;width:100%;height:100%;padding:10px}
+#sheet svg{padding:4px}
+.drawing [data-net],.drawing [data-ref^=SW]{cursor:pointer}
+#front [data-ref^=SW]:hover>rect:first-of-type{stroke:white;stroke-width:.25}
+#sheet [data-ref^=SW]:hover>rect{stroke:#268577;stroke-width:1.5}
+#front [data-ref^=SW] [data-net]{cursor:pointer}
+#sheet .lit>rect{stroke:var(--shade);stroke-width:2;fill:var(--halo)}
+#front g[data-net].muted,#sheet g[data-net].muted{opacity:.16}
+#sheet g[data-ref].muted{opacity:.34}
+#front g[data-net].focus>polyline{stroke:#fcff89;stroke-width:.48}
+#front g[data-net].focus circle:first-of-type{fill:#fffe79;stroke:#fffe79;stroke-width:.48}
+#sheet g[data-net].focus polyline:not([stroke=transparent]){stroke:#c24b16;stroke-width:2.6}
+#sheet g[data-net].focus text{fill:#a43b08;font-weight:700}
+#front.ground>svg>g[pointer-events=none]{opacity:.54}
+#front.ground>svg>g[pointer-events=none]>path{stroke:#98f6d9}
+#front.ground>svg>g[pointer-events=none]>path[fill-rule=evenodd]:not([fill=none]){fill:#98f6d9}
+.inspect{margin-top:14px;padding:12px 16px}
+.trace{gap:6px}.trace b{margin-right:6px}
+.trace button{font-family:Consolas,monospace}
+.pins{margin:9px 0 0;overflow-wrap:anywhere}
+#delta{margin-top:8px;color:#12604c;font-size:13px}
+footer{padding:14px 2px 24px;font-size:12px}
+article.big{position:fixed;inset:10px;z-index:2;box-shadow:0 0 0 26px #13333091;display:flex;flex-direction:column}
+article.big .drawing{flex:1;min-height:0}
+body:has(article.big){overflow:hidden}
+@media(min-width:1100px) and (max-height:870px){header{min-height:50px;padding:8px 0}.title{margin:10px 0}.bar,.caption{padding:7px 14px}.lane{padding:10px 14px}.inspect{padding:10px 14px}.drawing{height:clamp(324px,calc(100dvh - 393px),520px)}}
+@media(max-width:1100px){.press small{flex-basis:100%}.caption{gap:7px}.caption small{font-size:12px}.drawing{height:420px}}
+@media(max-width:900px){.views{grid-template-columns:1fr}.drawing{height:clamp(330px,75vw,545px)}.bar small{display:none}.press button{min-width:52px;padding:7px 9px}#lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{padding:12px}.tools{max-width:100%}.trace{gap:4px}}
+@media(max-width:600px){main{width:94vw}.title{margin:12px 0}.brand{font-size:17px}.brand span{font-size:14px}.bar,.caption{padding:10px 11px}.caption small{font-size:11px}.tools{width:100%;flex-wrap:nowrap;gap:6px}.tools select{flex:1;min-width:0;font-size:13px;padding:8px 5px}#save{flex:none;padding:8px 10px;font-size:12px}.bar button{padding:5px 8px}#lanes{grid-template-columns:1fr}.lane{border-right:0}.press small{flex-basis:auto}.press button{min-width:49px;padding:8px}.lamps{font-size:14px}.drawing svg{padding:4px}.inspect{padding:11px}.actions{flex-basis:100%}#counter{text-align:left}.drawing{height:98vw}#sheet{height:auto;min-height:210px}.drawing .sheet{height:auto}article.big .drawing{min-height:0;justify-content:start;align-items:start}article.big .drawing svg{min-width:740px;height:auto}.pair{gap:6px}.bar small{display:none}}
+@media(max-width:405px){.tools{flex-wrap:wrap}.tools select{font-size:12px}.lamps{font-size:13px}.tools #save{font-size:11px;padding:8px 6px}.press small{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40"><rect width="40" height="40" fill="#00775e" rx="11"/><g fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12v8l7 7 10-14M20 21l6 6 6-8v-6"/></g><g fill="white"><circle cx="8" cy="11" r="2.45"/><circle cx="25" cy="13" r="2.45"/><circle cx="32" cy="12" r="2.45"/></g></svg>愿板 WishPCB<span>按键试验台</span></div>
+ <div class="tools"><select id="project" aria-label="切换工程和版本"></select><button id="save">导出状态表 ↓</button></div>
+</header>
+<div class="title"><div><h1 id="name">按键指示板</h1><p id="details"></p></div><span id="badge"></span></div>
+<section class="deck" aria-label="按键状态">
+ <div class="bar">
+  <div class="state"><button id="none">全部松开</button><button id="all">全部按下</button><small>点选开关可保持按下，再点松开。也可用数字键 1–9 和 0。</small></div>
+  <div class="actions"><button id="prev" aria-label="上一组">←</button><output id="counter"></output><button id="next" aria-label="下一组">→</button></div>
+ </div>
+ <div id="lanes"></div>
+</section>
+<div class="views">
+ <article><div class="caption"><h2>PCB</h2><small id="boardInfo"></small><button data-expand>放大 ↗</button></div><div id="front" class="drawing"></div></article>
+ <article><div class="caption"><h2>原理图</h2><small id="sheetInfo"></small><button data-expand>放大 ↗</button></div><div id="sheet" class="drawing"></div></article>
+</div>
+<section class="inspect">
+ <div class="trace"><b>追踪网络</b><div class="trace" id="nets"></div></div>
+ <p class="pins" id="pins" aria-live="polite"></p>
+ <p id="delta" hidden></p>
+</section>
+<footer><span>J1 接稳压 5 V，1 脚为正，2 脚接地。无反接保护。按理想触点连通关系演示，实物松手复位。未实测亮度及抖动。</span><span id="ident"></span></footer>
+<noscript>请在支持本地 JavaScript 的浏览器中打开此文件。</noscript>
+</main>
+<script type="application/json" id="entries">@@BOARDS@@</script>
+<script>
+'use strict'
+/*@@CONTACT@@*/
+const el=id=>document.getElementById(id)
+const designs=JSON.parse(el('entries').textContent)
+const shades={red:['#ff5e4f','#b23829','#ffe1dc'],yellow:['#ffd144','#936100','#fff0bb'],green:['#3dde87','#08704c','#bcf5dc'],key:['#bcfaff','#087e82','#bdebef']}
+const make=(type,val,cls)=>{
+  const n=document.createElement(type)
+  n.textContent=val
+  if(cls)n.className=cls
+  return n
+}
+const color=(elem,name)=>{
+  const tones=shades[name]
+  for(const [i,token] of ['--light','--shade','--halo'].entries())elem.style.setProperty(token,tones[i])
+}
+const mode={key:'单键',all2:'两键同时',all3:'三键同时',any2:'两键任选',any3:'三键任选',on:'电源常亮'}
+const states=designs.map(()=>({mask:0,net:''}))
+let data,state,records,shapes,lanes
+for(const [i,v] of designs.entries()){
+  const desc=v.lanes.map(c=>c.name[0]).join('')
+  const name=(i+1).toString().padStart(2,'0')+'　'+v.lanes.length+' 路 '+v.keys.length+' 键 · '+desc+'　V'+v.revision
+  el('project').add(new Option(name,i))
+}
+function load(index){
+  data=designs[index]
+  state=states[index]
+  records=data.truth.split('\r\n').slice(1).map(row=>row.split(',').map(Number))
+  el('project').value=index
+  el('name').textContent=data.lanes.length+' 路指示灯 · '+data.keys.length+' 个按键'
+  el('details').textContent=data.width+' × '+data.height+' mm　/　双层通孔板　/　单板物料估算 ¥'+data.unit.toFixed(2)+'　/　全亮稳态上界 '+data.peak+' mA'
+  el('ident').textContent='WishPCB　·　'+data.id
+  el('badge').textContent=data.plane?'嘉立创专业版　ERC 0　DRC 0':'原生制造复验未完成'
+  el('badge').className=data.plane?'ok':''
+  el('delta').textContent=data.delta
+  el('delta').hidden=!data.delta
+  el('boardInfo').textContent=data.pins+' 个焊盘 · '+data.routes+' 条走线'
+  el('sheetInfo').textContent=Object.keys(data.networks).length+' 个网络 · '+records.length.toLocaleString('zh-CN')+' 种按法'
+  el('front').innerHTML=data.front
+  el('sheet').innerHTML=data.sheet
+  el('lanes').style.setProperty('--cols',Math.min(3,data.lanes.length===4?2:data.lanes.length))
+  el('lanes').replaceChildren()
+  lanes=data.lanes.map(lane=>{
+    const node=make('div','','lane'),label=make('div','','lamps'),actions=make('div','','press')
+    color(node,lane.color)
+    label.append(make('span','D'+lane.id+'　'+lane.name[0]+'灯 · '+mode[lane.mode],'pair'),make('output',''))
+    for(const key of lane.keys){
+      const button=make('button',key)
+      button.dataset.key=key
+      button.onclick=()=>toggle(key)
+      actions.append(button)
+    }
+    if(!lane.keys.length)actions.append(make('span','通电即亮'))
+    const metric=make('small','R'+lane.id+'　'+lane.r+' kΩ　≤ '+lane.limit+' mA')
+    metric.title='按 5.25 V 和 −1% 阻值估算，电流上界 '+lane.upper.toFixed(3)+' mA'
+    actions.append(metric)
+    node.append(label,actions)
+    el('lanes').append(node)
+    return node
+  })
+  shapes=data.markers.map(([ref,x,y])=>{
+    const pcb=el('front').querySelector('[data-ref="'+ref+'"]')
+    const sch=el('sheet').querySelector('[data-ref="'+ref+'"]')
+    const sw=data.keys.indexOf(ref),key=sw!==-1
+    const i=key?sw:data.keys.length+Number(ref.slice(1))-1
+    const tone=key?'key':data.lanes[Number(ref.slice(1))-1].color
+    color(sch,tone)
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
+    for(const [k,v] of Object.entries({cx:x,cy:y,r:key?1.05:2.02,fill:shades[tone][0],stroke:'white','stroke-width':.16,'pointer-events':'none'}))dot.setAttribute(k,v)
+    if(key)pcb.append(dot)
+    else pcb.insertBefore(dot,pcb.querySelector('[data-net]'))
+    return {dot,sch,i,key}
+  })
+  el('nets').replaceChildren()
+  for(const net of ['',...Object.keys(data.networks)]){
+    const b=make('button',net||'全部')
+    b.dataset.select=net
+    b.onclick=()=>trace(net)
+    el('nets').append(b)
+  }
+  trace(state.net)
+  show(state.mask)
+}
+
+
+function trace(net){
+  state.net=net
+  const pins=data.networks[net]||[]
+  const refs=new Set(pins.map(p=>p.split('.')[0]))
+  for(const b of el('nets').children)b.setAttribute('aria-pressed',b.dataset.select===net)
+  for(const n of document.querySelectorAll('.drawing [data-net]')){
+    n.classList.toggle('muted',!!net&&net!==n.dataset.net)
+    n.classList.toggle('focus',net===n.dataset.net)
+  }
+  for(const n of el('sheet').querySelectorAll('[data-ref]'))n.classList.toggle('muted',!!net&&!refs.has(n.dataset.ref))
+  el('front').classList.toggle('ground',net==='GND')
+  const g=data.plane
+  const info=g?'　底层 '+g.regions+' 个地铜区，'+g.groundPads+' 个接地焊盘，'+g.thermalSpokes+' 条热焊线。':''
+  el('pins').textContent=net?net+'　'+pins.join('  ·  ')+(net==='GND'?info:''):'点击上方网络名或图中走线，两张图同步定位。'+info
+}
+function show(mask){
+  state.mask=(mask+records.length)%records.length
+  const row=records[state.mask]
+  el('counter').textContent='第 '+(state.mask+1)+' / '+records.length+' 组'
+  for(const k of document.querySelectorAll('[data-key]'))k.setAttribute('aria-pressed',!!row[data.keys.indexOf(k.dataset.key)])
+  for(const [i,lane] of lanes.entries()){
+    const lit=!!row[data.keys.length+i]
+    lane.querySelector('output').textContent=lit?'点亮':'熄灭'
+    lane.classList.toggle('on',lit)
+  }
+  for(const {dot,sch,i,key} of shapes){
+    if(key)markContact(sch,!!row[i])
+    dot.setAttribute('visibility',row[i]?'visible':'hidden')
+    sch.classList.toggle('lit',!!row[i])
+  }
+}
+function toggle(ref){
+  const i=data.keys.indexOf(ref)
+  if(i>=0)show(state.mask^(1<<i))
+}
+el('project').onchange=()=>load(+el('project').value)
+el('next').onclick=()=>show(state.mask+1)
+el('prev').onclick=()=>show(state.mask-1)
+el('all').onclick=()=>show(records.length-1)
+el('none').onclick=()=>show(0)
+for(const img of document.querySelectorAll('.drawing')){
+  img.addEventListener('click',e=>{
+    const sw=e.target.closest('[data-ref^="SW"]'),wire=e.target.closest('[data-net]')
+    if(sw)toggle(sw.dataset.ref)
+    else if(wire)trace(wire.dataset.net===state.net?'':wire.dataset.net)
+    else trace('')
+  })
+}
+for(const b of document.querySelectorAll('[data-expand]')){
+  b.onclick=()=>{
+    const box=b.closest('article')
+    const big=box.classList.toggle('big')
+    b.textContent=big?'收起 ↙':'放大 ↗'
+    if(big)box.querySelector('.drawing').scrollTo(0,0)
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const back=document.querySelector('.big [data-expand]')
+    if(back)back.click()
+    else trace('')
+  }
+  if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('select,input,textarea'))return
+  if(/^[0-9]$/.test(e.key))toggle('SW'+(Number(e.key)||10))
+})
+el('save').onclick=()=>{
+  const link=make('a','')
+  link.download=data.id+'-truth-table.csv'
+  link.href=URL.createObjectURL(new Blob(['\uFEFF',data.truth,'\r\n'],{type:'text/csv;charset=utf-8'}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+load(0)
+</script>
+</body>
+</html>
