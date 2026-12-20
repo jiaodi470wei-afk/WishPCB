@@ -1,3 +1,4 @@
+import {supplyFields} from '../sourcing.mjs'
 import { createHash } from 'node:crypto';
 
 // 固定的语义键让改版前后的元件、引脚、焊盘和网络可以逐一对照。
@@ -64,13 +65,15 @@ export function describe(component) {
     FootprintName: named(packageId, footprint), Footprints: '[]',
     SymbolName: named(symbol, value), Symbols: '[]',
   };
+  const sourcing=supplyFields(component)
   const attributes = {
+    ...sourcing,
     Symbol: symbol, Footprint: packageId, Value: value, Name: value,
     Designator: ref.replace(/\d+$/, '?'), 'Add into BOM': 'yes', 'Convert to PCB': 'yes',
   };
   const dev = document('DEVICE', device, { title: value, tags: [], source: '', images: [], attributes });
   return {
-    ...component, device, symbol, partId, packageId, attrs, dev,
+    ...component, device, symbol, partId, packageId, attrs, dev, sourcing,
     unique: id('unique', ref), physicalId: id('component', ref),
     pads: pads.map(pad => ({
       ...pad, number: String(pad.number),

@@ -8,6 +8,8 @@ import { verifyEda } from './eda/verify.mjs'
 import { prepareGround } from './eda/ground.mjs'
 import { bringup } from './bringup.mjs'
 import { buildFab } from './fab.mjs'
+import {purchasing} from './sourcing.mjs'
+import {thresholdMetrics} from './threshold.mjs'
 import { fitCheck } from './fit.mjs'
 
 export const root = resolve('workspace')
@@ -22,7 +24,11 @@ export const examples = [
   '做一块天黑自动亮红灯的明暗感应板，带按键，LED 电流上限 1 mA，50 × 35 mm。',
   '用 DS18B20 做板载测温，配外接 OLED、按键和红灯，尺寸 60 × 40 mm，单板预算 48 元。',
   '做一块温度计，用 OLED 显示温度，超过 30 ℃ 亮红灯，尺寸 55 × 38 mm，预算 48 元。',
-  '无主控 I²C 扩展板，测光照和姿态，增加一组 4.7 kΩ 板载上拉，55 × 35 mm，预算 20 元。'
+  '无主控 I²C 扩展板，测光照和姿态，增加一组 4.7 kΩ 板载上拉，55 × 35 mm，预算 20 元。',
+  '做一块 5 V 纯硬件光敏板，天黑亮红灯、天亮熄灭，触发阻值 15 kΩ，60 × 40 mm，预算 6 元。',
+  '用 NTC 热敏电阻做 5 V 高温提示板，升到 35 ℃ 亮红灯，降到 30 ℃ 熄灭，尺寸 55 × 38 mm，单板预算 6 元。',
+  '做一块紧凑型光敏板，天亮自动亮红灯，天黑熄灭，光敏门限 10 kΩ，LED 电流上限 2 mA。',
+  '做一块 5 V 纯硬件低温指示板，低于 12 ℃ 亮红灯，回升到 16 ℃ 熄灭，板宽 62 mm。'
 ]
 const validId = id => typeof id === 'string' && /^v[1-9][0-9]{0,5}-[0-9a-f]{12}$/.test(id)
 const json = data => JSON.stringify(data, null, 2) + '\n'
@@ -32,6 +38,7 @@ const csv = rows => '\ufeff' + rows.map(row => row.map(value => '"' +
 
 function artifacts({ board, bom, spec, selection, title, schema, files: hashes }) {
   const files = buildEda(board)
+  Object.assign(files,purchasing({board,spec}))
   for (const [path, data] of Object.entries(buildFab(board))) files['fab/' + path] = data
   files['BOM.csv'] = csv([
     ['位号或用途', '物料', '单板用量', '总用量', '样例单价 CNY', '单板小计 CNY'],
@@ -51,7 +58,27 @@ function artifacts({ board, bom, spec, selection, title, schema, files: hashes }
   return files
 }
 
+function analogReport(v){
+  const m=thresholdMetrics(v.board,v.spec)
+  const value=v=>v.toFixed(2)+' '+m.unit
+  return ['','## 断电检查与标定','',
+    ...(v.board.components[0].source?['procurement.csv 依制造商及料号合并整批净用量。制造商料号为选型参考，通用电阻按系列规则拼写，未核实每个订货变体的库存。估价按同规格样例件计算。购买前复核实物尺寸、成品孔径、供应状态和最新报价。']:[]),
+    'J1 的 1 脚接稳压直流 5 V，2 脚接地。没有反接保护。先核对 U1 缺口、D1 平边和输入极性。检查电源对地无短路，再用限流电源上电。不需要固件。',
+    '以 J1.2 为地，测 U1.8 供电、U1.2 采样和 U1.3 基准。U1.1 为低时 D1 点亮。7 脚不接。R8 是开集电极上拉，R7 形成正反馈，C3 只接传感分压。',
+    '标称亮灯 '+value(m.actual)+' 对应 R2 约 '+m.atOn.toFixed(3)+' kΩ，熄灯 '+value(m.back)+' 对应 '+m.atOff.toFixed(3)+' kΩ。'+
+      '亮灯前后 REF 约为 '+m.onV.toFixed(3)+' V 和 '+m.offV.toFixed(3)+' V。',
+    '调试时可先不装 R2。断电后在 R2 两焊盘间接入无源电阻箱，缓慢'+(m.parallel?'增大':'减小')+
+      '电阻至红灯点亮，再反向调节至熄灭，记录两次阻值与 U1.1 电压。更换实物传感器前断电。不要对带电板直接测电阻。',
+    m.ntc?'NTC 按 2.54 mm 预弯，珠体离板通风。用参考温度计缓慢升降温核对。B 值近似未覆盖全量程非线性、响应延时和安装热阻。仅用于提示，不可用于温控或保护。':
+      'R2 感光面与 D1 之间加不透光隔板。在目标光线下断开 R2 一脚，实测阻值后更新门限。受光谱、角度及器件离散性影响，不能把电阻值换算成固定照度。',
+    '估算采用 4.75–5.25 V、电阻 ±1%、失调 ±9 mV、每脚偏置包络 525 nA、输出低电平 0–0.7 V 和关断漏电 0–1 μA。'+
+      (m.ntc?'NTC 的 R25 和 B 分别取 ±1%。':'')+'低电平参数有测试条件。范围仅作元件误差情景分析，未计温漂、噪声或实物偏差。',
+    '器件资料见 [TI LM393P](https://www.ti.com/lit/ds/symlink/lm393.pdf)、[TI 比较器应用指南](https://www.ti.com/lit/an/snoaa35f/snoaa35f.pdf)、[Kingbright WP710A10LID](https://www.kingbrightusa.com/images/catalog/spec/WP710A10LID.pdf) 和 '+
+      (m.ntc?'[JDT MF52A103F3950(J1)](https://datasheet.lcsc.com/datasheet/pdf/53d050474805d1a7514de53424256519.pdf?productCode=C56508589)。':'[GL5528](https://www.lcsc.com/product-detail/Photoresistors_JCHL-Shenzhen-Jing-Chuang-He-Li-Tech-GL5528-10-20_C10081.html)。')]
+}
+
 function report(v) {
+  const analog=v.spec.controller==='lm393'
   const timer=v.spec.controller==='tlc555'
   return ['# 愿板 · '+v.title+' · 版本 ' + v.revision, '', '本次需求', '', v.prompt.split(/\r?\n/).map(line=>'    '+line).join('\n'), '',
     '## 选型与约束', '', v.selection.reason, '',
@@ -60,13 +87,13 @@ function report(v) {
     ...v.selection.alternatives.map(c=>'- 备选 '+c.models+'（¥'+c.unit.toFixed(2)+'） '+c.reason),
     '', '## 工程变更', '',
     ...v.changes.map(s => '- ' + s), '', '## 单板物料估算', '',
-    '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。'+(timer?'':'排针和外接模块分开核算，')+'不含 PCB、制造及运输费用。',
+    '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。'+(timer||analog?'':'排针和外接模块分开核算，')+'不含 PCB、制造及运输费用。',
     '', '## 复验', '', ...v.checks.map(c => '- ' + (c.ok ? '通过' : '待处理') + ' · ' + c.label + '　' + c.detail),
     '', '## 嘉立创 EDA', '', v.eda.detail, '', v.copper?.detail??'', '',
     '打开 WishPCB/WishPCB.eprj3 时请保留相邻子目录。请在副本中编辑，原版本用于增量对比。',
     'fit-check.svg 为中文孔位图，fit-check.pdf 为 A4 矢量打印页。打印时选实际大小 100%，先复测 50 mm 标尺，再核对采购批次实物。孔径是设计值，须预留加工公差。',
     '下单前须复核电路、原厂封装、供电和板厂规则。尚未完成实物验证。fab/ 仅供装配和裸走线预览，复验后请核对 native 目录中光绘压缩包的实铺铜和丝印。',
-    ...(timer?['','## 上电与测量','',
+    ...(analog?analogReport(v):timer?['','## 上电与测量','',
       'J1 的 1 脚为稳压直流 5 V，2 脚接地。没有反接保护。断电核对 U1 缺口、C4 正负极、D1 平边和电源极性，确认电源与地无短路后再用限流电源测试。',
       '本板不需要固件。以 J1 的 2 脚为参考地，测 U1 的 8 脚供电和 3 脚输出。低电平时 D1 点亮。'+(v.spec.button?'按住 SW1 时复位拉低，红灯常亮，松开后恢复闪烁。':''),
       '频率按 f = 1 / [ln(2) × (R2 + 2 × R3) × C1] 计算。估算未覆盖温漂和芯片误差。以实测为准，不能当作精密时基。',
@@ -77,7 +104,7 @@ function report(v) {
     ...(v.spec.display&&v.spec.controller!=='passive'?['自检示例支持 3.3 V、0x3C 的 [SSD1306](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf) 128 × 64 内置电荷泵模块，依赖 MicroPython framebuf。可显示缺失地址数、板载温度、ADC、按键及红灯状态。其他 I²C 传感器只做地址自检。']:[]),
     ...(v.spec.thermometer?['U2 使用 [DS18B20+](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) 的 TO-92 版本，平面朝板图下方。左脚为 GND，中脚 DQ 向平面侧预弯 1.27 mm，右脚为 3V3。请对照实物和 1∶1 孔位图检查后焊接。',
       'R5 为 4.7 kΩ 数据上拉。使用独立 3.3 V 电源脚，不支持寄生供电。示例依赖 MicroPython 的 onewire 和 ds18x20 模块，通过串口输出温度。请检查板上热源与实测温偏。']:[]),
-    ...(timer||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
+    ...(timer||analog||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
     ...(v.spec.alarmC!=null?['高温指示将使用 DS18B20 实测值，约每秒读取一次。亮灯条件按本版设定，熄灭阈值低 1 ℃。仅用于实验观察，不能用于过温保护或安全监控。']:[]),
     '所有载板焊点均为通孔。placement.csv 记录封装参考点，原生坐标表的 Mid 是焊盘中心，Ref 是封装参考点。', ''].join('\n')
 }
@@ -116,7 +143,7 @@ export async function listDesigns(dir = root) {
   for (const id of ids) {
     try {
       const { revision, created, prompt, parent, spec, title,board,bom } = await loadDesign(id, dir)
-      const parts=[...new Set(board.components.map(c=>c.value))]
+      const parts=[...new Set(board.components.flatMap(c=>c.source?[c.value,c.source.mpn,c.source.maker,c.source.lcsc].filter(Boolean):[c.value]))]
       versions.push({id,revision,created,prompt,parent,spec,title,light:spec.light,parts,unit:bom.unit})
     } catch { invalid++ }
   }
@@ -130,8 +157,8 @@ export async function generate({ prompt, parent = null, provider = 'local', host
   let parsed
   try {
     parsed = provider === 'host'
-      ? {intent: validateReply(hostIntent, prompt, !!previous), source: 'host'}
-      : await parseWish(prompt, {isRevision: !!previous, provider})
+      ? {intent: validateReply(hostIntent, prompt, !!previous,previous?.spec), source: 'host'}
+      : await parseWish(prompt, {isRevision: !!previous, provider,prior:previous?.spec})
   } catch (e) { throw new Conflict(e.message) }
   const result = plan(parsed.intent, previous)
   const revision = (previous?.revision ?? 0) + 1

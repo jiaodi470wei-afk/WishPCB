@@ -1,6 +1,6 @@
 ---
 name: wishpcb
-description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯和本项目的验收演示。
+description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板和本项目的验收演示。
 ---
 
 # 愿板 WishPCB
@@ -22,22 +22,26 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 | 字段 | 提取方法 |
 | --- | --- |
 | `temperature`、`pressure`、`light`、`motion`、`display`、`clock` | 外接温湿度、气压、照度、六轴姿态、OLED、实时时钟。估测海拔需要气压，直接看清读数可选 OLED，说明实际算法与校准另需实现。 |
-| `ambient`、`led`、`button` | 板上光敏分压、红色指示灯、按键。天黑亮红灯需 `ambient` 与 `led`，定量照度用 `light`。 |
+| `ambient`、`led`、`button` | 板上光敏分压、红色指示灯、按键。带主控、USB-C 或按键时，天黑亮红灯需 `ambient` 与 `led`，定量照度用 `light`。 |
 | `wifi`、`controller` | 要求无线联网时 `wifi=true`。指定平台时传 `esp32c3`、`xiao`（RP2040）或 `passive`（3.3 V 外部主机供电，无 USB）。独立 5 V 闪灯首版使用 `tlc555`。 |
+| `trigger`、`tripKOhm` | 无程序光敏提示板、无额外功能的小夜灯首版传 `controller="lm393"`、`led=true`。天黑亮传 `trigger="dark"`，见光亮传 `"bright"`。指明触发阻值才传 `tripKOhm`，单位 kΩ，范围 5–50。照度 lux 与阻值之间需要实测标定。 |
+| `tripC`、`releaseC` | NTC、纯硬件温度提示或明确两个温度的单红灯感应板同样传 `controller="lm393"`、`led=true`。高温亮用 `trigger="hot"`，低温亮用 `"cold"`。`tripC` 为亮灯温度 10–55 ℃，`releaseC` 为反向变化 2–8 ℃ 后的熄灯温度。只改亮灯温度时保留原温差。不要和主控测温的 `alarmC` 混用。 |
 | `blinkHz` | 独立闪灯频率为 0.5–10 Hz，按住常亮用 `button=true`。只改频率时仅传 `blinkHz`。两脚输入，不能和 USB-C、无线或传感器组合。 |
 | `thermometer`、`alarmC`、`alarmStrict`、`cancelAlarm` | 板载测温用 `thermometer=true`，DS18B20+ 三线供电，无需放进 `models`。高温亮红灯同时传 `thermometer=true`、`led=true` 和 −10 至 85 的摄氏阈值 `alarmC`。「超过」传 `alarmStrict=true`，「达到」传 false。改版仅调整阈值且未说比较方式则省略 `alarmStrict`。取消功能时用 `cancelAlarm=true`。 |
 | `pullups` | 明确要求 I²C 板载上拉时传 true。加 R6、R7 两颗 4.7 kΩ 到 3V3 和旁路 C3。移除传 false。外接模块及主机已有上拉时要核算并联阻值。 |
 | `refine` | 在已有父版上单独要求「优化原理图和 PCB」时，只传 `refine=true`。按功能排版并更新地铜及未锁定走线。连接专业版本地工程模式才能生成新的实际填充。 |
 | `models` | 只填明确点名的外设，去重并按字典序排列的大写数组。可选 SHT30、AHT20、BME280、BMP280、BH1750、MPU6050、SSD1306、DS3231。同时传对应功能，BME280 对应温湿度与气压。 |
-| `widthMm`、`heightMm`、`quantity`、`budgetCny`、`ledMaxMa` | 板宽和板高用毫米，数量为正整数，单板预算以元计，红灯电流上限 0.5–4 mA。 |
+| `widthMm`、`heightMm`、`quantity`、`budgetCny`、`ledMaxMa` | 板宽和板高用毫米，数量为正整数，单板预算以元计，红灯电流上限 0.5–4 mA，LM393P 板上限 3 mA。 |
 | `compact` | 明确要求紧凑型、袖珍或越小越好时，首版传 true。尺寸字段只填用户实际指定的轴。未指定的轴可以试排，已锁定的板框不能放宽。 |
 | `moveUsb`、`moveHoles` | 明确要求移动时填 `true`，明确要求原位不动填 `false`。保留有冲突的移动要求并报告拒绝原因。 |
 | `lockRefs`、`lockRoutes` | 要求追加锁定父版器件时传排序去重的大写位号数组。明确要求锁定全部已有走线则传 `lockRoutes=true`。分支可从锁定前的版本另建。 |
 | `unsupported` | 无法落实的硬件、语义冲突和超范围条件列入字符串数组，不能默默忽略。 |
 
-功能字段为布尔值。添加时填 `true`，明确移除填 `false`。保留、作为背景、未提及则省略。调整 LED 电流上限时同时传 `led=true`。每个功能最多一路。首版器件和走线默认锁定，允许启用先前空闲的主控引脚。独立闪灯首版的 R1、R2、R3、C1 保留调参空间，可以追加锁定。无法满足的改动保留父版并报告冲突。
+功能字段为布尔值。添加时填 `true`，明确移除填 `false`。保留、作为背景、未提及则省略。调整 LED 电流上限时同时传 `led=true`。每个功能最多一路。首版器件和走线默认锁定，允许启用先前空闲的主控引脚。独立闪灯首版的 R1、R2、R3、C1 保留调参空间，可以追加锁定。LM393P 板仅用 J1 两脚接稳压 5 V。允许调整 R1 和 R3 至 R7 的阻值，保持全部走线。传感器或亮灭方向变更需要新建工程。报告区分标称回差和实测值，备料表见 `procurement.csv`。无法满足的改动保留父版并报告冲突。
 
 ## 宿主验收
+
+0.4 的感应板场景用 `node scripts/board-lab.mjs --analog --tasks` 取得 8 条原文。按标签保留本轮真实输入，运行 `node scripts/board-lab.mjs --analog --stdin --host-model=实际宿主名称和版本`。
 
 0.3 的小车扩展与温度计场景用 `node scripts/board-lab.mjs --bus --tasks` 取得原文。按标签组织四个独立意图对象，交给 `node scripts/board-lab.mjs --bus --stdin --host-model=实际宿主名称和版本`。需连接专业版本地工程模式。仅复算已有记录时运行 `node --test test/lab-replay.test.mjs`，不将回放标为新的宿主回答。
 

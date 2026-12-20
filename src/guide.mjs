@@ -1,9 +1,10 @@
 import { pcb, schematic, netsOf, projectTitle } from '../web/board.js'
 import { projectView } from './eda/view.mjs'
+import {thresholdMetrics} from './threshold.mjs'
 import { modules } from './catalog.mjs'
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const types={controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
+const types={comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
   led:'指示灯',button:'常开按键',header:'外接端口',thermometer:'温度计',resistor:'电阻',capacitor:'电容',photoresistor:'光敏电阻'}
 
 function connections(board){
@@ -21,7 +22,13 @@ function tips({board,spec:s}){
   const timer=s.controller==='tlc555'
   const rows=[]
   function item(name,txt){rows.push(`<div class="note"><b>${esc(name)}</b><p>${esc(txt)}</p></div>`)}
-  if(timer){
+  if(s.controller==='lm393'){
+    const m=thresholdMetrics(board,s)
+    item('J1 · 稳压 5 V 输入','1 脚为正，2 脚接地。没有反接保护。U1 缺口向上，7 脚悬空。无需固件。')
+    item('R2 · '+(m.ntc?'NTC 10 kΩ':'GL5528'),(m.ntc?'珠体离板通风，引脚预弯为 2.54 mm。':'感光面朝外，隔离 D1 光线。')+
+      '按标称值估算，'+m.actual.toFixed(2)+' '+m.unit+' 亮灯，'+m.back.toFixed(2)+' '+m.unit+' 熄灯。请实测校准。')
+    item('U1 · 参考地接 J1.2','测 8 脚供电、2 脚采样与 3 脚基准。1 脚为低时点亮，REF 由 '+m.onV.toFixed(3)+' V 切换为 '+m.offV.toFixed(3)+' V。')
+  }else if(timer){
     item('J1 · 稳压 5 V 输入','1 脚接正，2 脚接地。核对 U1 缺口、1 脚和 C4 正极。此板无需固件。')
     item('闪烁目标 '+s.blinkHz+' Hz','实测时核对 R2、R3 和 C1 的值与公差。'+(s.button?'按住 SW1 将 RESET 拉低，灯亮。松开后恢复闪烁。':''))
   }else if(s.controller==='passive')item('J0 · 接外部主机','由外部主机提供 3.3 V、GND、SDA 和 SCL。载板上没有主控或 USB 供电口。')
@@ -57,13 +64,14 @@ ${sel} .pins-${i}{display:block}`
   const trace=nets.map((n,i)=>`<span class="pins-${i}"><b>${esc(n)}</b>　${esc(pins(n).join(' · '))}</span>`).join('')
   const local=!!archive
   const link=(url,name)=>`<a href="${esc(url)}">${name}</a>`
+  const order=files['procurement.csv']?link(local?'../workspace/'+id+'/procurement.csv':'/api/procurement/'+id,'备料表 CSV'):''
   const filesLink=local?
     link('../打开愿板.html','所有工程')+link('../artifacts/native-'+id+'/schematic.pdf','原理图 PDF')+
     link('../workspace/'+id+'/fit-check.pdf','1∶1 孔位图')+link('../工程包/'+archive,'工程 ZIP'):
     link('/api/fit-pdf/'+id,'1∶1 孔位图')+link('/api/zip/'+id,'导出 ZIP')
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer"><title>${esc(title)} · 愿板装配对照</title><style>${style}\n${rules}</style></head>
-  <body><main><header><b>愿板 <i>WishPCB</i></b><nav>${filesLink}</nav></header>
+  <body><main><header><b>愿板 <i>WishPCB</i></b><nav>${filesLink}${order}</nav></header>
   <div class="intro"><div><small>装配对照　/　${esc(id)}</small><h1>${esc(title)}</h1><p>${esc(v.prompt)}</p></div>
   <strong>${spec.widthMm} × ${spec.heightMm} mm<small>${board.components.length} 个器件　${view.terminals.pins} 个焊盘　${nets.length} 个网络</small></strong></div>
   <div class="view"><div class="draw"><div class="mode">

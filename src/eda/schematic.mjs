@@ -22,6 +22,14 @@ function pinLayout(component) {
     const pins=component.pads.map(p=>({...p,x:-70,y:(+p.number-2)*80,side:-1}))
     return {pins,radius:50,top:94}
   }
+  if(component.kind==='comparator'){
+    const rows=[[1,45],[-1,65],[-1,25],[1,-90],[-1,-65],[-1,-25],[1,-45],[1,90]]
+    const pins=component.pads.map(p=>{
+      const [side,y]=rows[+p.number-1]
+      return {...p,x:side*95,y,side}
+    })
+    return {pins,radius:75,top:105}
+  }
   if(component.kind==='timer'){
     const rows=[[-1,-60],[1,0],[1,-60],[-1,20],[-1,-20],[1,30],[1,60],[-1,60]]
     const pins=component.pads.map(p=>{
@@ -30,13 +38,13 @@ function pinLayout(component) {
     })
     return {pins,radius:60,top:76}
   }
-  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','polar'].includes(component.kind)) {
+  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','thermistor','polar'].includes(component.kind)) {
     const pins = component.pads.map(pad => {
       // 正向电流从左至右，D1 的 1 脚（阴极）在右。
-      const side = (pad.number === '1') === (component.kind === 'led') ? 1 : -1;
+      const side = (pad.number === '1') === (component.kind === 'led'||component.flipSymbol===true) ? 1 : -1;
       return { ...pad, x: side * 40, y: 0, side };
     });
-    return { pins, radius: 20, top: ['led','photoresistor'].includes(component.kind) ? 28 : 16, discrete: true };
+    return { pins, radius: 20, top: ['led','photoresistor','thermistor'].includes(component.kind) ? 28 : 16, discrete: true };
   }
   const dual = n > 8;
   const rows = dual ? Math.ceil(n / 2) : n;
@@ -61,7 +69,7 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) 
     if(closed)points=[...points,points[0]];
     doc.add('POLY', id(partId, key), {
       ...base, ...style, partId, closed, fillColor: '', strokeWidth: 1.5,
-      points: points.map(([x, y]) => vertical ? {x:y,y:-x} : { x, y }),
+      points: points.map(([x, y]) => vertical ? {x:['thermistor','photoresistor'].includes(kind)?-y:y,y:-x} : { x, y }),
     });
   }
   if(vertical && kind==='resistor'){
@@ -84,6 +92,10 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) 
       path('positive-a',[[-16,-16],[-8,-16]])
       path('positive-b',[[-12,-12],[-12,-20]])
     }
+  } else if(discrete && kind==='thermistor'){
+    path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true)
+    path('ntc',[[-20,-14],[-13,-14],[13,14]])
+    path('minus',[[-11,15],[-3,15]])
   } else if (discrete && kind === 'photoresistor') {
     path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true);
     for (const x of [-8,4]) {
@@ -96,6 +108,12 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) 
     path('bar', [[-15, 9], [15, 9]]);
     path('actuator', [[0, 9], [0, 16]]);
   } else {
+    if(kind==='comparator')for(const y of [-45,45]){
+      path('comparator'+y,[[-21,y+31],[25,y],[-21,y-31]],true)
+      path('negative'+y,[[-15,y+11],[-5,y+11]])
+      path('positive'+y,[[-15,y-11],[-5,y-11]])
+      path('vertical'+y,[[-10,y-16],[-10,y-6]])
+    }
     const halfHeight = discrete ? 7 : top;
     doc.add('RECT', id(partId, 'body'), {
       ...base, ...style, partId, dotX1: -radius, dotY1: halfHeight, dotX2: radius, dotY2: -halfHeight,
@@ -150,6 +168,7 @@ function place(sheet, c, index, { radius, top, pins, vertical }, pos) {
     ...base, x, y, locked: c.locked ?? false, rotation: 0, isMirror: false, partId: c.partId, attrs: c.attrs,
   });
   const hidden = {
+    ...c.sourcing,
     'Unique ID': c.unique, Device: c.device, Symbol: c.symbol, Footprint: c.packageId,
     Value: c.value, 'Add into BOM': 'yes', 'Convert to PCB': 'yes',
   };
@@ -182,9 +201,11 @@ export function schematic(components, ids, board) {
   });
   sheet.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
   const layouts=new Map(components.map(c=>{
-    const layout = pinLayout(c);
+    const analog=components[0].kind==='comparator'
+    const layout = pinLayout(analog&&c.ref==='R7'?{...c,flipSymbol:true}:c);
     if(board?.artwork&&(c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
       (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||
+      (analog&&(['R4','R5','R6','R9','C1','C2','C3'].includes(c.ref)||c.ref==='R2'&&c.pads[1].net==='GND'))||
       (components[0].kind==='timer'&&['C1','C3','C4'].includes(c.ref)))){
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,y:-p.x}))

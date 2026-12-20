@@ -72,3 +72,38 @@ for (const [suiteName,description,args,count] of [
     assert.equal(versions.size,count-(suiteName==='local'?1:0))
   })
 }
+
+test('0.4 宿主感应板记录可按原始意图回放，本地规则也得到相同电路',async()=>{
+  const report=JSON.parse(await readFile(new URL('../docs/analog-04.json',import.meta.url),'utf8'))
+  const tasks=JSON.parse(execFileSync(process.execPath,[suite,'--analog','--tasks'],{encoding:'utf8'}))
+  assert.equal(report.source,'host')
+  assert.equal(report.cases.length,8)
+  assert.deepEqual(Object.keys(report.responses).sort(),tasks.map(t=>t.label).sort())
+  const versions=new Map()
+  for(const [i,row] of report.cases.entries()){
+    const {label,prompt,from}=tasks[i],parent=versions.get(from)
+    assert.deepEqual([row.label,row.prompt,row.parent],[label,prompt,parent?.id??null])
+    const intent=validateReply(report.responses[label],prompt,!!parent,parent?.spec)
+    const local=(await parseWish(prompt,{isRevision:!!parent,prior:parent?.spec})).intent
+    if(label==='conflict'){
+      const copy=structuredClone(parent)
+      assert.ok(row.rejected&&row.unchanged)
+      for(const revision of [intent,local])assert.throws(()=>plan(revision,parent),/锁定条件/)
+      assert.deepEqual(copy,parent)
+      continue
+    }
+    const v=plan(intent,parent),{board,bom}=v
+    assert.deepEqual(plan(local,parent).board,board)
+    assert.equal(createHash('sha256').update(JSON.stringify([board,bom])).digest('hex'),row.designSha256)
+    assert.ok(v.checks.every(c=>c.ok))
+    assert.equal(board.components.length,row.parts)
+    assert.equal(board.traces.length,row.routes)
+    assert.equal(board.traces.reduce((n,t)=>n+t.points.length-1,0),row.segments)
+    assert.equal(new Set(board.components.map(c=>c.source.mpn)).size,row.materialKinds)
+    assert.equal(board.components.flatMap(c=>c.pads).length,row.pins)
+    assert.equal(row.netsChecked,row.nets.length)
+    if(parent)assert.deepEqual(board.traces,parent.board.traces)
+    versions.set(label,{...v,id:row.id})
+  }
+  assert.equal(versions.size,7)
+})

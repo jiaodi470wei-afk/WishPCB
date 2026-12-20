@@ -45,11 +45,22 @@ const sizingCases=[
   ['gauge','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
   ['fixed-width','用 RP2040 做紧凑型温度计，板宽 40 mm。']
 ]
+const analogCases=[
+  ['dusk',examples[11]],
+  ['dusk-tuned','把光敏门限改为 22 kΩ，保持板框和安装孔。','dusk'],
+  ['dusk-fixed','锁定 R3、R4、R5、R6、R7。','dusk-tuned'],
+  ['conflict','把光敏门限改为 7 kΩ。','dusk-fixed'],
+  ['heat',examples[12]],
+  ['heat-tuned','亮灯温度改为 40 ℃，熄灯温度改为 35 ℃。','heat'],
+  ['daylight',examples[13]],
+  ['chill',examples[14]]
+]
 const args=process.argv.slice(2),onlyBus=args.includes('--bus'),onlySizing=args.includes('--sizing')
-if(onlyBus&&onlySizing)throw new Error('请分开运行 --bus 和 --sizing。')
-const suite=onlyBus?busCases:onlySizing?sizingCases:cases
+const analog=args.includes('--analog')
+if([onlyBus,onlySizing,analog].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing 和 --analog。')
+const suite=analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--sizing','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--analog','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -69,7 +80,7 @@ if(model){
   for(const [key,prompt,parent] of suite)validateReply(responses[key],prompt,!!parent)
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -100,7 +111,7 @@ for(const [label,prompt,from] of suite){
   if(label==='conflict'){
     const before=await readFiles(parent,dir)
     const list=(await readdir(dir)).sort()
-    await assert.rejects(generate(request,{dir}),/锁定的定时元件/)
+    await assert.rejects(generate(request,{dir}),analog?/锁定条件/:/锁定的定时元件/)
     assert.deepEqual((await readdir(dir)).sort(),list)
     assert.deepEqual(await readFiles(parent,dir),before)
     rows.push({label,prompt,parent:parent.id,rejected:true,unchanged:true})
@@ -114,14 +125,27 @@ for(const [label,prompt,from] of suite){
   assert.equal(v.prompt,prompt)
   assert.equal(v.parent,request.parent)
   assert.equal(v.parsed.source,request.provider)
-  if(responses)assert.deepEqual(v.parsed.intent,validateReply(responses[label],prompt,!!parent))
+  if(responses)assert.deepEqual(v.parsed.intent,validateReply(responses[label],prompt,!!parent,parent?.spec))
   assert.ok(v.eda.ok&&v.copper?.filled&&v.checks.every(c=>c.ok),'请连接处于本地工程模式的嘉立创 EDA 后重新生成')
-  assert.deepEqual(plan(validateReply(v.parsed.intent,prompt,!!parent),parent).board,v.board)
+  assert.deepEqual(plan(validateReply(v.parsed.intent,prompt,!!parent,parent?.spec),parent).board,v.board)
   const files=await readFiles(v,dir)
   const view=projectView(v.board,files)
   assert.equal(view.plane.length,v.copper.parts)
   assert.ok(files['fit-check.pdf']&&files['fit-check.svg'])
   const metrics=measures(v)
+  if(analog){
+    assert.equal(v.spec.controller,'lm393')
+    assert.ok(files['procurement.csv']&&v.board.components.every(c=>c.source?.mpn))
+    assert.equal(view.terminals.pins,38)
+    assert.equal(view.terminals.nets,['dark','cold'].includes(v.spec.trigger)?8:9)
+    assert.ok(!files['firmware/main.py']&&metrics.sinkMa.value<4&&metrics.band.value>=32)
+    if(parent){
+      assert.deepEqual(v.board.traces,parent.board.traces)
+      assert.deepEqual(v.board.components.map(c=>c.pads),parent.board.components.map(c=>c.pads))
+      assert.equal(v.copper.source,'identical-geometry')
+      assert.equal(v.files['BOM.csv']===parent.files['BOM.csv'],label==='dusk-fixed')
+    }
+  }
   if(onlySizing){
     const {widthMm,heightMm}=v.spec
     const {trials,compact,fixedWidth}=v.selection.sizing

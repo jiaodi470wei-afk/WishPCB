@@ -139,6 +139,10 @@ export function inspectFabrication(board,raw){
       +row[9]===c.pads.length&&row[10]==='T'&&+row[11]===0&&row[12]==='No',c.ref+' 贴装坐标不符')
     const item=bom.find(r=>r[3].split(/[,，]\s*/).includes(c.ref))
     requireMatch(item[4]===c.footprint&&item[5]===c.value,c.ref+' 原生 BOM 不符')
+    if(c.source){
+      requireMatch(Number(item[1])===item[3].split(/[,，]\s*/).length,c.ref+' 原生 BOM 用量不符')
+      requireMatch(item[6]===c.source.mpn&&item[7]===c.source.maker,c.ref+' 原生 BOM 制造商或料号不符')
+    }
   }
   return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length,components:refs.length,
     ...(plane?{plane}:{}),...(legend?{legend}:{})}

@@ -189,3 +189,21 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .sizing details{padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
 .sizing .row{color:var(--green);margin-top:12px}.sizing summary{cursor:pointer}
 @media(max-width:540px){#projects{padding:15px 12px 8px}.match{padding:10px 6px;gap:7px;grid-template-columns:32px minmax(0,1fr)}.match>small{display:none}.match small{font-size:11px}.pick-filter small{font-size:11px}}
+
+.threshold{font-variant-numeric:tabular-nums}
+.threshold h3,.threshold .limits,.threshold .readings,.probes{display:flex;align-items:center;justify-content:space-between}
+.threshold .limits>div{font-size:12px;color:var(--muted)}
+.threshold .limits>div strong{display:block;color:#183f3c;font-size:21px;font-weight:650;line-height:1.4}
+.threshold .limits>div small{display:inline;font-weight:450;font-size:13px}
+.threshold-model{margin:13px 0 10px;background:#f2f7f5;padding:13px;border-radius:8px;border:1px solid #e5eeeb}
+.threshold .readings{font-size:12px}
+.threshold .limits span{font-size:11px;color:#60756f}
+.threshold output{margin-left:4px;font-weight:650}
+#ledState{font-size:12px;font-weight:600;color:var(--muted)}
+#ledState::before{content:"";background:#a2b1af;width:8px;height:8px;display:inline-block;margin-right:6px;border-radius:50%}
+.threshold-model[data-on=true] #ledState{color:#a33a26}
+.threshold-model[data-on=true] #ledState::before{background:#ed482f;box-shadow:0 0 0 3px #f8dcd6}
+#level{width:100%;display:block;margin:14px 0 2px;accent-color:var(--green);cursor:pointer}
+.probes{margin-top:12px;border-top:1px solid #dbe6e3;padding-top:9px}
+.probes button{color:#006452;font-size:11px;font-weight:600;min-height:28px;padding:0 4px;border-radius:4px}
+.probes button:hover,.probes button:focus-visible{background:#dcebe6}

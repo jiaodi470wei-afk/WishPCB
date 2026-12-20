@@ -89,6 +89,10 @@ function drawing(board){
   if(components.some(c=>c.kind==='thermometer')){
     text(15,270,'U2   /   Flat side down on this drawing. GND, DQ, 3V3 from left. Form the middle lead 1.27 mm toward the flat side.',2.85,dark,true,
       'U2 平面朝图下方。从左到右为 GND、DQ、3V3，中脚向平面侧预弯 1.27 mm。')
+  }else if(components[0].kind==='comparator'){
+    const ntc=components.some(c=>c.kind==='thermistor')
+    text(15,270,'U1 notch up. J1 = +5V / GND. D1 pin 1 = K. '+(ntc?'R2 form to 2.54 mm. Keep bead off PCB.':'R2 pitch 3.4 mm. Shield from D1.'),2.85,dark,true,
+      'U1 缺口向上。J1 的 1 脚接正 5 V、2 脚接地。D1 的 1 脚为阴极。'+(ntc?'R2 预弯至 2.54 mm，珠体离板。':'R2 跨距 3.4 mm，避开 D1 光线。'))
   }else if(components[0].kind==='timer'){
     text(15,270,'U1 notch up.   J1 pin 1 = +5V, pin 2 = GND.   D1 pin 1 = K.   C4 pin 1 = positive.',2.85,dark,true,
       'U1 缺口向上。J1 的 1 脚接正 5 V、2 脚接地。D1 的 1 脚为阴极。C4 的 1 脚为正极。')

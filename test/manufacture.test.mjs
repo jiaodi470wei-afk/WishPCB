@@ -41,6 +41,17 @@ test('独立核对 Gerber、Excellon、IPC-D-356A、BOM 及器件中心',()=>{
   for(const name of ['pick.tsv','test.ipc','bom.tsv','gerber.zip'])assert.throws(()=>inspectFabrication(board,{...raw,[name]:Buffer.from('bad')}))
 })
 
+test('带参考料号时逐行检查原生 BOM 的制造商、型号与合并数量',()=>{
+  const sourced=structuredClone(board)
+  sourced.components[0].source={maker:'Example',mpn:'M-1'}
+  const check=row=>inspectFabrication(sourced,{...raw,'bom.tsv':tsv(row)})
+  const row='1\t1\tTEST\tJ1\tP\tTEST\tM-1\tExample'
+  assert.equal(check(row).ok,true)
+  for(const invalid of [row.replace('M-1','M-2'),row.replace('Example','Other'),row.split('\t').slice(0,6).join('\t')])
+    assert.throws(()=>check(invalid),/制造商或料号/)
+  assert.throws(()=>check(row.replace('1\t1','1\t2')),/用量/)
+})
+
 test('原生资料按固定清单导出，校验失败或文件变更不能混入旧证明',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'wishpcb-fab-'))
   t.after(()=>rm(dir,{recursive:true,force:true}))

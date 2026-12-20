@@ -57,14 +57,14 @@ export function partGraphics(c,legend,board,refs) {
     line([[-2.23,2.83],[2.23,2.83]],.15)
     text(0,-1.56,'TEMP',.91,.145)
     if(clear(-3.49,.06,.42,.55))text(-3.49,.06,'1',.96,.15)
-  }else if(kind==='timer'){
+  }else if(kind==='timer'||kind==='comparator'){
     // DIP-8 顶视，凹口朝上，1 脚在左上方。
     line([[-1.18,-5],[-4.6,-5],[-5.15,-4.45],[-5.15,5],[5.15,5],[5.15,-5],[1.18,-5]],.18)
     line(Array.from({length:25},(_,i)=>[1.18*Math.cos(i*Math.PI/24),-5+1.18*Math.sin(i*Math.PI/24)]),.19)
     circle(-2.05,-3.81,.33,.23)
     line([[-2.25,-1.38],[2.25,-1.38]])
-    text(0,-.27,'TLC555',1.02,.15)
-    text(0,1.22,'CP',.95,.14)
+    text(0,-.27,kind==='timer'?'TLC555':'LM393',1.02,.15)
+    text(0,1.22,kind==='timer'?'CP':'P',.95,.14)
     line([[-2.25,2.35],[2.25,2.35]])
     text(-1.98,3.81,'4',.91,.14)
     text(1.98,3.81,'5',.91,.14)
@@ -77,7 +77,8 @@ export function partGraphics(c,legend,board,refs) {
     for(const a of [2.09,2.30])line([[a,-1.14],[a,1.14]],.18)
   }else if(kind==='resistor'){
     box(5.02,2.22,.31)
-    const value=c.value==='1800R'?'1K8':c.value.replace(/000R$/,'K')
+    const r=board?.components[0]?.kind==='comparator'&&c.ref==='R1'?parseInt(c.value,10):0
+    const value=r>=1000?((r/1000).toString().includes('.')?String(r/1000).replace('.','K'):r/1000+'K'):c.value==='1800R'?'1K8':c.value.replace(/000R$/,'K')
     text(0,0,value,value.length>4?.90:1.08,.15)
   }else if(kind==='led'){
     // 左端平面是阴极，右侧十字指向正极。圆弧两端在焊盘阻焊开窗之外收口。
@@ -107,6 +108,10 @@ export function partGraphics(c,legend,board,refs) {
     line([[.27,-.87],[.27,.87]],.22)
     line([[-1.14,0],[-.27,0]])
     line([[.27,0],[1.14,0]])
+  }else if(kind==='thermistor'){
+    circle(0,0,2.54,.17)
+    line([[-.93,1.33],[-.37,1.33],[.37,-1.33]],.16)
+    line([[-1.23,-1.45],[-.62,-1.45]],.16)
   }else if(kind==='photoresistor'){
     circle(0,0,3.04,.18)
     line([[0,-1.95],[-.41,-1.37],[.41,-.68],[-.41,0],[.41,.68],[-.41,1.37],[0,1.95]],.16)
@@ -158,7 +163,7 @@ export function boardGraphics(board,legend=new Map()) {
   }
   const ports=board.components.filter(c=>['upstream','header','power'].includes(c.kind))
   for(const c of board.components){
-    if(!['led','photoresistor','thermometer'].includes(c.kind))continue
+    if(!['led','photoresistor','thermistor','thermometer'].includes(c.kind))continue
     for(const path of legend.get(c.ref)?.paths??[]){
       if(!path.points)continue
       for(const [x,y] of path.points)protect(x,y,.25,.25)
@@ -195,7 +200,9 @@ export function boardGraphics(board,legend=new Map()) {
   // 先找未被器件占用的矩形。板子较密时省略标记。
   const ambient=board.components.some(c=>c.kind==='photoresistor')
   const timer=board.components.some(c=>c.kind==='timer')
-  const title=ambient?'LIGHT':timer?'PULSE':board.components.some(c=>c.kind==='thermometer')?'TEMP':ports.length?'I2C':'CTRL'
+  const analog=board.components[0].kind==='comparator'
+  const goesHigh=analog&&board.components.find(c=>c.ref==='R2')?.pads[1]?.net==='GND'
+  const title=analog?(ambient?(goesHigh?'DARK':'LIGHT'):(goesHigh?'COLD':'HEAT')):ambient?'LIGHT':timer?'PULSE':board.components.some(c=>c.kind==='thermometer')?'TEMP':ports.length?'I2C':'CTRL'
   const host=board.components.some(c=>c.kind==='upstream')
   const anchors=[[w-7.1,Math.min(12.6,h/2)],[w-8.8,h-11.92],[w*.60,h-7.9],[w*.44,h-8.52]]
   // 安装孔下方常有一小块空白。按图形外包络搜索，避开器件外框、朝向标记和位号。
@@ -212,6 +219,18 @@ export function boardGraphics(board,legend=new Map()) {
       }
       line([[x-4,y+.35],[x+4,y+.35]],.23)
       line([[x-2.03,y+1.08],[x+2.03,y+1.08]],.15)
+    }else if(analog){
+      // 温度计轮廓和刻度。COLD 与 HEAT 的液柱高度不同。
+      const tube=Array.from({length:17},(_,i)=>[x+.61*Math.cos(Math.PI*i/16),y-3.19-.61*Math.sin(Math.PI*i/16)])
+      line([[x+.61,y-.42],...tube,[x-.61,y-.42]],.18)
+      line(Array.from({length:29},(_,i)=>{
+        const a=(-49+278*i/28)*deg
+        return [x+.92*Math.cos(a),y+.29+.92*Math.sin(a)]
+      }),.18)
+      line([[x,y+.52],[x,y-(goesHigh?.88:2.76)]],.36)
+      for(let i=0;i<3;i++)line([[x+1.14,y-1.18-i*.95],[x+(i===1?2.03:2.48),y-1.18-i*.95]],.19)
+      for(const s of [-1,1])line([[x-2.84,y-1.8],[x-2.84+s*.78,y-(goesHigh?2.64:.96)]],.23)
+      line([[x-2.84,y-.7],[x-2.84,y-3]],.22)
     }else if(timer)line([[x-4,y],[x-2.4,y],[x-2.4,y-2.6],[x,y-2.6],[x,y],[x+2.4,y],[x+2.4,y-2.6],[x+4,y-2.6]],.26)
     else if(ports.length){
       for(const s of [1,-1]){
@@ -229,10 +248,10 @@ export function boardGraphics(board,legend=new Map()) {
     text(x,midY+2.85,title,1.01,.16)
     line([[x-4.9,midY+2.85],[x-2.55,midY+2.85]])
     line([[x+2.55,midY+2.85],[x+4.9,midY+2.85]])
-    text(x,midY+4.8,timer?'DC 5V':host?'3V3 ONLY':'3V3 LOGIC',1.06,.15)
+    text(x,midY+4.8,(timer||analog)?'DC 5V':host?'3V3 ONLY':'3V3 LOGIC',1.06,.15)
   }else{
     for(const y of [3.55,h-3.55,2.04,h-2.04,h/2]){
-      const note='WISHPCB  /  '+(timer?'PULSE  5V':host?'I2C  3V3 ONLY':title+'  3V3')
+      const note='WISHPCB  /  '+(analog?title+'  5V':timer?'PULSE  5V':host?'I2C  3V3 ONLY':title+'  3V3')
       if(!clear(w/2,y,note.length*.54,1.1))continue
       text(w/2,y,note,1.26,.18)
       break

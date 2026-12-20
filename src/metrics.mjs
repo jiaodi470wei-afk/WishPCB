@@ -1,4 +1,5 @@
 import { modules } from './catalog.mjs'
+import {thresholdMetrics} from './threshold.mjs'
 import {timerMetrics} from './timer.mjs'
 import {wireLength} from './layout.mjs'
 
@@ -18,7 +19,32 @@ export function measures(v) {
   add('price','单板物料','元',bom.unit,2)
   add('budget','预算余量','元',spec.budgetCny-bom.unit,2)
   const timer=spec.controller==='tlc555'
-  if(timer){
+  const analog=spec.controller==='lm393'
+  if(analog){
+    const m=thresholdMetrics(board,spec)
+    add('targetTrip','目标亮灯',m.unit,spec.tripC??spec.tripKOhm,2)
+    add('trip','标称亮灯',m.unit,m.actual,2)
+    if(m.ntc)add('targetRelease','目标熄灯',m.unit,spec.releaseC,2)
+    add('release','标称熄灯',m.unit,m.back,2)
+    add('onMin','亮灯估计下限',m.unit,m.est.onMin,2)
+    add('onMax','亮灯估计上限',m.unit,m.est.onMax,2)
+    add('offMin','熄灯估计下限',m.unit,m.est.offMin,2)
+    add('offMax','熄灯估计上限',m.unit,m.est.offMax,2)
+    add('band','标称回差','mV',m.bandMv,1)
+    add('onRef','亮灯前 REF','V',m.onV,3)
+    add('offRef','熄灯前 REF','V',m.offV,3)
+    add('onResistance','亮灯时 R2','kΩ',m.atOn,3)
+    add('offResistance','熄灯时 R2','kΩ',m.atOff,3)
+    add('sensorPower','R2 功耗上界','mW',m.sensorMw,3)
+    add('ohms','R1 阻值','Ω',m.led)
+    add('maxMa','LED 约束','mA',spec.ledMaxMa,2)
+    add('nominalMa','LED 估计值','mA',m.nominalMa,3)
+    add('worstMa','LED 电流上界','mA',m.worstMa,3)
+    add('sinkMa','总灌电流上界','mA',m.sinkMa,3)
+    add('power','R1 最大耗散','mW',m.powerMw,2)
+    add('decouple','去耦电源路径','mm',wireLength(board,'5V','U1.8','C1.1'),2)
+    add('distance','灯与传感间距','mm',Math.hypot(byRef('D1').x-byRef('R2').x,byRef('D1').y-byRef('R2').y),2)
+  }else if(timer){
     const m=timerMetrics(board)
     add('targetHz','目标频率','Hz',spec.blinkHz,3)
     add('nominalHz','标称频率','Hz',m.hz,3)
@@ -63,7 +89,7 @@ export function measures(v) {
     add('busCap','总线电容','pF',50+25*devices.length)
     add('rise','I²C 上升时间','ns',.8473*4.7*entries.busCap.value)
   }
-  if(!timer)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
+  if(!timer&&!analog)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
     (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0)+(spec.thermometer?3:0),2)
   add('parts','载板器件','件',parts.length)
   add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.length,0))

@@ -112,6 +112,7 @@ function place(doc, c, yUp, index, legend) {
   const label = legend ? legend.label : { x: c.x, y: c.pads.length > 8 ? c.y : (c.body?.y ?? c.y) - 1 };
   attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null, !!legend?.labels);
   attribute(doc, parent, 'Device', c.device);
+  for(const [key,value] of Object.entries(c.sourcing??{}))attribute(doc,parent,key,value);
   for (const p of c.pads) {
     doc.add('PAD_NET', [parent, p.number, p.padId], { padNet: p.net || '', padLen: 0 });
   }

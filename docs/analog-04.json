@@ -1,0 +1,439 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "dusk": {
+      "controller": "lm393",
+      "trigger": "dark",
+      "led": true,
+      "tripKOhm": 15,
+      "widthMm": 60,
+      "heightMm": 40,
+      "budgetCny": 6
+    },
+    "dusk-tuned": {
+      "tripKOhm": 22,
+      "moveHoles": false
+    },
+    "dusk-fixed": {
+      "lockRefs": [
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ]
+    },
+    "conflict": {
+      "tripKOhm": 7
+    },
+    "heat": {
+      "controller": "lm393",
+      "trigger": "hot",
+      "led": true,
+      "tripC": 35,
+      "releaseC": 30,
+      "widthMm": 55,
+      "heightMm": 38,
+      "budgetCny": 6
+    },
+    "heat-tuned": {
+      "led": true,
+      "trigger": "hot",
+      "tripC": 40,
+      "releaseC": 35
+    },
+    "daylight": {
+      "controller": "lm393",
+      "trigger": "bright",
+      "led": true,
+      "compact": true,
+      "tripKOhm": 10,
+      "ledMaxMa": 2
+    },
+    "chill": {
+      "controller": "lm393",
+      "trigger": "cold",
+      "led": true,
+      "tripC": 12,
+      "releaseC": 16,
+      "widthMm": 62
+    }
+  },
+  "cases": [
+    {
+      "label": "dusk",
+      "prompt": "做一块 5 V 纯硬件光敏板，天黑亮红灯、天亮熄灭，触发阻值 15 kΩ，60 × 40 mm，预算 6 元。",
+      "id": "v1-fa24d0929c10",
+      "parent": null,
+      "title": "天黑亮灯 · 15 kΩ",
+      "unit": 3.42,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2055.41,
+        "regions": 1,
+        "thermalSpokes": 36,
+        "groundPads": 9,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 668,
+        "textSegments": 917,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T15:24:42.022Z",
+      "sha256": "b0919476ca30044896094397da2aece22ef4a92d68a7d1ac903d422601b0688f",
+      "zip": "dusk.zip",
+      "designSha256": "78a4d4eec12dff46d50cc8558c9686946c71e9706ab4499b4d76577693543070",
+      "netsChecked": 8,
+      "routes": 29,
+      "materialKinds": 11,
+      "copperSource": "lceda-pro",
+      "nominal": {
+        "unit": "kΩ",
+        "trip": 15,
+        "release": 11.67,
+        "bandMv": 124.9
+      }
+    },
+    {
+      "label": "dusk-tuned",
+      "prompt": "把光敏门限改为 22 kΩ，保持板框和安装孔。",
+      "id": "v2-25c0544a235e",
+      "parent": "v1-fa24d0929c10",
+      "title": "天黑亮灯 · 22 kΩ",
+      "unit": 3.42,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2055.41,
+        "regions": 1,
+        "thermalSpokes": 36,
+        "groundPads": 9,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 668,
+        "textSegments": 917,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T15:25:15.183Z",
+      "sha256": "5c58becc99c279b128b23f2428f2e90f0b9ba2e44244ada2da5fc7a1c7d6c6c6",
+      "zip": "dusk-tuned.zip",
+      "designSha256": "53faef3060f68e1d3f6241297cd17f3f96c8409bffa280310a6ff787f8968021",
+      "netsChecked": 8,
+      "routes": 29,
+      "materialKinds": 12,
+      "copperSource": "identical-geometry",
+      "nominal": {
+        "unit": "kΩ",
+        "trip": 22.075,
+        "release": 16.807,
+        "bandMv": 111.5
+      }
+    },
+    {
+      "label": "dusk-fixed",
+      "prompt": "锁定 R3、R4、R5、R6、R7。",
+      "id": "v3-4168e50ec577",
+      "parent": "v2-25c0544a235e",
+      "title": "天黑亮灯 · 22 kΩ",
+      "unit": 3.42,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2055.41,
+        "regions": 1,
+        "thermalSpokes": 36,
+        "groundPads": 9,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 668,
+        "textSegments": 917,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T15:25:48.391Z",
+      "sha256": "25fa77cce8a0ba3cfd8703c11d4582ca6ac6fa94af48968a9522db43ff522eb8",
+      "zip": "dusk-fixed.zip",
+      "designSha256": "a47de67a75eefb6e52e3c1e7258bcec454bb1a3f4b0d29071f5699b319dcab06",
+      "netsChecked": 8,
+      "routes": 29,
+      "materialKinds": 12,
+      "copperSource": "identical-geometry",
+      "nominal": {
+        "unit": "kΩ",
+        "trip": 22.075,
+        "release": 16.807,
+        "bandMv": 111.5
+      }
+    },
+    {
+      "label": "conflict",
+      "prompt": "把光敏门限改为 7 kΩ。",
+      "parent": "v3-4168e50ec577",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "heat",
+      "prompt": "用 NTC 热敏电阻做 5 V 高温提示板，升到 35 ℃ 亮红灯，降到 30 ℃ 熄灭，尺寸 55 × 38 mm，单板预算 6 元。",
+      "id": "v1-c3c4a8006185",
+      "parent": null,
+      "title": "高温亮灯 · 35 °C",
+      "unit": 3.49,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "DIV",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 76,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1745.24,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 663,
+        "textSegments": 984,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T15:26:47.755Z",
+      "sha256": "f6a44c0e006eb2b72e0a7847e31b9368208fb8d5bbf1912b1b3e8b348b977673",
+      "zip": "heat.zip",
+      "designSha256": "8308b77bbb127f9835eb5c4826678a6256ee3a8791e340f22a42d4a9d0ead9d0",
+      "netsChecked": 9,
+      "routes": 28,
+      "materialKinds": 13,
+      "copperSource": "lceda-pro",
+      "nominal": {
+        "unit": "°C",
+        "trip": 35,
+        "release": 30.082,
+        "bandMv": 117.7
+      }
+    },
+    {
+      "label": "heat-tuned",
+      "prompt": "亮灯温度改为 40 ℃，熄灯温度改为 35 ℃。",
+      "id": "v2-6c9903ff837d",
+      "parent": "v1-c3c4a8006185",
+      "title": "高温亮灯 · 40 °C",
+      "unit": 3.49,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "DIV",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 76,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1745.24,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 663,
+        "textSegments": 993,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-19T15:27:22.390Z",
+      "sha256": "5d0bb8caebcffa60d8f189b8044a9ea641585adb57df639dc5de39b2279ec7d2",
+      "zip": "heat-tuned.zip",
+      "designSha256": "a091fc8c04c7b77ae33f8b3549da27de2b77e0656fff9af57e6e84c7680fbadc",
+      "netsChecked": 9,
+      "routes": 28,
+      "materialKinds": 12,
+      "copperSource": "identical-geometry",
+      "nominal": {
+        "unit": "°C",
+        "trip": 40.023,
+        "release": 35.127,
+        "bandMv": 105.3
+      }
+    },
+    {
+      "label": "daylight",
+      "prompt": "做一块紧凑型光敏板，天亮自动亮红灯，天黑熄灭，光敏门限 10 kΩ，LED 电流上限 2 mA。",
+      "id": "v1-7338a345f453",
+      "parent": null,
+      "title": "见光亮灯 · 10 kΩ",
+      "unit": 3.42,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "DIV",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 75,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1412.95,
+        "regions": 1,
+        "thermalSpokes": 30,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 625,
+        "textSegments": 836,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T04:54:08.154Z",
+      "sha256": "92cf9fd88fd70e61557834db52afccedb274b7065b2e02a215fd3b8ae2798d88",
+      "zip": "daylight.zip",
+      "designSha256": "5a1e8c0d9f7c9b56942fde9570a72f1ec28361ad3c211d4c50a9e6221a153adc",
+      "netsChecked": 9,
+      "routes": 28,
+      "materialKinds": 13,
+      "copperSource": "lceda-pro",
+      "nominal": {
+        "unit": "kΩ",
+        "trip": 9.998,
+        "release": 12.46,
+        "bandMv": 136.4
+      }
+    },
+    {
+      "label": "chill",
+      "prompt": "做一块 5 V 纯硬件低温指示板，低于 12 ℃ 亮红灯，回升到 16 ℃ 熄灭，板宽 62 mm。",
+      "id": "v1-28b1bd5fea93",
+      "parent": null,
+      "title": "低温亮灯 · 12 °C",
+      "unit": 3.49,
+      "parts": 16,
+      "nets": [
+        "OUT",
+        "CMP_IN",
+        "REF",
+        "GND",
+        "BIAS",
+        "5V",
+        "LED_A",
+        "SENSE"
+      ],
+      "pins": 38,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2134.15,
+        "regions": 1,
+        "thermalSpokes": 36,
+        "groundPads": 9,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 663,
+        "textSegments": 947,
+        "minMaskGapMm": 0.175
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-20T04:54:52.530Z",
+      "sha256": "104c6f3162dbbe6b918d6da32f4feb0bf2890b74db08722f5508152bd1ceb9a8",
+      "zip": "chill.zip",
+      "designSha256": "5940c112679eea9dc21010dcc21bff2a49657ed7e833d62f6d70fbfb3a8f43e7",
+      "netsChecked": 8,
+      "routes": 29,
+      "materialKinds": 13,
+      "copperSource": "lceda-pro",
+      "nominal": {
+        "unit": "°C",
+        "trip": 12.014,
+        "release": 16.082,
+        "bandMv": 104.4
+      }
+    }
+  ]
+}

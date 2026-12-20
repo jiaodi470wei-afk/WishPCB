@@ -1,5 +1,7 @@
 # 愿板 WishPCB 目标验收表
 
+[0.4 感应板记录](engineering-04.md)补充光敏、NTC、正反馈回差、独立直流复算、制造商料号和按阻值改版。原生检查记录涵盖 7 份工程及一次被拦截的锁定冲突。
+
 [0.3 开发与复验](engineering-03.md)补充了独立定时电路、板载测温、可选 I²C 上拉、实铺铜、装配图和跨版本回归结果。下文中的 0.2 记录保留原始统计范围。
 
 [使用说明](../README.md) · [十二步实测与复现](validation.md) · [原始记录](host-run.json) · [比赛要求](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)

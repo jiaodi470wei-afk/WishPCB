@@ -379,7 +379,7 @@ function branch(board,pads,a,b) {
   const padsObs=pads.filter(p=>p!==a&&p!==b).map(p=>({a:point(p),b:point(p),radius:p.diameter/2+.3}))
   const paths=simplePaths(start,end)
   const tracks=strips(board.traces)
-  const layers=power(net)&&!(board.components[0].kind==='timer'&&net==='5V')?['bottom','top']:['top','bottom']
+  const layers=power(net)&&!(['comparator','timer'].includes(board.components[0].kind)&&net==='5V')?['bottom','top']:['top','bottom']
   const options=layers.map(layer=>{
     const obstacles=[...exclusions(board),...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
       .map(o=>({...o,radius:o.radius+width/2}))
@@ -433,6 +433,11 @@ function route(board,mode) {
       const toCap=p=>Math.hypot(p.x-edge.b.x,p.y-edge.b.y)
       const ports=groups.get(edge.a.net).filter(p=>p.ref.startsWith('J'))
       if(toCap(edge.a)===Math.min(...ports.map(toCap)))edge.cost=toCap(edge.a)-4400
+    }
+    if(board.components[0].kind==='comparator'){
+      const pairs=['U1.8-C1.1','U1.4-C1.2','U1.2-R10.2','U1.3-R7.2','J1.1-C2.1','R10.1-C3.1','U1.3-U1.6']
+      const priority=pairs.indexOf(edge.a.id+'-'+edge.b.id)
+      if(priority>=0)edge.cost=-10000+priority
     }
     if(board.components[0].kind==='timer'){
       const samePins=['U1.8-C3.1','U1.1-C3.2','U1.5-C2.1','U1.2-U1.6','U1.6-C1.1','U1.6-R3.2','U1.7-R2.2','U1.8-C4.1']

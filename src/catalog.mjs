@@ -5,6 +5,7 @@ export const features = {
   pullups:'I²C 板载上拉'
 }
 export const controllers = {
+  lm393: {name:'LM393P',price:145,pins:8,wifi:false},
   tlc555: {name:'TLC555CP',price:395,pins:4,wifi:false},
   esp32c3: {name:'ESP32-C3 SuperMini', price:1180, pins:8, wifi:true},
   xiao: {name:'Seeed XIAO RP2040', price:3250, pins:7, wifi:false},

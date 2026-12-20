@@ -1,4 +1,4 @@
-import { pcb, schematic, kindOf, netsOf, compareBoards, projectTitle } from './board.js'
+import { pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
 const icons={
   chevron:'M6 9l6 6 6-6',search:'M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0',
@@ -34,7 +34,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -104,6 +104,7 @@ function fitLinks(d){
   return '<section class="fit-links"><h3>装配与孔位</h3><div><a href="/api/fit/'+d.id+'" target="_blank" rel="noopener">中文核对图</a>'+
     '<a href="/api/fit-pdf/'+d.id+'" target="_blank" rel="noopener">1∶1 打印 PDF</a></div>'+
     '<a class="guide" href="/api/guide/'+d.id+'" target="_blank" rel="noopener">装配与接线对照表</a>'+
+    (d.files['procurement.csv']?'<a class="guide" href="/api/procurement/'+d.id+'" download>按料号合并的备料表 CSV</a>':'')+
     '<small>A4 实际大小打印。先测 50 mm 标尺，再比对孔位与引脚。</small></section>'
 }
 function netList(d,nets){
@@ -154,6 +155,51 @@ function metricPanel(d){
       (compared?'<td>'+value(r.from,r)+'</td>':'')+'<td>'+value(r.to,r)+'</td></tr>').join('')+
     '</tbody></table><p>'+(compared?'绿色行标出本次变化。':'')+'按设计条件计算，未实测。</p></section>'
 }
+const levelState=new Map()
+function switchPanel(d){
+  if(d.spec.controller!=='lm393'||!d.metrics)return ''
+  const readings=Object.fromEntries(d.metrics.rows.map(r=>[r.id,r]))
+  const trip=readings.trip.to,release=readings.release.to,unit=esc(readings.trip.unit)
+  const range=Math.abs(trip-release)
+  const left=+(Math.max(0,Math.min(trip,release)-range*1.3)).toFixed(2)
+  const right=+(Math.max(trip,release)+range*1.3).toFixed(2)
+  const start=trip>release?left:right
+  const {value,on}=levelState.get(d.id)??{value:start,on:false}
+  const therm=d.spec.tripC!=null
+  const low=therm?'低温':'小电阻',high=therm?'高温':'大电阻'
+  const side=therm?'温度':'R2 阻值'
+  const modeName=({dark:'天黑时',bright:'见光时',hot:'升温时',cold:'降温时'})[d.spec.trigger]
+  const state=thresholdState(d.spec.trigger,trip,release,value,on)
+  const current=state.on?readings.offRef.to:readings.onRef.to
+  return `<section class="threshold">
+    <h3>亮灭门限 <small>5 V 标称值</small></h3>
+    <div class="limits"><div>${modeName}点亮<strong>${trip.toFixed(2)} <small>${unit}</small></strong></div>
+      <div>反向熄灭<strong>${release.toFixed(2)} <small>${unit}</small></strong></div></div>
+    <div class="threshold-model" data-on="${state.on}">
+      <div class="readings"><label for="level">${side} <output id="reading">${value.toFixed(2)} ${unit}</output></label>
+        <span id="ledState" aria-live="polite">${indicatorText(state)}</span></div>
+      <input id="level" type="range" min="${left}" max="${right}" value="${value}" step=".01" aria-label="${side}标称门限示意">
+      <div class="limits"><span>${low}</span><span>${high}</span></div>
+      <div class="probes"><button data-net="SENSE">SENSE</button><button data-net="REF" id="refValue">REF ${current.toFixed(3)} V</button><button data-net="OUT">OUT</button></div>
+    </div>
+    <p>拖动滑块可查看回差。两门限之间保持原状态。点击网络名定位引脚。</p>
+    <small>按元件误差估算，亮灯约在 ${readings.onMin.to}–${readings.onMax.to} ${unit}。${therm?'成板需用温度计校准。':'请实测光敏阻值，避免灯光直射。'}</small>
+  </section>`
+}
+function indicatorText(state){
+  return (state.held?'保持':'')+(state.on?'点亮':'熄灭')
+}
+$('content').addEventListener('input',event=>{
+  if(event.target.id!=='level'||!design?.metrics)return
+  const value=Number(event.target.value),id=design.id
+  const rows=Object.fromEntries(design.metrics.rows.map(r=>[r.id,r]))
+  const state=thresholdState(design.spec.trigger,rows.trip.to,rows.release.to,value,levelState.get(id)?.on)
+  levelState.set(id,{value,on:state.on})
+  $('reading').textContent=value.toFixed(2)+' '+rows.trip.unit
+  $('level').closest('.threshold-model').dataset.on=String(state.on)
+  $('ledState').textContent=indicatorText(state)
+  $('refValue').textContent='REF '+(state.on?rows.offRef.to:rows.onRef.to).toFixed(3)+' V'
+})
 function exportLabel(){
   const ready=design?.native?.ok&&design.native.manufacturing?.ok
   $('exportName').textContent=design&&!ready?'导出预览':'导出工程'
@@ -165,6 +211,7 @@ function inspect(){
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述想要的功能、供电和板框。愿板会从器件库中选型，生成可编辑的嘉立创原理图和 PCB。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
+      <section><h3>无程序感应灯</h3><p>天黑、见光、高温或低温点亮红灯。可按触发阻值或一对温度门限选电阻，输入为稳压 5 V。</p></section>
       <section><h3>纯硬件闪灯</h3><p>输入 0.5–10 Hz 目标频率，用 5 V 直流供电。自动选择定时电阻与电容，可加按住常亮的按键。</p></section>
       <section><h3>增量改版</h3><p>每一版都保留原快照。板框、孔位和已锁定的器件与走线受保护。闪灯板预留可调阻容。</p></section>`
     return
@@ -206,13 +253,18 @@ function inspect(){
     return
   }
   if(panel==='bom'){
-    el.innerHTML=`${fitLinks(d)}<section><h3>采购清单 · 单板</h3>${bom.items.map(i=>`<div class="part"><div><b>${esc(i.name)}</b><small>${esc(i.ref)} · ${i.count} × ${money(i.price)}</small></div><strong>${money(i.total)}</strong></div>`).join('')}
+    const sources=new Map(board.components.filter(c=>c.source).map(c=>[c.ref,c.source]))
+    const partCode=ref=>{
+      const part=sources.get(ref)
+      return part?'<small>'+esc(part.maker+' · '+part.mpn+(part.lcsc?' · '+part.lcsc:''))+'</small>':''
+    }
+    el.innerHTML=`${fitLinks(d)}<section><h3>采购清单 · 单板</h3>${bom.items.map(i=>`<div class="part"><div><b>${esc(i.name)}</b>${partCode(i.ref)}<small>${esc(i.ref)} · ${i.count} × ${money(i.price)}</small></div><strong>${money(i.total)}</strong></div>`).join('')}
     ${row('单板估算',money(bom.unit))}${row(s.quantity+' 套合计',money(bom.batch))}
-    <p>采用样例单价，未查询实时报价，不含 PCB、加工和运费。</p></section>`
+    <p>采用同规格样例单价，未查询具体料号的库存和实时报价，不含 PCB、加工和运费。</p></section>`
     return
   }
   const nets=netsOf(board)
-  const power=s.controller==='tlc555'?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
+  const power=['tlc555','lm393'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
   el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row('通信总线','I²C · 100 kHz'):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
     ${hasBus?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
@@ -220,6 +272,7 @@ function inspect(){
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
     ${metricPanel(d)}
+    ${switchPanel(d)}
     ${fitLinks(d)}
     ${netList(d,nets)}
     <section><h3>单板物料预算</h3><div class="amount"><strong>${money(bom.unit)}</strong> / ${money(s.budgetCny)}</div>
@@ -232,8 +285,8 @@ function inspect(){
 }
 function suggestions(d){
   const samples=data.examples
-  if(!d)return [['温湿度板',samples[0]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
-    ['板载测温',samples[8]],['明暗感应',samples[7]],['板载上拉',samples[10]],
+  if(!d)return [['温湿度板',samples[0]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
+    ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],
     ['紧凑温度计','做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。'],
     ['自动选板框','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
     ['温湿度与光照','做一块 50 × 35 mm 温湿度监测板，加入光照传感器。']].filter(([,s])=>s)
@@ -241,6 +294,20 @@ function suggestions(d){
   const chips=[]
   const flex=d.board.components.filter(c=>!locked(c))
   if(!d.copper?.filled)chips.push(['优化图纸与铺铜','优化原理图和PCB'])
+  if(d.spec.controller==='lm393'){
+    if(flex.some(c=>c.ref!=='R1')){
+      if(d.spec.tripC!=null){
+        const c=d.spec.tripC<32?+((d.spec.tripC+5).toFixed(2)):+((d.spec.tripC-5).toFixed(2))
+        chips.push(['亮灯改为 '+c+' ℃','把亮灯温度改为 '+c+' ℃，保持温差。'])
+      }else{
+        const k=d.spec.tripKOhm===22?15:22
+        chips.push(['门限改为 '+k+' kΩ','把光敏门限改为 '+k+' kΩ，保持板框和安装孔。'])
+      }
+    }
+    if(flex.some(c=>c.ref==='R1')&&d.spec.ledMaxMa>1)chips.push(['降至 1 mA','红灯电流上限改为 1 mA'])
+    if(flex.length)chips.push(['锁定所有电阻','锁定 '+flex.map(c=>c.ref).join('、')+'。'])
+    return [...chips,['调整数量','批量改为 '+(d.spec.quantity===100?50:100)+' 套']]
+  }
   if(d.spec.controller==='tlc555'){
     const hz=d.spec.blinkHz===2?1:2
     if(flex.some(c=>['R2','R3','C1'].includes(c.ref)))chips.push(['改为 '+hz+' Hz','把闪烁频率改为 '+hz+' Hz'])
@@ -586,7 +653,8 @@ document.addEventListener('click',e=>{
   const net=e.target.closest('[data-net]')?.dataset.net
   const tab=e.target.closest('[data-panel]')?.dataset.panel
   const view=e.target.closest('[data-mode]')?.dataset.mode
-  if(net && mode!=='diff'){
+  if(net&&mode==='diff')document.querySelector('[data-mode="pcb"]').click()
+  if(net){
     original=false
     $('net').value=$('net').value===net?'':net
     inspect()

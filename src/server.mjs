@@ -52,10 +52,17 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide|procurement)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
+          if(match[1]==='procurement'){
+            const csv=(await readFiles(v,dir))['procurement.csv']
+            if(!csv)return send({error:'本版未生成备料清单。'},404)
+            res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8',
+              'Content-Disposition':'attachment; filename="'+v.id+'-procurement.csv"'})
+            return res.end(csv)
+          }
           if(match[1]==='guide'){
             if(!v.board.artwork)return send({error:'请先优化历史版本的图纸与 PCB。'},404)
             const html=guide(v,await readFiles(v,dir))

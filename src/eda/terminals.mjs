@@ -1,3 +1,4 @@
+import {supplyFields} from '../sourcing.mjs'
 import { id } from './records.mjs'
 
 const ensure=(condition,reason)=>{if(!condition)throw new Error('图纸连通性检查失败。'+reason)}
@@ -69,6 +70,7 @@ export function auditTerminals(board,sch,pcb){
       field(page,a,'Symbol')===sym&&field(page,a,'Footprint')===foot&&field(layout,b,'Footprint')===foot&&
       field(page,a,'Value')===c.value&&field(page,a,'Device')===field(layout,b,'Device'),
       c.ref+' 的位号、器件值、符号或封装引用不匹配')
+    for(const [key,value] of Object.entries(supplyFields(c)))ensure(field(page,a,key)===value&&field(layout,b,key)===value,c.ref+' 的选型字段 '+key+' 不一致')
     refs.add(c.ref)
     const lib=indexed(sch.get(sym)),pads=indexed(pcb.get(foot))
     ensure(byKind(sch.get(sym),'PIN').length===c.pads.length&&byKind(pcb.get(foot),'PAD').length===c.pads.length,

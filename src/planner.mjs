@@ -2,6 +2,7 @@ import { isDeepStrictEqual as same } from 'node:util'
 import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
 import { layout, clearZones, fabricationZones, wireLength, busPaths } from './layout.mjs'
 import { checkFab } from './fab.mjs'
+import {comparatorPlan,checkComparator,ComparatorLayoutError} from './comparator.mjs'
 import {timerPlan,checkTimer,TimerLayoutError} from './timer.mjs'
 import {assemblyGraphics} from './eda/artwork.mjs'
 
@@ -143,6 +144,7 @@ function geometry(board,spec,before){
 }
 
 export function checkDesign(board,spec,before) {
+  if(spec.controller==='lm393')return checkComparator(board,spec,before)
   if(spec.controller==='tlc555')return checkTimer(board,spec,before)
   const checks=[]
   const check=(id,label,ok,detail)=>checks.push({id,label,ok:!!ok,detail})
@@ -277,10 +279,11 @@ export function plan(intent,base=null,{schema=3}={}) {
   const fixedWidth=Object.hasOwn(requested,'widthMm'),fixedHeight=Object.hasOwn(requested,'heightMm')
   if(base||fixedWidth&&fixedHeight||requested.refine||requested.unsupported?.length)
     return fixedPlan(requested,base,schema)
+  const analog=requested.controller==='lm393'||Object.hasOwn(requested,'trigger')
   const timer=requested.controller==='tlc555'||Object.hasOwn(requested,'blinkHz')
-  const small=timer?[[44,30],[46,32],[48,32]]:
+  const small=analog?[[50,35],[52,36],[54,36],[55,38]]:timer?[[44,30],[46,32],[48,32]]:
     [[24,18],[26,20],[30,22],[32,26],[32,28],[35,28],[35,30],[38,28],[40,30],[38,32],[42,32],[45,32],[48,32]]
-  const normal=[[50,35],[55,38],[60,40],[65,45],[72,46],[76,48],[85,55],[100,65],[120,80],[120,100]]
+  const normal=[...(analog?[]:[[50,35],[55,38]]),[60,40],[65,45],[72,46],[76,48],[85,55],[100,65],[120,80],[120,100]]
   const sizes=new Map()
   for(const [w,h] of compact?[...small,...normal]:normal){
     const widthMm=fixedWidth?requested.widthMm:w
@@ -323,6 +326,10 @@ function fixedPlan(intent,base,schema) {
     intent={}
   }
   base=applyLocks(intent,base,changes)
+  if(intent?.controller==='lm393'||base?.spec.controller==='lm393'||['trigger','tripC','tripKOhm','releaseC'].some(k=>Object.hasOwn(intent??{},k))){
+    try{return comparatorPlan(intent,base,changes)}
+    catch(e){throw e instanceof ComparatorLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
+  }
   if(intent?.controller==='tlc555'||base?.spec.controller==='tlc555'||Object.hasOwn(intent??{},'blinkHz')){
     try{return timerPlan(intent,base,changes)}
     catch(e){throw e instanceof TimerLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
