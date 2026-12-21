@@ -2,7 +2,7 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
 ## 从一句话试排采集仪
 
@@ -21,6 +21,14 @@
 | 给仓库做块板载温湿度记录仪，每分钟记录一次，保留一天，配 OLED，单板预算 75 元。 | 保存时间延长到两天，保留原有走线和安装孔。 | 容量从 1,440 条需求增至 2,880 条，U3 从 24LC256 升到 24LC512，26 条走线保持原位。 |
 | 采集一路 0 到 5 V 直流电压，板宽 70 mm，每 10 秒输出一次。 | 再增加一路 0 到 5 V 直流输入，保持板框、孔位和现有走线。 | 增加一路接线端、两颗分压电阻和一颗滤波电容，保留 9 条原走线。 |
 | 做个机箱温控风扇板，35 ℃ 开、30 ℃ 关，外接 5 V 两线小风扇，含启动电流不超过 80 mA，带 OLED。 | 开启温度改为 38 ℃，关闭温度改为 32 ℃，保留原板。 | 更新固件和检验指标，物料与布线保持不变。 |
+
+### 如果首选器件放不下
+
+> 做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元。
+
+在「新建设计」里尝试同一句话，再分别加「板框 45 × 50 mm」「紧凑型」或「成本优先」。常规版选用 XIAO RP2040 与 DS18B20+。限定板框后，首选组合无法在现有候选内布通，愿板会尝试 DHT20，保留原尺寸和留存要求。若已指定 DS18B20，则在失败时指出冲突。点击「布局比较」展开查看尝试结果。
+
+[四组原生结果及花房改版](docs/engineering-061.md) · [紧凑板 PCB](docs/board-061.svg) · [本地解析与复验记录](docs/instrument-fit-061.json)
 
 ## 再试三路五键
 
@@ -165,9 +173,10 @@ python -B -m unittest discover -s firmware -v
 node scripts/benchmark.mjs
 node scripts/matrix.mjs
 node scripts/instrument-matrix.mjs
+node scripts/instrument-fit-matrix.mjs
 ```
 
-依次执行 Node 测试、Python 3 固件模拟测试、本地四步需求评测、252 条组合需求回归和 464 种仪表组合的离线双图检查。默认不需要额外 API 密钥。连接嘉立创专业版后，使用 `node scripts/board-lab.mjs --instrument` 在独立目录逐版重建并执行原生检查，见[仪表验证方法](docs/engineering-06.md#复现方法)。
+依次执行 Node 测试、Python 3 固件模拟测试、本地四步需求评测、252 条组合需求回归、464 种仪表组合的离线双图检查和 658 组固定尺寸下的器件对照。默认不需要额外 API 密钥。连接嘉立创专业版后，使用 `node scripts/board-lab.mjs --instrument` 或 `node scripts/board-lab.mjs --fit` 在独立目录逐版重建并执行原生检查，见[仪表验证方法](docs/engineering-06.md#复现方法)。
 
 ## 适用边界
 

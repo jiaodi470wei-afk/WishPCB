@@ -23,6 +23,7 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 
 - 温湿度或湿度传 `air=true`，只有测温且无风扇传 `temperatureOnly=true`。点名才给 `sensor`，型号为 `DHT20` 或 `DS18B20`。温控风扇本身要求测温。
 - 只有点名板型时填 `cpu`，值为 `rp2040` 或 `c3`。联网传 `wifi=true`，明确不要无线传 `wifi=false`。板上无线方案用 XIAO ESP32C3 和外置天线。固件默认离线，收发配置不写入意图或工程。
+- 用户明确要求成本优先、尽量省钱或选最便宜时传 `costFirst=true`。只给预算时保留 `budgetCny`。明确紧凑时才给 `compact=true`。规划器对多种板框和器件组合试排，点名型号、锁定条件和尺寸均不可放宽。
 - 需要记录传 `logging=true`。周期 `intervalS` 用秒，留存 `historyHours` 用小时。一天为 24 小时，一周为 168 小时，按月或年给出的需求分别按每月 31 天、每年 366 天预留。仅点名时给 `memory`，取 `24LC64`、`24LC256` 或 `24LC512`。
 - 直流输入传 `inputs` 和 `rangeV`，支持 1–2 路相同量程，0 V 起，满量程 0.5–5 V。新增一路按父版计算改后的总路数。变更量程只传新范围，明确提到的路数也要保留。
 - 两线小风扇传 `fan=true`，复核稳压 5 V 外供、共地、含启动最大 80 mA。明确指定时给 `fanMa`、`fanOnC`、`fanOffC`。严格高于或低于分别加 `onStrict=true`、`offStrict=true`。不能用作保护控制。单独调阈值省略未提到的功能。

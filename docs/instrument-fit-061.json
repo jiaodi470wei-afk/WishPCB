@@ -1,0 +1,469 @@
+{
+  "source": "local",
+  "regression": {
+    "total": 658,
+    "preferred": 457,
+    "recovered": 37,
+    "rejected": 164
+  },
+  "cases": [
+    {
+      "label": "garden",
+      "id": "v1-0431190d2597",
+      "parent": null,
+      "origin": "workbench-0.6.0",
+      "prompt": "给花房做一块离线温湿度采集板，再测两路 0 到 3.3 V 直流电压，带 OLED，板宽 85 mm，每 2 分钟记录一次，留存 3 天。单板预算 90 元。",
+      "intent": {
+        "instrument": true,
+        "air": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 120,
+        "historyHours": 72,
+        "inputs": 2,
+        "rangeV": 3.3,
+        "widthMm": 85,
+        "budgetCny": 90
+      },
+      "controller": "XIAO RP2040",
+      "sensor": "DHT20",
+      "memory": "24LC512",
+      "widthMm": 85,
+      "heightMm": 65,
+      "unit": 62.67,
+      "parts": 17,
+      "pins": 56,
+      "nets": 8,
+      "nc": 8,
+      "routes": 40,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4820.66,
+        "regions": 1,
+        "thermalSpokes": 61,
+        "groundPads": 17,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 531,
+        "textSegments": 1777,
+        "minMaskGapMm": 0.23
+      },
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:57:05.357Z",
+      "designSha256": "a6325888ffbc43cccff8f40eeda104c8c9b4d0c2dd8281d70da781c1275d0fbf",
+      "firmware": "3da73285aa6a5941700731077481a212c5d6bcc04fa54b4bda99d22f56c9d3eb",
+      "sha256": "79c435ef3b1432e28ecffbe98067cc2c473c4f812413666d9990402834c6ed7d",
+      "changes": [
+        "生成 85 × 65 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "browserDownloadSha256": "79c435ef3b1432e28ecffbe98067cc2c473c4f812413666d9990402834c6ed7d"
+    },
+    {
+      "label": "garden-clock",
+      "id": "v2-cfa291e835ae",
+      "parent": "v1-0431190d2597",
+      "origin": "workbench-0.6.0",
+      "prompt": "把两路直流输入量程改成 0 到 5 V，加一个实时时钟，保持原来的线路。",
+      "intent": {
+        "instrument": true,
+        "clock": true,
+        "inputs": 2,
+        "rangeV": 5
+      },
+      "controller": "XIAO RP2040",
+      "sensor": "DHT20",
+      "memory": "24LC512",
+      "widthMm": 85,
+      "heightMm": 65,
+      "unit": 70.02,
+      "parts": 18,
+      "pins": 60,
+      "nets": 8,
+      "nc": 8,
+      "routes": 44,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4791.52,
+        "regions": 1,
+        "thermalSpokes": 64,
+        "groundPads": 18,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 537,
+        "textSegments": 1948,
+        "minMaskGapMm": 0.23
+      },
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:58:31.775Z",
+      "designSha256": "e655832452ec3da5609f51700168ff92fa195ead8501f0b3e5eadbe5a9bba759",
+      "firmware": "95737af7a8ce6ca967e7a7f665aa95f4abfb2471d4338509711530129d654a65",
+      "sha256": "6f394f4ea017f1b3e656674f902f0c90cb4b51fce599370eadf9fdbd7aba9ed2",
+      "changes": [
+        "新增 J2 DS3231",
+        "R11 从 5K6 改为 12K，保留原封装与铜线",
+        "R12 从 33K 改为 15K，保留原封装与铜线",
+        "R21 从 5K6 改为 12K，保留原封装与铜线",
+        "R22 从 33K 改为 15K，保留原封装与铜线",
+        "量程（V） 设为 5",
+        "保留 17 个器件位置和 40 条原有铜线"
+      ],
+      "browserDownloadSha256": "6f394f4ea017f1b3e656674f902f0c90cb4b51fce599370eadf9fdbd7aba9ed2"
+    },
+    {
+      "label": "probe",
+      "id": "v1-887775b744cd",
+      "parent": null,
+      "origin": "board-lab-fit-0.6.1",
+      "prompt": "做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元。",
+      "intent": {
+        "instrument": true,
+        "temperatureOnly": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 300,
+        "historyHours": 168,
+        "budgetCny": 80
+      },
+      "controller": "XIAO RP2040",
+      "sensor": "DS18B20",
+      "memory": "24LC256",
+      "widthMm": 60,
+      "heightMm": 60,
+      "unit": 71.21,
+      "parts": 10,
+      "pins": 41,
+      "nets": 5,
+      "nc": 9,
+      "routes": 27,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3164.49,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 493,
+        "textSegments": 1323,
+        "minMaskGapMm": 0.23
+      },
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T06:04:41.000Z",
+      "designSha256": "c2aa9f9cdb3afa967d941849a0a26494c87ac2c8e6315c2a519cb75281242b2e",
+      "firmware": "28b7c0d0fda7f750d9ab884c50da1e8b4435c2a463d12d4bdd87d53ad2110cc8",
+      "sha256": "7de5096650bae457025bf2d2946bad483495916121cb9dc7cf85ff3e21b02401",
+      "changes": [
+        "生成 60 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ]
+    },
+    {
+      "label": "fitted",
+      "id": "v1-e568fc382b88",
+      "parent": null,
+      "origin": "board-lab-fit-0.6.1",
+      "prompt": "做一块带 OLED 的温度记录仪，板框 45 × 50 mm，每 5 分钟记录一次，留存一周，单板预算 80 元。",
+      "intent": {
+        "instrument": true,
+        "temperatureOnly": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 300,
+        "historyHours": 168,
+        "widthMm": 45,
+        "heightMm": 50,
+        "budgetCny": 80
+      },
+      "controller": "XIAO RP2040",
+      "sensor": "DHT20",
+      "memory": "24LC256",
+      "widthMm": 45,
+      "heightMm": 50,
+      "unit": 56.07,
+      "parts": 9,
+      "pins": 40,
+      "nets": 4,
+      "nc": 10,
+      "routes": 26,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1861.73,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 463,
+        "textSegments": 1300,
+        "minMaskGapMm": 0.23
+      },
+      "layouts": [
+        {
+          "models": "XIAO RP2040 · DS18B20 · 24LC256",
+          "selected": false,
+          "candidates": 1,
+          "last": {
+            "widthMm": 45,
+            "heightMm": 50,
+            "ok": false,
+            "reason": "现有板框、安装孔或已锁走线周围没有足够净空，请放宽尺寸或新建更大的板。"
+          }
+        },
+        {
+          "models": "XIAO RP2040 · DHT20 · 24LC256",
+          "selected": true,
+          "candidates": 1,
+          "last": {
+            "widthMm": 45,
+            "heightMm": 50,
+            "ok": true
+          }
+        }
+      ],
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T06:05:23.283Z",
+      "designSha256": "8a208b0167f5a6ab3d50592a4fd0977bbe0f15eaed77d32fc62377c2a39accde",
+      "firmware": "ef36117f0673d58ef869d3f1ad29ce03fbce1db9dbba6a714fc9c38f493db958",
+      "sha256": "d303ddd47bdf20222db91ae01825a8b08e1f75f44339ae3b046407290b4fb53f",
+      "changes": [
+        "生成 45 × 50 mm 双层通孔采集板，USB-C 朝上"
+      ]
+    },
+    {
+      "label": "compact-log",
+      "id": "v1-e223b0dad301",
+      "parent": null,
+      "origin": "board-lab-fit-0.6.1",
+      "prompt": "做一块带 OLED 的紧凑型温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元。",
+      "intent": {
+        "compact": true,
+        "instrument": true,
+        "temperatureOnly": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 300,
+        "historyHours": 168,
+        "budgetCny": 80
+      },
+      "controller": "XIAO RP2040",
+      "sensor": "DHT20",
+      "memory": "24LC256",
+      "widthMm": 39,
+      "heightMm": 50,
+      "unit": 56.07,
+      "parts": 9,
+      "pins": 40,
+      "nets": 4,
+      "nc": 10,
+      "routes": 26,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1575.15,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 457,
+        "textSegments": 1031,
+        "minMaskGapMm": 0.23
+      },
+      "layouts": [
+        {
+          "models": "XIAO RP2040 · DS18B20 · 24LC256",
+          "selected": false,
+          "candidates": 4,
+          "last": {
+            "widthMm": 39,
+            "heightMm": 56,
+            "ok": true
+          }
+        },
+        {
+          "models": "XIAO RP2040 · DHT20 · 24LC256",
+          "selected": true,
+          "candidates": 5,
+          "last": {
+            "widthMm": 39,
+            "heightMm": 50,
+            "ok": true
+          }
+        },
+        {
+          "models": "XIAO ESP32C3 · DS18B20 · 24LC256",
+          "selected": false,
+          "candidates": 4,
+          "last": {
+            "widthMm": 39,
+            "heightMm": 56,
+            "ok": true
+          }
+        },
+        {
+          "models": "XIAO ESP32C3 · DHT20 · 24LC256",
+          "selected": false,
+          "candidates": 5,
+          "last": {
+            "widthMm": 39,
+            "heightMm": 50,
+            "ok": true
+          }
+        }
+      ],
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T06:06:10.106Z",
+      "designSha256": "a18c1bafe444da8b4f9fef9badbafae6e1c6ad1dacf406b46c3584de6e6d1a85",
+      "firmware": "ef36117f0673d58ef869d3f1ad29ce03fbce1db9dbba6a714fc9c38f493db958",
+      "sha256": "3fd27c230b7994cabf76367a93a7b6edb8fc442eb03a65200d9a7b148c3e43bd",
+      "changes": [
+        "生成 39 × 50 mm 双层通孔采集板，USB-C 朝上"
+      ]
+    },
+    {
+      "label": "lowest",
+      "id": "v1-a378c9d77b23",
+      "parent": null,
+      "origin": "board-lab-fit-0.6.1",
+      "prompt": "做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元，成本优先。",
+      "intent": {
+        "instrument": true,
+        "costFirst": true,
+        "temperatureOnly": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 300,
+        "historyHours": 168,
+        "budgetCny": 80
+      },
+      "controller": "XIAO ESP32C3",
+      "sensor": "DHT20",
+      "memory": "24LC256",
+      "widthMm": 60,
+      "heightMm": 55,
+      "unit": 53.37,
+      "parts": 9,
+      "pins": 40,
+      "nets": 4,
+      "nc": 10,
+      "routes": 26,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2867.08,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 463,
+        "textSegments": 1308,
+        "minMaskGapMm": 0.23
+      },
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T06:07:03.603Z",
+      "designSha256": "0fd1fed90a64ca97939c33834d84150a6e482d04bb44fc776cf1c3dc12ee7c4c",
+      "firmware": "801c06c7e89ea2434f9009659726f1f159b88922b814f2aff98091d6588e11a9",
+      "sha256": "67021b2948bd6b7f7b1e5ea660fae1936512bb04282703ae80d2ebc88ed31bf1",
+      "changes": [
+        "生成 60 × 55 mm 双层通孔采集板，USB-C 朝上"
+      ]
+    },
+    {
+      "label": "short-fan",
+      "id": "v1-260441f4169f",
+      "parent": null,
+      "origin": "board-lab-fit-0.6.1",
+      "prompt": "给机箱做温控风扇，35 度开、30 度关，含启动电流不超过 75 mA，带 OLED，板框 65 × 50 mm。",
+      "intent": {
+        "instrument": true,
+        "display": true,
+        "fan": true,
+        "fanMa": 75,
+        "fanOnC": 35,
+        "fanOffC": 30,
+        "widthMm": 65,
+        "heightMm": 50
+      },
+      "controller": "XIAO RP2040",
+      "sensor": "DHT20",
+      "memory": null,
+      "widthMm": 65,
+      "heightMm": 50,
+      "unit": 57.96,
+      "parts": 13,
+      "pins": 56,
+      "nets": 7,
+      "nc": 15,
+      "routes": 34,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2804.16,
+        "regions": 1,
+        "thermalSpokes": 63,
+        "groundPads": 16,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 574,
+        "textSegments": 1518,
+        "minMaskGapMm": 0.225
+      },
+      "layouts": [
+        {
+          "models": "XIAO RP2040 · DS18B20",
+          "selected": false,
+          "candidates": 1,
+          "last": {
+            "widthMm": 65,
+            "heightMm": 50,
+            "ok": false,
+            "reason": "测温接口与热源间距未通过。DS18B20 距最近主控或驱动中心 20.4 mm。装机后需复测自热偏差。"
+          }
+        },
+        {
+          "models": "XIAO RP2040 · DHT20",
+          "selected": true,
+          "candidates": 1,
+          "last": {
+            "widthMm": 65,
+            "heightMm": 50,
+            "ok": true
+          }
+        }
+      ],
+      "erc": 0,
+      "drc": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T06:07:54.320Z",
+      "designSha256": "dcbcd5088e0679bb8e1e261d5d1924f399af1556ad1ab03833f7e0cc3a587cdf",
+      "firmware": "e7da70a6716b753d7454d0b8f32405ebd50772c1ce20ef16db5819273a55f8c5",
+      "sha256": "2a3e28a4dd7b0dc5537e986082408a15e8f580e7ef31929a037f137539ab8289",
+      "changes": [
+        "生成 65 × 50 mm 双层通孔采集板，USB-C 朝上"
+      ]
+    }
+  ]
+}

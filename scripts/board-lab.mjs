@@ -82,12 +82,20 @@ const instruments=[
   ['lux',examples[24]],
   ['greenhouse',examples[22]]
 ]
-const instrument=args.includes('--instrument')
+const fitCases=[
+  ['probe','做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元。'],
+  ['fitted','做一块带 OLED 的温度记录仪，板框 45 × 50 mm，每 5 分钟记录一次，留存一周，单板预算 80 元。'],
+  ['compact-log','做一块带 OLED 的紧凑型温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元。'],
+  ['lowest','做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元，成本优先。'],
+  ['short-fan','给机箱做温控风扇，35 度开、30 度关，含启动电流不超过 75 mA，带 OLED，板框 65 × 50 mm。']
+]
+const compareFit=args.includes('--fit')
+const instrument=args.includes('--instrument')||compareFit
 const panel=args.includes('--panel'),analog=args.includes('--analog')
-if([onlyBus,onlySizing,analog,panel,instrument].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel 和 --instrument。')
-const suite=instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
+if([onlyBus,onlySizing,analog,panel,args.includes('--instrument'),compareFit].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel、--instrument 和 --fit。')
+const suite=compareFit?fitCases:instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--fit','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -116,7 +124,7 @@ if(model){
   }
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument 或 --fit] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -192,6 +200,21 @@ for(const [label,prompt,from] of suite){
       }
       if(label==='second')assert.equal(v.board.components.length-parent.board.components.length,4)
       if(label==='range')assert.ok(changed.length>=2&&changed.every(ref=>/^R[12][12]$/.test(ref)))
+    }
+    if(compareFit){
+      const sizing=v.selection.sizing
+      assert.equal(v.spec.sensor,label==='probe'?'DS18B20':'DHT20')
+      if(label!=='short-fan'){
+        assert.equal(v.spec.memory,'24LC256')
+        assert.equal(v.spec.intervalS,300)
+        assert.equal(v.spec.historyHours,168)
+      }
+      if(label==='fitted'||label==='short-fan'){
+        assert.deepEqual([v.spec.widthMm,v.spec.heightMm],[label==='fitted'?45:65,50])
+        assert.ok(sizing.attempts.some(a=>a.models.includes('DS18B20')&&!a.trials.at(-1).ok))
+      }
+      if(label==='compact-log')assert.ok(sizing.compact&&sizing.attempts.length>1&&v.spec.widthMm*v.spec.heightMm<=2250)
+      if(label==='lowest')assert.ok(sizing.costFirst&&v.spec.cpu==='c3'&&!v.spec.wifi&&v.bom.unit<complete.get('probe').bom.unit)
     }
     if(label==='greenhouse')assert.ok(v.spec.wifi&&v.spec.fan&&v.spec.inputs===2&&v.board.components.length===25&&view.terminals.pins===90)
   }
@@ -277,7 +300,8 @@ for(const [label,prompt,from] of suite){
   const nets=[...new Set(v.board.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean))]
   rows.push({label,prompt,id:v.id,parent:v.parent,title:v.title,unit:v.bom.unit,parts:v.board.components.length,nets,
     pins:proof.pinCount,segments:proof.traceSegments,erc:proof.ercCount,drc:proof.drcCount,plane,legend,
-    ...(onlySizing?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
+    ...(compareFit?{sensor:v.spec.sensor,cpu:v.spec.cpu,layouts:v.selection.sizing.attempts?.length??1}:{}),
+    ...(onlySizing||compareFit?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
     version:proof.version,checkedAt:proof.checkedAt,sha256:sha(zipped),zip})
   console.log(label,v.id,'ERC',proof.ercCount,'DRC',proof.drcCount,'GND',plane.groundPads,'热焊',plane.thermalSpokes,'最小丝印间距',legend.minMaskGapMm)
   complete.set(label,v)
@@ -293,4 +317,6 @@ await save(join(folder,'README.md'),['# 愿板 · 多场景实机复验','',
     '| ['+r.label+']('+r.zip+') | '+r.prompt+' | '+r.parts+' | '+r.nets.length+' | '+r.plane.groundPads+' | '+r.plane.thermalSpokes+
     ' | '+r.erc+' / '+r.drc+' | ¥'+r.unit.toFixed(2)+' |'),
   '','每个压缩包包含可编辑的 WishPCB/WishPCB.eprj3 和配套目录。请在副本中修改。使用 100% 打印 fit-check.pdf 并测量标尺。制造资料以 native/gerber.zip 为准。',''].join('\n'))
-console.log('完成 '+complete.size+' 份实机复验'+(onlyBus?'和一次上拉撤销比对。':onlySizing?'及板框试排复算。':'和一次冲突拦截。'),name)
+const rejected=rows.filter(r=>r.rejected).length
+console.log('完成 '+complete.size+' 份实机复验'+(onlyBus?'和一次上拉撤销比对。':onlySizing||compareFit?'及板框试排复算。':
+  rejected?'和 '+rejected+' 次冲突拦截。':'。'),name)

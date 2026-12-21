@@ -126,6 +126,24 @@ function component(c,description){
     <code>${esc(c.ref)}</code><span>${esc(c.value)}<small>${esc(info)}</small>
     ${selected===c.ref?`<small>${esc(c.footprint)}<br>${esc(pins)}</small>`:''}</span></button>`
 }
+
+function fitSummary(sizing){
+  if(!sizing)return ''
+  const {fixedWidth:w,fixedHeight:h,compact,attempts,trials}=sizing
+  const axes=w&&h?'宽度和高度均固定。':w?'固定宽度，试排不同高度。':h?'固定高度，试排不同宽度。':
+    compact?'在候选板框中按面积从小到大试排。':'按功能分区和装配空间试排候选板框。'
+  const dims=t=>`${t.widthMm} × ${t.heightMm} mm`
+  if(!attempts)return `<section class="sizing"><h3>板框试排 <small>${trials.length} 个候选</small></h3>
+    <p>${axes}</p>${trials.map(t=>t.ok?`<div class="row"><b>${dims(t)}</b><b>已选用</b></div>`:
+      `<details><summary>${dims(t)} · 未通过</summary><p>${esc(t.reason)}</p></details>`).join('')}</section>`
+  return `<section class="sizing"><h3>布局比较 <small>${attempts.length} 组</small></h3><p>${axes}</p>${attempts.map(a=>{
+    const end=a.trials.at(-1),state=a.selected?'已选用':end.ok?'可布通':'未通过'
+    const label=end.ok?dims(end):a.trials.length+' 个板框'
+    return `<details class="fit-variant${a.selected?' chosen':''}"><summary><span>
+      <b>${esc(a.models)}</b><span>${label} · ${money(a.unit)} · ${state}</span></span></summary>
+      ${a.trials.map(t=>`<p>${dims(t)}　${t.ok?'布线及装配检查通过':esc(t.reason)}</p>`).join('')}</details>`
+  }).join('')}</section>`
+}
 function selectionPanel({selection,board,prompt,parsed}){
   const choices=selection?.choices||[]
   const alternatives=selection?.alternatives||[]
@@ -133,10 +151,7 @@ function selectionPanel({selection,board,prompt,parsed}){
   const provider=parsed.source==='host'?'宿主意图':parsed.source==='local'?'本地规则':parsed.model||parsed.source
   return `<section><h3>本版需求 <small>${esc(provider)}</small></h3><p>${esc(prompt)}</p></section>
     <section><h3>选型依据</h3><p>${esc(selection?.reason||'历史工程未记录选型依据，以下列出实际采用的器件。')}</p></section>
-    ${sizing?`<section class="sizing"><h3>板框试排 <small>${sizing.trials.length} 个候选</small></h3>
-    <p>${sizing.fixedWidth?'固定宽度，仅试排高度。':sizing.fixedHeight?'固定高度，仅试排宽度。':'按面积从小到大试排。'}只在给定候选范围内选取。</p>
-    ${sizing.trials.map(t=>t.ok?`<div class="row"><b>${t.widthMm} × ${t.heightMm} mm</b><b>已选用</b></div>`:
-      `<details><summary>${t.widthMm} × ${t.heightMm} mm · 未通过</summary><p>${esc(t.reason)}</p></details>`).join('')}</section>`:''}
+    ${fitSummary(sizing)}
     <section><h3>已选器件 <small>${board.components.length}</small></h3>
     ${board.components.map(c=>{
       const choice=choices.find(o=>o.ref===c.ref)
@@ -293,7 +308,9 @@ function inspect(){
 }
 function suggestions(d){
   const samples=data.examples
-  if(!d)return [['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
+  if(!d)return [['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],
+    ['限定板框','做一块带 OLED 的温度记录仪，板框 45 × 50 mm，每 5 分钟记录一次，留存一周，单板预算 80 元。'],['成本优先','做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元，成本优先。'],
+    ['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
     ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],['三键任选',samples[17]],['常亮电源灯',samples[18]],
     ['紧凑温度计','做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。'],
     ['自动选板框','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
@@ -775,7 +792,7 @@ $('trial').onclick=async()=>{
       <p>${esc(selection.reason)}</p>
       ${shortlist?'<details><summary>查看其余 '+(count-1)+' 种组合</summary>'+shortlist+'</details>':''}
       ${design?'<p>'+trial.changes.map(esc).join('。')+'</p>':''}
-      </section>${instrumentPanel(trial)}
+      </section>${selection.sizing?.attempts?fitSummary(selection.sizing):''}${instrumentPanel(trial)}
       <section><h3>器件与接口 <small>点选定位</small></h3>${board.components.map(c=>component(c)).join('')}</section>`
     trialDraw()
     $('trialDialog').showModal()

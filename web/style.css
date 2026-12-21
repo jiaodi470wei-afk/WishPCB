@@ -188,6 +188,12 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .match[aria-current=true]>small{color:var(--green)}.match:hover{background:#e5f3ef}
 .sizing details{padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
 .sizing .row{color:var(--green);margin-top:12px}.sizing summary{cursor:pointer}
+.sizing .fit-variant{margin-top:7px;border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.sizing .fit-variant.chosen{border-color:#9bcebd;background:#eef9f5}
+.sizing .fit-variant summary span{min-width:0;display:block;overflow-wrap:anywhere;color:var(--muted);line-height:1.55;font-size:12px}
+.sizing .fit-variant b{color:#1b3847;font-size:12px}
+.sizing .fit-variant.chosen b,.sizing .chosen summary span{color:var(--green)}
+.sizing .fit-variant p{font-size:12px;margin-top:8px;overflow-wrap:anywhere}
 @media(max-width:540px){#projects{padding:15px 12px 8px}.match{padding:10px 6px;gap:7px;grid-template-columns:32px minmax(0,1fr)}.match>small{display:none}.match small{font-size:11px}.pick-filter small{font-size:11px}}
 
 .threshold{font-variant-numeric:tabular-nums}

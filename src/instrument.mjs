@@ -12,7 +12,7 @@ const round=n=>Math.round(n*1000)/1000
 const booleans=['air','temperatureOnly','logging','display','clock','light','fan','wifi','onStrict','offStrict']
 const options=['cpu','sensor','inputs','rangeV','fanOnC','fanOffC','fanMa','intervalS','historyHours',
   'memory','widthMm','heightMm','budgetCny','quantity',...booleans]
-const controls=['instrument','compact','lockRefs','lockRoutes','unsupported','refine']
+const controls=['instrument','compact','costFirst','lockRefs','lockRoutes','unsupported','refine']
 const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max
 const logCount=s=>s.logging?Math.ceil(s.historyHours*3600/s.intervalS-1e-9):0
 
@@ -24,7 +24,7 @@ function normalize(input,base){
     display:false,clock:false,light:false,fan:false,wifi:false,inputs:0,...base?.spec}
   for(const [k,v] of Object.entries(input)){
     if(controls.includes(k)){
-      if(['instrument','compact','refine'].includes(k))ask(v===true,'需要明确仪表或排版约束。')
+      if(['instrument','compact','costFirst','refine'].includes(k))ask(v===true,'需要明确仪表或排版约束。')
       continue
     }
     ask(options.includes(k),'仪表没有对应的功能或参数 '+k+'。')
@@ -94,25 +94,34 @@ function rank(input,base){
     const problems=[]
     if(spec.wifi&&!cpus[cpu].radio)problems.push('缺少 Wi-Fi')
     if(input.wifi===false&&cpus[cpu].radio)problems.push('要求无无线硬件')
-    if(capacity<count)problems.push('需 '+count+' 条，容量只有 '+capacity+' 条')
     if(base?.spec.memory&&memory!==base.spec.memory&&part(base.board,'U3').locked)problems.push('U3 已锁定')
-    if(kit.bom.unit>s.budgetCny)problems.push('超出单板预算 ¥'+s.budgetCny)
-    // 先满足硬约束。离线优先无射频的主控，纯测温优先独立温度计，之后才比较成本。
-    const score=(!s.wifi&&cpu==='c3'?1000:0)+(sensors.length>1&&sensor!=='DS18B20'?100:0)+
-      (base?.spec.memory&&memory!==base.spec.memory?20:0)+kit.bom.unit
+    const eligible=problems.length===0
+    const fitsMemory=capacity>=count,affordable=kit.bom.unit<=s.budgetCny
+    if(!fitsMemory)problems.push('需 '+count+' 条，容量只有 '+capacity+' 条')
+    if(!affordable)problems.push('超出单板预算 ¥'+s.budgetCny)
+    const preference=(!s.wifi&&cpu==='c3'?4:0)+(sensors.length>1&&sensor!=='DS18B20'?2:0)+
+      (base?.spec.memory&&memory!==base.spec.memory?1:0)
     const models=[cpus[cpu].model,sensor,memory].filter(Boolean).join(' · ')
-    variants.push({spec,kit,score,models,problems,capacity})
+    variants.push({spec,kit,preference,models,problems,capacity,eligible,fitsMemory,affordable})
   }
-  variants.sort((a,b)=>Number(!!a.problems.length)-Number(!!b.problems.length)||a.score-b.score)
-  const best=variants[0]
-  if(best.problems.length){
+  const byCost=(a,b)=>a.kit.bom.unit-b.kit.bom.unit
+  const byPreference=(a,b)=>a.preference-b.preference
+  variants.sort((a,b)=>Number(!!a.problems.length)-Number(!!b.problems.length)||
+    (input.costFirst?byCost(a,b)||byPreference(a,b):byPreference(a,b)||byCost(a,b)))
+  if(variants[0].problems.length){
     const all=[...new Set(variants.flatMap(c=>c.problems))]
+    // 建议也受用户型号、无线、锁定和预算限制。只报告可调整的边界，不暗改原需求。
+    const capacity=Math.max(0,...variants.filter(v=>v.eligible&&v.affordable).map(v=>v.capacity))
+    if(s.logging&&capacity>0&&logCount(s)>capacity){
+      const seconds=Math.ceil(s.historyHours*3600/capacity-1e-9)
+      if(seconds<=86400)all.push('按可选的 '+capacity+' 条容量保留 '+s.historyHours+' 小时，记录间隔至少需要 '+seconds+' 秒')
+      else all.push('即使一天一条也无法完整保存，请缩短留存时间')
+    }
+    const price=Math.min(...variants.filter(v=>v.eligible&&v.fitsMemory).map(v=>v.kit.bom.unit))
+    if(Number.isFinite(price)&&price>s.budgetCny)all.push('满足器件与容量条件的最低物料估算为 ¥'+price.toFixed(2)+'，仍需试排')
     throw new Error('没有同时满足要求的器件组合。'+all.join('。')+'。')
   }
-  const alternatives=variants.slice(1).map(v=>({models:v.models,unit:v.kit.bom.unit,reason:v.problems.join('，')||
-    (v.spec.cpu!==best.spec.cpu?'离线优先无天线主控。':v.spec.sensor!==best.spec.sensor?'纯测温优先独立单总线温度计。':
-    v.spec.memory===base?.spec.memory?'可保留父版器件。':base?.spec.memory===best.spec.memory?'保持原有存储器，避免无必要的更换。':'满足容量，单价更高。')}))
-  return {...best,alternatives}
+  return variants
 }
 
 // 相对位置定义短去耦和功率回路。不同功能区可独立平移，增量时先预占旧版实装位置。
@@ -186,12 +195,17 @@ function* sizes(s,compact){
   const w=(s.inputs?20:0)+(s.fan?70:s.logging?56:ports?50:42)
   const h=Math.max(s.sensor==='DS18B20'?58:s.sensor?52:40,s.inputs===2&&s.sensor?62:0,
     s.fan?Math.max(s.logging?65:60,32+ports*15):ports*16+12)
-  const list=[...(compact?[[w-7,h-4],[w-4,h-2],[w,h]]:[]),[Math.ceil(w/5)*5,Math.ceil(h/5)*5],
+  // 紧凑模式分别缩短两轴。宽度起点为主控与旁路所占的横向空间，给输入和功率区留量。
+  // 只产生有限的候选，器件、走线和装配净空仍需逐项验证。
+  const minW=39+(s.inputs?20:0)+(s.fan?16:0)
+  const narrow=compact?[...new Set([minW,Math.ceil((minW+w)/2),w-7,w-4,w])].filter(x=>x>=minW):[]
+  const short=[12,7,4,2,0].map(delta=>h-delta).filter(y=>y>=(s.fan?40:s.sensor?36:26))
+  const list=[...narrow.flatMap(x=>short.map(y=>[x,y])),[Math.ceil(w/5)*5,Math.ceil(h/5)*5],
     [Math.ceil((w+5)/5)*5,Math.ceil((h+5)/5)*5],[75,65],[85,70],[90,78],[100,80],[110,86],[120,100]]
   const seen=new Set()
   for(const [a,b] of list){
     const widthMm=s.widthMm??a,heightMm=s.heightMm??b,key=widthMm+'x'+heightMm
-    if((!s.widthMm&&a<w-7)||(!s.heightMm&&b<h-4)||seen.has(key))continue
+    if(!compact&&((!s.widthMm&&a<w-7)||(!s.heightMm&&b<h-4))||seen.has(key))continue
     seen.add(key);yield {widthMm,heightMm}
   }
 }
@@ -298,31 +312,80 @@ export function checkInstrument(board,s,before){
   return [...checks,...checkFab(board)]
 }
 
-export function instrumentPlan(input,base,changes=[]){
-  const {spec:wish,kit,alternatives,capacity}=rank(input,base)
-  const before=base?.board
-  const {components,bom,choices,extras}=kit
+// 不同型号的 24LC-I/P 接线、封装和丝印相同。容量及预算仍先对每种料号分别核算。
+function placementKey({spec,kit}){
+  const memory=kit.components.find(c=>c.ref==='U3')
+  return JSON.stringify([spec.cpu,spec.sensor,memory?.footprint,memory?.body,memory?.pads])
+}
+function tryPlacement({spec:wish,kit},before,compact){
+  const {components}=kit
   for(const c of components){
     const old=part(before,c.ref)
     ask(!old?.locked||old.value===c.value,c.ref+' 的型号已锁定，不能替换。')
   }
-  let board,spec,checks
   const trials=[]
-  for(const size of sizes(wish,input.compact)){
-    spec={...wish,...size}
+  const sizesToTry=[...sizes(wish,compact)]
+  if(compact)sizesToTry.sort((a,b)=>area(a)-area(b))
+  for(const size of sizesToTry){
+    const spec={...wish,...size}
     try{
-      const candidate=anchoredLayout(spec,components,instrumentAnchors(spec,before,components),before,b=>electrical(b,spec))
-      const found=checkInstrument(candidate,spec,before)
-      for(const c of found)ask(c.ok,c.label+'未通过。'+c.detail)
-      const ink=assemblyGraphics(candidate)
-      const missing=candidate.components.filter(c=>!ink.get(c.ref)?.label)
+      const board=anchoredLayout(spec,components,instrumentAnchors(spec,before,components),before,b=>electrical(b,spec))
+      const checks=checkInstrument(board,spec,before)
+      for(const c of checks)ask(c.ok,c.label+'未通过。'+c.detail)
+      const ink=assemblyGraphics(board)
+      const missing=board.components.filter(c=>!ink.get(c.ref)?.label)
       ask(!missing.length,'位号丝印空间不足 '+missing.map(c=>c.ref).join('、'))
-      board=candidate;checks=found
-      trials.push({...size,ok:true});break
+      trials.push({...size,ok:true})
+      return {spec,board,checks,trials}
     }catch(e){trials.push({...size,ok:false,reason:e.message})}
   }
-  ask(board,'试排 '+trials.length+' 个板框未能布通。'+(trials.at(-1)?.reason??'请检查板框限制。'))
-  const s=spec
+  return {trials,failure:'试排 '+trials.length+' 个板框未能布通。'+(trials.at(-1)?.reason??'请检查板框限制。')}
+}
+
+const area=s=>s.widthMm*s.heightMm
+function choose(input,base){
+  const variants=rank(input,base)
+  const layouts=new Map()
+  let best,fit
+  for(const v of variants){
+    if(v.problems.length)continue
+    const key=placementKey(v)
+    if(layouts.has(key))continue
+    const result=tryPlacement(v,base?.board,input.compact)
+    layouts.set(key,{variant:v,result})
+    if(!result.board)continue
+    if(!best||area(result.spec)<area(fit.spec)){best=v;fit=result}
+    // 常规设计取首个可落板的优选组合。紧凑设计比较所有不同布局的最小可行板框。
+    if(!input.compact||v.spec.widthMm&&v.spec.heightMm)break
+  }
+  if(!best){
+    const failures=[...new Set(Array.from(layouts.values(),({result})=>result.failure))]
+    throw new Error('已试排 '+layouts.size+' 种器件布局。'+failures.join(' '))
+  }
+  const attempts=Array.from(layouts.values(),({variant:v,result:r})=>({
+    models:v.models,selected:v===best,unit:v.kit.bom.unit,trials:r.trials
+  }))
+  const alternatives=variants.filter(v=>v!==best).map(v=>{
+    const other=layouts.get(placementKey(v))
+    let reason=v.problems.join('，')
+    if(!reason&&other?.result.failure)reason=other.result.failure
+    if(!reason&&other?.result.board&&area(other.result.spec)>area(fit.spec)){
+      const {widthMm,heightMm}=other.result.spec
+      reason='同一布局试排到 '+widthMm+' × '+heightMm+' mm，面积更大。'
+    }
+    if(!reason&&input.costFirst&&v.kit.bom.unit>best.kit.bom.unit)reason='单板物料估算更高。'
+    if(!reason)reason=v.spec.cpu!==best.spec.cpu?'优先无需无线的主控。':
+      v.spec.sensor!==best.spec.sensor?'纯测温优先独立单总线温度计。':
+      base?.spec.memory===best.spec.memory?'保持原有存储器，避免无必要的更换。':'满足容量，单价更高。'
+    return {models:v.models,unit:v.kit.bom.unit,reason}
+  })
+  return {...best,...fit,alternatives,attempts}
+}
+
+export function instrumentPlan(input,base,changes=[]){
+  const {spec:s,kit,board,checks,trials,alternatives,capacity,attempts}=choose(input,base)
+  const before=base?.board
+  const {components,bom,choices,extras}=kit
   ask(!base||!same(s,base.spec)||changes.length||input.refine,'这项需求已满足，没有生成重复版本。')
   if(!before)changes.push('生成 '+s.widthMm+' × '+s.heightMm+' mm 双层通孔采集板，USB-C 朝上')
   else{
@@ -339,14 +402,17 @@ export function instrumentPlan(input,base,changes=[]){
   const blocks=[s.sensor==='DHT20'?'温湿度':s.sensor?'测温':'',s.inputs?s.inputs+' 路直流采集':'',s.light?'照度':'',
     s.fan?'温控风扇':'',s.logging?'记录仪':'',s.display?'OLED':'',s.clock?'时钟':''].filter(Boolean)
   const title=(s.wifi?'无线 · ':'')+blocks.join(' · ')
-  const sizing={compact:!!input.compact,fixedWidth:!!wish.widthMm,fixedHeight:!!wish.heightMm,trials}
+  const sizing={compact:!!input.compact,fixedWidth:!!(base||input.widthMm),fixedHeight:!!(base||input.heightMm),trials,
+    ...(attempts.length>1?{attempts}:{}),...(input.costFirst?{costFirst:true}:{})}
   const reason='比较 '+(alternatives.length+1)+' 种组合，选用 '+cpus[s.cpu].model+'。'+
-    (s.wifi?'Wi-Fi 需要 C3 和外接天线。':s.cpu==='rp2040'?'离线使用，无需天线。':'按指定平台或预算使用 C3，默认关闭无线。')+
+    (attempts.length>1?'实际试排 '+attempts.length+' 种器件布局，'+(input.compact?'在可布通的候选中优先较小板框。':'跳过无法满足板框或布线要求的方案。'):'')+
+    (input.costFirst?'在同等条件下优先较低的单板物料估算。':'')+
+    (s.wifi?'Wi-Fi 需要 C3 和外接天线。':s.cpu==='rp2040'?'离线使用，无需天线。':'使用 C3，默认关闭无线。')+
     (s.sensor==='DHT20'?'采用板载 I²C 温湿度计。':s.sensor?'采用板载单总线温度计。':'')+
     (s.logging?'按 '+s.intervalS+' 秒/条、'+s.historyHours+' 小时计算，需 '+logCount(s)+' 条，'+s.memory+' 可存 '+capacity+' 条。':'')+
     (s.inputs?'依据量程及 ADC 电压窗口选择分压器。':'')+(s.fan?
       '两线风扇另接限流 5 V 电源，与主控共地。含启动电流须 ≤ '+s.fanMa+' mA，'+
       (s.onStrict?'超过':'达到')+s.fanOnC+' ℃ 开，'+(s.offStrict?'低于':'降至')+s.fanOffC+' ℃ 关。':'')
-  return {spec,title,selection:{reason,choices,alternatives,sizing,extras},checks,board,bom,changes,
+  return {spec:s,title,selection:{reason,choices,alternatives,sizing,extras},checks,board,bom,changes,
     delta:base?round(bom.unit-base.bom.unit):0,removed:null}
 }

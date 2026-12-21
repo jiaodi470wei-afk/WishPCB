@@ -40,3 +40,29 @@ test('仪表宿主记录与本地解析复算出相同的板、物料与固件�
   assert.equal(parents.size,12)
   assert.equal(record.cases.filter(r=>r.rejected).length,1)
 })
+
+test('复算五份选型对照和花房两版的物料、固件、板图',async()=>{
+  const record=JSON.parse(await readFile(new URL('../docs/instrument-fit-061.json',import.meta.url),'utf8'))
+  assert.equal(record.source,'local')
+  const parents=new Map()
+  for(const row of record.cases){
+    const base=parents.get(row.parent)
+    if(row.parent)assert.ok(base)
+    const local=await parseWish(row.prompt,{provider:'local',isRevision:!!base,prior:base?.spec})
+    assert.deepEqual(local.intent,row.intent)
+    const v=plan(local.intent,base)
+    assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)
+    assert.equal(sha(bringup(v.board,v.spec)['firmware/main.py']),row.firmware,row.label)
+    assert.equal(v.board.traces.length,row.routes)
+    assert.equal(v.board.components.length,row.parts)
+    assert.equal(v.spec.sensor,row.sensor)
+    assert.equal(v.bom.unit,row.unit)
+    assert.equal(row.erc,0)
+    assert.equal(row.drc,0)
+    if(row.origin==='workbench-0.6.0')assert.equal(row.browserDownloadSha256,row.sha256)
+    if(row.layouts)assert.deepEqual(v.selection.sizing.attempts.map(a=>({models:a.models,selected:a.selected,
+      candidates:a.trials.length,last:a.trials.at(-1)})),row.layouts)
+    parents.set(row.id,v)
+  }
+  assert.equal(parents.size,7)
+})

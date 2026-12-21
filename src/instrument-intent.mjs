@@ -135,7 +135,7 @@ const knownFields={
   instrument:'采集仪',cpu:'主控',sensor:'传感器',memory:'存储型号',intervalS:'采样周期',historyHours:'历史时长',fan:'风扇',
   fanOnC:'启动阈值',fanOffC:'关闭阈值',onStrict:'开启比较',offStrict:'停机比较',fanMa:'风扇电流',
   air:'温湿度',temperatureOnly:'温度',display:'显示',clock:'实时时钟',light:'照度',wifi:'Wi-Fi',logging:'记录',
-  inputs:'采集路数',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',
+  inputs:'采集路数',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
   lockRefs:'器件锁定',lockRoutes:'走线锁定',refine:'图纸优化'
 }
 export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevision,prior}){
@@ -148,7 +148,9 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
   const refs=new Set()
   for(const phrase of raw.split(/[,。;!?\n]/))readLocks(phrase,refs,issues,add,isRevision)
   if(refs.size)add('lockRefs',[...refs].sort())
-  const text=quantities(raw.replace(/(不低于|不少于|大于等于)/g,'≥').replace(/(不高于|小于等于)/g,'≤'))
+  const costCue=/(?:优先(?:低价|低成本|省钱)|(?:低价|低成本|价格|成本|省钱|便宜)优先|尽量(?:省钱|便宜|降低成本)|最便宜|越便宜越好|成本最低|最低成本|物料费最低|最省钱)/
+  const goal=raw.replace(costCue,()=>{add('costFirst',true);return ''})
+  const text=quantities(goal.replace(/(不低于|不少于|大于等于)/g,'≥').replace(/(不高于|小于等于)/g,'≤'))
   const fan=airflow.test(text)||prior?.fan
   const wireless=/wi-?fi|无线|联网|局域网|无线上网/i
   const forbid=/(?:不要|别用|不带|不需要|无需|不用|不含|没有|无|不想要)(?:再加|增加|安装|加装|配|加|装|用|带|外接)?(?:任何)?(wi-?fi|无线|联网|屏幕|显示屏?|oled(?:显示屏?)?|时钟|rtc|记录(?:数据)?|存储|风扇|光照|照度)/gi

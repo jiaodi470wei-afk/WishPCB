@@ -10,6 +10,8 @@
 
 接着说「保存时间延长到两天，保留原有走线和安装孔。」传上一步返回的 `id` 为 `parent`，本轮意图为 `{"instrument":true,"logging":true,"historyHours":48}`。程序根据写入间隔、留存和每条 16 字节选择 U3，保留旧焊盘和铜线。若选择同一首版并要求「锁定 U3，再把保存时长改成 48 小时」，传 `{"instrument":true,"lockRefs":["U3"],"logging":true,"historyHours":48}`，应收到冲突。
 
+对于明确提出的「成本优先」传 `costFirst=true`，仅有金额上限时传 `budgetCny`。紧凑模式用 `compact=true` 比较候选面积。固定单轴时保留该轴尺寸，指定型号时不允许用另一种传感器替代。可在 `selection.sizing.attempts` 查看多种器件布局的试排记录，未单独布线的同封装容量只参与容量与价格筛选。
+
 [字段与适用范围](../.agents/skills/wishpcb/SKILL.md) · [设计和接线](engineering-06.md) · [宿主运行记录](instrument-06.json)
 
 ## 原有电路

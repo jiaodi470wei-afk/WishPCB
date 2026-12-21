@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="载板布线顶视图" viewBox="-6.8 -6.5 50 60">
+    <defs><linearGradient id="green" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#127566"/><stop offset="1" stop-color="#064c48"/></linearGradient>
+    <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#ffe396"/><stop offset=".55" stop-color="#dda948"/><stop offset="1" stop-color="#fac766"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".78" stdDeviation=".64" flood-color="#173636" flood-opacity=".23"/></filter></defs>
+    <path d="M0 -2v-3M39 -2v-3M0 -3.8H39 M-2 0h-3M-2 50h-3M-3.8 0V50" stroke="#637b7e" stroke-width=".08"/>
+    <circle cx="0" cy="-3.8" r="0.19" fill="#637b7e" stroke="none" stroke-width="0.1"/><circle cx="39" cy="-3.8" r="0.19" fill="#637b7e" stroke="none" stroke-width="0.1"/><circle cx="-3.8" cy="0" r="0.19" fill="#637b7e" stroke="none" stroke-width="0.1"/><circle cx="-3.8" cy="50" r="0.19" fill="#637b7e" stroke="none" stroke-width="0.1"/>
+    <rect x="14.5" y="-4.8" width="10" height="2" rx="0" fill="#f3f6f6" stroke="none" stroke-width="0.1"/><text x="19.5" y="-3.42" font-size="1.21" fill="#637b7e" text-anchor="middle" >39 mm</text>
+    <g transform="translate(-3.8 25) rotate(-90)"><rect x="-5" y="-1" width="10" height="2" rx="0" fill="#f3f6f6" stroke="none" stroke-width="0.1"/><text x="0" y="0.4" font-size="1.21" fill="#637b7e" text-anchor="middle" >50 mm</text></g><g filter="url(#shadow)"><rect x="0" y="0" width="39" height="50" rx="0" fill="url(#green)" stroke="#044a41" stroke-width="0.17"/></g>
+    <circle cx="3" cy="3" r="1.85" fill="none" stroke="#a6d3c3" stroke-width="0.1"/><circle cx="3" cy="3" r="1.35" fill="#eef5f5" stroke="#062f31" stroke-width="0.22"/><circle cx="36" cy="3" r="1.85" fill="none" stroke="#a6d3c3" stroke-width="0.1"/><circle cx="36" cy="3" r="1.35" fill="#eef5f5" stroke="#062f31" stroke-width="0.22"/><circle cx="3" cy="47" r="1.85" fill="none" stroke="#a6d3c3" stroke-width="0.1"/><circle cx="3" cy="47" r="1.35" fill="#eef5f5" stroke="#062f31" stroke-width="0.22"/><circle cx="36" cy="47" r="1.85" fill="none" stroke="#a6d3c3" stroke-width="0.1"/><circle cx="36" cy="47" r="1.35" fill="#eef5f5" stroke="#062f31" stroke-width="0.22"/>
+    <g pointer-events="none" opacity="0.16"><path d="M4.6741 45.3259A2.36754 2.36754 0 0 0 0.745 46.27874L0.745 3.72126A2.36754 2.36754 0 0 0 4.6741 4.6741A2.36754 2.36754 0 0 0 3.72126 0.745L35.27874 0.745A2.36754 2.36754 0 0 0 34.3259 4.6741A2.36754 2.36754 0 0 0 38.255 3.72126L38.255 46.27874A2.36754 2.36754 0 0 0 34.3259 45.3259A2.36754 2.36754 0 0 0 35.27874 49.255L3.72126 49.255A2.36754 2.36754 0 0 0 4.6741 45.3259Z M6.43346 31A1.25654 1.25654 0 0 0 8.94654 31A1.25654 1.25654 0 0 0 6.43346 31Z M6.43346 25A1.25654 1.25654 0 0 0 8.94654 25A1.25654 1.25654 0 0 0 6.43346 25Z M7.62346 2.88A1.25654 1.25654 0 0 0 10.13654 2.88A1.25654 1.25654 0 0 0 7.62346 2.88Z M7.62346 5.42A1.25654 1.25654 0 0 0 10.13654 5.42A1.25654 1.25654 0 0 0 7.62346 5.42Z M7.62346 7.96A1.25654 1.25654 0 0 0 10.13654 7.96A1.25654 1.25654 0 0 0 7.62346 7.96Z M7.62346 18.12A1.25654 1.25654 0 0 0 10.13654 18.12A1.25654 1.25654 0 0 0 7.62346 18.12Z M7.62346 15.58A1.25654 1.25654 0 0 0 10.13654 15.58A1.25654 1.25654 0 0 0 7.62346 15.58Z M7.62346 13.04A1.25654 1.25654 0 0 0 10.13654 13.04A1.25654 1.25654 0 0 0 7.62346 13.04Z M7.62346 10.5A1.25654 1.25654 0 0 0 10.13654 10.5A1.25654 1.25654 0 0 0 7.62346 10.5Z M14.72846 29.88613A1.25654 1.25654 0 0 0 14.16971 31.52786L10.43696 35.26062A1.25654 1.25654 0 0 0 9.03856 36.10079A1.25654 1.25654 0 0 0 9.64846 37.61387L9.64846 39.80805A0.58154 0.58154 0 0 0 9.60846 40.02L9.60846 42.41441A1.23154 1.23154 0 0 0 10.19 44.73154A1.23154 1.23154 0 0 0 10.77154 42.41441L10.77154 40.19195A0.58154 0.58154 0 0 0 10.81154 39.98L10.81154 37.61387A1.25654 1.25654 0 0 0 11.37029 35.97214L15.10304 32.23938A1.25654 1.25654 0 0 0 16.50144 31.39921A1.25654 1.25654 0 0 0 15.89154 29.88613L15.89154 26.11387A1.25654 1.25654 0 0 0 16.42387 25.58154L20.47412 25.58154L20.90563 26.01305A1.19654 1.19654 0 0 0 19.84392 28.03608A1.19654 1.19654 0 0 0 21.86695 26.97437L22.49379 27.60121A0.58154 0.58154 0 0 0 22.905 27.77154L27.26429 27.77154A1.19654 1.19654 0 0 0 29.35571 27.77154L30.50912 27.77154L30.64879 27.91121A0.58154 0.58154 0 0 0 31.06 28.08154L32.38613 28.08154A1.25654 1.25654 0 0 0 34.75654 27.5A1.25654 1.25654 0 0 0 32.38613 26.91846L31.30088 26.91846L31.16121 26.77879A0.58154 0.58154 0 0 0 30.75 26.60846L29.35571 26.60846A1.19654 1.19654 0 0 0 28.89154 26.14429L28.89154 18.86088L34.31333 13.43909A1.25654 1.25654 0 0 0 36.28851 14.95851A1.25654 1.25654 0 0 0 34.76909 12.98333L35.02359 12.72884A1.25654 1.25654 0 0 0 36.63102 11.27805A1.25654 1.25654 0 0 0 34.58286 10.57544L31.72421 7.71678A1.25654 1.25654 0 0 0 29.38613 7.41846L27.50195 7.41846A0.58154 0.58154 0 0 0 27.29 7.37846L25.23387 7.37846A1.25654 1.25654 0 0 0 22.86346 7.96A1.25654 1.25654 0 0 0 25.23387 8.54154L27.11805 8.54154A0.58154 0.58154 0 0 0 27.33 8.58154L29.38613 8.58154A1.25654 1.25654 0 0 0 31.31714 8.95456L34.17579 11.81322A1.25654 1.25654 0 0 0 34.20116 11.90641L27.89879 18.20879A0.58154 0.58154 0 0 0 27.72846 18.62L27.72846 26.14429A1.19654 1.19654 0 0 0 27.26429 26.60846L23.14588 26.60846L21.12621 24.58879A0.58154 0.58154 0 0 0 20.715 24.41846L16.42387 24.41846A1.25654 1.25654 0 0 0 14.42149 24.11149A1.25654 1.25654 0 0 0 14.72846 26.11387L14.72846 29.88613Z M11.49846 43.5A1.23154 1.23154 0 0 0 13.96154 43.5A1.23154 1.23154 0 0 0 11.49846 43.5Z M13.97346 36.5A1.25654 1.25654 0 0 0 16.48654 36.5A1.25654 1.25654 0 0 0 13.97346 36.5Z M14.03846 43.5A1.23154 1.23154 0 0 0 16.50154 43.5A1.23154 1.23154 0 0 0 14.03846 43.5Z M16.57846 43.5A1.23154 1.23154 0 0 0 19.04154 43.5A1.23154 1.23154 0 0 0 16.57846 43.5Z M19.49346 34.81A1.19654 1.19654 0 0 0 21.88654 34.81A1.19654 1.19654 0 0 0 19.49346 34.81Z M19.49346 29.73A1.19654 1.19654 0 0 0 21.88654 29.73A1.19654 1.19654 0 0 0 19.49346 29.73Z M19.49346 32.27A1.19654 1.19654 0 0 0 21.88654 32.27A1.19654 1.19654 0 0 0 19.49346 32.27Z M22.86346 2.88A1.25654 1.25654 0 0 0 25.37654 2.88A1.25654 1.25654 0 0 0 22.86346 2.88Z M22.86346 5.42A1.25654 1.25654 0 0 0 25.37654 5.42A1.25654 1.25654 0 0 0 22.86346 5.42Z M22.86346 18.12A1.25654 1.25654 0 0 0 25.37654 18.12A1.25654 1.25654 0 0 0 22.86346 18.12Z M22.86346 15.58A1.25654 1.25654 0 0 0 25.37654 15.58A1.25654 1.25654 0 0 0 22.86346 15.58Z M22.86346 13.04A1.25654 1.25654 0 0 0 25.37654 13.04A1.25654 1.25654 0 0 0 22.86346 13.04Z M22.86346 10.5A1.25654 1.25654 0 0 0 25.37654 10.5A1.25654 1.25654 0 0 0 22.86346 10.5Z M27.11346 34.81A1.19654 1.19654 0 0 0 29.50654 34.81A1.19654 1.19654 0 0 0 27.11346 34.81Z M27.11346 29.73A1.19654 1.19654 0 0 0 29.50654 29.73A1.19654 1.19654 0 0 0 27.11346 29.73Z M27.11346 32.27A1.19654 1.19654 0 0 0 29.50654 32.27A1.19654 1.19654 0 0 0 27.11346 32.27Z M29.24346 3A1.25654 1.25654 0 0 0 31.75654 3A1.25654 1.25654 0 0 0 29.24346 3Z M32.24346 32.5A1.25654 1.25654 0 0 0 34.75654 32.5A1.25654 1.25654 0 0 0 32.24346 32.5Z M34.14346 8.99A1.25654 1.25654 0 0 0 36.65654 8.99A1.25654 1.25654 0 0 0 34.14346 8.99Z M34.14346 16.61A1.25654 1.25654 0 0 0 36.65654 16.61A1.25654 1.25654 0 0 0 34.14346 16.61Z" fill-rule="evenodd" fill="#49bcdd" stroke="#49bcdd" stroke-width="0.25" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.23 36.5L14.09846 36.5" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.23 36.5L16.36154 36.5" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.23 36.5L15.23 35.36846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.23 36.5L15.23 37.63154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.27 43.5L14.16346 43.5" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.27 43.5L16.37654 43.5" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.27 43.5L15.27 42.39346" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.27 43.5L15.27 44.60654" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 27.19L19.61846 27.19" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 27.19L21.76154 27.19" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 27.19L20.69 26.11846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 27.19L20.69 28.26154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 29.73L19.61846 29.73" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 29.73L21.76154 29.73" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 29.73L20.69 28.65846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 29.73L20.69 30.80154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 32.27L19.61846 32.27" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 32.27L21.76154 32.27" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 32.27L20.69 31.19846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 32.27L20.69 33.34154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 34.81L19.61846 34.81" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 34.81L21.76154 34.81" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 34.81L20.69 33.73846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.69 34.81L20.69 35.88154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.12 5.42L22.98846 5.42" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.12 5.42L25.25154 5.42" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.12 5.42L24.12 4.28846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.12 5.42L24.12 6.55154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.31 29.73L27.23846 29.73" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.31 29.73L29.38154 29.73" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.31 29.73L28.31 28.65846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.31 29.73L28.31 30.80154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.5 3L29.36846 3" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.5 3L31.63154 3" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.5 3L30.5 1.86846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.5 3L30.5 4.13154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M33.5 32.5L32.36846 32.5" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M33.5 32.5L34.63154 32.5" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M33.5 32.5L33.5 31.36846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M33.5 32.5L33.5 33.63154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.4 8.99L34.26846 8.99" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.4 8.99L36.53154 8.99" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.4 8.99L35.4 7.85846" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.4 8.99L35.4 10.12154" fill-rule="evenodd" fill="none" stroke="#49bcdd" stroke-width="0.254" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g data-net="3V3" opacity="1"><polyline points="24.12,7.96 27.29,7.96 27.33,8 30.5,8" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="24.12,5.42 26.1,5.42 28.52,3 30.5,3" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="10.19,43.5 10.19,40.02 10.23,39.98 10.23,36.5" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="15.27,43.5 15.27,40.02 15.23,39.98 15.23,36.5" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="28.31,27.19 30.75,27.19 31.06,27.5 33.5,27.5" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="20.69,34.81 21.706,35.826 27.294,35.826 27.802,36.334 28.734,36.334 32.568,32.5 33.5,32.5" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="28.31,29.73 30.73,29.73 33.5,32.5" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="20.69,27.19 20.69,29.73" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="20.69,32.27 20.69,34.81" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="20.69,29.73 20.69,32.27" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="15.23,36.5 17.115,36.5 18.805,34.81 20.69,34.81" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="30.5,8 31.185,8 34.715,11.53 35.4,11.53" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="15.31,31 15.31,31.21 10.23,36.29 10.23,36.5" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="30.5,3 30.5,3.545 35.4,8.445 35.4,8.99" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="15.31,25 15.31,31" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="15.31,25 20.715,25 22.905,27.19 28.31,27.19" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="3V3" opacity="1"><polyline points="28.31,27.19 28.31,18.62 35.4,11.53" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>3V3 · 0.4 mm</title></polyline></g><g data-net="GND" opacity="1"><polyline points="28.31,29.73 29.072,28.968 34.152,28.968 36.946,26.174 36.946,10.536 35.4,8.99" stroke="#58d6ff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.4" ><title>GND · 0.4 mm</title></polyline></g><g data-net="SCL" opacity="1"><polyline points="17.81,43.5 17.81,43.135 28.31,32.635 28.31,32.27" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SCL · 0.3 mm</title></polyline></g><g data-net="SCL" opacity="1"><polyline points="7.69,31 17.85,41.16 17.85,43.46 17.81,43.5" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SCL · 0.3 mm</title></polyline></g><g data-net="SCL" opacity="1"><polyline points="28.31,32.27 32.12,28.46 32.12,24.175 35.4,20.895 35.4,16.61" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SCL · 0.3 mm</title></polyline></g><g data-net="SDA" opacity="1"><polyline points="12.73,43.5 14.254,45.024 18.318,45.024 18.318,44.913 28.31,34.921 28.31,34.81" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SDA · 0.3 mm</title></polyline></g><g data-net="SDA" opacity="1"><polyline points="8.88,13.04 7.356,14.564 7.356,19.615 7.69,19.949 7.69,25" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SDA · 0.3 mm</title></polyline></g><g data-net="SDA" opacity="1"><polyline points="7.69,25 6.166,26.524 6.166,36.936 12.73,43.5" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SDA · 0.3 mm</title></polyline></g><g data-net="SCL" opacity="1"><polyline points="8.88,15.58 10.404,17.104 10.404,28.286 7.69,31" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SCL · 0.3 mm</title></polyline></g><g data-net="SDA" opacity="1"><polyline points="28.31,34.81 36.946,26.174 36.946,15.616 35.4,14.07" stroke="#ffad6c" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="0.3" ><title>SDA · 0.3 mm</title></polyline></g><g data-ref="U1" opacity="1">
+      <title>U1 · XIAO RP2040</title>
+      <rect x="7.5" y="0" width="18" height="21" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="12.77,0.5500000000000007 8.2,0.5500000000000007 7.5,1.25 7.5,20.3 8.2,21 24.8,21 25.5,20.3 25.5,1.25 24.8,0.5500000000000007 20.23,0.5500000000000007" stroke="#fff1bf" stroke-width="0.19" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="13.02,0.5500000000000007 13.02,3.2 13.379999999999999,3.5599999999999996 19.62,3.5599999999999996 19.98,3.2 19.98,0.5500000000000007" stroke="#fff1bf" stroke-width="0.18" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="25.380000000000003,1.5099999999999998 24.66,1.5099999999999998 25.02,2.0299999999999994 25.380000000000003,1.5099999999999998" stroke="#fff1bf" stroke-width="0.15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="13.9,8.7 19.1,8.7" stroke="#fff1bf" stroke-width="0.15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="13.9,13.05 19.1,13.05" stroke="#fff1bf" stroke-width="0.15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="16.5" y="2.3719999999999994" font-size="1.1627999999999998" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">USB-C</text><text x="21.54" y="3.162" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">5V</text><text x="21.54" y="5.702" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">GND</text><text x="21.54" y="8.241999999999999" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">3V3</text><text x="21.54" y="10.782" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO3</text><text x="21.54" y="13.322" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO4</text><text x="21.54" y="15.862" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO2</text><text x="21.54" y="18.402" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO1</text><text x="11.46" y="3.162" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO26</text><text x="11.46" y="5.702" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO27</text><text x="11.46" y="8.241999999999999" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO28</text><text x="11.46" y="10.782" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO29</text><text x="11.46" y="13.322" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO6</text><text x="11.46" y="15.862" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO7</text><text x="11.46" y="18.402" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">IO0</text><text x="16.5" y="10.377" font-size="1.1118000000000001" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">RP2040</text><text x="16.5" y="12.024" font-size="0.8976000000000001" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">XIAO</text><text x="16.5" y="22.435280000000002" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">U1</text></g><g >
+        <title>U1.1 · 5V → NC</title>
+
+
+
+        <circle cx="24.12" cy="2.88" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="2.88" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>U1.2 · GND → GND</title>
+
+
+
+        <circle cx="24.12" cy="5.42" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="5.42" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="3V3">
+        <title>U1.3 · 3V3 → 3V3</title>
+
+
+
+        <circle cx="24.12" cy="7.96" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="7.96" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.4 · GPIO3 → NC</title>
+
+
+
+        <circle cx="24.12" cy="10.5" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="10.5" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.5 · GPIO4 → NC</title>
+
+
+
+        <circle cx="24.12" cy="13.04" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="13.04" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.6 · GPIO2 → NC</title>
+
+
+
+        <circle cx="24.12" cy="15.58" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="15.58" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.7 · GPIO1 → NC</title>
+
+
+
+        <circle cx="24.12" cy="18.12" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="24.12" cy="18.12" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.8 · GPIO26 → NC</title>
+
+
+
+        <circle cx="8.88" cy="2.88" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="2.88" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.9 · GPIO27 → NC</title>
+
+
+
+        <circle cx="8.88" cy="5.42" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="5.42" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.10 · GPIO28 → NC</title>
+
+
+
+        <circle cx="8.88" cy="7.96" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="7.96" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.11 · GPIO29 → NC</title>
+
+
+
+        <circle cx="8.88" cy="10.5" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="10.5" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SDA">
+        <title>U1.12 · GPIO6 → SDA</title>
+
+
+
+        <circle cx="8.88" cy="13.04" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="13.04" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SCL">
+        <title>U1.13 · GPIO7 → SCL</title>
+
+
+
+        <circle cx="8.88" cy="15.58" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="15.58" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g >
+        <title>U1.14 · GPIO0 → NC</title>
+
+
+
+        <circle cx="8.88" cy="18.12" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="8.88" cy="18.12" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="C1" opacity="1">
+      <title>C1 · 100nF</title>
+      <rect x="28.75" y="1.55" width="3.5" height="7.9" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="32.075,2.05 32.075,8.95 31.575,9.45 29.425,9.45 28.925,8.95 28.925,2.05 29.425,1.5499999999999998 31.575,1.5499999999999998 32.075,2.05" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="31.37,5.23 29.63,5.23" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="31.37,5.77 29.63,5.77" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30.5,4.36 30.5,5.23" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30.5,5.77 30.5,6.64" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="33.83" y="5.83528" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">C1</text></g><g data-net="3V3">
+        <title>C1.1 · 1 → 3V3</title>
+
+
+
+        <circle cx="30.5" cy="8" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="30.5" cy="8" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>C1.2 · 2 → GND</title>
+
+
+
+        <circle cx="30.5" cy="3" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="30.5" cy="3" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="R1" opacity="1">
+      <title>R1 · 4K7</title>
+      <rect x="6.7" y="23.6" width="9.6" height="2.8" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="9.3,23.89 13.7,23.89 14.01,24.2 14.01,25.8 13.7,26.11 9.3,26.11 8.99,25.8 8.99,24.2 9.3,23.89" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="11.5" y="25.324" font-size="1.1016000000000001" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">4K7</text><text x="11.5" y="22.83528" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">R1</text></g><g data-net="3V3">
+        <title>R1.1 · 1 → 3V3</title>
+
+
+
+        <circle cx="15.31" cy="25" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="15.31" cy="25" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SDA">
+        <title>R1.2 · 2 → SDA</title>
+
+
+
+        <circle cx="7.69" cy="25" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="7.69" cy="25" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="R2" opacity="1">
+      <title>R2 · 4K7</title>
+      <rect x="6.7" y="29.6" width="9.6" height="2.8" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="9.3,29.89 13.7,29.89 14.01,30.2 14.01,31.8 13.7,32.11 9.3,32.11 8.99,31.8 8.99,30.2 9.3,29.89" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="11.5" y="31.324" font-size="1.1016000000000001" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">4K7</text><text x="11.5" y="28.83528" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">R2</text></g><g data-net="3V3">
+        <title>R2.1 · 1 → 3V3</title>
+
+
+
+        <circle cx="15.31" cy="31" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="15.31" cy="31" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SCL">
+        <title>R2.2 · 2 → SCL</title>
+
+
+
+        <circle cx="7.69" cy="31" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="7.69" cy="31" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="U2" opacity="1">
+      <title>U2 · DHT20</title>
+      <rect x="7.4" y="40.3" width="13.2" height="6.4" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="8.05,40.375 19.95,40.375 20.5,40.925 20.5,46.075 19.95,46.625 8.05,46.625 7.5,46.075 7.5,40.925 8.05,40.375" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,42.96 8.49,43.5 7.58,44.04" stroke="#fff1bf" stroke-width="0.18" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="9.879999999999999,45 9.879999999999999,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="10.91,45 10.91,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="11.94,45 11.94,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="12.97,45 12.97,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="14,45 14,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="15.03,45 15.03,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="16.06,45 16.06,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="17.09,45 17.09,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="18.12,45 18.12,45.84" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="8.95,44.95 8.95,45.86 19.05,45.86 19.05,44.95" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="10.19" y="41.882" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">1</text><text x="12.73" y="41.882" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">2</text><text x="15.27" y="41.882" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">3</text><text x="17.81" y="41.882" font-size="0.9588" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">4</text><text x="14" y="48.135279999999995" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">U2</text></g><g data-net="3V3">
+        <title>U2.1 · VDD → 3V3</title>
+
+
+
+        <circle cx="10.19" cy="43.5" r="0.85" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="10.19" cy="43.5" r="0.475" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SDA">
+        <title>U2.2 · SDA → SDA</title>
+
+
+
+        <circle cx="12.73" cy="43.5" r="0.85" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="12.73" cy="43.5" r="0.475" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>U2.3 · GND → GND</title>
+
+
+
+        <circle cx="15.27" cy="43.5" r="0.85" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="15.27" cy="43.5" r="0.475" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SCL">
+        <title>U2.4 · SCL → SCL</title>
+
+
+
+        <circle cx="17.81" cy="43.5" r="0.85" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="17.81" cy="43.5" r="0.475" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="C2" opacity="1">
+      <title>C2 · 100nF</title>
+      <rect x="8.78" y="34.75" width="7.9" height="3.5" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="9.280000000000001,34.925 16.18,34.925 16.68,35.425 16.68,37.575 16.18,38.075 9.280000000000001,38.075 8.780000000000001,37.575 8.780000000000001,35.425 9.280000000000001,34.925" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="12.46,35.63 12.46,37.37" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="13,35.63 13,37.37" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="11.59,36.5 12.46,36.5" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="13,36.5 13.870000000000001,36.5" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="12.73" y="33.985279999999996" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">C2</text></g><g data-net="3V3">
+        <title>C2.1 · 1 → 3V3</title>
+
+
+
+        <circle cx="10.23" cy="36.5" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="10.23" cy="36.5" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>C2.2 · 2 → GND</title>
+
+
+
+        <circle cx="15.23" cy="36.5" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="15.23" cy="36.5" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="U3" opacity="1">
+      <title>U3 · 24LC256</title>
+      <rect x="19.25" y="25.7" width="10.5" height="10.6" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="23.2,25.94 19.94,25.94 19.36,26.52 19.36,36.06 29.64,36.06 29.64,25.94 25.8,25.94" stroke="#fff1bf" stroke-width="0.18" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="25.8,25.94 25.78888,26.10968 25.7557,26.27646 25.70104,26.43749 25.62583,26.59 25.53136,26.73139 25.41924,26.85924 25.29139,26.97136 25.15,27.06583 24.99749,27.14104 24.83646,27.1957 24.66968,27.22888 24.5,27.240000000000002 24.33032,27.22888 24.16354,27.1957 24.00251,27.14104 23.85,27.06583 23.70861,26.97136 23.58076,26.85924 23.46864,26.73139 23.37417,26.59 23.29896,26.43749 23.2443,26.27646 23.21112,26.10968 23.2,25.94" stroke="#fff1bf" stroke-width="0.18" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22.39" cy="27.21" r="0.33" fill="none" stroke="#fff1bf" stroke-width="0.21"/><polyline points="22.240000000000002,29.13 26.759999999999998,29.13" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="22.240000000000002,32.87 26.759999999999998,32.87" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="26.46" y="27.483" font-size="0.9282" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">8</text><text x="22.52" y="35.063" font-size="0.9282" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">4</text><text x="26.48" y="35.063" font-size="0.9282" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">5</text><text x="24.5" y="30.5" font-size="1.02" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">24LC</text><text x="24.5" y="32.14" font-size="1.02" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">LOG</text><text x="24.5" y="24.935280000000002" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">U3</text></g><g data-net="GND">
+        <title>U3.1 · A0 → GND</title>
+
+
+
+        <circle cx="20.69" cy="27.19" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="20.69" cy="27.19" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>U3.2 · A1 → GND</title>
+
+
+
+        <circle cx="20.69" cy="29.73" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="20.69" cy="29.73" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>U3.3 · A2 → GND</title>
+
+
+
+        <circle cx="20.69" cy="32.27" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="20.69" cy="32.27" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>U3.4 · VSS → GND</title>
+
+
+
+        <circle cx="20.69" cy="34.81" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="20.69" cy="34.81" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SDA">
+        <title>U3.5 · SDA → SDA</title>
+
+
+
+        <circle cx="28.31" cy="34.81" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="28.31" cy="34.81" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SCL">
+        <title>U3.6 · SCL → SCL</title>
+
+
+
+        <circle cx="28.31" cy="32.27" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="28.31" cy="32.27" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>U3.7 · WP → GND</title>
+
+
+
+        <circle cx="28.31" cy="29.73" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="28.31" cy="29.73" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="3V3">
+        <title>U3.8 · VCC → 3V3</title>
+
+
+
+        <circle cx="28.31" cy="27.19" r="0.815" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="28.31" cy="27.19" r="0.45" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="C3" opacity="1">
+      <title>C3 · 100nF</title>
+      <rect x="31.75" y="26.05" width="3.5" height="7.9" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="35.075,26.55 35.075,33.45 34.575,33.95 32.425,33.95 31.925,33.45 31.925,26.55 32.425,26.05 34.575,26.05 35.075,26.55" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="34.37,29.73 32.63,29.73" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="34.37,30.27 32.63,30.27" stroke="#fff1bf" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="33.5,28.86 33.5,29.73" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="33.5,30.27 33.5,31.14" stroke="#fff1bf" stroke-width="0.16" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="33.5" y="35.385279999999995" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">C3</text></g><g data-net="3V3">
+        <title>C3.1 · 1 → 3V3</title>
+
+
+
+        <circle cx="33.5" cy="27.5" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="33.5" cy="27.5" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="GND">
+        <title>C3.2 · 2 → GND</title>
+
+
+
+        <circle cx="33.5" cy="32.5" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="33.5" cy="32.5" r="0.5" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g data-ref="J1" opacity="1">
+      <title>J1 · SSD1306</title>
+      <rect x="34.13" y="7.72" width="2.54" height="10.16" rx="0.15" fill="transparent" stroke="none" stroke-width="0.11"/>
+      <g pointer-events="none"><polyline points="34.019999999999996,8.21 34.559999999999995,7.670000000000001 36.78,7.670000000000001 36.78,17.93 34.019999999999996,17.93 34.019999999999996,8.21" stroke="#fff1bf" stroke-width="0.15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polyline points="34.019999999999996,10.21 36.78,10.21" stroke="#fff1bf" stroke-width="0.13" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="35.4" y="19.31528" font-size="1.1399519999999999" fill="#fff3c8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="650" paint-order="stroke" stroke="#114748" stroke-width=".14">J1</text></g><g data-net="GND">
+        <title>J1.1 · GND → GND</title>
+
+
+
+        <circle cx="35.4" cy="8.99" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="35.4" cy="8.99" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="3V3">
+        <title>J1.2 · 3V3 → 3V3</title>
+
+
+
+        <circle cx="35.4" cy="11.53" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="35.4" cy="11.53" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SDA">
+        <title>J1.3 · SDA → SDA</title>
+
+
+
+        <circle cx="35.4" cy="14.07" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="35.4" cy="14.07" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g><g data-net="SCL">
+        <title>J1.4 · SCL → SCL</title>
+
+
+
+        <circle cx="35.4" cy="16.61" r="0.875" fill="url(#gold)" stroke="#ffdf8c" stroke-width="0.08"/>
+        <circle cx="35.4" cy="16.61" r="0.51" fill="#0b3030" stroke="#966c26" stroke-width="0.08"/></g></g><g pointer-events="none"><circle cx="3" cy="3" r="2.02" fill="none" stroke="#fff1bf" stroke-width="0.16"/><circle cx="36" cy="3" r="2.02" fill="none" stroke="#fff1bf" stroke-width="0.16"/><circle cx="3" cy="47" r="2.02" fill="none" stroke="#fff1bf" stroke-width="0.16"/><circle cx="36" cy="47" r="2.02" fill="none" stroke="#fff1bf" stroke-width="0.16"/></g></svg>
