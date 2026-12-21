@@ -11,6 +11,7 @@ import { buildFab } from './fab.mjs'
 import {panelFiles,panelMetrics} from './panel.mjs'
 import {purchasing} from './sourcing.mjs'
 import {thresholdMetrics} from './threshold.mjs'
+import {instrumentReport} from './instrument-kit.mjs'
 import { fitCheck } from './fit.mjs'
 
 export const root = resolve('workspace')
@@ -33,7 +34,13 @@ export const examples = [
   '做一块 5 V 按键灯板，第一路按下一个按键亮红灯，第二路两个按键同时按下才亮黄灯，第三路两个按键任意一个按下亮绿灯。板框 60 × 70 mm，单板预算 12 元，20 套。',
   '三个按键分别点亮红黄绿三盏灯，松开就灭，稳压 5 V，板框 55 × 70 mm。',
   '用 5 V 做紧凑型按键灯板，三个按键中任选一个按下就亮绿灯。',
-  '做一块 5 V 按键灯板，红色电源指示灯常亮，两个独立按钮分别控制黄灯和绿灯。'
+  '做一块 5 V 按键灯板，红色电源指示灯常亮，两个独立按钮分别控制黄灯和绿灯。',
+  '给仓库做块板载温湿度记录仪，每分钟记录一次，保留一天，配 OLED，单板预算 75 元。',
+  '做个机箱温控风扇板，35 ℃ 开、30 ℃ 关，外接 5 V 两线小风扇，含启动电流不超过 80 mA，带 OLED。',
+  '做一块双路直流电压采集板，量程 0 到 5 V，每 5 分钟记录一次，保存一天，单板不超过 50 元。',
+  '给温室记录温湿度和光照，采集两路 0 到 5 V 直流电压，带 Wi-Fi、OLED 和实时时钟，每分钟记录一次，保留两天。35 ℃ 开启 5 V 两线风扇，30 ℃ 关闭，含启动电流不超过 80 mA。',
+  '做一台不带 Wi-Fi 的温度记录仪，配实时时钟，每 5 分钟采集一次，保存 7 天。',
+  '给展柜做无线照度计，配 OLED 显示，每 10 秒采样一次，单板预算 48 元。'
 ]
 const validId = id => typeof id === 'string' && /^v[1-9][0-9]{0,5}-[0-9a-f]{12}$/.test(id)
 const json = data => JSON.stringify(data, null, 2) + '\n'
@@ -109,7 +116,7 @@ function report(v) {
     '打开 WishPCB/WishPCB.eprj3 时请保留相邻子目录。请在副本中编辑，原版本用于增量对比。',
     'fit-check.svg 为中文孔位图，fit-check.pdf 为 A4 矢量打印页。打印时选实际大小 100%，先复测 50 mm 标尺，再核对采购批次实物。孔径是设计值，须预留加工公差。',
     '下单前须复核电路、原厂封装、供电和板厂规则。尚未完成实物验证。fab/ 仅供装配和裸走线预览，复验后请核对 native 目录中光绘压缩包的实铺铜和丝印。',
-    ...(panel?panelReport(v):analog?analogReport(v):timer?['','## 上电与测量','',
+    ...(v.spec.instrument?instrumentReport(v):panel?panelReport(v):analog?analogReport(v):timer?['','## 上电与测量','',
       'J1 的 1 脚为稳压直流 5 V，2 脚接地。没有反接保护。断电核对 U1 缺口、C4 正负极、D1 平边和电源极性，确认电源与地无短路后再用限流电源测试。',
       '本板不需要固件。以 J1 的 2 脚为参考地，测 U1 的 8 脚供电和 3 脚输出。低电平时 D1 点亮。'+(v.spec.button?'按住 SW1 时复位拉低，红灯常亮，松开后恢复闪烁。':''),
       '频率按 f = 1 / [ln(2) × (R2 + 2 × R3) × C1] 计算。估算未覆盖温漂和芯片误差。以实测为准，不能当作精密时基。',
@@ -117,10 +124,10 @@ function report(v) {
     ]:[v.spec.controller==='passive'?'由 J0 接入外部 3.3 V 主机，禁止接 5 V。':'USB-C 由 U1 模块提供，连接器朝向板顶。请核对采购批次的排距、板边及天线位置。']),
     ...(v.board.components.some(c=>c.kind==='header')?['I²C 模块以 3.3 V 线束外接。按信号逐一接线，勿按模块排针顺序直接插接。上拉及地址跳线按复验说明配置。']:[]),
     ...(v.spec.pullups?['R6 和 R7 在载板上分别把 SDA、SCL 拉到 3.3 V。装这两只 4.7 kΩ 时请断开外设和主机侧上拉，避免并联。若模块上的上拉无法断开，应先复核组合阻值并改版。C3 用于接口旁路，模块附近仍须保留本地去耦。上升时间按 [TI I²C 上拉计算](https://www.ti.com/lit/an/slva689/slva689.pdf) 估算，线束电容和波形需实测。']:[]),
-    ...(v.spec.display&&v.spec.controller!=='passive'?['自检示例支持 3.3 V、0x3C 的 [SSD1306](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf) 128 × 64 内置电荷泵模块，依赖 MicroPython framebuf。可显示缺失地址数、板载温度、ADC、按键及红灯状态。其他 I²C 传感器只做地址自检。']:[]),
+    ...(!v.spec.instrument&&v.spec.display&&v.spec.controller!=='passive'?['自检示例支持 3.3 V、0x3C 的 [SSD1306](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf) 128 × 64 内置电荷泵模块，依赖 MicroPython framebuf。可显示缺失地址数、板载温度、ADC、按键及红灯状态。其他 I²C 传感器只做地址自检。']:[]),
     ...(v.spec.thermometer?['U2 使用 [DS18B20+](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) 的 TO-92 版本，平面朝板图下方。左脚为 GND，中脚 DQ 向平面侧预弯 1.27 mm，右脚为 3V3。请对照实物和 1∶1 孔位图检查后焊接。',
       'R5 为 4.7 kΩ 数据上拉。使用独立 3.3 V 电源脚，不支持寄生供电。示例依赖 MicroPython 的 onewire 和 ds18x20 模块，通过串口输出温度。请检查板上热源与实测温偏。']:[]),
-    ...(timer||analog||panel||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
+    ...(v.spec.instrument||timer||analog||panel||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
     ...(v.spec.alarmC!=null?['高温指示将使用 DS18B20 实测值，约每秒读取一次。亮灯条件按本版设定，熄灭阈值低 1 ℃。仅用于实验观察，不能用于过温保护或安全监控。']:[]),
     '所有载板焊点均为通孔。placement.csv 记录封装参考点，原生坐标表的 Mid 是焊盘中心，Ref 是封装参考点。', ''].join('\n')
 }

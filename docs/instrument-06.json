@@ -1,0 +1,899 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "logger": {
+      "instrument": true,
+      "air": true,
+      "logging": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "display": true,
+      "budgetCny": 75
+    },
+    "archive": {
+      "instrument": true,
+      "logging": true,
+      "historyHours": 48
+    },
+    "clock-light": {
+      "instrument": true,
+      "clock": true,
+      "light": true
+    },
+    "conflict": {
+      "instrument": true,
+      "lockRefs": [
+        "U3"
+      ],
+      "logging": true,
+      "historyHours": 48
+    },
+    "cooler": {
+      "instrument": true,
+      "fan": true,
+      "fanOnC": 35,
+      "fanOffC": 30,
+      "fanMa": 80,
+      "display": true
+    },
+    "cooler-tuned": {
+      "instrument": true,
+      "fanOnC": 38,
+      "fanOffC": 32
+    },
+    "single": {
+      "instrument": true,
+      "inputs": 1,
+      "rangeV": 5,
+      "widthMm": 70,
+      "intervalS": 10
+    },
+    "second": {
+      "instrument": true,
+      "inputs": 2,
+      "rangeV": 5
+    },
+    "dual": {
+      "instrument": true,
+      "inputs": 2,
+      "rangeV": 5,
+      "logging": true,
+      "intervalS": 300,
+      "historyHours": 24,
+      "budgetCny": 50
+    },
+    "range": {
+      "instrument": true,
+      "inputs": 2,
+      "rangeV": 3.3
+    },
+    "cold-store": {
+      "instrument": true,
+      "wifi": false,
+      "temperatureOnly": true,
+      "clock": true,
+      "intervalS": 300,
+      "historyHours": 168,
+      "logging": true
+    },
+    "lux": {
+      "instrument": true,
+      "wifi": true,
+      "light": true,
+      "display": true,
+      "intervalS": 10,
+      "budgetCny": 48
+    },
+    "greenhouse": {
+      "instrument": true,
+      "air": true,
+      "logging": true,
+      "light": true,
+      "inputs": 2,
+      "rangeV": 5,
+      "wifi": true,
+      "display": true,
+      "clock": true,
+      "intervalS": 60,
+      "historyHours": 48,
+      "fan": true,
+      "fanOnC": 35,
+      "fanOffC": 30,
+      "fanMa": 80
+    }
+  },
+  "cases": [
+    {
+      "label": "logger",
+      "prompt": "给仓库做块板载温湿度记录仪，每分钟记录一次，保留一天，配 OLED，单板预算 75 元。",
+      "id": "v1-8518249e1f0b",
+      "parent": null,
+      "title": "温湿度 · 记录仪 · OLED",
+      "unit": 56.07,
+      "parts": 9,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 40,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2867.08,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 463,
+        "textSegments": 1300,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:34:26.260Z",
+      "sha256": "6a6c1860efcd98b1ea4fc783b45afb3c03199b2f3f12b2c9d742d4e51bb9d1ff",
+      "zip": "logger.zip",
+      "designSha256": "d4271c89b6a2a54828433d9e5838ccba7217bd806580f2e3f9fcc44855f76531",
+      "netsChecked": 4,
+      "routes": 26,
+      "materialKinds": 6,
+      "copperSource": "lceda-pro",
+      "widthMm": 60,
+      "heightMm": 55,
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC256-I/P"
+      ],
+      "logging": {
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "adc": [],
+      "changes": [
+        "生成 60 × 55 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "9531ed805e8d578e16b7c8ff7ce3bb761f7c45e39e98838e45c47aa4339806ad"
+    },
+    {
+      "label": "archive",
+      "prompt": "保存时间延长到两天，保留原有走线和安装孔。",
+      "id": "v2-0755a684b409",
+      "parent": "v1-8518249e1f0b",
+      "title": "温湿度 · 记录仪 · OLED",
+      "unit": 61.99,
+      "parts": 9,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 40,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2867.08,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 463,
+        "textSegments": 1300,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:35:09.393Z",
+      "sha256": "2f6ea3eba5b8f33dae0a8b21274ab54430a41c52d721707620175e3ef826f919",
+      "zip": "archive.zip",
+      "designSha256": "ac51a917d413c092ad946142b596d2b3d586846aa815138db09a93311cffb3d8",
+      "netsChecked": 4,
+      "routes": 26,
+      "materialKinds": 6,
+      "copperSource": "identical-geometry",
+      "widthMm": 60,
+      "heightMm": 55,
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC512-I/P"
+      ],
+      "logging": {
+        "intervalS": 60,
+        "hours": 48,
+        "count": 2880,
+        "capacity": 4096
+      },
+      "adc": [],
+      "changes": [
+        "U3 从 24LC256 改为 24LC512，保留原封装与铜线",
+        "留存（小时） 设为 48",
+        "保留 9 个器件位置和 26 条原有铜线"
+      ],
+      "firmware": "4cb26b00a77496b680db478aff9d517ab45a0df00a0c070a5001dce5520cbebd"
+    },
+    {
+      "label": "clock-light",
+      "prompt": "再加实时时钟和光照检测，原来的线路保持不变。",
+      "id": "v3-799691c6dc3f",
+      "parent": "v2-0755a684b409",
+      "title": "温湿度 · 照度 · 记录仪 · OLED · 时钟",
+      "unit": 74.44,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 48,
+      "segments": 108,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2775.35,
+        "regions": 1,
+        "thermalSpokes": 49,
+        "groundPads": 13,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 475,
+        "textSegments": 1692,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:35:58.203Z",
+      "sha256": "d0e34a507606d422e7ffef7e7c2d1317faa15fc468696d742641d834d180b9c1",
+      "zip": "clock-light.zip",
+      "designSha256": "fd2d5c271eb0752556050f1f59c8a80e8af60aa70e036bb835d63348e432cd25",
+      "netsChecked": 4,
+      "routes": 34,
+      "materialKinds": 6,
+      "copperSource": "lceda-pro",
+      "widthMm": 60,
+      "heightMm": 55,
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC512-I/P"
+      ],
+      "logging": {
+        "intervalS": 60,
+        "hours": 48,
+        "count": 2880,
+        "capacity": 4096
+      },
+      "adc": [],
+      "changes": [
+        "新增 J2 DS3231、J3 BH1750",
+        "保留 9 个器件位置和 26 条原有铜线"
+      ],
+      "firmware": "f833f1a54e9441d5a6cd1e0aa9697e4b8aaa0ebb2335da3422b436b7ec30a474"
+    },
+    {
+      "label": "conflict",
+      "prompt": "锁定 U3，再把保存时长改成 48 小时。",
+      "parent": "v1-8518249e1f0b",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "cooler",
+      "prompt": "做个机箱温控风扇板，35 ℃ 开、30 ℃ 关，外接 5 V 两线小风扇，含启动电流不超过 80 mA，带 OLED。",
+      "id": "v1-d4487f1ef1b5",
+      "parent": null,
+      "title": "测温 · 温控风扇 · OLED",
+      "unit": 73.1,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "DQ",
+        "SDA",
+        "SCL",
+        "FAN_5V",
+        "FAN_NEG"
+      ],
+      "pins": 57,
+      "segments": 109,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3665.21,
+        "regions": 1,
+        "thermalSpokes": 60,
+        "groundPads": 16,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 604,
+        "textSegments": 1541,
+        "minMaskGapMm": 0.225
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:36:45.869Z",
+      "sha256": "b33f083b7b2b33320eb9fa36c3aeed1fec2c01ee3130008279186faec60f08ec",
+      "zip": "cooler.zip",
+      "designSha256": "bebfd632bb58238ec6367a00571fefed7bd05c5a25e4465b4feb0acc903dbe3c",
+      "netsChecked": 8,
+      "routes": 35,
+      "materialKinds": 9,
+      "copperSource": "lceda-pro",
+      "widthMm": 70,
+      "heightMm": 60,
+      "models": [
+        "102010428",
+        "DS18B20+",
+        "TBD62003APG"
+      ],
+      "logging": null,
+      "adc": [],
+      "changes": [
+        "生成 70 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "a6ec62721417010b2df9682e7d861898a6525d428f45c4c14e2670c9aec8fe14"
+    },
+    {
+      "label": "cooler-tuned",
+      "prompt": "开启温度改为 38 ℃，关闭温度改为 32 ℃，保留原板。",
+      "id": "v2-3835d630f094",
+      "parent": "v1-d4487f1ef1b5",
+      "title": "测温 · 温控风扇 · OLED",
+      "unit": 73.1,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "DQ",
+        "SDA",
+        "SCL",
+        "FAN_5V",
+        "FAN_NEG"
+      ],
+      "pins": 57,
+      "segments": 109,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3665.21,
+        "regions": 1,
+        "thermalSpokes": 60,
+        "groundPads": 16,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 604,
+        "textSegments": 1541,
+        "minMaskGapMm": 0.225
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:37:14.818Z",
+      "sha256": "da779ba461b0eccf1d4ce6d7065329c844fdb5152be5c5db8cffdccd055d9b9c",
+      "zip": "cooler-tuned.zip",
+      "designSha256": "bebfd632bb58238ec6367a00571fefed7bd05c5a25e4465b4feb0acc903dbe3c",
+      "netsChecked": 8,
+      "routes": 35,
+      "materialKinds": 9,
+      "copperSource": "identical-geometry",
+      "widthMm": 70,
+      "heightMm": 60,
+      "models": [
+        "102010428",
+        "DS18B20+",
+        "TBD62003APG"
+      ],
+      "logging": null,
+      "adc": [],
+      "changes": [
+        "开启温度（℃） 设为 38",
+        "关闭温度（℃） 设为 32",
+        "保留 14 个器件位置和 35 条原有铜线"
+      ],
+      "firmware": "9223ebbb563507ce6c5436c3c6fe669581187faca9f7e77fb4dfe438aeda9ed1"
+    },
+    {
+      "label": "single",
+      "prompt": "采集一路 0 到 5 V 直流电压，板宽 70 mm，每 10 秒输出一次。",
+      "id": "v1-b4a9087df6a6",
+      "parent": null,
+      "title": "1 路直流采集",
+      "unit": 33.64,
+      "parts": 6,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "IN1"
+      ],
+      "pins": 24,
+      "segments": 31,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2498.59,
+        "regions": 1,
+        "thermalSpokes": 20,
+        "groundPads": 5,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 367,
+        "textSegments": 1010,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:38:00.336Z",
+      "sha256": "ec555bf2f1c0f070a01ad143a2fe8bcccd9bb88dc24768ad7e14d5f5e47a9a4e",
+      "zip": "single.zip",
+      "designSha256": "146b757dd42864a84ec746669db7deaa6edac9085ff5f29e7025ce76b02420aa",
+      "netsChecked": 4,
+      "routes": 9,
+      "materialKinds": 5,
+      "copperSource": "lceda-pro",
+      "widthMm": 70,
+      "heightMm": 40,
+      "models": [
+        "102010428"
+      ],
+      "logging": null,
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426
+        ]
+      ],
+      "changes": [
+        "生成 70 × 40 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "eded295290d7cd61ba17c22327d5313e331c0cc7b9485c3bd39ed166a63f7e5e"
+    },
+    {
+      "label": "second",
+      "prompt": "再增加一路 0 到 5 V 直流输入，保持板框、孔位和现有走线。",
+      "id": "v2-c914e85bda68",
+      "parent": "v1-b4a9087df6a6",
+      "title": "2 路直流采集",
+      "unit": 33.98,
+      "parts": 10,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "ADC2",
+        "IN1",
+        "IN2"
+      ],
+      "pins": 32,
+      "segments": 55,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2469.68,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 401,
+        "textSegments": 1251,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:38:47.855Z",
+      "sha256": "8104114800c0f4a495eaf3e9f604e9d4fbd584619d8720b7ea22f0f4fcd3268c",
+      "zip": "second.zip",
+      "designSha256": "881c588bd50ab5346a4cf80f05a6e07fb6504835ea047cdcb54465dc3e8509eb",
+      "netsChecked": 6,
+      "routes": 16,
+      "materialKinds": 5,
+      "copperSource": "lceda-pro",
+      "widthMm": 70,
+      "heightMm": 40,
+      "models": [
+        "102010428"
+      ],
+      "logging": null,
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426
+        ],
+        [
+          2,
+          12,
+          15,
+          2.9426
+        ]
+      ],
+      "changes": [
+        "新增 J12 VIN2、R21 12K、R22 15K、C12 100nF",
+        "保留 6 个器件位置和 9 条原有铜线"
+      ],
+      "firmware": "0d6039f911359d1bd973dd98d4313787fe583e58401200821590293f6966e251"
+    },
+    {
+      "label": "dual",
+      "prompt": "做一块双路直流电压采集板，量程 0 到 5 V，每 5 分钟记录一次，保存一天，单板不超过 50 元。",
+      "id": "v1-44d99d0e1e81",
+      "parent": null,
+      "title": "2 路直流采集 · 记录仪",
+      "unit": 36.65,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "ADC2",
+        "SDA",
+        "SCL",
+        "IN1",
+        "IN2"
+      ],
+      "pins": 46,
+      "segments": 94,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2775.98,
+        "regions": 1,
+        "thermalSpokes": 56,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 491,
+        "textSegments": 1482,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:39:43.621Z",
+      "sha256": "603cc9b113726507910c9e6b258563974721ff3a208be774b502f0bb30d29877",
+      "zip": "dual.zip",
+      "designSha256": "2f5390c66e98e52e111a2f1ad2e4cb5bf50988f189ee798cdf15ceb84909c9ea",
+      "netsChecked": 8,
+      "routes": 30,
+      "materialKinds": 7,
+      "copperSource": "lceda-pro",
+      "widthMm": 80,
+      "heightMm": 40,
+      "models": [
+        "102010428",
+        "24LC64-I/P"
+      ],
+      "logging": {
+        "intervalS": 300,
+        "hours": 24,
+        "count": 288,
+        "capacity": 512
+      },
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426
+        ],
+        [
+          2,
+          12,
+          15,
+          2.9426
+        ]
+      ],
+      "changes": [
+        "生成 80 × 40 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "0ffd9879b94e279d08f2570dc7082f16aa5e078b7e5dfdbbd514b5ae58262de4"
+    },
+    {
+      "label": "range",
+      "prompt": "两路直流输入的量程改为 0 至 3.3 V。",
+      "id": "v2-af8225bead19",
+      "parent": "v1-44d99d0e1e81",
+      "title": "2 路直流采集 · 记录仪",
+      "unit": 36.65,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "ADC2",
+        "SDA",
+        "SCL",
+        "IN1",
+        "IN2"
+      ],
+      "pins": 46,
+      "segments": 94,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2775.98,
+        "regions": 1,
+        "thermalSpokes": 56,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 491,
+        "textSegments": 1544,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:40:22.837Z",
+      "sha256": "b943df0f404009a485a829b3c6fd3e0ee0f2c282188fe43743c28a84c100fff7",
+      "zip": "range.zip",
+      "designSha256": "e02a1f723ae59b85cef2673c041514abd2b42ba66fa12f6d8858c7a0e5aa2dbf",
+      "netsChecked": 8,
+      "routes": 30,
+      "materialKinds": 7,
+      "copperSource": "identical-geometry",
+      "widthMm": 80,
+      "heightMm": 40,
+      "models": [
+        "102010428",
+        "24LC64-I/P"
+      ],
+      "logging": {
+        "intervalS": 300,
+        "hours": 24,
+        "count": 288,
+        "capacity": 512
+      },
+      "adc": [
+        [
+          1,
+          5.6,
+          33,
+          2.9708
+        ],
+        [
+          2,
+          5.6,
+          33,
+          2.9708
+        ]
+      ],
+      "changes": [
+        "R11 从 12K 改为 5K6，保留原封装与铜线",
+        "R12 从 15K 改为 33K，保留原封装与铜线",
+        "R21 从 12K 改为 5K6，保留原封装与铜线",
+        "R22 从 15K 改为 33K，保留原封装与铜线",
+        "量程（V） 设为 3.3",
+        "保留 14 个器件位置和 30 条原有铜线"
+      ],
+      "firmware": "ec6f8711576ce0c5d6697f4fa9f66216b30c6231f767acd92752957778e040d0"
+    },
+    {
+      "label": "cold-store",
+      "prompt": "做一台不带 Wi-Fi 的温度记录仪，配实时时钟，每 5 分钟采集一次，保存 7 天。",
+      "id": "v1-5696a32edd26",
+      "parent": null,
+      "title": "测温 · 记录仪 · 时钟",
+      "unit": 68.61,
+      "parts": 10,
+      "nets": [
+        "GND",
+        "3V3",
+        "DQ",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 41,
+      "segments": 87,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3164.49,
+        "regions": 1,
+        "thermalSpokes": 44,
+        "groundPads": 11,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 493,
+        "textSegments": 1408,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:41:42.530Z",
+      "sha256": "c0303b1c70833b7542dbab764e5e580832623b5bdf321069bb4a6f2dbe607c22",
+      "zip": "cold-store.zip",
+      "designSha256": "4bf54a8e83329b20fb8202cbf3ebb81f315ae05502dc69fb25a9016347d26b9f",
+      "netsChecked": 5,
+      "routes": 27,
+      "materialKinds": 6,
+      "copperSource": "lceda-pro",
+      "widthMm": 60,
+      "heightMm": 60,
+      "models": [
+        "102010428",
+        "DS18B20+",
+        "24LC256-I/P"
+      ],
+      "logging": {
+        "intervalS": 300,
+        "hours": 168,
+        "count": 2016,
+        "capacity": 2048
+      },
+      "adc": [],
+      "changes": [
+        "生成 60 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "1876498d152cf58158cffc57ca117296c1eff1fab641177c7d499683a1988a35"
+    },
+    {
+      "label": "lux",
+      "prompt": "给展柜做无线照度计，配 OLED 显示，每 10 秒采样一次，单板预算 48 元。",
+      "id": "v1-e1c7a284f720",
+      "parent": null,
+      "title": "无线 · 照度 · OLED",
+      "unit": 45.77,
+      "parts": 6,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 28,
+      "segments": 46,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 1901.65,
+        "regions": 1,
+        "thermalSpokes": 15,
+        "groundPads": 4,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 361,
+        "textSegments": 1233,
+        "minMaskGapMm": 0.23
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:42:48.017Z",
+      "sha256": "ffae4c1b09db07b7535e6d1c156aee9d1817db85d960fb954a0181b9feae391e",
+      "zip": "lux.zip",
+      "designSha256": "f2241d1f6bc8024738d778e3fa5c5f043f5427c9ebf70cc283aa5b758b3257a2",
+      "netsChecked": 4,
+      "routes": 14,
+      "materialKinds": 4,
+      "copperSource": "lceda-pro",
+      "widthMm": 50,
+      "heightMm": 45,
+      "models": [
+        "113991054"
+      ],
+      "logging": null,
+      "adc": [],
+      "changes": [
+        "生成 50 × 45 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "36edcacbabe073bb5095478e3a8a2178a2d360810640fe9e38cfbd953876016d"
+    },
+    {
+      "label": "greenhouse",
+      "prompt": "给温室记录温湿度和光照，采集两路 0 到 5 V 直流电压，带 Wi-Fi、OLED 和实时时钟，每分钟记录一次，保留两天。35 ℃ 开启 5 V 两线风扇，30 ℃ 关闭，含启动电流不超过 80 mA。",
+      "id": "v1-d81e5f12ec7b",
+      "parent": null,
+      "title": "无线 · 温湿度 · 2 路直流采集 · 照度 · 温控风扇 · 记录仪 · OLED · 时钟",
+      "unit": 80.09,
+      "parts": 25,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "ADC1",
+        "ADC2",
+        "SDA",
+        "SCL",
+        "IN1",
+        "IN2",
+        "FAN_5V",
+        "FAN_NEG"
+      ],
+      "pins": 90,
+      "segments": 231,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 6214.93,
+        "regions": 1,
+        "thermalSpokes": 114,
+        "groundPads": 30,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 728,
+        "textSegments": 2561,
+        "minMaskGapMm": 0.225
+      },
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-21T05:44:00.871Z",
+      "sha256": "91db1d3a809cafdc9f2ad84683f59beccab838b2eef565797deda721caa9a8d5",
+      "zip": "greenhouse.zip",
+      "designSha256": "a1fcfe139fddcfb68d8dc356eae71d6a7e16aa592ae444a4bd324115b4033e3b",
+      "netsChecked": 11,
+      "routes": 66,
+      "materialKinds": 12,
+      "copperSource": "lceda-pro",
+      "widthMm": 90,
+      "heightMm": 80,
+      "models": [
+        "113991054",
+        "DHT20",
+        "24LC512-I/P",
+        "TBD62003APG"
+      ],
+      "logging": {
+        "intervalS": 60,
+        "hours": 48,
+        "count": 2880,
+        "capacity": 4096
+      },
+      "adc": [
+        [
+          1,
+          12,
+          8.2,
+          2.1566
+        ],
+        [
+          2,
+          12,
+          8.2,
+          2.1566
+        ]
+      ],
+      "changes": [
+        "生成 90 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "db38881aee0d0b5ea1c59a0683c72b315b18befa9f9dccac1c1a260cfdd5fd65"
+    }
+  ]
+}

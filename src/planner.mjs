@@ -1,4 +1,5 @@
 import { isDeepStrictEqual as same } from 'node:util'
+import {instrumentPlan,checkInstrument} from './instrument.mjs'
 import {checkPanel,panelPlan,panelSizes,PanelLayoutError} from './panel.mjs'
 import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
 import { layout, clearZones, fabricationZones, wireLength, busPaths } from './layout.mjs'
@@ -145,6 +146,7 @@ function geometry(board,spec,before){
 }
 
 export function checkDesign(board,spec,before) {
+  if(spec.instrument)return checkInstrument(board,spec,before)
   if(spec.controller==='panel')return checkPanel(board,spec,before)
   if(spec.controller==='lm393')return checkComparator(board,spec,before)
   if(spec.controller==='tlc555')return checkTimer(board,spec,before)
@@ -275,6 +277,10 @@ class LayoutConflict extends Conflict {}
 // 仅对几何失败尝试其他板框，预算、功能、电气和锁定错误照常返回。
 export function plan(intent,base=null,{schema=3}={}) {
   if(!intent||Array.isArray(intent)||typeof intent!=='object'||schema<3)return fixedPlan(intent,base,schema)
+  if(intent.instrument||base?.spec?.instrument){
+    const changes=[],parent=applyLocks(intent,base,changes)
+    try{return instrumentPlan(intent,parent,changes)}catch(e){throw new Conflict(e.message)}
+  }
   const {compact,...requested}=intent
   if(Object.hasOwn(intent,'compact')&&compact!==true)throw new Conflict('请明确是否需要紧凑板框。')
   if(base&&compact)throw new Conflict('现有板框和安装孔已锁定。紧凑选型请新建设计。')

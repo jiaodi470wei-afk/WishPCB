@@ -2,10 +2,11 @@ import { pcb, schematic, netsOf, projectTitle } from '../web/board.js'
 import { projectView } from './eda/view.mjs'
 import {describeChannels} from '../web/keys.js'
 import {thresholdMetrics} from './threshold.mjs'
+import {instrumentTips} from './instrument-kit.mjs'
 import { modules } from './catalog.mjs'
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const types={comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
+const types={humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
   led:'指示灯',button:'常开按键',header:'外接端口',thermometer:'温度计',resistor:'电阻',capacitor:'电容',photoresistor:'光敏电阻'}
 
 function connections(board){
@@ -23,6 +24,10 @@ function tips({board,spec:s}){
   const timer=s.controller==='tlc555'
   const rows=[]
   function item(name,txt){rows.push(`<div class="note"><b>${esc(name)}</b><p>${esc(txt)}</p></div>`)}
+  if(s.instrument){
+    for(const [name,note] of instrumentTips(board,s))item(name,note)
+    return rows.join('')
+  }
   if(s.controller==='panel'){
     item('J1 · 稳压 5 V 输入','1 脚为正，2 脚接地。没有反接保护。LED 的 1 脚朝阴极平边，按键用两脚 B3F-6020。')
     for(const lane of describeChannels(s.channels))item('D'+lane.id+' · '+lane.name,

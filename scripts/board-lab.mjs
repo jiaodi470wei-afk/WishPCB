@@ -67,11 +67,27 @@ const panels=[
   ['power',examples[18]],
   ['ten','5 V 按键逻辑板，第一路三个按键任选一个按下点亮绿灯，第二路三个按键同时按下亮红灯，第三路按住亮黄灯，第四路按住亮红灯，第五路按住亮黄灯，第六路按住亮绿灯。']
 ]
+const instruments=[
+  ['logger',examples[19]],
+  ['archive','保存时间延长到两天，保留原有走线和安装孔。','logger'],
+  ['clock-light','再加实时时钟和光照检测，原来的线路保持不变。','archive'],
+  ['conflict','锁定 U3，再把保存时长改成 48 小时。','logger'],
+  ['cooler',examples[20]],
+  ['cooler-tuned','开启温度改为 38 ℃，关闭温度改为 32 ℃，保留原板。','cooler'],
+  ['single','采集一路 0 到 5 V 直流电压，板宽 70 mm，每 10 秒输出一次。'],
+  ['second','再增加一路 0 到 5 V 直流输入，保持板框、孔位和现有走线。','single'],
+  ['dual',examples[21]],
+  ['range','两路直流输入的量程改为 0 至 3.3 V。','dual'],
+  ['cold-store',examples[23]],
+  ['lux',examples[24]],
+  ['greenhouse',examples[22]]
+]
+const instrument=args.includes('--instrument')
 const panel=args.includes('--panel'),analog=args.includes('--analog')
-if([onlyBus,onlySizing,analog,panel].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog 和 --panel。')
-const suite=panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
+if([onlyBus,onlySizing,analog,panel,instrument].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel 和 --instrument。')
+const suite=instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -88,10 +104,19 @@ if(model){
   }
   responses=JSON.parse(data.replace(/^\uFEFF/,''))
   assert.deepEqual(Object.keys(responses).sort(),suite.map(c=>c[0]).sort())
-  for(const [key,prompt,parent] of suite)validateReply(responses[key],prompt,!!parent)
+  const planned=new Map()
+  for(const [key,prompt,from] of suite){
+    const parent=planned.get(from)
+    const intent=validateReply(responses[key],prompt,!!from,parent?.spec)
+    if(instrument){
+      assert.deepEqual(intent,responses[key],key+' 宿主回答与明确约束不一致')
+      if(key==='conflict')assert.throws(()=>plan(intent,parent),/U3 已锁定/)
+      else planned.set(key,plan(intent,parent))
+    }
+  }
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -122,7 +147,7 @@ for(const [label,prompt,from] of suite){
   if(label==='conflict'){
     const before=await readFiles(parent,dir)
     const list=(await readdir(dir)).sort()
-    await assert.rejects(generate(request,{dir}),panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
+    await assert.rejects(generate(request,{dir}),instrument?/U3 已锁定/:panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
     assert.deepEqual((await readdir(dir)).sort(),list)
     assert.deepEqual(await readFiles(parent,dir),before)
     rows.push({label,prompt,parent:parent.id,rejected:true,unchanged:true})
@@ -144,6 +169,32 @@ for(const [label,prompt,from] of suite){
   assert.equal(view.plane.length,v.copper.parts)
   assert.ok(files['fit-check.pdf']&&files['fit-check.svg'])
   const metrics=measures(v)
+  if(instrument){
+    assert.equal(v.spec.instrument,true)
+    assert.ok(files['firmware/main.py']&&files['firmware/README.md'])
+    assert.equal(view.terminals.pins,v.board.components.reduce((sum,c)=>sum+c.pads.length,0))
+    if(v.spec.logging)assert.ok(metrics.capacity.value>=metrics.logRecords.value)
+    if(parent){
+      assert.deepEqual(v.board.holes,parent.board.holes)
+      assert.deepEqual(v.board.traces.slice(0,parent.board.traces.length),parent.board.traces)
+      for(const old of parent.board.components){
+        const c=v.board.components.find(p=>p.ref===old.ref)
+        assert.equal(c.x,old.x);assert.equal(c.y,old.y)
+        for(const p of old.pads)if(p.net)assert.deepEqual(p,c.pads.find(n=>n.number===p.number))
+      }
+      const changed=parent.board.components.filter(p=>v.board.components.find(q=>q.ref===p.ref).value!==p.value).map(p=>p.ref)
+      if(label==='archive'){assert.deepEqual(changed,['U3']);assert.equal(v.spec.memory,'24LC512')}
+      if(label==='clock-light')assert.ok(v.spec.clock&&v.spec.light)
+      if(label==='cooler-tuned'){
+        assert.deepEqual(v.board,parent.board)
+        assert.notEqual(v.files['firmware/main.py'],parent.files['firmware/main.py'])
+        for(const f of Object.keys(v.files).filter(n=>n.startsWith('WishPCB/')||n==='BOM.csv'))assert.equal(v.files[f],parent.files[f])
+      }
+      if(label==='second')assert.equal(v.board.components.length-parent.board.components.length,4)
+      if(label==='range')assert.ok(changed.length>=2&&changed.every(ref=>/^R[12][12]$/.test(ref)))
+    }
+    if(label==='greenhouse')assert.ok(v.spec.wifi&&v.spec.fan&&v.spec.inputs===2&&v.board.components.length===25&&view.terminals.pins===90)
+  }
   if(panel){
     assert.equal(v.spec.controller,'panel')
     const switches=v.board.components.filter(c=>c.kind==='button').length

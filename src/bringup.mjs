@@ -1,8 +1,10 @@
+import {instrumentFiles} from './instrument-kit.mjs'
 import { readFileSync } from 'node:fs'
 
 const code=readFileSync(new URL('../firmware/bringup.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
 
 export function bringup(board,spec={}){
+  if(spec.instrument)return instrumentFiles(board,spec,code)
   const parts=board.components
   const controller=parts.find(c=>c.kind==='controller')
   if(!controller)return {}

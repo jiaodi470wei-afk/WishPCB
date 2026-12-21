@@ -2,6 +2,7 @@
 // 短标题只用于浏览。需求原文和历史快照中的完整功能列表保留不变。
 export function projectTitle({title,spec:s={},light}){
   const fallback=title||((s.light??light)?'温湿度 + 光照':'温湿度监测')
+  if(s.instrument)return title||'数据采集仪'
   if(!s.controller||['lm393','tlc555','panel'].includes(s.controller))return fallback
   const platform=s.controller==='xiao'?'RP2040':'ESP32-C3'
   const ports=[s.motion,s.temperature,s.light,s.pressure,s.clock,s.display].filter(Boolean).length

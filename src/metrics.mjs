@@ -1,3 +1,4 @@
+import {instrumentFacts} from './instrument.mjs'
 import { modules } from './catalog.mjs'
 import {panelMetrics} from './panel.mjs'
 import {thresholdMetrics} from './threshold.mjs'
@@ -22,7 +23,39 @@ export function measures(v) {
   const timer=spec.controller==='tlc555'
   const analog=spec.controller==='lm393'
   const panel=spec.controller==='panel'
-  if(panel){
+  if(spec.instrument){
+    const f=instrumentFacts(board,spec)
+    add('intervalS','串口与记录周期','秒',spec.intervalS)
+    add('rail','3.3 V 外设预留','mA',f.railMa)
+    if(f.busPf){
+      add('busCap','总线电容估计','pF',f.busPf)
+      add('rise','I²C 上升时间','ns',f.riseNs,1)
+    }
+    if(spec.logging){
+      add('logHours','要求留存','小时',spec.historyHours,2)
+      add('logRecords','要求记录数','条',f.count)
+      add('capacity','可存记录数','条',f.capacity)
+      add('headroom','容量余量','条',f.capacity-f.count)
+      add('maxHours','满存储时长','小时',f.capacity*spec.intervalS/3600,2)
+      add('pageBytes','写页长度','字节',f.memory.page)
+    }
+    if(spec.fan){
+      add('fanOnC','风扇开启','℃',spec.fanOnC,1)
+      add('fanOffC','风扇关闭','℃',spec.fanOffC,1)
+      add('bandC','温控回差','℃',spec.fanOnC-spec.fanOffC,1)
+      add('fanMa','含启动电流上限','mA',spec.fanMa,1)
+      add('fanPath','开关至风扇负极','mm',f.fanPath,2)
+    }
+    if(spec.inputs)add('rangeV','直流量程上限','V',spec.rangeV,2)
+    for(const d of f.dividers){
+      const prefix='ADC'+d.i+' '
+      add('ratio'+d.i,prefix+'标称分压比','',d.k,4)
+      add('adc'+d.i,prefix+'最坏输入','V',d.high,3)
+      add('tau'+d.i,prefix+'RC 时间常数','µs',d.tauUs,1)
+      add('adcLength'+d.i,prefix+'至滤波电容','mm',d.mm,2)
+    }
+    add('bypass','最长电源旁路线','mm',Math.max(...f.legs.map(d=>d.mm)),2)
+  }else if(panel){
     const m=panelMetrics(board,spec)
     add('channels','指示通道','路',m.rows.length)
     add('switches','按键','颗',m.switches.length)
@@ -99,11 +132,11 @@ export function measures(v) {
     add('tau','10 kΩ 光敏时 RC','µs',(10+r3)*r4/(10+r3+r4)*nf,1)
     if(spec.led)add('distance','灯与光敏间距','mm',Math.hypot(byRef('D1').x-byRef('R2').x,byRef('D1').y-byRef('R2').y),2)
   }
-  if(devices.length){
+  if(!spec.instrument&&devices.length){
     add('busCap','总线电容','pF',50+25*devices.length)
     add('rise','I²C 上升时间','ns',.8473*4.7*entries.busCap.value)
   }
-  if(!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
+  if(!spec.instrument&&!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
     (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0)+(spec.thermometer?3:0),2)
   add('parts','载板器件','件',parts.length)
   add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.length,0))

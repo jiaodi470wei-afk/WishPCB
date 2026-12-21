@@ -44,9 +44,27 @@ export function partGraphics(c,legend,board,refs) {
     line([[a-.12,first.y-y-1.37],[a-.84,first.y-y-1.37],[a-.48,first.y-y-.85],[a-.12,first.y-y-1.37]],.15)
     for(const p of c.pads)text(Math.sign(p.x-x)*5.04,p.y-y,p.name.replace('GPIO','IO'),.94,.145)
     text(0,-.45,cpu,1.09,.16)
-    text(0,1.26,cpu==='RP2040'?'XIAO':'SUPERMINI',.88,.13)
+    text(0,1.26,cpu==='RP2040'||c.feature==='instrument'?'XIAO':'SUPERMINI',.88,.13)
     line([[-2.6,-1.8],[2.6,-1.8]],.15)
     line([[-2.6,2.55],[2.6,2.55]],.15)
+  }else if(kind==='humidity'){
+    box(13,6.25,.55)
+    line([[-6.42,-.54],[-5.51,0],[-6.42,.54]],.18)
+    for(const p of c.pads)text(p.x-x,-1.90,p.number,.94,.14)
+    for(let i=-4;i<=4;i++)line([[i*1.03,1.50],[i*1.03,2.34]],.22)
+    line([[-5.05,1.45],[-5.05,2.36],[5.05,2.36],[5.05,1.45]])
+  }else if(kind==='memory'||kind==='sink'){
+    const edge=kind==='memory'?5.06:10.16
+    line([[-1.3,-edge],[-4.56,-edge],[-5.14,-edge+.58],[-5.14,edge],[5.14,edge],[5.14,-edge],[1.3,-edge]],.18)
+    line(Array.from({length:25},(_,i)=>[1.3*Math.cos(i*Math.PI/24),-edge+1.3*Math.sin(i*Math.PI/24)]),.18)
+    circle(-2.11,1.27-edge,.33,.21)
+    text(1.96,1.27-edge,kind==='memory'?'8':'16',.91,.14)
+    text(-1.98,edge-1.27,kind==='memory'?'4':'8',.91,.14)
+    text(1.98,edge-1.27,kind==='memory'?'5':'9',.91,.14)
+    line([[-2.26,-1.87],[2.26,-1.87]])
+    text(0,-.8,kind==='memory'?'24LC':'TBD',1,.15)
+    text(0,.84,kind==='memory'?'LOG':'62003',1,.15)
+    line([[-2.26,1.87],[2.26,1.87]])
   }else if(kind==='thermometer'){
     const outline=Array.from({length:41},(_,i)=>{
       const t=(-13+206*i/40)*deg
@@ -127,7 +145,7 @@ export function partGraphics(c,legend,board,refs) {
       line([[s*(a+1.18),t*(k+1.18)],[s*a,t*k]])
       line([[s*(a+.67),t*k],[s*a,t*k],[s*a,t*(k+.67)]])
     }
-  }else if(['header','upstream','power'].includes(kind)){
+  }else if(['header','upstream','power','terminal'].includes(kind)){
     const w=1.38,h=body.height/2+.05
     line([[-w,-h+.54],[-w+.54,-h],[w,-h],[w,h],[-w,h],[-w,-h+.54]],.15)
     line([[-w,-h+2.54],[w,-h+2.54]],.13)
@@ -202,6 +220,37 @@ export function boardGraphics(board,legend=new Map()) {
       protect(c.x,y,width,.66)
       break
     }
+  }
+  if(board.components[0].feature==='instrument'){
+    for(const c of board.components.filter(c=>c.kind==='terminal')){
+      const adc=c.ref.startsWith('J1'),out=c.ref==='J5'
+      const tags=adc?['V'+c.ref.at(-1),'0V']:out?['F+','F-']:['5V','0V']
+      const x=c.x+(adc?3.33:-2.91)
+      for(const [i,p] of c.pads.entries())text(x,p.y,tags[i],.94,.145)
+      protect(x,c.y,.93,2.1)
+      const name=adc?'ADC'+c.ref.at(-1):out?'FAN':'5V IN'
+      for(const dy of [5.8,-5.8,3.87,-3.87]){
+        if(!clear(c.x,c.y+dy,name.length*.46,.66))continue
+        text(c.x,c.y+dy,name,1.04,.16);protect(c.x,c.y+dy,name.length*.46,.66)
+        break
+      }
+    }
+    const has=ref=>board.components.some(c=>c.ref===ref)
+    const caption=has('U4')?'FAN CTRL':has('J11')?'DC INPUT':has('U3')?'DATA LOG':has('U2')?'SENSOR':'I2C'
+    // 按可用空白放置板名和采样折线标志，先给所有端口和极性标识留出空间。
+    const candidates=[]
+    for(let x=10;x<=w-10;x+=1)for(let y=8;y<=h-7;y+=1)if(clear(x,y,8.5,5.65))
+      candidates.push({x,y,rank:Math.hypot(x-w*.57,y-h*.62)})
+    candidates.sort((a,b)=>a.rank-b.rank)
+    if(candidates.length){
+      const {x,y}=candidates[0]
+      line([[-7,-2.8],[-3,-2.8],[-1.4,-4.4],[.55,-1.55],[2.25,-3.55],[3.1,-2.8],[7,-2.8]].map(([a,b])=>[x+a,y+b]),.27)
+      text(x,y+.65,'WISHPCB',1.92,.24)
+      text(x,y+3.38,caption,1.10,.16)
+    }else{
+      for(const y of [h-3.2,3.2,h/2])if(clear(w/2,y,6,1.4)){text(w/2,y,'WISHPCB',1.52,.2);break}
+    }
+    return {paths,labels}
   }
   if(board.components[0].feature==='panel'){
     const center=(w+16)/2

@@ -1,0 +1,42 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import {validateReply,parseWish} from '../src/intent.mjs'
+import {plan} from '../src/planner.mjs'
+import {bringup} from '../src/bringup.mjs'
+
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
+
+// 复算已公开的模型答复。此测试不请求模型、不启动 EDA，原生检查值来自当次运行。
+test('仪表宿主记录与本地解析复算出相同的板、物料与固件，并拒绝锁定冲突',async()=>{
+  const record=JSON.parse(await readFile(new URL('../docs/instrument-06.json',import.meta.url),'utf8'))
+  assert.equal(record.source,'host')
+  assert.ok(record.hostModelDeclared)
+  assert.deepEqual(Object.keys(record.responses).sort(),record.cases.map(r=>r.label).sort())
+  const parents=new Map()
+  for(const row of record.cases){
+    const base=parents.get(row.parent)
+    if(row.parent)assert.ok(base,row.label)
+    const original=base&&JSON.stringify(base)
+    const answer=validateReply(record.responses[row.label],row.prompt,!!base,base?.spec)
+    const local=await parseWish(row.prompt,{provider:'local',isRevision:!!base,prior:base?.spec})
+    for(const intent of [answer,local.intent]){
+      if(row.rejected){
+        assert.equal(row.unchanged,true)
+        assert.throws(()=>plan(intent,base),/U3 已锁定/)
+      }else{
+        const v=plan(intent,base)
+        assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)
+        assert.equal(sha(bringup(v.board,v.spec)['firmware/main.py']),row.firmware,row.label)
+        assert.equal(v.board.traces.length,row.routes)
+        assert.equal(row.erc,0)
+        assert.equal(row.drc,0)
+        if(intent===answer)parents.set(row.id,v)
+      }
+      if(base)assert.equal(JSON.stringify(base),original,row.label)
+    }
+  }
+  assert.equal(parents.size,12)
+  assert.equal(record.cases.filter(r=>r.rejected).length,1)
+})

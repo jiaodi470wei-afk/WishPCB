@@ -75,7 +75,7 @@ function drawing(board){
   head.forEach((value,i)=>text(col[i],rowY,value,3,blue,true,zh[i]))
   line(15,rowY+2,195,rowY+2,blue,.3)
   const step=Math.min(7.4,(256-rowY)/(components.length+.4))
-  const panel=components[0].feature==='panel'
+  const instrument=components[0].feature==='instrument',panel=instrument||components[0].feature==='panel'
   for(const [i,c] of components.entries()){
     const y=rowY+step*(i+1)+.6
     const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
@@ -88,7 +88,13 @@ function drawing(board){
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
-  if(panel){
+  if(instrument){
+    const hasFan=components.some(c=>c.ref==='U4')
+    text(15,270,hasFan?'U1 USB-C up. J4 = external 5V / GND. J5 = fan + / switched return. C5 positive lead up.':
+      'U1 USB-C up. XIAO socket row spacing 15.24 mm. I2C headers = GND, 3V3, SDA, SCL. Verify terminal order.',2.85,dark,true,
+      hasFan?'U1 的 USB-C 朝上。J4 为外接 5 V 与地。J5 为风扇正极与受控负极。C5 上正下负。':
+      'U1 的 USB-C 朝上。主控座排距 15.24 mm。I²C 排针自上而下为 GND、3V3、SDA、SCL。')
+  }else if(panel){
     text(15,270,'J1 pin 1 = +5V, pin 2 = GND. LED pin 1 = K. B3F-6020 switch pitch 5 mm. Check the two-pin variant.',2.85,dark,true,
       'J1 的 1 脚接稳压 5 V，2 脚接地。灯的 1 脚为阴极。按键用两脚 B3F-6020，跨距 5 mm。')
   }else if(components.some(c=>c.kind==='thermometer')){

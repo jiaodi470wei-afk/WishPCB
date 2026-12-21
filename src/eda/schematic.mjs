@@ -18,6 +18,18 @@ function attr(doc, parentId, key, value, position = {}) {
 
 function pinLayout(component) {
   const n = component.pads.length;
+  if(component.feature==='instrument'){
+    // 每个逻辑符号保留实物脚号。把电源与地分置两端，给本地去耦、地址脚和上下拉留出直连空间。
+    const symbol=(radius,top,map)=>({radius,top,pins:component.pads.map((pad,i)=>{
+      const [side,y]=map(i)
+      return {...pad,x:side*(radius+20),side,y}
+    })})
+    if(component.kind==='memory')return symbol(60,75,i=>[[-1,60],[-1,20],[-1,-20],[1,-60],[1,20],[1,-20],[-1,-60],[1,60]][i])
+    if(component.kind==='humidity')return symbol(55,85,i=>[-1,[70,20,-70,-20][i]])
+    if(component.kind==='thermometer')return symbol(55,85,i=>[-1,[-70,0,70][i]])
+    if(component.kind==='sink')return symbol(60,85,i=>[i<8?-1:1,(i<8?70-i*20:(i-8)*20-70)])
+    if(component.kind==='terminal')return symbol(40,70,i=>[component.ref==='J5'?-1:1,i?-55:55])
+  }
   if(component.kind==='thermometer'){
     const pins=component.pads.map(p=>({...p,x:-70,y:(+p.number-2)*80,side:-1}))
     return {pins,radius:50,top:94}
@@ -175,7 +187,7 @@ function place(sheet, c, index, { radius, top, pins, vertical }, pos) {
   for (const [k, v] of Object.entries(hidden)) attr(sheet, parent, k, v);
   const x0=vertical?x+19:x-radius, y0=vertical?y+9:y+top+12
   attr(sheet, parent, 'Designator', c.ref, { x:x0, y:y0, fontWeight: true });
-  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
+  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(c.feature==='instrument'&&c.ref.length>=3?34:c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
   if(pos)return
 
   for (const pin of pins) {
@@ -202,8 +214,9 @@ export function schematic(components, ids, board) {
   sheet.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
   const layouts=new Map(components.map(c=>{
     const analog=components[0].kind==='comparator'
-    const layout = pinLayout((analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
-    if(board?.artwork&&((c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
+    const flip=c.feature==='instrument'&&(c.ref==='C1'||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
+    const layout = pinLayout((flip||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
+    if(board?.artwork&&((c.feature==='instrument'&&(/^(C|R[12]2$|R5$)/.test(c.ref)))||(c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
       (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||
       (analog&&(['R4','R5','R6','R9','C1','C2','C3'].includes(c.ref)||c.ref==='R2'&&c.pads[1].net==='GND'))||
       (components[0].kind==='timer'&&['C1','C3','C4'].includes(c.ref)))){

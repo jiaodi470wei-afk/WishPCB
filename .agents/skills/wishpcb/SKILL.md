@@ -1,6 +1,6 @@
 ---
 name: wishpcb
-description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
+description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于板载温湿度与温度记录、双路直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
 ---
 
 # 愿板 WishPCB
@@ -16,6 +16,18 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 5. 成功生成后，若用户需要完整工程或复验，且 `lceda-pro doctor` 显示本机专业版已连接、版本匹配，执行 `node scripts/export.mjs <新ID> --native`。仅在独立会话检查副本。已具备匹配的完整复验记录可用 `--checked`。无法原生复验时，无参数模式 `node scripts/export.mjs <新ID>` 可导出可编辑工程和预览，要说明尚缺的检查。不要切换用户客户端模式、覆盖手改工程或关闭用户窗口。
 6. 提供版本、选型理由、价格假设、改动与复验结果，给出工程、报告和 ZIP 链接。工作台运行时可用 `http://127.0.0.1:4173/#<新ID>`。分别说明文件格式、ERC / DRC、制造文件比对和实物测试。外接模块用线束连接，ADC 阈值需校准，固件是自检样例。
 7. 用户要求在嘉立创里看图或编辑时，执行 `node src/cli.mjs open <ID>`，打开带原理图和 PCB 的独立副本。按输出说明图页状态。若副本已创建而图页未就绪，提示从工程树打开，避免重复创建。此次操作不产生原生检查记录。
+
+## 采集仪和温控板
+
+当用户需要板载温湿度、DHT20、带时间间隔的记录仪、模拟直流输入或两线风扇时，使用以下字段。新增和改版均传 `instrument=true`。不要同时传旧平台的 `controller`、`models` 或 `temperature`。单独优化图纸仍只给 `refine=true`。
+
+- 温湿度或湿度传 `air=true`，只有测温且无风扇传 `temperatureOnly=true`。点名才给 `sensor`，型号为 `DHT20` 或 `DS18B20`。温控风扇本身要求测温。
+- 只有点名板型时填 `cpu`，值为 `rp2040` 或 `c3`。联网传 `wifi=true`，明确不要无线传 `wifi=false`。板上无线方案用 XIAO ESP32C3 和外置天线。固件默认离线，收发配置不写入意图或工程。
+- 需要记录传 `logging=true`。周期 `intervalS` 用秒，留存 `historyHours` 用小时。一天为 24 小时，一周为 168 小时，按月或年给出的需求分别按每月 31 天、每年 366 天预留。仅点名时给 `memory`，取 `24LC64`、`24LC256` 或 `24LC512`。
+- 直流输入传 `inputs` 和 `rangeV`，支持 1–2 路相同量程，0 V 起，满量程 0.5–5 V。新增一路按父版计算改后的总路数。变更量程只传新范围，明确提到的路数也要保留。
+- 两线小风扇传 `fan=true`，复核稳压 5 V 外供、共地、含启动最大 80 mA。明确指定时给 `fanMa`、`fanOnC`、`fanOffC`。严格高于或低于分别加 `onStrict=true`、`offStrict=true`。不能用作保护控制。单独调阈值省略未提到的功能。
+- 3.3 V 外接线束的显示、时钟和照度分别填 `display`、`clock`、`light`。常规预算、数量、板框、锁定字段沿用下表。说明外接模块和必须实测的部分。
+- 取验收需求用 `node scripts/board-lab.mjs --instrument --tasks`。将当前宿主实际提取的 JSON 按任务名汇总，用 `node scripts/board-lab.mjs --instrument --stdin --host-model=实际宿主名称和版本` 运行。不能将历史意图回放说成新模型调用。参见[采集板记录](../../../docs/engineering-06.md)。
 
 ## 意图字段
 

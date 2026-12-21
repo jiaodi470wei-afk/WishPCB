@@ -8,8 +8,10 @@ import { generate, loadDesign, listDesigns, readFiles, examples, root } from './
 import { nativeReport, bundle, review } from './bundle.mjs'
 import { readFabrication } from './eda/manufacture.mjs'
 import { openEditable, probeConnection } from './eda/client.mjs'
-import { configuredModels } from './intent.mjs'
-import { Conflict } from './planner.mjs'
+import {buildEda} from './eda/index.mjs'
+import {comparison} from './metrics.mjs'
+import { configuredModels,parseWish } from './intent.mjs'
+import { Conflict,plan } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
@@ -134,7 +136,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             return send(next)
           } finally { checking = false }
         }
-        if (path !== '/api/design') return send({error:'找不到内容'},404)
+        if (path !== '/api/design'&&path !== '/api/trial') return send({error:'找不到内容'},404)
         let raw = ''
         req.setEncoding('utf8')
         for await (const part of req) {
@@ -145,6 +147,16 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
         if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
         checking=true
         try{
+          if(path==='/api/trial'){
+            if(provider!==undefined&&provider!=='local')throw new Conflict('试排只使用本地规则。')
+            const previous=parent==null?null:await loadDesign(parent,dir)
+            if(previous)await readFiles(previous,dir)
+            let parsed
+            try{parsed=await parseWish(prompt,{provider:'local',isRevision:!!previous,prior:previous?.spec})}
+            catch(e){throw new Conflict(e.message)}
+            const v=plan(parsed.intent,previous)
+            return send({...v,metrics:comparison(v,previous),view:projectView(v.board,buildEda(v.board))})
+          }
           const design=await generate({prompt,parent,provider},{dir})
           return send(await describe(design),201)
         }finally{checking=false}

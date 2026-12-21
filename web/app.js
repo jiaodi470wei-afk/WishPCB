@@ -35,7 +35,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -46,6 +46,7 @@ function providers(){
     option.textContent=option.dataset.name+(option.disabled?' · 未配置':'')
   }
   if(select.selectedOptions[0]?.disabled)select.value='local'
+  $('trial').hidden=select.value!=='local'
   $('privacy').hidden=select.value==='local'
   $('privacy').textContent='将发送需求至所选模型，可能产生 API 费用。'
 }
@@ -212,6 +213,8 @@ function inspect(){
   exportLabel()
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述想要的功能、供电和板框。愿板会从器件库中选型，生成可编辑的嘉立创原理图和 PCB。</p></section>
+      <section><h3>数据采集与控制</h3><p>描述要测的量、量程、采样间隔和保存时长。可组合板载温湿度、双路电压、两线风扇、存储和外接显示。</p>
+      <p>先用本地试排比较物料、引脚与布线。正式工程附对应的 MicroPython 采集程序。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
       <section><h3>按键指示板</h3><p>1–6 路红黄绿灯，独立按键、同时按下或任意一个按下点亮。支持常亮电源灯和逐键试按。</p></section>
       <section><h3>无程序感应灯</h3><p>天黑、见光、高温或低温点亮红灯。可按触发阻值或一对温度门限选电阻，输入为稳压 5 V。</p></section>
@@ -267,13 +270,14 @@ function inspect(){
     return
   }
   const nets=netsOf(board)
-  const power=['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
+  const power=s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
   el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row('通信总线','I²C · 100 kHz'):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
-    ${hasBus?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
-    ${hasBus?row('I²C 上拉',s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
+    ${hasBus&&!s.instrument?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
+    ${hasBus?row('I²C 上拉',s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
+    ${instrumentPanel(d)}
     ${metricPanel(d)}
     ${switchPanel(d)}
     ${keyBox(d)}
@@ -289,7 +293,7 @@ function inspect(){
 }
 function suggestions(d){
   const samples=data.examples
-  if(!d)return [['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
+  if(!d)return [['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
     ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],['三键任选',samples[17]],['常亮电源灯',samples[18]],
     ['紧凑温度计','做一个紧凑型数显温度计，高于 30 ℃ 亮红灯，预算 50 元。'],
     ['自动选板框','给桌面仪表做板载测温、明暗感应、按键和红灯，外接 OLED、实时时钟和姿态模块，带 I²C 板载上拉，预算 99 元。'],
@@ -298,6 +302,22 @@ function suggestions(d){
   const chips=[]
   const flex=d.board.components.filter(c=>!locked(c))
   if(!d.copper?.filled)chips.push(['优化图纸与铺铜','优化原理图和PCB'])
+  if(d.spec.instrument){
+    const s=d.spec
+    if(s.fan)chips.push(['调整回差',s.fanOnC===38?'改成 35 ℃ 开、30 ℃ 关。':'开启温度改为 38 ℃，停止温度改为 32 ℃。'])
+    if(s.inputs)chips.push(['切换量程','把直流输入量程改为 0 到 '+(s.rangeV===5?'3.3':'5')+' V。'])
+    if(s.logging){
+      const hours=s.historyHours===48?24:48
+      chips.push(['保存 '+hours+' 小时','记录数据保留 '+hours+' 小时，板框、安装孔不变。'])
+      chips.push(['更改周期','采样间隔改为 '+(s.intervalS===60?120:60)+' 秒。'])
+      if(flex.some(c=>c.ref==='U3'))chips.push(['锁定存储器','锁定 U3 和所有现有走线。'])
+    }else chips.push(['加入记录','增加数据记录，每 5 分钟保存一次，保留 1 天。'])
+    if(!s.clock)chips.push(['外接时钟','加入实时时钟，保留板框和已有铜线。'])
+    if(!s.display)chips.push(['配显示屏','接一个 OLED 显示屏。'])
+    if(!s.light)chips.push(['测照度','再外接一个 BH1750 测光照。'])
+    chips.push(['调整预算','单板预算改为 '+(Math.ceil(d.bom.unit)+20)+' 元。'])
+    return chips
+  }
   if(d.spec.controller==='panel'){
     const count=d.spec.channels.length
     if(count<6&&d.board.heightMm>=29+count*13&&d.board.components.filter(c=>c.kind==='button').length<10)
@@ -477,6 +497,7 @@ $('projectMatches').onclick=e=>{
 function pending(value) {
   value=value||checking||probing
   $('editCopy').disabled=value||!design||checking
+  $('trial').disabled=value
   $('run').disabled=value
   $('prompt').readOnly=value
   $('provider').disabled=value
@@ -662,6 +683,7 @@ $('graphic').onpointermove=e=>{
 $('graphic').onpointerup=$('graphic').onlostpointercapture=()=>{drag=null}
 document.addEventListener('click',e=>{
   if(e.target.id==='probe')return detectConnection()
+  if($('trialDialog').contains(e.target))return
   if(e.target.id==='native')return verifyNative()
   if(moved && $('graphic').contains(e.target))return
   const ref=e.target.closest('[data-ref]')?.dataset.ref
@@ -705,3 +727,68 @@ try {
   await select(data.versions.some(v=>v.id===target)?target:data.versions[0]?.id)
   window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(data.versions.some(v=>v.id===id))select(id)})
 } catch(e){feedback(e.message)}
+
+function instrumentPanel(d){
+  const s=d.spec
+  if(!s.instrument)return ''
+  const meta=Object.fromEntries((d.metrics?.rows??[]).map(r=>[r.id,r.to]))
+  const unit=ref=>esc(d.board.components.find(p=>p.ref===ref)?.value??'')
+  const ports=d.board.components.filter(p=>p.kind==='header')
+  return `<section class="measure-card"><h3>采集与控制 <small>MicroPython</small></h3>
+    ${row('主控',unit('U1'))}
+    ${s.sensor?row('板载传感器',unit('U2')):''}
+    ${s.inputs?row('直流输入',s.inputs+' 路 · 0–'+s.rangeV+' V'):''}
+    ${s.fan?row('两线风扇',(s.onStrict?'&gt;':'≥')+s.fanOnC+' ℃ 开 · '+(s.offStrict?'&lt;':'≤')+s.fanOffC+' ℃ 关')+
+      row('含启动电流','≤ '+s.fanMa+' mA'):''}
+    ${row('输出周期',s.intervalS+' 秒')}
+    ${s.logging?row('板载记录',unit('U3'))+row('保存目标',s.historyHours+' 小时')+
+      (meta.capacity?`<div class="usage"><div class="meter"><div style="width:${100*meta.logRecords/meta.capacity}%"></div></div>
+         <small>需要 ${meta.logRecords} 条，可存 ${meta.capacity} 条</small></div>`:''):''}
+    ${row('时基',s.clock?'DS3231 · 需校时':'本次开机秒数')}
+    ${s.wifi?row('无线输出','局域网 UDP · 需配置'):''}
+    ${ports.length?'<p>外接 '+ports.map(c=>esc(c.ref+' '+c.value)).join('、')+'。按引脚名接线，并去除重复上拉。</p>':''}
+    ${s.fan?'<p>J4 接外部限流 5 V，J5 接风扇。共地，风扇负极只接 J5.2。</p>':''}
+    <small>导出包含固件、接线说明和标定步骤。需实物验证。</small></section>`
+}
+
+let trial=null,trialSheet=false,trialRef=''
+function trialDraw(){
+  const {board,view}=trial
+  $('trialPCB').classList.toggle('active',!trialSheet)
+  $('trialSch').classList.toggle('active',trialSheet)
+  $('trialGraphic').innerHTML=trialSheet?schematic(board,trialRef,'',view):pcb(board,'all',trialRef,null,'',view)
+  for(const btn of $('trialInfo').querySelectorAll('[data-ref]'))btn.classList.toggle('active',btn.dataset.ref===trialRef)
+}
+$('trial').onclick=async()=>{
+  if(busy||checking||probing||loading||$('provider').value!=='local')return
+  busy=true;pending(true);feedback()
+  $('trial').textContent='试排中…'
+  try{
+    trial=await request('trial',{prompt:$('prompt').value,parent:design?.id??null})
+    trialRef='';trialSheet=false
+    const {selection,board,bom,spec:s}=trial
+    const count=selection.alternatives.length+1
+    const shortlist=selection.alternatives.map(a=>`<div class="trial-alt"><b>${esc(a.models)}</b><small>${money(a.unit)} · ${esc(a.reason)}</small></div>`).join('')
+    $('trialTitle').textContent='本地试排 · '+projectTitle(trial)
+    $('trialInfo').innerHTML=`<section><h3>选型结果 <small>${board.components.length} 件 · ${netsOf(board).length} 个网络</small></h3>
+      <div class="row"><strong>${s.widthMm} × ${s.heightMm} mm</strong><strong>${money(bom.unit)} / 板</strong></div>
+      <p>${esc(selection.reason)}</p>
+      ${shortlist?'<details><summary>查看其余 '+(count-1)+' 种组合</summary>'+shortlist+'</details>':''}
+      ${design?'<p>'+trial.changes.map(esc).join('。')+'</p>':''}
+      </section>${instrumentPanel(trial)}
+      <section><h3>器件与接口 <small>点选定位</small></h3>${board.components.map(c=>component(c)).join('')}</section>`
+    trialDraw()
+    $('trialDialog').showModal()
+    $('trialInfo').scrollTop=0
+  }catch(e){feedback(e.message)}
+  finally{busy=false;pending(false);$('trial').textContent='本地试排'}
+}
+$('trialPCB').onclick=()=>{trialSheet=false;trialDraw()}
+$('trialSch').onclick=()=>{trialSheet=true;trialDraw()}
+$('trialDialog').addEventListener('click',e=>{
+  const ref=e.target.closest('[data-ref]')?.dataset.ref
+  if(ref){trialRef=trialRef===ref?'':ref;trialDraw()}
+})
+$('trialClose').onclick=()=>{ $('trialDialog').close() }
+$('trialBack').onclick=()=>{ $('trialDialog').close();$('prompt').focus() }
+$('trialCreate').onclick=()=>{ $('trialDialog').close();if($('provider').value==='local')$('run').click() }

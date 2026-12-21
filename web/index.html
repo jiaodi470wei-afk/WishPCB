@@ -23,7 +23,8 @@
       </select><small id="count"></small></div>
     </div>
     <small id="privacy" hidden></small>
-    <button class="primary full" id="run"><span>生成工程</span><i data-icon="right"></i></button>
+    <div class="build-actions"><button id="trial" title="先看本地选型和布线，不写入版本">本地试排</button>
+      <button class="primary full" id="run"><span>生成工程</span><i data-icon="right"></i></button></div>
     <label id="verifyOption"><input id="autoCheck" type="checkbox">生成后用本机 EDA 自动复验</label>
     <div role="status" id="feedback" hidden></div>
     <div class="quick" id="quick"></div>
@@ -59,7 +60,20 @@
   <div id="content"></div>
 </aside>
 </main>
-<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span>WishPCB 0.5.1</span></footer>
+<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span>WishPCB 0.6.0</span></footer>
+<dialog id="trialDialog" aria-labelledby="trialTitle">
+  <div class="trial-head"><h2 id="trialTitle">本地试排</h2><button id="trialClose" aria-label="关闭试排">×</button></div>
+  <div class="trial-body">
+    <div class="trial-board">
+      <div class="segmented"><button id="trialPCB" class="active">PCB</button><button id="trialSch">原理图</button></div>
+      <div id="trialGraphic"></div>
+    </div>
+    <div id="trialInfo"></div>
+  </div>
+  <div class="trial-footer"><small>未创建版本。正式生成时再铺铜并检查嘉立创工程。</small>
+    <div><button id="trialBack">修改需求</button><button id="trialCreate" class="primary">按此方案生成</button></div>
+  </div>
+</dialog>
 <dialog id="projects" aria-labelledby="projectListTitle">
   <div class="pick-head"><h2 id="projectListTitle">切换工程</h2><button id="closeProjects" aria-label="关闭工程列表">×</button></div>
   <div class="searchbox"><i data-icon="search"></i><input id="searchProject" type="search" placeholder="输入用途、器件型号、尺寸或版本号" aria-label="搜索工程" autofocus autocomplete="off"></div>

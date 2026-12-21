@@ -117,6 +117,21 @@ function clearBody(c, board, copper) {
     copper.every(ob=>d2(p.x,p.y,ob)>=(p.diameter/2+ob.radius)**2))
 }
 
+// 用同一套器件外形、孔位和铜线净空规则筛选新功能区。仅返回临时摆放，不修改父版。
+export function clusterFit(spec,placed,positioned,old){
+  const w=spec.widthMm,h=spec.heightMm
+  const holes=old?.holes??[[3,3],[w-3,3],[3,h-3],[w-3,h-3]].map(([x,y])=>({x,y,drill:2.7}))
+  const board={widthMm:w,heightMm:h,holes,artwork:{version:1},components:[...placed]}
+  board.ground=fabricationZones(board)
+  const keep=[...exclusions(board),...strips(old?.traces??[])]
+  for(const [c,[x,y]] of positioned){
+    const next=translate(c,x,y)
+    if(!clearBody(next,board,keep))return null
+    board.components.push(next)
+  }
+  return board.components
+}
+
 function place(c,board,gap,variant) {
   const {widthMm:w,heightMm:h,components}=board
   const copper=[...exclusions(board),...strips(board.traces)]
@@ -374,7 +389,10 @@ function gridPath(board,start,end,obs,width,valid) {
 }
 
 function branch(board,pads,a,b) {
-  const net=a.net, width=power(net) ? .4 : .3
+  const net=a.net
+  const loadReturn=board.components[0].feature==='instrument'&&net==='GND'&&
+    [a,b].every(p=>['J4.2','C4.2','C5.2','U4.8'].includes(p.id))
+  const width=loadReturn||/^FAN_(5V|NEG)$/.test(net) ? .5 : power(net) ? .4 : .3
   const start=point(a),end=point(b)
   const padsObs=pads.filter(p=>p!==a&&p!==b).map(p=>({a:point(p),b:point(p),radius:p.diameter/2+.3}))
   const paths=simplePaths(start,end)
@@ -433,6 +451,15 @@ function route(board,mode) {
       const toCap=p=>Math.hypot(p.x-edge.b.x,p.y-edge.b.y)
       const ports=groups.get(edge.a.net).filter(p=>p.ref.startsWith('J'))
       if(toCap(edge.a)===Math.min(...ports.map(toCap)))edge.cost=toCap(edge.a)-4400
+    }
+    if(board.components[0].feature==='instrument'){
+      // 通孔换层前先完成电源旁路、低侧开关和 ADC 滤波，防止短连线被密集总线隔开。
+      const direct=['U1.3-C1.1','U1.2-C1.2','U2.1-C2.1','U2.3-C2.2','U2.1-C2.2','U2.3-C2.1',
+        'U3.8-C3.1','U3.4-C3.2','U3.7-C3.2','U4.16-J5.2','J4.1-C4.1','J4.2-C4.2','J4.1-C5.1','J4.2-C5.2',
+        'U4.9-J4.1','J4.1-J5.1','U4.8-C5.2','U4.1-R5.1','U1.9-C11.1','U1.10-C12.1','U1.4-R5.1']
+      const priority=direct.indexOf(edge.a.id+'-'+edge.b.id)
+      if(priority>=0)edge.cost=-11000+priority
+      else if(edge.a.net==='FAN_5V')edge.cost-=4500
     }
     if(board.components[0].kind==='comparator'){
       const pairs=['U1.8-C1.1','U1.4-C1.2','U1.2-R10.2','U1.3-R7.2','J1.1-C2.1','R10.1-C3.1','U1.3-U1.6']

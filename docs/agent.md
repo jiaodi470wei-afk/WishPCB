@@ -1,5 +1,19 @@
 # 用 Codex 宿主生成愿板工程
 
+## 组合采集仪
+
+> 给仓库做块板载温湿度记录仪，每分钟记录一次，保留一天，配 OLED，单板预算 75 元。
+
+```json
+{"prompt":"给仓库做块板载温湿度记录仪，每分钟记录一次，保留一天，配 OLED，单板预算 75 元。","intent":{"instrument":true,"air":true,"logging":true,"intervalS":60,"historyHours":24,"display":true,"budgetCny":75}}
+```
+
+接着说「保存时间延长到两天，保留原有走线和安装孔。」传上一步返回的 `id` 为 `parent`，本轮意图为 `{"instrument":true,"logging":true,"historyHours":48}`。程序根据写入间隔、留存和每条 16 字节选择 U3，保留旧焊盘和铜线。若选择同一首版并要求「锁定 U3，再把保存时长改成 48 小时」，传 `{"instrument":true,"lockRefs":["U3"],"logging":true,"historyHours":48}`，应收到冲突。
+
+[字段与适用范围](../.agents/skills/wishpcb/SKILL.md) · [设计和接线](engineering-06.md) · [宿主运行记录](instrument-06.json)
+
+## 原有电路
+
 0.5 可以说「做一块 5 V 按键灯板，第一路按下亮红灯，第二路两个按键同时按下亮黄灯，第三路两个按键任选亮绿灯」。首版把 `controller` 写为 `"panel"`，`channels` 按顺序写为 `["red/key","yellow/all2","green/any2"]`。追加「再加一路独立按键点亮绿灯」只传 `{"channels":["green/key"]}`。再说「D4 换成红灯，电流上限 1 mA」，传 `{"channelIndex":4,"panelColor":"red","ledMaxMa":1}`。按键板不用额外的 `button` 或 `led` 标志。
 
 [接线和复验方法](engineering-05.md) · [9 条输入和 8 版原生数据](panel-05.json)。工作台试按可保持多个开关接通，`truth-table.csv` 记录所有按法。实际按键松手即复位。要把多个版本放在同一离线试按页，可用 `node scripts/panel-preview.mjs <首版ID> <改版ID>`。只向脚本传入版本号，生成的 HTML 无需启动服务。
