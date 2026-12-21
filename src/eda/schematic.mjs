@@ -216,7 +216,7 @@ export function schematic(components, ids, board) {
     const analog=components[0].kind==='comparator'
     const flip=c.feature==='instrument'&&(c.ref==='C1'||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
     const layout = pinLayout((flip||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
-    if(board?.artwork&&((c.feature==='instrument'&&(/^(C|R[12]2$|R5$)/.test(c.ref)))||(c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
+    if(board?.artwork&&((c.feature==='instrument'&&(/^(C|R[1-4]2$|R5$)/.test(c.ref)))||(c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
       (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||
       (analog&&(['R4','R5','R6','R9','C1','C2','C3'].includes(c.ref)||c.ref==='R2'&&c.pads[1].net==='GND'))||
       (components[0].kind==='timer'&&['C1','C3','C4'].includes(c.ref)))){

@@ -89,13 +89,29 @@ const fitCases=[
   ['lowest','做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元，成本优先。'],
   ['short-fan','给机箱做温控风扇，35 度开、30 度关，含启动电流不超过 75 mA，带 OLED，板框 65 × 50 mm。']
 ]
+const channelCases=[
+  ['pair','做一块双路直流电压采集板，第一路 0 到 5 V，第二路 0 到 3.3 V，带 OLED，每 5 分钟记录一次，留存一天。'],
+  ['pair-tuned','只把第二路量程改成 0 到 1.8 V，保留第一路和所有走线。','pair'],
+  ['triple','做一台三路 0 到 5 V 直流记录仪，板框 95 × 65 mm，配 OLED，每 5 分钟记录一次，保留两天。'],
+  ['fourth','再加一路 0 到 3.3 V 直流输入，原器件和走线不动。','triple'],
+  ['mixed','做个四路直流采集板，量程分别为 0–5 V、0–3.3 V、0–1.8 V 和 0–2.5 V，带 OLED 和实时时钟，每分钟记录一次，保存一天，预算 85 元。'],
+  ['tune','锁定第三路的量程，只把第四路量程改为 0 到 5 V，其余不动。','mixed'],
+  ['conflict','第三路量程改成 0 到 2.5 V。','tune'],
+  ['thermal','用 DS18B20 测温，采集四路 0–5 V 直流电压，加 OLED 和实时时钟，每 5 分钟记录一次，保存一周。'],
+  ['telemetry','无线直流采集板，第一路 0 到 1.8 V、第二路 0 到 5 V，带 OLED，单板预算 55 元。'],
+  ['combine','给育苗箱做块四路直流采集板，第一路 0–5 V，第二路 0–3.3 V，第三路 0–1.8 V，第四路 0–2.5 V，记录温湿度和光照，配 OLED 和实时时钟，每 5 分钟记录一次，保留一周。35 ℃ 开、30 ℃ 关，外接 5 V 两线风扇，含启动电流不超过 80 mA。'],
+  ['expand','双路 0–5 V 直流采集，带 OLED 和时钟，板框 95 × 75 mm，每分钟记录一次，保存一天。'],
+  ['grow3','再加一路 0–3.3 V 直流输入。','expand'],
+  ['grow4','再加一路 0–1.8 V 直流输入。','grow3']
+]
+const channels=args.includes('--channels')
 const compareFit=args.includes('--fit')
-const instrument=args.includes('--instrument')||compareFit
+const instrument=args.includes('--instrument')||compareFit||channels
 const panel=args.includes('--panel'),analog=args.includes('--analog')
-if([onlyBus,onlySizing,analog,panel,args.includes('--instrument'),compareFit].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel、--instrument 和 --fit。')
-const suite=compareFit?fitCases:instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
+if([onlyBus,onlySizing,analog,panel,args.includes('--instrument'),compareFit,channels].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel、--instrument、--fit 和 --channels。')
+const suite=channels?channelCases:compareFit?fitCases:instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--fit','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--fit','--channels','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -118,13 +134,13 @@ if(model){
     const intent=validateReply(responses[key],prompt,!!from,parent?.spec)
     if(instrument){
       assert.deepEqual(intent,responses[key],key+' 宿主回答与明确约束不一致')
-      if(key==='conflict')assert.throws(()=>plan(intent,parent),/U3 已锁定/)
+      if(key==='conflict')assert.throws(()=>plan(intent,parent),channels?/第 3 路量程已锁定/:/U3 已锁定/)
       else planned.set(key,plan(intent,parent))
     }
   }
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument 或 --fit] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument 或 --fit 或 --channels] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -155,7 +171,7 @@ for(const [label,prompt,from] of suite){
   if(label==='conflict'){
     const before=await readFiles(parent,dir)
     const list=(await readdir(dir)).sort()
-    await assert.rejects(generate(request,{dir}),instrument?/U3 已锁定/:panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
+    await assert.rejects(generate(request,{dir}),channels?/第 3 路量程已锁定/:instrument?/U3 已锁定/:panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
     assert.deepEqual((await readdir(dir)).sort(),list)
     assert.deepEqual(await readFiles(parent,dir),before)
     rows.push({label,prompt,parent:parent.id,rejected:true,unchanged:true})
@@ -200,6 +216,36 @@ for(const [label,prompt,from] of suite){
       }
       if(label==='second')assert.equal(v.board.components.length-parent.board.components.length,4)
       if(label==='range')assert.ok(changed.length>=2&&changed.every(ref=>/^R[12][12]$/.test(ref)))
+    }
+    if(channels){
+      const s=v.spec
+      assert.equal(s.cpu,label==='telemetry'?'c3':'rp2040')
+      assert.equal(s.inputs,label.startsWith('pair')||['telemetry','expand'].includes(label)?2:['triple','grow3'].includes(label)?3:4)
+      for(let n=1;n<=s.inputs;n++){
+        const c=v.board.components.find(c=>c.ref==='J1'+n)
+        if(s.inputMarkings)assert.equal(c.rangeV,s.rangesV?.[n-1]??s.rangeV)
+        assert.equal(c.pads[0].net,'IN'+n)
+        assert.ok(metrics['adcLength'+n].value<24)
+      }
+      if(label==='fourth')assert.deepEqual(s.rangesV,[5,5,5,3.3])
+      if(label==='thermal'){
+        assert.equal(v.board.components[0].pads[13].net,'DQ')
+        assert.match(v.selection.choices.find(c=>c.ref==='U2').reason,/U1\.D6/)
+      }
+      if(label==='expand')assert.equal(s.memory,'24LC256')
+      if(label.startsWith('grow')){
+        assert.equal(s.memory,'24LC512')
+        assert.deepEqual(s.rangesV,[5,5,3.3,1.8].slice(0,s.inputs))
+        assert.equal(v.changes.some(t=>t.includes('先导出历史')),label==='grow3')
+      }
+      if(label==='tune')assert.deepEqual(s.lockedRanges,[3])
+      if(label==='combine')assert.ok(s.fan&&s.clock&&s.air&&s.light&&view.terminals.pins===106)
+      if(parent){
+        const old=parent.board.components
+        const changed=old.filter(c=>v.board.components.find(q=>q.ref===c.ref).value!==c.value).map(c=>c.ref)
+        assert.deepEqual(changed,label==='tune'?['R41','R42']:label==='pair-tuned'?['R21','R22']:label==='grow3'?['U3']:[])
+        if(label==='fourth'||label.startsWith('grow'))assert.equal(v.board.components.length,old.length+4)
+      }
     }
     if(compareFit){
       const sizing=v.selection.sizing
@@ -300,8 +346,9 @@ for(const [label,prompt,from] of suite){
   const nets=[...new Set(v.board.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean))]
   rows.push({label,prompt,id:v.id,parent:v.parent,title:v.title,unit:v.bom.unit,parts:v.board.components.length,nets,
     pins:proof.pinCount,segments:proof.traceSegments,erc:proof.ercCount,drc:proof.drcCount,plane,legend,
+    ...(channels?{inputs:v.spec.inputs,rangesV:v.spec.rangesV??null,rangeV:v.spec.rangeV??null,routes:v.board.traces.length}:{}),
     ...(compareFit?{sensor:v.spec.sensor,cpu:v.spec.cpu,layouts:v.selection.sizing.attempts?.length??1}:{}),
-    ...(onlySizing||compareFit?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
+    ...(onlySizing||compareFit||channels?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
     version:proof.version,checkedAt:proof.checkedAt,sha256:sha(zipped),zip})
   console.log(label,v.id,'ERC',proof.ercCount,'DRC',proof.drcCount,'GND',plane.groundPads,'热焊',plane.thermalSpokes,'最小丝印间距',legend.minMaskGapMm)
   complete.set(label,v)

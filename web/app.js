@@ -1,5 +1,5 @@
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
-import { pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
+import { channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
 const icons={
   chevron:'M6 9l6 6 6-6',search:'M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0',
@@ -16,6 +16,7 @@ const icon = name => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
 const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
 const money = n => '¥'+n.toFixed(2)
+let tracking=false,traceCPU=false
 let original=false,design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
 let connection=null, probing=false
@@ -101,6 +102,24 @@ function zoom(next) {
   x=bounded(x,bounds.width); y=bounded(y,bounds.height)
   $('graphic').style.transform=`translate(${x}px,${y}px) scale(${scale})`
   $('percent').textContent=Math.round(scale*100)+'%'
+}
+function followChannel(cpu=false){
+  traceCPU=cpu
+  const svg=$('graphic').querySelector('svg')
+  const box=svg&&mode!=='diff'&&channelRegion(design,$('net').value,mode==='sch',cpu)
+  if(!box){
+    if(tracking)zoom(1)
+    tracking=false
+    return
+  }
+  const [left,top,w,h]=box,b=svg.viewBox.baseVal
+  const k=Math.min(svg.clientWidth/b.width,svg.clientHeight/b.height)
+  if(!k)return
+  const next=Math.min(6,Math.max(1,Math.min(svg.clientWidth/w,svg.clientHeight/h)/k))
+  x=(b.x+b.width/2-left-w/2)*k*next
+  y=(b.y+b.height/2-top-h/2)*k*next
+  zoom(next)
+  tracking=true
 }
 function fitLinks(d){
   if(d.invalid||!d.files?.['fit-check.pdf'])return ''
@@ -228,7 +247,7 @@ function inspect(){
   exportLabel()
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述想要的功能、供电和板框。愿板会从器件库中选型，生成可编辑的嘉立创原理图和 PCB。</p></section>
-      <section><h3>数据采集与控制</h3><p>描述要测的量、量程、采样间隔和保存时长。可组合板载温湿度、双路电压、两线风扇、存储和外接显示。</p>
+      <section><h3>数据采集与控制</h3><p>描述要测的量、量程、采样间隔和保存时长。可组合板载温湿度、1–4 路独立量程的直流输入、两线风扇、存储和外接显示。</p>
       <p>先用本地试排比较物料、引脚与布线。正式工程附对应的 MicroPython 采集程序。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
       <section><h3>按键指示板</h3><p>1–6 路红黄绿灯，独立按键、同时按下或任意一个按下点亮。支持常亮电源灯和逐键试按。</p></section>
@@ -308,7 +327,7 @@ function inspect(){
 }
 function suggestions(d){
   const samples=data.examples
-  if(!d)return [['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],
+  if(!d)return [['四路采集','做个四路直流采集板，量程分别为 0–5 V、0–3.3 V、0–1.8 V 和 0–2.5 V，带 OLED 和实时时钟，每分钟记录一次，保存一天，预算 85 元。'],['育苗箱','给育苗箱做块四路直流采集板，第一路 0–5 V，第二路 0–3.3 V，第三路 0–1.8 V，第四路 0–2.5 V，记录温湿度和光照，配 OLED 和实时时钟，每 5 分钟记录一次，保留一周。35 ℃ 开、30 ℃ 关，外接 5 V 两线风扇，含启动电流不超过 80 mA。'],['双路独立量程','做一块双路直流电压采集板，第一路 0 到 5 V，第二路 0 到 3.3 V，带 OLED，每 5 分钟记录一次，留存一天。'],['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],
     ['限定板框','做一块带 OLED 的温度记录仪，板框 45 × 50 mm，每 5 分钟记录一次，留存一周，单板预算 80 元。'],['成本优先','做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元，成本优先。'],
     ['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
     ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],['三键任选',samples[17]],['常亮电源灯',samples[18]],
@@ -322,7 +341,14 @@ function suggestions(d){
   if(d.spec.instrument){
     const s=d.spec
     if(s.fan)chips.push(['调整回差',s.fanOnC===38?'改成 35 ℃ 开、30 ℃ 关。':'开启温度改为 38 ℃，停止温度改为 32 ℃。'])
-    if(s.inputs)chips.push(['切换量程','把直流输入量程改为 0 到 '+(s.rangeV===5?'3.3':'5')+' V。'])
+    if(s.inputs){
+      const open=Array.from({length:s.inputs},(_,i)=>i+1).filter(n=>!s.lockedRanges?.includes(n))
+      const n=open.at(-1)
+      const scale=s.rangesV?.[n-1]??s.rangeV
+      if(n)chips.push(['调整第 '+n+' 路','只把第 '+n+' 路量程改为 0 到 '+(scale===5?'3.3':'5')+' V。'])
+      if(open.length)chips.push(['锁定第 '+open[0]+' 路','锁定第 '+open[0]+' 路的量程。'])
+      if(s.inputs===3&&s.sensor!=='DS18B20')chips.push(['增加第四路','再加一路 0 到 3.3 V 直流输入，保留原有走线。'])
+    }
     if(s.logging){
       const hours=s.historyHours===48?24:48
       chips.push(['保存 '+hours+' 小时','记录数据保留 '+hours+' 小时，板框、安装孔不变。'])
@@ -396,11 +422,12 @@ function suggestions(d){
   chips.push(['调整预算','单板预算改为 '+budget+' 元'],['测试锁定',passive?'将安装孔向右移动 3 mm':samples[2]])
   return chips
 }
-function lockRows({board}){
+function lockRows({board,spec}){
   const refs=board.components.filter(locked).map(c=>c.ref)
   const lines=board.traces.filter(t=>t.locked??t.id?.startsWith('J1-')).length
   const holes=[...new Set(board.holes.map(h=>h.drill))].map(drill=>board.holes.filter(h=>h.drill===drill).length+' × Ø'+drill+' mm')
   return row('板框',board.widthMm+' × '+board.heightMm+' mm')+row('安装孔',esc(holes.join(' · ')||'无'))+
+    (spec?.lockedRanges?.length?row('固定量程',spec.lockedRanges.map(i=>'第 '+i+' 路').join(' · ')):'')+
     row('固定器件',esc(refs.join(' · ')||'无'))+row('固定走线',lines+' 条')
 }
 function render(previous) {
@@ -444,7 +471,7 @@ function render(previous) {
   $('content').scrollTop=0
   $('command').scrollTop=0
   $('changes').parentElement.scrollTop=0
-  selected=''; zoom(1); draw(); inspect()
+  selected=''; tracking=traceCPU=false; zoom(1); draw(); inspect()
 }
 function historyRows(){
   const d=design
@@ -650,9 +677,9 @@ $('versions').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.
 $('content').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
 $('prompt').oninput=()=>{$('count').textContent=$('prompt').value.length+' / 2000';feedback()}
 $('provider').onchange=providers
-$('original').onclick=()=>{original=!original;zoom(1);draw()}
+$('original').onclick=()=>{original=!original;zoom(1);draw();followChannel();inspect()}
 $('layer').onchange=draw
-$('net').onchange=()=>{draw();inspect()}
+$('net').onchange=()=>{draw();followChannel();inspect()}
 $('plus').onclick=()=>zoom(scale+.2)
 $('minus').onclick=()=>zoom(scale-.2)
 $('fit').onclick=()=>zoom(1)
@@ -718,14 +745,22 @@ document.addEventListener('click',e=>{
   }
   const tab=e.target.closest('[data-panel]')?.dataset.panel
   const view=e.target.closest('[data-mode]')?.dataset.mode
+  if(e.target.closest('[data-follow]')){
+    followChannel(!traceCPU)
+    inspect()
+    return
+  }
   if(net&&mode==='diff')document.querySelector('[data-mode="pcb"]').click()
   if(net){
+    if(e.target.closest('.channels'))selected=''
+    traceCPU=false
     original=false
     $('net').value=$('net').value===net?'':net
     inspect()
   }
   if(ref){original=false;selected=ref===selected?'':ref;inspect()}
   if(net || ref)draw()
+  if(net)followChannel()
   if(tab){
     panel=tab
     document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel))
@@ -734,8 +769,8 @@ document.addEventListener('click',e=>{
   if(view){
     mode=view
     document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))
-    zoom(1);draw()
-    if(panel==='overview'){$('content').scrollTop=0;inspect()}
+    zoom(1);draw();followChannel()
+    if(panel==='overview'){if(!tracking)$('content').scrollTop=0;inspect()}
   }
 })
 try {
@@ -754,10 +789,11 @@ function instrumentPanel(d){
   return `<section class="measure-card"><h3>采集与控制 <small>MicroPython</small></h3>
     ${row('主控',unit('U1'))}
     ${s.sensor?row('板载传感器',unit('U2')):''}
-    ${s.inputs?row('直流输入',s.inputs+' 路 · 0–'+s.rangeV+' V'):''}
+    ${s.inputs?row('直流输入',s.inputs+' 路 · '+(s.rangesV?'独立量程':'0–'+s.rangeV+' V')):''}
     ${s.fan?row('两线风扇',(s.onStrict?'&gt;':'≥')+s.fanOnC+' ℃ 开 · '+(s.offStrict?'&lt;':'≤')+s.fanOffC+' ℃ 关')+
       row('含启动电流','≤ '+s.fanMa+' mA'):''}
     ${row('输出周期',s.intervalS+' 秒')}
+    ${s.inputs?channelTable(d):''}
     ${s.logging?row('板载记录',unit('U3'))+row('保存目标',s.historyHours+' 小时')+
       (meta.capacity?`<div class="usage"><div class="meter"><div style="width:${100*meta.logRecords/meta.capacity}%"></div></div>
          <small>需要 ${meta.logRecords} 条，可存 ${meta.capacity} 条</small></div>`:''):''}
@@ -768,12 +804,32 @@ function instrumentPanel(d){
     <small>导出包含固件、接线说明和标定步骤。需实物验证。</small></section>`
 }
 
-let trial=null,trialSheet=false,trialRef=''
+function channelTable({id,board,spec:s}){
+  const u=board.components.find(c=>c.ref==='U1')
+  const current=id?$('net').value:''
+  const button=(net,label)=>`<button data-net="${net}" aria-pressed="${net===current}">${label}</button>`
+  const channel=i=>{
+    const adc='ADC'+i,input='IN'+i,pin=u.pads.find(p=>p.net===adc)
+    const r=n=>esc(board.components.find(c=>c.ref==='R'+i+n)?.value??'')
+    const limit=esc(s.rangesV?.[i-1]??s.rangeV)
+    return `<div class="channel-line">
+      <div><b>${i}　0–${limit} V</b><span>${s.lockedRanges?.includes(i)?'已锁定　':''}${r(1)} / ${r(2)}</span></div>
+      <div>${button(input,'J1'+i+' · '+input)}<i>→</i>${button(adc,adc+' · '+esc(pin?.name??''))}</div>
+      ${id&&current===adc&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回第 '+i+' 路分压电路':'查看 U1 · '+esc(pin?.name??''))+' ↗</button>':''}</div>`
+  }
+  return `<div class="channels"><h4>直流采集 <span>点选追踪网络</span></h4>
+    ${Array.from({length:s.inputs},(_,i)=>channel(i+1)).join('')}
+    <small>1 脚输入，2 脚共地。逐路读取，阻值依次为上臂和下臂。</small></div>`
+}
+let trial=null,trialSheet=false,trialRef='',trialNet=''
 function trialDraw(){
   const {board,view}=trial
   $('trialPCB').classList.toggle('active',!trialSheet)
   $('trialSch').classList.toggle('active',trialSheet)
-  $('trialGraphic').innerHTML=trialSheet?schematic(board,trialRef,'',view):pcb(board,'all',trialRef,null,'',view)
+  $('trialGraphic').innerHTML=trialSheet?schematic(board,trialRef,trialNet,view):pcb(board,'all',trialRef,null,trialNet,view)
+  const region=channelRegion(trial,trialNet,trialSheet)
+  if(region)$('trialGraphic').querySelector('svg').setAttribute('viewBox',region.join(' '))
+  for(const btn of $('trialInfo').querySelectorAll('[data-net]'))btn.setAttribute('aria-pressed',String(btn.dataset.net===trialNet))
   for(const btn of $('trialInfo').querySelectorAll('[data-ref]'))btn.classList.toggle('active',btn.dataset.ref===trialRef)
 }
 $('trial').onclick=async()=>{
@@ -782,7 +838,7 @@ $('trial').onclick=async()=>{
   $('trial').textContent='试排中…'
   try{
     trial=await request('trial',{prompt:$('prompt').value,parent:design?.id??null})
-    trialRef='';trialSheet=false
+    trialRef='';trialNet='';trialSheet=false
     const {selection,board,bom,spec:s}=trial
     const count=selection.alternatives.length+1
     const shortlist=selection.alternatives.map(a=>`<div class="trial-alt"><b>${esc(a.models)}</b><small>${money(a.unit)} · ${esc(a.reason)}</small></div>`).join('')
@@ -804,7 +860,9 @@ $('trialPCB').onclick=()=>{trialSheet=false;trialDraw()}
 $('trialSch').onclick=()=>{trialSheet=true;trialDraw()}
 $('trialDialog').addEventListener('click',e=>{
   const ref=e.target.closest('[data-ref]')?.dataset.ref
-  if(ref){trialRef=trialRef===ref?'':ref;trialDraw()}
+  const net=e.target.closest('[data-net]')?.dataset.net
+  if(net){trialNet=trialNet===net?'':net;trialRef='';trialDraw()}
+  else if(ref){trialRef=trialRef===ref?'':ref;trialNet='';trialDraw()}
 })
 $('trialClose').onclick=()=>{ $('trialDialog').close() }
 $('trialBack').onclick=()=>{ $('trialDialog').close();$('prompt').focus() }

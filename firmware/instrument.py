@@ -201,16 +201,16 @@ class Log:
         if (size, page) not in ((8192, 32), (32768, 64), (65536, 128)):
             raise ValueError("Unsupported EEPROM geometry")
         self.bus, self.page, self.wait = bus, page, wait
-        self.slots, self.count, self.seq = size // 16, 0, 0
+        self.slots, self.count, self.seq = size // len(EMPTY), 0, 0
         newest, largest = None, 0
         for offset in range(0, size, page):
             data = self.read(offset, page)
-            for i in range(0, page, 16):
-                packet = data[i:i+16]
+            for i in range(0, page, len(EMPTY)):
+                packet = data[i:i+len(EMPTY)]
                 if packet == EMPTY:
                     continue
                 seq, _ = decode(packet)
-                if seq % self.slots != (offset+i)//16:
+                if seq % self.slots != (offset+i)//len(EMPTY):
                     raise ValueError("EEPROM slot mismatch")
                 self.count += 1
                 largest = max(largest, seq)
@@ -222,7 +222,7 @@ class Log:
             self.seq = (newest + 1) % 65536
             # Reject a discontinuity at the overwrite boundary before enabling writes.
             if self.count == self.slots:
-                oldest = self.read(self.seq % self.slots * 16, 16)
+                oldest = self.read(self.seq % self.slots * len(EMPTY), len(EMPTY))
                 if decode(oldest)[0] != (self.seq - self.slots) % 65536:
                     raise ValueError("EEPROM wrap mismatch")
 
@@ -233,11 +233,11 @@ class Log:
         return data
 
     def append(self, reading):
-        offset = self.seq % self.slots * 16
+        offset = self.seq % self.slots * len(EMPTY)
         packet = encode(self.seq, reading)
-        if offset % self.page + 16 > self.page:
+        if offset % self.page + len(EMPTY) > self.page:
             raise ValueError("EEPROM page boundary")
-        target = self.read(offset, 16)
+        target = self.read(offset, len(EMPTY))
         if self.count == self.slots:
             if decode(target)[0] != (self.seq - self.slots) % 65536:
                 raise ValueError("Unexpected record before overwrite")
@@ -245,7 +245,7 @@ class Log:
             raise ValueError("Expected erased slot. Verify EEPROM size.")
         self.bus.writeto_mem(0x50, offset, packet, addrsize=16)
         self.wait(7)
-        if self.read(offset, 16) != packet:
+        if self.read(offset, len(EMPTY)) != packet:
             raise ValueError("EEPROM read-back failed")
         self.seq = (self.seq + 1) % 65536
         self.count = min(self.count + 1, self.slots)
@@ -254,7 +254,7 @@ class Log:
         print(CSV)
         for i in range(self.count):
             seq = (self.seq - self.count + i) % 65536
-            actual, reading = decode(self.read(seq % self.slots * 16, 16))
+            actual, reading = decode(self.read(seq % self.slots * len(EMPTY), len(EMPTY)))
             if actual != seq:
                 raise ValueError("EEPROM sequence mismatch")
             print(row(seq, reading))

@@ -1,5 +1,6 @@
 // 从用途、动作、物理量和单位提取约束。不把未明确提出的芯片、容量或阈值写入用户意图。
 import {isDeepStrictEqual as same} from 'node:util'
+import {fullScales} from './input-channels.mjs'
 
 const observes=/温湿度|温度|室温|气温|湿度|测温|温控|采温|冷热|电压|模拟(?:量|输入|信号)|直流采集|照度|光照|dht20|ds18b20|bh1750|adc/i
 const storage=/记录(?:仪|器|板|采样|温度|湿度|电压|数据|一次|一条|每|历史|曲线|环境)|(?:采集|测量|测温|监测|保存|存储|留存|记录|导出).{0,10}(?:记录|历史|曲线|数据)|历史数据|断电(?:保存|保留|不丢)|(?:保留|留存|保存|存储|连续记录|能存|存满|存下|记录)(?:至少|最近|约|时长|时间|改为|改成|到|为|达|近|过去|的)*[\d一二三四五六七八九十两半.]+(?:天|日|小时|分钟|h|min)|EEPROM|24LC\d+|数据日志|csv/i
@@ -22,7 +23,7 @@ const outOfScope=new RegExp([
   /板厚|多层板|四层|单层|异形|单面板|圆形板|小于\d+mm/,
   /美元|总预算|批量预算|总共|总价|整批|合计/,
   /同步采样|同时采样|同步测量|波形/,
-  /stm32|arduino|esp8266|esp32(?!-?c3)|超级迷你|supermini|树莓派|pico/,
+  /rp2040(?:plus|\+)|stm32|arduino|esp8266|esp32(?!-?c3)|超级迷你|supermini|树莓派|pico/,
   /dht(?:11|22)|aht\d|sht\d|bme\d|bmp\d|ads1\d+|i2s|spi(?:屏|接口|总线)|热电偶|热敏电阻|串口屏|esp32-?c3(?:mini|裸片)/,
 ].map(p=>p.source).join('|'),'i')
 
@@ -71,35 +72,140 @@ function durations(text,add,issues,prior){
   return mask.replaceAll(' ','')
 }
 
-function voltages(text,add,issues,prior,fan){
-  const adc=analog.test(text.replace(/(?:风扇|额定|工作|供电|驱动|电源)电压/g,''))
-  let count=0
-  if(adc){
-    for(const [,n] of text.matchAll(/(\d+)(?:路|通道)/g)){
-      let next=Number(n)
-      if(prior?.inputs&&/(?:再加|再增|增加|追加|新增|再来|加上?)1(?:路|通道)/.test(text))next+=prior.inputs
-      add('inputs',next);count++
+// 将成组输入分解成有编号的通道。先确认总路数，再展开，避免“前两路、后两路”被当成同一对。
+function expandChannelGroups(text,oldSize,mismatch){
+  const unit=String.raw`(?:-?\d+(?:\.\d+)?(?:v|伏)?[-~—–至到])?-?\d+(?:\.\d+)?(?:v|伏)(?![a-z])`
+  const item=String.raw`(前|后|另(?:外)?)?(\d+)(?:路|通道)(?:直流)?(?:电压|输入|量程)?(?:为|是|接|测量|测|改为|改成|改到|设为|都是|均为|:)?(${unit})`
+  const sequence=new RegExp(String.raw`${item}(?:(?:[,、和与及加+]|还有|再加)?${item}){1,3}`,'gi')
+  const join=(start,n,v)=>Array.from({length:n},(_,i)=>'第'+(start+i)+'路'+v).join(',')
+  const expanded=text.replace(sequence,(group,...args)=>{
+    const head=text.slice(0,args.at(-2))
+    if(/(?:第|再加|新增|增加|追加|加上|扩为|补充)$/.test(head))return group
+    const parts=[...group.matchAll(new RegExp(item,'gi'))].map(([,direction,n,v])=>({direction,n:Number(n),v}))
+    const total=parts.reduce((t,p)=>t+p.n,0)
+    if(total>4||parts.some(({n,direction},i)=>n<1||direction==='前'&&i!==0||direction==='后'&&i!==parts.length-1)){
+      mismatch();return ''
     }
-    if(!count&&!prior?.inputs)add('inputs',1)
-  }
-  if(/[±负双极]|交流|差分|4[-~至到]20ma|电流采集|毫伏|\d+mv/i.test(text)&&adc)
+    let next=1
+    return parts.map(({direction,n,v})=>{
+      const start=direction==='后'&&oldSize>total?oldSize-n+1:next
+      next+=n
+      return join(start,n,v)
+    }).join(',')
+  })
+  return expanded.replace(new RegExp(item,'gi'),(m,dir,n,v)=>{
+    if(!['前','后'].includes(dir))return m
+    n=Number(n)
+    if(n<1||n>4||dir==='后'&&oldSize<n){mismatch();return ''}
+    return join(dir==='前'?1:oldSize-n+1,n,v)
+  })
+}
+
+function voltages(text,add,issues,prior,fan){
+  const old=prior?.inputs?fullScales(prior):[]
+  const source=text.replace(/(?:风扇|额定|工作|供电|驱动|电源)电压/g,'')
+  const adc=analog.test(source)||!!(old.length&&/(?:量程|通道|第\d路|CH\d|IN\d|J1\d)/i.test(source))
+  if(/[±负双极]|交流|差分|4[-~至到]20ma|电流采集|毫伏|\d+mv/i.test(source)&&adc)
     issues.add('只支持非负、低阻、共地的直流电压输入。')
-  const pre=text.replace(/(?:^|从|原来|把)0(?:v|伏)?[-~—–至到][\d.]+(?:v|伏)(?=改|换|调)/gi,'')
-  let rest=pre.replace(/(-?\d+(?:\.\d+)?)(?:v|伏)?[-~—–至到](-?\d+(?:\.\d+)?)(?:v|伏)/gi,(_,a,b)=>{
-    if(Number(a)!==0||!adc)issues.add('量程必须从 0 V 起。')
-    else add('rangeV',Number(b))
+  if(!adc&& !/(?:\d|\.)[v伏]/i.test(text))return text
+
+  // 先把带序号的通道与「共 N 路」分开。不可把「只改第二路」误解为「两路都改」。
+  const mismatch=()=>issues.add('通道编号、路数或量程无法逐一对应，请按「第一路 0–5 V，第二路 0–3.3 V」说明。')
+  const normalized=text.replace(/每1路/g,'各路').replace(/通道([一二三四两])/g,(_,n)=>'通道'+chinese(n))
+    .replace(/(?:^|从|原来|把)0(?:v|伏)?[-~—–至到][\d.]+(?:v|伏)(?=改|换|调)/gi,'')
+    // 量程列表可在最后一项统一写 V。只接受带范围标识或明确「分别」的列表。
+    .replace(/(?:0(?:v|伏)?[-~—–至到]\d+(?:\.\d+)?[,、和与及]){1,3}0(?:v|伏)?[-~—–至到]\d+(?:\.\d+)?(?:v|伏)/gi,
+      list=>list.replace(/(\d)(?=[,、和与及])/g,'$1V'))
+    .replace(/((?:分别|依次)(?:为|是|测|测量|采集|接)?[:：]?)((?:\d+(?:\.\d+)?[,、和与及]){1,3}\d+(?:\.\d+)?(?:v|伏))/gi,
+      (_,head,list)=>head+list.replace(/(\d)(?=[,、和与及])/g,'$1V'))
+  const local=expandChannelGroups(normalized,old.length,mismatch)
+  const counts=[],values=[],named=new Map(),kept=new Set(),pending=[]
+  let numbered=false,partial=false
+  function assign(v){
+    if(!pending.length)values.push(v)
+    else{
+      const n=pending.shift()
+      if(n<1||n>4||named.has(n))mismatch()
+      else named.set(n,v)
+    }
+  }
+  const token=/(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|VIN|IN|J1)([0-9])(?=0(?:v|伏)?[-~—–至到]|[^\d]|$))|(\d+)(?:路|通道)|(-?\d+(?:\.\d+)?)(?:v|伏)?[-~—–至到](-?\d+(?:\.\d+)?)(?:v|伏)(?![a-z])|(-?\d+(?:\.\d+)?)(?:v|伏)(?![\da-z])/gi
+  const rest=local.replace(token,(m,ord,ch,total,low,high,volt,i)=>{
+    const head=local.slice(0,i).split(/[,。;、]/).at(-1)
+    const tail=local.slice(i+m.length).split(/[,。;、]/)[0]
+    if(ord||ch){
+      if(!adc)return m
+      const n=Number(ord||ch)
+      if(/(?:保留|保持|锁定|别动|不动)$/.test(head)||/^(?:的)?(?:量程)?(?:保持(?:不变)?|不改|不动|不变|照旧|沿用)/.test(tail)){
+        if(n<1||n>old.length)mismatch()
+        else kept.add(n)
+        return ''
+      }
+      if(pending.length&&!/分别|依次/.test(tail))mismatch()
+      pending.push(n)
+      numbered=true
+    }else if(total){
+      if(!adc)return m
+      if(/(?:前|后)$/.test(head))mismatch()
+      const extra=/(?:再加|再增|增加|追加|新增|再来|加上?|补充|扩展)$/.test(head)
+      if(extra&&old.length)partial=true
+      counts.push(Number(total)+(extra?old.length:0))
+    }else if(low!==undefined){
+      if(Number(low)!==0||!adc)issues.add('量程必须从 0 V 起。')
+      else assign(Number(high))
+    }else{
+      const supply=/风扇|稳压|供电|电源|外供|usb|两线/i.test(head+tail)
+      if(Number(volt)===3.3&&/^(?:OLED|SSD1306|I2C|时钟|DS3231|BH1750|逻辑)/i.test(tail))return ''
+      if(adc&&(!supply||/量程|满量程|测量|上限|采集$|测$/.test(head)||/^(?:信号|直流输入|量程|电压采集|模拟)/.test(tail)))assign(Number(volt))
+      else if(Number(volt)!==5||!fan&&!/usb|type-c/i.test(head+tail))
+        issues.add('主控用 USB-C 供电，风扇另接稳压 5 V，信号电压请明确写出量程。')
+    }
     return ''
   })
-  rest=rest.replace(/(-?\d+(?:\.\d+)?)(v|伏)(?![\da-z])/gi,(m,n,u,i)=>{
-    const head=rest.slice(0,i).split(/[,。;、]/).at(-1)
-    const tail=rest.slice(i+m.length).split(/[,。;、]/)[0]
-    const supply=/风扇|稳压|供电|电源|外供|usb|两线/i.test(head+tail)
-    if(Number(n)===3.3&&/^(?:OLED|SSD1306|I2C|时钟|DS3231|BH1750|逻辑)/i.test(tail))return ''
-    if(adc&&(!supply||/量程|满量程|测量|上限|采集$|测$/.test(head)||/^(?:信号|直流输入|量程|电压采集|模拟)/.test(tail)))add('rangeV',Number(n))
-    else if(Number(n)!==5||!fan&&!/usb|type-c/i.test(head+tail))
-      issues.add('主控用 USB-C 供电，风扇另接稳压 5 V，信号电压请明确写出量程。')
-    return ''
-  })
+  if(!adc)return rest
+  if(pending.length)mismatch()
+  // 「保留」约束这一次改版。跨版本持久锁定由 lockInputs 处理。
+  if(!numbered&&kept.size&&values.length===1&&/(?:其余|其他|剩下)/.test(local)){
+    if(partial||counts.some(n=>n!==old.length)||kept.size===old.length)mismatch()
+    else{
+      add('inputs',old.length)
+      add('rangesV',old.map((v,i)=>kept.has(i+1)?v:values[0]))
+    }
+    return rest
+  }
+  for(const n of kept){
+    const after=numbered?named.get(n):partial?undefined:values.length===1?values[0]:values[n-1]
+    if(after!==undefined&&old[n-1]!==after)issues.add('第 '+n+' 路要求保留，不能同时修改量程。')
+  }
+  if(numbered){
+    if(values.length||new Set(counts).size>1||!named.size)mismatch()
+    const size=counts[0]??Math.max(old.length,...named.keys())
+    if(!Number.isInteger(size)||size<1||size>4||size<old.length||[...named.keys()].some(n=>n>size)){mismatch();return rest}
+    if(size>old.length&&old.length&&!/(?:再加|新增|增加|加上|追加|扩展|扩到|扩为|补充|加第)/.test(text)){mismatch();return rest}
+    if(size===old.length&&named.size===1){
+      const [channel,value]=named.entries().next().value
+      add('channel',channel);add('rangeV',value)
+      if(counts.length)add('inputs',size)
+    }else{
+      const ranges=Array.from({length:size},(_,i)=>named.get(i+1)??old[i])
+      if(ranges.some(v=>v===undefined))mismatch()
+      else{add('inputs',size);add('rangesV',ranges)}
+    }
+  }else if(values.length>1){
+    const each=/各1路|另1路|各1通道|另1通道/.test(local)
+    const size=values.length+(partial?old.length:0)
+    if(counts.some(c=>c!==size&&!(each&&c===1))||!partial&&old.length&&old.length!==size||
+      !counts.length&&!each&&!/分别|依次|各为|各是|按顺序/.test(local))mismatch()
+    else{add('inputs',size);add('rangesV',partial?[...old,...values]:values)}
+  }else{
+    if(counts.length)for(const n of counts)add('inputs',n)
+    else if(!old.length)add('inputs',1)
+    if(values.length){
+      if(old.length&&!partial&&prior.rangesV&&!counts.length&&!/全部|所有|统一|各路|都改/.test(local))
+        issues.add('父版各路量程不同，请说明要改哪一路，或明确「所有通道统一改为」。')
+      add('rangeV',values[0])
+    }
+  }
   return rest
 }
 
@@ -135,7 +241,7 @@ const knownFields={
   instrument:'采集仪',cpu:'主控',sensor:'传感器',memory:'存储型号',intervalS:'采样周期',historyHours:'历史时长',fan:'风扇',
   fanOnC:'启动阈值',fanOffC:'关闭阈值',onStrict:'开启比较',offStrict:'停机比较',fanMa:'风扇电流',
   air:'温湿度',temperatureOnly:'温度',display:'显示',clock:'实时时钟',light:'照度',wifi:'Wi-Fi',logging:'记录',
-  inputs:'采集路数',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
+  inputs:'采集路数',lockInputs:'通道量程锁定',channel:'输入通道编号',rangesV:'逐路直流量程',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
   lockRefs:'器件锁定',lockRoutes:'走线锁定',refine:'图纸优化'
 }
 export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevision,prior}){
@@ -145,11 +251,18 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
     return ''
   }
   add('instrument',true)
-  const refs=new Set()
-  for(const phrase of raw.split(/[,。;!?\n]/))readLocks(phrase,refs,issues,add,isRevision)
+  const refs=new Set(),locks=new Set()
+  const lockText=quantities(raw).replace(/(?<!解除|撤销|不要|不用|别|不)(?:锁定|锁住)(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|IN|J1)([1-9]))(?:的)?(?:输入)?(?:量程)?/gi,(_,a,b)=>{
+    const n=Number(a||b)
+    if(!isRevision||!prior?.inputs||n<1||n>prior.inputs)issues.add('只能锁定父版已有通道的量程。')
+    else locks.add(n)
+    return ''
+  })
+  if(locks.size)add('lockInputs',[...locks].sort((a,b)=>a-b))
+  for(const phrase of lockText.split(/[,。;!?\n]/))readLocks(phrase,refs,issues,add,isRevision)
   if(refs.size)add('lockRefs',[...refs].sort())
   const costCue=/(?:优先(?:低价|低成本|省钱)|(?:低价|低成本|价格|成本|省钱|便宜)优先|尽量(?:省钱|便宜|降低成本)|最便宜|越便宜越好|成本最低|最低成本|物料费最低|最省钱)/
-  const goal=raw.replace(costCue,()=>{add('costFirst',true);return ''})
+  const goal=lockText.replace(costCue,()=>{add('costFirst',true);return ''})
   const text=quantities(goal.replace(/(不低于|不少于|大于等于)/g,'≥').replace(/(不高于|小于等于)/g,'≤'))
   const fan=airflow.test(text)||prior?.fan
   const wireless=/wi-?fi|无线|联网|局域网|无线上网/i

@@ -9,8 +9,11 @@ import {bringup} from '../src/bringup.mjs'
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 
 // 复算已公开的模型答复。此测试不请求模型、不启动 EDA，原生检查值来自当次运行。
-test('仪表宿主记录与本地解析复算出相同的板、物料与固件，并拒绝锁定冲突',async()=>{
-  const record=JSON.parse(await readFile(new URL('../docs/instrument-06.json',import.meta.url),'utf8'))
+for(const [name,conflict] of [
+  ['instrument-06.json',/U3 已锁定/],
+  ['channels-07.json',/第 3 路量程已锁定/]
+])test(name+' 宿主记录与本地解析复算出相同的板、物料与固件，并拒绝锁定冲突',async()=>{
+  const record=JSON.parse(await readFile(new URL('../docs/'+name,import.meta.url),'utf8'))
   assert.equal(record.source,'host')
   assert.ok(record.hostModelDeclared)
   assert.deepEqual(Object.keys(record.responses).sort(),record.cases.map(r=>r.label).sort())
@@ -24,7 +27,7 @@ test('仪表宿主记录与本地解析复算出相同的板、物料与固件�
     for(const intent of [answer,local.intent]){
       if(row.rejected){
         assert.equal(row.unchanged,true)
-        assert.throws(()=>plan(intent,base),/U3 已锁定/)
+        assert.throws(()=>plan(intent,base),conflict)
       }else{
         const v=plan(intent,base)
         assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)

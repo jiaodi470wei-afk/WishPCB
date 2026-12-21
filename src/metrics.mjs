@@ -37,6 +37,7 @@ export function measures(v) {
       add('capacity','可存记录数','条',f.capacity)
       add('headroom','容量余量','条',f.capacity-f.count)
       add('maxHours','满存储时长','小时',f.capacity*spec.intervalS/3600,2)
+      if(spec.inputs>2)add('recordBytes','每条记录','字节',32)
       add('pageBytes','写页长度','字节',f.memory.page)
     }
     if(spec.fan){
@@ -46,9 +47,10 @@ export function measures(v) {
       add('fanMa','含启动电流上限','mA',spec.fanMa,1)
       add('fanPath','开关至风扇负极','mm',f.fanPath,2)
     }
-    if(spec.inputs)add('rangeV','直流量程上限','V',spec.rangeV,2)
+    if(spec.inputs&&!spec.rangesV)add('rangeV','直流量程上限','V',spec.rangeV,2)
     for(const d of f.dividers){
       const prefix='ADC'+d.i+' '
+      if(spec.inputs>2||spec.rangesV)add('inputRange'+d.i,prefix+'量程上限','V',d.rangeV,3)
       add('ratio'+d.i,prefix+'标称分压比','',d.k,4)
       add('adc'+d.i,prefix+'最坏输入','V',d.high,3)
       add('tau'+d.i,prefix+'RC 时间常数','µs',d.tauUs,1)

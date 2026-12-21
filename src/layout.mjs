@@ -456,7 +456,7 @@ function route(board,mode) {
       // 通孔换层前先完成电源旁路、低侧开关和 ADC 滤波，防止短连线被密集总线隔开。
       const direct=['U1.3-C1.1','U1.2-C1.2','U2.1-C2.1','U2.3-C2.2','U2.1-C2.2','U2.3-C2.1',
         'U3.8-C3.1','U3.4-C3.2','U3.7-C3.2','U4.16-J5.2','J4.1-C4.1','J4.2-C4.2','J4.1-C5.1','J4.2-C5.2',
-        'U4.9-J4.1','J4.1-J5.1','U4.8-C5.2','U4.1-R5.1','U1.9-C11.1','U1.10-C12.1','U1.4-R5.1']
+        'U4.9-J4.1','J4.1-J5.1','U4.8-C5.2','U4.1-R5.1','U1.9-C11.1','U1.10-C12.1','U1.4-R5.1','U1.8-C13.1','U1.11-C14.1']
       const priority=direct.indexOf(edge.a.id+'-'+edge.b.id)
       if(priority>=0)edge.cost=-11000+priority
       else if(edge.a.net==='FAN_5V')edge.cost-=4500

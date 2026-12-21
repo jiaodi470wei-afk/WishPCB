@@ -1,7 +1,8 @@
 // 低压数据采集仪。先筛掉不满足接口、电气、容量及预算的组合，再按用户约束试排。
 import {isDeepStrictEqual as same} from 'node:util'
 import {anchoredLayout,clusterFit,wireLength,clearZones,fabricationZones} from './layout.mjs'
-import {instrumentParts,memories,needsBus,cpus,adcDivider,recordBytes,accessories} from './instrument-parts.mjs'
+import {instrumentParts,memories,needsBus,cpus,adcDivider,accessories} from './instrument-parts.mjs'
+import {setRanges,rangeFor,frameSize,pinNumber,oneWirePin} from './input-channels.mjs'
 import {kValue} from './threshold.mjs'
 import {checkFab} from './fab.mjs'
 import {assemblyGraphics} from './eda/artwork.mjs'
@@ -10,9 +11,9 @@ const ask=(ok,message)=>{if(!ok)throw new Error(message)}
 const part=(b,ref)=>b?.components.find(c=>c.ref===ref)
 const round=n=>Math.round(n*1000)/1000
 const booleans=['air','temperatureOnly','logging','display','clock','light','fan','wifi','onStrict','offStrict']
-const options=['cpu','sensor','inputs','rangeV','fanOnC','fanOffC','fanMa','intervalS','historyHours',
+const options=['cpu','sensor','inputs','rangeV','rangesV','channel','fanOnC','fanOffC','fanMa','intervalS','historyHours',
   'memory','widthMm','heightMm','budgetCny','quantity',...booleans]
-const controls=['instrument','compact','costFirst','lockRefs','lockRoutes','unsupported','refine']
+const controls=['instrument','compact','costFirst','lockInputs','lockRefs','lockRoutes','unsupported','refine']
 const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max
 const logCount=s=>s.logging?Math.ceil(s.historyHours*3600/s.intervalS-1e-9):0
 
@@ -32,7 +33,7 @@ function normalize(input,base){
       ask(typeof v==='boolean',k+' 必须是布尔值。')
       ask(!(base?.spec[k]&&!v),'不能删除父版已有功能 '+k+'。')
     }
-    s[k]=v
+    if(!['rangeV','rangesV','channel'].includes(k))s[k]=v
   }
   if(base){
     ask(!input.compact&&s.widthMm===base.spec.widthMm&&s.heightMm===base.spec.heightMm,'板框与安装孔已锁定。')
@@ -46,9 +47,15 @@ function normalize(input,base){
   ask(within(s.budgetCny,.01,1e6)&&Number.isInteger(s.quantity)&&within(s.quantity,1,1e6),'请核对板数与单板物料预算。')
   for(const [k,list] of [['cpu',Object.keys(cpus)],['sensor',['DHT20','DS18B20']],['memory',memories.map(m=>m.model)]])
     if(Object.hasOwn(input,k))ask(list.includes(input[k]),'没有匹配的'+({cpu:'主控',sensor:'传感器',memory:'存储器'})[k]+'型号。')
-  ask([0,1,2].includes(s.inputs),'目前支持 1 或 2 路共地直流输入。')
-  if(s.inputs)ask(within(s.rangeV,.5,5),'请给出每路相同的 0 至 0.5–5 V 直流量程。')
-  else ask(s.rangeV===undefined,'请指定采集路数和量程。')
+  setRanges(s,input,base?.spec)
+  if(s.inputs>2){
+    // 从旧版扩充时原有竖放电容的孔位和焊盘朝向都须保留。
+    if(base?.spec.inputs>0&&base.spec.inputs<3)s.verticalFilters=base.spec.inputs
+    ask(!s.wifi,'Wi-Fi 需要 ESP32C3，本板只为它开放两路 ADC1。三、四路采集使用普通版 XIAO RP2040。')
+    ask(!s.cpu||s.cpu==='rp2040','三、四路采集需要普通版 XIAO RP2040。当前主控只支持两路。')
+    if(s.inputs===4&&base?.spec.sensor==='DS18B20'&&oneWirePin(base.spec)===3)
+      throw new Error('D3 已接父版的 DS18B20，第四路需要该引脚。请新建四路版把单总线分配到 D6。')
+  }
   if(s.fan){
     if(input.fanOnC!==undefined)s.onStrict=input.onStrict??false
     if(input.fanOffC!==undefined)s.offStrict=input.offStrict??false
@@ -84,13 +91,13 @@ function normalize(input,base){
 function rank(input,base){
   const s=normalize(input,base)
   const sensors=s.sensor?[s.sensor]:s.air?['DHT20']:s.fan||s.temperatureOnly?['DS18B20','DHT20']:[null]
-  const cpulist=s.cpu?[s.cpu]:['rp2040','c3']
+  const cpulist=s.cpu?[s.cpu]:s.inputs>2?['rp2040']:['rp2040','c3']
   const storage=s.memory?[s.memory]:s.logging?memories.map(m=>m.model):[null]
   const variants=[]
   for(const cpu of cpulist)for(const sensor of sensors)for(const memory of storage){
     const spec={...s,cpu,controller:cpu==='c3'?'xiaoESP32C3':'xiaoRP2040',sensor,memory}
     const kit=instrumentParts(spec,base?.board)
-    const count=logCount(spec),capacity=memory?memories.find(m=>m.model===memory).bytes/recordBytes:0
+    const count=logCount(spec),capacity=memory?memories.find(m=>m.model===memory).bytes/frameSize(spec):0
     const problems=[]
     if(spec.wifi&&!cpus[cpu].radio)problems.push('缺少 Wi-Fi')
     if(input.wifi===false&&cpus[cpu].radio)problems.push('要求无无线硬件')
@@ -129,15 +136,18 @@ export function instrumentAnchors(s,previous,components=instrumentParts(s).compo
   const {widthMm:w,heightMm:h}=s
   const positions=[]
   for(const offset of [0,3,-2]){
-    const x=(s.inputs?36.5:16.5)+Math.max(0,offset)
-    const sensorX=(s.inputs&&s.fan?15:s.inputs?21:14)+offset
+    const wide=s.inputs>2
+    const x=part(previous,'U1')?.x??((wide?51:s.inputs?36.5:16.5)+Math.max(0,offset))
+    const sensorX=(wide?32:s.inputs&&s.fan?15:s.inputs?21:14)+offset
     const anchor={U1:[x,10.5],C1:[x+14,5.5],R1:[x-5,25],R2:[x-5,31],
       U2:[sensorX,h-6.5],C2:[sensorX-(s.sensor==='DHT20'?1.27:0),h-13.5],R3:[sensorX,h-19.5],
       U3:[x+8,31+offset],C3:[x+17,30+offset],U4:[w-23,h-16],
       J4:[w-4,h-10],J5:[w-4,h-25],C4:[w-12,h-16],C5:[w-11,h-8.4],R5:[w-36,h-24]}
     for(let n=1;n<=s.inputs;n++){
-      const y=11+17*(n-1)
-      anchor['J1'+n]=[3.7,y];anchor['R'+n+'1']=[14,y-3];anchor['R'+n+'2']=[14,y+3];anchor['C1'+n]=[22.7,y]
+      const y=11+(wide?12.5:17)*(n-1)+(s.verticalFilters===2&&n>2?4.5:0)
+      anchor['J1'+n]=[3.7,y];anchor['R'+n+'1']=[14,y-3];anchor['R'+n+'2']=[14,y+3]
+      // 横放四颗电容，信号端朝 U1，纵向按 D0、D1、D2、D3 的脚序排列。
+      anchor['C1'+n]=wide?[x-15.8,3.6+5.8*(pinNumber(n)-8)-(s.verticalFilters&&n===4 ? .6 : 0)]:[22.7,y]
     }
     let placed=[...(previous?.components??[])]
     const pending=refs=>components.filter(c=>refs.includes(c.ref)&&!part(previous,c.ref))
@@ -162,9 +172,37 @@ export function instrumentAnchors(s,previous,components=instrumentParts(s).compo
     for(let i=1;i<=s.inputs;i++){
       const group=['J1'+i,'R'+i+'1','R'+i+'2','C1'+i]
       // 首次追加 ADC 时，端口向下避让旧模块，滤波电容可单独留在 y=13。
-      const shifts=previous&&!previous.components.some(c=>c.ref==='J11')?
+      const shifts=wide?[[0,0],[0,.5],[0,-.5],[-1,0]]:previous&&!previous.components.some(c=>c.ref==='J11')?
         [[0,0],...[14,23,28].map(dy=>[0,dy,{C11:[3.8,13-dy]}])]:
         [[0,0],[0,1.5],[0,-1.5],[0,3]]
+      if(wide&&previous){
+        const name='C1'+i,[u,v]=anchor[name]
+        // 在不移动旧铜线的前提下，滤波电容可以独立于端子与分压器微调。
+        for(const [dx,dy] of [[-2,2],[-1.5,2.5],[1,3],[-3,3],[0,5],[2,4],[-4,5],[4,4],[-1,7]]){
+          shifts.push([0,0,{[name]:[u+dx,v+dy]}])
+        }
+        if(s.verticalFilters&&i>s.verticalFilters){
+          // 旧板两个竖直滤波器之间和 U1 下方是独立的可用带。先试与原器件对齐的间隙，
+          // 再以 0.5 mm 步进搜索邻近位置。相同端子位置也要允许多种滤波走线。
+          const cpu=part(previous,'U1'),a=part(previous,'C11'),b=part(previous,'C12')
+          const cap=components.find(c=>c.ref===name)
+          const below=round(cpu.body.y+cpu.body.height+1.7+cap.body.height/2)
+          const next=round(a.body.x+a.body.width+1.8+cap.body.width/2)
+          const gap=b?(a.y+b.y)/2:v
+          const rows=offset===0?[below,gap]:offset>0?[gap,below]:[gap-1,gap+1,below+1]
+          if(i===4){
+            const alternate=[]
+            for(const yy of rows)for(let step=0;step<=20;step++){
+              const xx=round((yy>=below?next:u)-step*.5)
+              alternate.push([0,0,{[name]:[xx,yy]}])
+            }
+            shifts.unshift(...alternate)
+          }
+          for(const [dx,dy] of [[-1,0],[1,0],[-2,-.25],[-3,0],[-5,0],[0,-.5],[0,1.2]]){
+            shifts.push([0,0,{[name]:[u+dx,v+dy]}])
+          }
+        }
+      }
       ok=ok&&search(group,shifts)
     }
     ok=ok&&search(['U3','C3'],[[0,0],[3,0],[0,-2.5],[4,-3],[8,-6],[1,6],[11,-12],[4,11],[0,14],[12,-18]])
@@ -192,12 +230,12 @@ export function instrumentAnchors(s,previous,components=instrumentParts(s).compo
 }
 function* sizes(s,compact){
   const ports=Object.keys(accessories).filter(k=>s[k]).length
-  const w=(s.inputs?20:0)+(s.fan?70:s.logging?56:ports?50:42)
-  const h=Math.max(s.sensor==='DS18B20'?58:s.sensor?52:40,s.inputs===2&&s.sensor?62:0,
+  const w=(s.inputs>2?35:s.inputs?20:0)+(s.fan?70:s.logging?56:ports?50:42)
+  const h=Math.max(s.sensor==='DS18B20'?58:s.sensor?52:40,s.inputs===2&&s.sensor?62:0,s.inputs>2?Math.max(s.inputs===4?56:44,s.sensor?74:0):0,
     s.fan?Math.max(s.logging?65:60,32+ports*15):ports*16+12)
   // 紧凑模式分别缩短两轴。宽度起点为主控与旁路所占的横向空间，给输入和功率区留量。
   // 只产生有限的候选，器件、走线和装配净空仍需逐项验证。
-  const minW=39+(s.inputs?20:0)+(s.fan?16:0)
+  const minW=39+(s.inputs>2?35:s.inputs?20:0)+(s.fan?16:0)
   const narrow=compact?[...new Set([minW,Math.ceil((minW+w)/2),w-7,w-4,w])].filter(x=>x>=minW):[]
   const short=[12,7,4,2,0].map(delta=>h-delta).filter(y=>y>=(s.fan?40:s.sensor?36:26))
   const list=[...narrow.flatMap(x=>short.map(y=>[x,y])),[Math.ceil(w/5)*5,Math.ceil(h/5)*5],
@@ -214,7 +252,7 @@ export function instrumentFacts(board,s){
   const at=r=>part(board,r)
   const actual=at('U3')?.value
   const memory=memories.find(m=>m.model===actual)
-  const capacity=memory?memory.bytes/recordBytes:0
+  const capacity=memory?memory.bytes/frameSize(s):0
   const addresses=board.components.filter(c=>c.address).map(c=>c.address)
   // 含短线束和接插件的假设预算，100 kHz 标准模式。装机后需实测上升沿。
   const busPf=needsBus(s)?50+25*addresses.length:0
@@ -230,10 +268,10 @@ export function instrumentFacts(board,s){
   const dividers=[]
   for(let i=1;i<=s.inputs;i++){
     const top=pull('R'+i+'1'),bottom=pull('R'+i+'2'),k=bottom/(top+bottom)
-    const high=s.rangeV*1.05*bottom*1.01/(top*.99+bottom*1.01)
-    const tauUs=100*top*k,nominal=s.rangeV*k
-    const mm=wireLength(board,'ADC'+i,'U1.'+(i+8),'C1'+i+'.1')
-    dividers.push({i,top,bottom,k,tauUs,high,nominal,mm})
+    const rangeV=rangeFor(s,i),high=rangeV*1.05*bottom*1.01/(top*.99+bottom*1.01)
+    const tauUs=100*top*k,nominal=rangeV*k
+    const mm=wireLength(board,'ADC'+i,'U1.'+pinNumber(i),'C1'+i+'.1')
+    dividers.push({i,rangeV,top,bottom,k,tauUs,high,nominal,mm})
   }
   const fanPath=s.fan?wireLength(board,'FAN_NEG','U4.16','J5.2'):0
   return {capacity,count:logCount(s),memory,addresses,busPf,riseNs,railMa,legs,dividers,fanPath}
@@ -248,8 +286,10 @@ function electrical(board,s){
   const ctrl=at('U1'),cpu=cpus[s.cpu]
   const net=n=>ctrl?.pads.find(p=>p.number===String(n))?.net
   const io=net(1)===null&&net(2)==='GND'&&net(3)==='3V3'&&net(4)===(s.fan?'FAN_EN':null)&&
-    net(9)===(s.inputs?'ADC1':null)&&net(10)===(s.inputs>1?'ADC2':null)&&net(11)===(s.sensor==='DS18B20'?'DQ':null)&&
-    net(12)===(needsBus(s)?'SDA':null)&&net(13)===(needsBus(s)?'SCL':null)&&[5,6,7,8,14].every(p=>net(p)===null)
+    net(8)===(s.inputs>2?'ADC3':null)&&net(9)===(s.inputs?'ADC1':null)&&net(10)===(s.inputs>1?'ADC2':null)&&
+    net(11)===(s.inputs===4?'ADC4':s.sensor==='DS18B20'?'DQ':null)&&
+    net(14)===(s.sensor==='DS18B20'&&s.inputs===4?'DQ':null)&&(s.inputs<=2||s.cpu==='rp2040')&&
+    net(12)===(needsBus(s)?'SDA':null)&&net(13)===(needsBus(s)?'SCL':null)&&[5,6,7].every(p=>net(p)===null)
   check('cpu','主控、电源与引脚分配',io&&ctrl.value===cpu.model&&(!s.wifi||cpu.radio)&&f.railMa<=80,
     cpu.model+' 由 USB-C 供电，5V 脚悬空。3.3 V 外设预留 '+f.railMa+' mA，设计预算 80 mA。')
   if(needsBus(s)){
@@ -265,8 +305,8 @@ function electrical(board,s){
     check('sensor','测温接口与热源间距',ok&&sep>=24,s.sensor+' 距最近主控或驱动中心 '+sep.toFixed(1)+' mm。装机后需复测自热偏差。')
   }
   if(s.logging)check('log','存储接线、写页与留存容量',pins('U3',['GND','GND','GND','GND','SDA','SCL','GND','3V3'])&&
-    at('U3').address==='0x50'&&memory?.model===s.memory&&capacity>=count&&memory.page%recordBytes===0,
-    s.memory+' 以 16 字节对齐写入，'+s.intervalS+' 秒/条，需 '+count+' 条，可存 '+capacity+' 条。')
+    at('U3').address==='0x50'&&memory?.model===s.memory&&capacity>=count&&memory.page%frameSize(s)===0,
+    s.memory+' 以 '+frameSize(s)+' 字节对齐写入，'+s.intervalS+' 秒/条，需 '+count+' 条，可存 '+capacity+' 条。')
   if(s.fan){
     const supply=board.components.filter(c=>c.pads.some(p=>p.net==='FAN_5V')).map(c=>c.ref).sort()
     const ok=same(supply,['C4','C5','J4','J5','U4'])&&pins('U4',['FAN_EN',...Array(7).fill('GND'),'FAN_5V',...Array(6).fill(null),'FAN_NEG'])&&
@@ -276,10 +316,10 @@ function electrical(board,s){
       '外供限流 5 V，共地，含启动 ≤ '+s.fanMa+' mA。钳位 COM 接外供正极，O1 至 J5.2 为 '+f.fanPath.toFixed(1)+' mm。'+(s.onStrict?'>':'≥')+s.fanOnC+' ℃ 开、'+(s.offStrict?'<':'≤')+s.fanOffC+' ℃ 关。')
   }
   for(const d of f.dividers){
-    const n=d.i,want=adcDivider(s.cpu,s.rangeV)
+    const n=d.i,want=adcDivider(s.cpu,d.rangeV)
     const ok=pins('J1'+n,['IN'+n,'GND'])&&pins('R'+n+'1',['IN'+n,'ADC'+n])&&pins('R'+n+'2',['ADC'+n,'GND'])&&
       pins('C1'+n,['ADC'+n,'GND'])&&d.top===want.top&&d.bottom===want.bottom&&d.high<=cpu.ceiling&&d.tauUs<=1200&&d.mm<24
-    check('adc'+n,'第 '+n+' 路分压与 ADC 滤波',ok,d.top+' kΩ / '+d.bottom+' kΩ，输入 +5%、电阻 ±1% 时上界 '+
+    check('adc'+n,'第 '+n+' 路分压与 ADC 滤波',ok,'量程 0–'+d.rangeV+' V，'+d.top+' kΩ / '+d.bottom+' kΩ，输入 +5%、电阻 ±1% 时上界 '+
       d.high.toFixed(3)+' V，限值 '+cpu.ceiling+' V。RC 时间常数 '+d.tauUs.toFixed(0)+' µs，滤波电容至 ADC '+d.mm.toFixed(1)+' mm。')
   }
   check('bypass','电源旁路实际铜线',f.legs.every(p=>p.mm<=(p.from==='U3.4'?18:15)),
@@ -294,7 +334,7 @@ export function checkInstrument(board,s,before){
   const shape=components.length===board.components.length&&components.every(c=>{
     const item=part(board,c.ref)
     return item&&c.kind===item.kind&&item.footprint===c.footprint&&item.value===c.value&&same(c.source,item.source)&&
-      c.address===item.address&&c.pads.length===item.pads.length&&c.pads.every((p,i)=>same(item.pads[i],{...p,x:round(item.x+p.x),y:round(item.y+p.y)}))
+      c.address===item.address&&c.rangeV===item.rangeV&&c.pads.length===item.pads.length&&c.pads.every((p,i)=>same(item.pads[i],{...p,x:round(item.x+p.x),y:round(item.y+p.y)}))
   })
   check('parts','器件、封装与引脚映射',shape,'按选定型号核对每个网络、焊盘方向、钻孔与备料型号。')
   try{checks.push(...electrical(board,s))}catch(e){check('electrical','电气复核',false,e.message)}
@@ -395,8 +435,15 @@ export function instrumentPlan(input,base,changes=[]){
       const old=part(before,c.ref)
       if(old&&old.value!==c.value)changes.push(c.ref+' 从 '+old.value+' 改为 '+c.value+'，保留原封装与铜线')
     }
-    for(const [key,name] of [['intervalS','周期（秒）'],['historyHours','留存（小时）'],['fanOnC','开启温度（℃）'],['fanOffC','关闭温度（℃）'],['rangeV','量程（V）']])
+    for(const [key,name] of [['intervalS','周期（秒）'],['historyHours','留存（小时）'],['fanOnC','开启温度（℃）'],['fanOffC','关闭温度（℃）']])
       if(base.spec[key]!==s[key])changes.push(name+' 设为 '+s[key])
+    for(const i of s.lockedRanges??[])if(!base.spec.lockedRanges?.includes(i))changes.push('锁定第 '+i+' 路量程及分压器')
+    if(!s.rangesV&&!base.spec.rangesV&&base.spec.rangeV!==s.rangeV)changes.push('量程（V） 设为 '+s.rangeV)
+    if(s.rangesV||base.spec.rangesV)for(let i=1;i<=s.inputs;i++){
+      if(rangeFor(s,i)!==rangeFor(base.spec,i)||i>base.spec.inputs)
+        changes.push('第 '+i+' 路量程设为 0–'+rangeFor(s,i)+' V')
+    }
+    if(frameSize(s)!==frameSize(base.spec)&&base.spec.logging)changes.push('日志帧长度已变化。先导出历史，更换全 FF 的存储器后再运行。')
     changes.push('保留 '+before.components.length+' 个器件位置和 '+before.traces.length+' 条原有铜线')
   }
   const blocks=[s.sensor==='DHT20'?'温湿度':s.sensor?'测温':'',s.inputs?s.inputs+' 路直流采集':'',s.light?'照度':'',
@@ -410,6 +457,8 @@ export function instrumentPlan(input,base,changes=[]){
     (s.wifi?'Wi-Fi 需要 C3 和外接天线。':s.cpu==='rp2040'?'离线使用，无需天线。':'使用 C3，默认关闭无线。')+
     (s.sensor==='DHT20'?'采用板载 I²C 温湿度计。':s.sensor?'采用板载单总线温度计。':'')+
     (s.logging?'按 '+s.intervalS+' 秒/条、'+s.historyHours+' 小时计算，需 '+logCount(s)+' 条，'+s.memory+' 可存 '+capacity+' 条。':'')+
+    (s.inputs>2?'三、四路仅采用普通版 XIAO RP2040，按 D1、D2、D0'+(s.inputs===4?'、D3':'')+' 的顺序采样。'+
+      (s.sensor==='DS18B20'&&s.inputs===4?'单总线使用 D6。':''):'')+
     (s.inputs?'依据量程及 ADC 电压窗口选择分压器。':'')+(s.fan?
       '两线风扇另接限流 5 V 电源，与主控共地。含启动电流须 ≤ '+s.fanMa+' mA，'+
       (s.onStrict?'超过':'达到')+s.fanOnC+' ℃ 开，'+(s.offStrict?'低于':'降至')+s.fanOffC+' ℃ 关。':'')

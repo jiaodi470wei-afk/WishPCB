@@ -228,7 +228,8 @@ export function boardGraphics(board,legend=new Map()) {
       const x=c.x+(adc?3.33:-2.91)
       for(const [i,p] of c.pads.entries())text(x,p.y,tags[i],.94,.145)
       protect(x,c.y,.93,2.1)
-      const name=adc?'ADC'+c.ref.at(-1):out?'FAN':'5V IN'
+      const scale=c.rangeV&&(Number.isInteger(c.rangeV)?c.rangeV+'V':String(c.rangeV).replace('.','V'))
+      const name=adc?(scale?(scale.length<=3?scale+'MAX':scale):'ADC'+c.ref.at(-1)):out?'FAN':'5V IN'
       for(const dy of [5.8,-5.8,3.87,-3.87]){
         if(!clear(c.x,c.y+dy,name.length*.46,.66))continue
         text(c.x,c.y+dy,name,1.04,.16);protect(c.x,c.y+dy,name.length*.46,.66)

@@ -2,9 +2,21 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
-## 从一句话试排采集仪
+## 试试一块育苗箱采集与控制板
+
+> 给育苗箱做块四路直流采集板，第一路 0–5 V，第二路 0–3.3 V，第三路 0–1.8 V，第四路 0–2.5 V，记录温湿度和光照，配 OLED 和实时时钟，每 5 分钟记录一次，保留一周。35 ℃ 开、30 ℃ 关，外接 5 V 两线风扇，含启动电流不超过 80 mA。
+
+打开工作台，点「新建设计 → 育苗箱 → 本地试排」。这句话会选出普通版 XIAO RP2040、DHT20、24LC512、TBD62003APG 和四组独立的分压与滤波器。结果为 105 × 80 mm、33 个位号、106 个通孔焊盘、15 个网络，单板物料估算 ¥83.47。OLED、时钟和照度为外接模块，风扇从独立的限流电源取电。试排不写入工程。点「按此方案生成」再做原生复验。
+
+![育苗箱四路采集与温控载板](docs/board-07.svg)
+
+点右侧的 IN4 和 ADC4 可追踪第四路。在「原理图」点 ADC4 会放大分压和滤波电路，点「查看 U1 · GPIO29」可核对另一端。查看[完整原理图](docs/sheet-07.svg)、[硬件依据、接线与改版](docs/engineering-07.md)和[宿主识别与嘉立创检查记录](docs/channels-07.json)。
+
+也可以输入「双路 0–5 V 直流采集，带 OLED 和时钟，板框 95 × 75 mm，每分钟记录一次，保存一天。」先生成双路版。再依次说「再加一路 0–3.3 V 直流输入。」「再加一路 0–1.8 V 直流输入。」在已验证的这次改版中，第三路加入时日志帧变长，U3 从 24LC256 换成 24LC512，原有 38 条铜线和 16 个器件的位置全部保留。已有实物请先用原程序导出历史，再换用正确容量的空白 EEPROM。
+
+## 试试带无线的双路采集仪
 
 > 给温室记录温湿度和光照，采集两路 0 到 5 V 直流电压，带 Wi-Fi、OLED 和实时时钟，每分钟记录一次，保留两天。35 ℃ 开启 5 V 两线风扇，30 ℃ 关闭，含启动电流不超过 80 mA。
 
@@ -174,15 +186,16 @@ node scripts/benchmark.mjs
 node scripts/matrix.mjs
 node scripts/instrument-matrix.mjs
 node scripts/instrument-fit-matrix.mjs
+node scripts/channel-matrix.mjs
 ```
 
-依次执行 Node 测试、Python 3 固件模拟测试、本地四步需求评测、252 条组合需求回归、464 种仪表组合的离线双图检查和 658 组固定尺寸下的器件对照。默认不需要额外 API 密钥。连接嘉立创专业版后，使用 `node scripts/board-lab.mjs --instrument` 或 `node scripts/board-lab.mjs --fit` 在独立目录逐版重建并执行原生检查，见[仪表验证方法](docs/engineering-06.md#复现方法)。
+依次执行 Node 测试、Python 3 固件模拟测试、本地四步需求评测、252 条组合需求回归、464 种仪表组合的离线双图检查、658 组固定尺寸下的器件对照和 320 种多路独立量程组合的回读。默认不需要额外 API 密钥。连接嘉立创专业版后，使用 `node scripts/board-lab.mjs --channels`、`node scripts/board-lab.mjs --instrument` 或 `node scripts/board-lab.mjs --fit` 在独立目录逐版重建并执行原生检查，见[仪表验证方法](docs/engineering-06.md#复现方法)。
 
 ## 适用边界
 
 目前从[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和支持的电路组合生成矩形双层通孔板。尺寸需实际通过布局与走线检查。采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
 
-- [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。最多两路同量程共地直流输入，量程上限 0.5–5 V。EEPROM 最多保存 4,096 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
+- [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。[1–4 路共地低阻直流输入](docs/engineering-07.md)逐路读取，量程从 0 V 起，各路上限 0.5–5 V。Wi-Fi 版最多两路，三、四路采用普通版 XIAO RP2040。EEPROM 在两路及以下最多保存 4,096 条，三、四路最多 2,048 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
 - 主控与扩展板宽 20–120 mm、高 16–100 mm，每种功能最多一路，默认预算 60 元。
 - [TLC555CP 闪灯](src/timer.mjs)宽 44–120 mm、高 30–100 mm，默认预算 20 元、频率 1 Hz，可指定 0.5–10 Hz。
 - [LM393P 感应板](docs/engineering-04.md)宽 50–120 mm、高 35–100 mm，可指定 5–50 kΩ 的光敏门限，或 10–55 ℃ 的亮灯温度和 2–8 ℃ 的温差。

@@ -1,6 +1,6 @@
 ---
 name: wishpcb
-description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于板载温湿度与温度记录、双路直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
+description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于板载温湿度与温度记录、一至四路独立量程直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
 ---
 
 # 愿板 WishPCB
@@ -25,10 +25,12 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 - 只有点名板型时填 `cpu`，值为 `rp2040` 或 `c3`。联网传 `wifi=true`，明确不要无线传 `wifi=false`。板上无线方案用 XIAO ESP32C3 和外置天线。固件默认离线，收发配置不写入意图或工程。
 - 用户明确要求成本优先、尽量省钱或选最便宜时传 `costFirst=true`。只给预算时保留 `budgetCny`。明确紧凑时才给 `compact=true`。规划器对多种板框和器件组合试排，点名型号、锁定条件和尺寸均不可放宽。
 - 需要记录传 `logging=true`。周期 `intervalS` 用秒，留存 `historyHours` 用小时。一天为 24 小时，一周为 168 小时，按月或年给出的需求分别按每月 31 天、每年 366 天预留。仅点名时给 `memory`，取 `24LC64`、`24LC256` 或 `24LC512`。
-- 直流输入传 `inputs` 和 `rangeV`，支持 1–2 路相同量程，0 V 起，满量程 0.5–5 V。新增一路按父版计算改后的总路数。变更量程只传新范围，明确提到的路数也要保留。
+- 直流输入传 `inputs` 路数，支持 1–4 路共地低阻信号。每路从 0 V 起，满量程 0.5–5 V，最多三位小数。同量程用 `rangeV`。逐路指定或分组时用 `rangesV` 完整有序数组，例如前两路 5 V、后两路 3.3 V 对应 `[5,5,3.3,3.3]`。二者不能并用。
+- 新增同量程的通道传改后的总路数和新增量程 `rangeV`，旧通道不变。只改已有一路传 `channel`（从 1 计）和 `rangeV`。只修改多路中的一部分时按原值补全整个 `rangesV`，同时给总路数。用户要求锁定某路量程才传 `lockInputs`，按升序列出父版已有通道号。「保留」只约束本次修改。
+- 3–4 路只用普通版 XIAO RP2040，不支持 Plus 或 Wi-Fi。按序、非隔离采集。若跨过双路升级且已记录，先用旧程序导出历史，再换正确容量的全 FF 存储器。已有 DS18B20 占用 D3 时不得挪线，应新建四路设计。
 - 两线小风扇传 `fan=true`，复核稳压 5 V 外供、共地、含启动最大 80 mA。明确指定时给 `fanMa`、`fanOnC`、`fanOffC`。严格高于或低于分别加 `onStrict=true`、`offStrict=true`。不能用作保护控制。单独调阈值省略未提到的功能。
 - 3.3 V 外接线束的显示、时钟和照度分别填 `display`、`clock`、`light`。常规预算、数量、板框、锁定字段沿用下表。说明外接模块和必须实测的部分。
-- 取验收需求用 `node scripts/board-lab.mjs --instrument --tasks`。将当前宿主实际提取的 JSON 按任务名汇总，用 `node scripts/board-lab.mjs --instrument --stdin --host-model=实际宿主名称和版本` 运行。不能将历史意图回放说成新模型调用。参见[采集板记录](../../../docs/engineering-06.md)。
+- 取验收需求用 `node scripts/board-lab.mjs --instrument --tasks`。将当前宿主实际提取的 JSON 按任务名汇总，用 `node scripts/board-lab.mjs --instrument --stdin --host-model=实际宿主名称和版本` 运行。不能将历史意图回放说成新模型调用。采集仪原始样例见[采集板记录](../../../docs/engineering-06.md)。测试多路独立量程和扩板时将两条命令中的 `--instrument` 换为 `--channels`，参见[多路验证](../../../docs/engineering-07.md)。
 
 ## 意图字段
 

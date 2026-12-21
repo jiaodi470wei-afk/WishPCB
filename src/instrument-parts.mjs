@@ -1,4 +1,5 @@
 // 可组合仪表的器件库。所有金额都是单板估算，单位为分。直插件按顶视方向编号。
+import {analogPins,oneWirePin,rangeFor,frameSize} from './input-channels.mjs'
 import {sourceFor} from './sourcing.mjs'
 import {modules} from './catalog.mjs'
 import {kLabel} from './threshold.mjs'
@@ -15,7 +16,6 @@ export const memories=[
   {model:'24LC256',bytes:32768,page:64,price:568},
   {model:'24LC512',bytes:65536,page:128,price:1160}
 ]
-export const recordBytes=16
 export const needsBus=s=>s.sensor==='DHT20'||s.display||s.clock||s.light||s.logging
 export const boardSource=(maker,mpn,fit,url,lcsc='')=>({maker,mpn,fit,url,lcsc})
 const video='https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf'
@@ -54,9 +54,9 @@ function controllerPads(s){
   const map=cpus[s.cpu].pins
   const net={}
   if(needsBus(s)){net[4]='SDA';net[5]='SCL'}
-  if(s.sensor==='DS18B20')net[3]='DQ'
+  if(s.sensor==='DS18B20')net[oneWirePin(s)]='DQ'
   if(s.fan)net[10]='FAN_EN'
-  for(let i=1;i<=s.inputs;i++)net[i]='ADC'+i
+  for(let i=1;i<=s.inputs;i++)net[analogPins[i-1]]='ADC'+i
   return ['5V','GND','3V3',10,9,8,7,0,1,2,3,4,5,6].map((d,i)=>pad(i+1,
     typeof d==='number'?'GPIO'+map[d]:d,typeof d==='number'?net[d]??null:d==='5V'?null:d,
     i<7?7.62:-7.62,(i%7-3)*2.54,1.02))
@@ -68,6 +68,7 @@ export function instrumentParts(s,previous){
     const old=previous?.components.find(c=>c.ref===ref)
     const component={ref,kind,value,footprint,x:0,y:0,locked:old?.locked??!['memory','resistor'].includes(kind),feature:'instrument',
       body:{x:-w/2,y:-h/2,width:w,height:h},pads,...extra}
+    if(/^R[1-4][12]$/.test(ref)&&s.lockedRanges?.includes(Number(ref[1])))component.locked=true
     component.source=source??sourceFor(component)
     components.push(component)
     choices.push({ref,model:value,reason})
@@ -110,7 +111,7 @@ export function instrumentParts(s,previous){
   }else if(s.sensor==='DS18B20'){
     add('U2','thermometer','DS18B20+','TO-92-3-Staggered-P1.27',5.8,5.2,
       [pad(1,'GND','GND',-1.27,0,.85,1.4),pad(2,'DQ','DQ',0,1.27,.85,1.4),pad(3,'VDD','3V3',1.27,0,.85,1.4)],
-      2190,'独立数字温度计，三线供电，单总线连接 U1.D3。',boardSource('Analog Devices','DS18B20+',
+      2190,'独立数字温度计，三线供电，单总线连接 U1.D'+oneWirePin(s)+'。',boardSource('Analog Devices','DS18B20+',
         'TO-92，平面朝下方，DQ 向平面侧预弯 1.27 mm','https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf','C9753'))
     resistor('R3',4.7,'3V3','DQ','单总线数据上拉',true)
     cap('C2','3V3','DS18B20+ 本地去耦',false,true)
@@ -120,7 +121,7 @@ export function instrumentParts(s,previous){
     const name=memory.model
     add('U3','memory',name,'PDIP-8-P2.54-W7.62',10.5,10.6,
       dip(['A0','A1','A2','VSS','SDA','SCL','WP','VCC'],['GND','GND','GND','GND','SDA','SCL','GND','3V3']),
-      memory.price,'每条 16 字节，可存 '+memory.bytes/recordBytes+' 条。A0 至 A2、WP 接地，0x50，可写。',
+      memory.price,'每条 '+frameSize(s)+' 字节，可存 '+memory.bytes/frameSize(s)+' 条。A0 至 A2、WP 接地，0x50，可写。',
       boardSource('Microchip',name+'-I/P','PDIP-8 直插，凹口朝板图上方，排距 7.62 mm',
         'https://www.microchip.com/en-us/product/'+name),{address:'0x50'})
     cap('C3','3V3','EEPROM 的 8 脚电源旁路',true)
@@ -131,11 +132,13 @@ export function instrumentParts(s,previous){
     extra(ref+' 外接',name+' 模块和短线束，'+note,1,m.price)
   }
   for(let n=1;n<=s.inputs;n++){
-    const r=adcDivider(s.cpu,s.rangeV),net='ADC'+n
-    connector('J1'+n,'VIN'+n,['IN'+n,'GND'],'低阻信号源，输入 0–'+s.rangeV+' V 直流，1 脚信号，2 脚地')
+    const full=rangeFor(s,n),r=adcDivider(s.cpu,full),net='ADC'+n
+    connector('J1'+n,'VIN'+n,['IN'+n,'GND'],'低阻信号源，输入 0–'+full+' V 直流，1 脚信号，2 脚地')
     resistor('R'+n+'1',r.top,'IN'+n,net,'按量程和 ADC 窗口选择上臂，输入不得超出额定范围')
     resistor('R'+n+'2',r.bottom,net,'GND','下臂与上臂配对，标称分压比 '+r.k.toFixed(4),true)
-    cap('C1'+n,net,'ADC 前低通滤波，标称时间常数 '+r.tauUs.toFixed(1)+' μs',true)
+    const vertical=s.inputs<3||n<=s.verticalFilters
+    cap('C1'+n,net,'ADC 前低通滤波，标称时间常数 '+r.tauUs.toFixed(1)+' μs',vertical,!vertical)
+    if(s.inputMarkings)components.find(c=>c.ref==='J1'+n).rangeV=full
   }
   if(s.fan){
     const input=['I1','I2','I3','I4','I5','I6','I7','GND','COM','O7','O6','O5','O4','O3','O2','O1']
