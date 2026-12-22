@@ -1,9 +1,9 @@
 // 按已选器件组织图页。分区内部用实线，跨区以同名 NET 对接。
-import {analogPins,frameSize} from '../input-channels.mjs'
+import {adcLabel,frameSize} from '../input-channels.mjs'
 export function instrumentSheet(board,tools){
   const {put,tag,connect,pen,frame,text,earth,ink,muted,accent}=tools
   const get=ref=>board.components.find(c=>c.ref===ref)
-  const cpu=get('U1'),sensor=get('U2'),logging=get('U3'),fan=get('U4')
+  const cpu=get('U1'),sensor=get('U2'),logging=get('U3'),fan=get('U4'),externalAdc=!!get('U5')
   const ports=board.components.filter(c=>c.kind==='header')
   const humidity=sensor?.kind==='humidity'
   const inputs=board.components.filter(c=>/^J1[1-4]$/.test(c.ref)).length
@@ -16,7 +16,7 @@ export function instrumentSheet(board,tools){
     join('U1.2',[['U1.2',[375,40],[375,65],'C1.2']],[412,65])
     join('U1.3',[['U1.3',[415,20],[415,-15],'C1.1']],[360,20])
   })
-  if(sensor)add(humidity?'板载温湿度':'单总线测温',humidity?'I²C   /   0x38':'1-Wire   /   '+(inputs===4?'D6':'D3'),
+  if(sensor)add(humidity?'板载温湿度':'单总线测温',humidity?'I²C   /   0x38':'1-Wire   /   '+(inputs===4&&!externalAdc?'D6':'D3'),
     humidity?'U2 网格面朝板图下方。R1、R2 为总线唯一一组上拉。':'平面朝板图下方，中脚向平面侧预弯。使用三线供电。',({place,join,p,ground})=>{
       place('U2',480,0);place('C2',85,0)
       const high=humidity?'U2.1':'U2.3',low=humidity?'U2.3':'U2.1'
@@ -52,11 +52,23 @@ export function instrumentSheet(board,tools){
       join('U3.4',[['U3.4',[455,-60],[535,-60],'C3.2']],[355,-60])
       ground(455,-60)
     })
+  if(externalAdc)add('四通道模数转换','MCP3204   /   SPI    ·    12 bit',
+    'VREF 与 VDD 同接 3.3 V，R6 使上电时片选无效。模拟输入按 CH0 至 CH3 逐路读取。',({place,join,ground})=>{
+      place('U5',220,0);place('R7',420,30);place('R6',500,-10);place('C6',565,0)
+      for(let n=1;n<=7;n++)tag('U5.'+n,85)
+      for(const n of [9,11])tag('U5.'+n,90)
+      join('U5.10',[['U5.10','R7.2']],[360,-10])
+      join('U5.8',[['U5.8','R6.2']],[365,-50])
+      join('U5.14',[['U5.14',[350,70],'R7.1',[500,70],[565,70],'C6.1'],
+        ['U5.13',[350,50],[350,70]],[[500,70],'R6.1']],[380,70])
+      join('U5.12',[['U5.12',[425,-70],[565,-70],'C6.2']],[480,-70])
+      ground(425,-70)
+    })
   for(const n of [1,2,3,4]){
     const port=get('J1'+n)
     if(!port)continue
     const upper='R'+n+'1',lower='R'+n+'2',cap='C1'+n
-    add('直流电压采集  '+String(n).padStart(2,'0'),(port.rangeV?'0–'+port.rangeV+' V    /    ':'')+'ADC'+n+'   /   D'+analogPins[n-1],
+    add('直流电压采集  '+String(n).padStart(2,'0'),(port.rangeV?'0–'+port.rangeV+' V    /    ':'')+'ADC'+n+'   /   '+adcLabel({externalAdc},n),
       '低阻信号源，输入与载板共地。滤波电容靠近 ADC，禁止负压和带电回灌。',({place,join,ground})=>{
         place(port.ref,80,0);place(upper,240,55);place(lower,340,0);place(cap,475,0)
         join(port.ref+'.1',[[port.ref+'.1',upper+'.1']],[170,55])

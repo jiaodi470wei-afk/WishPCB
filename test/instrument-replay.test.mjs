@@ -8,10 +8,21 @@ import {bringup} from '../src/bringup.mjs'
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 
+// 0.8 起仅在整帧有效时才更新风扇。仅在历史指纹对比中还原旧顺序，不执行旧程序。
+function recordedFirmware(v,legacy){
+  const program=bringup(v.board,v.spec)['firmware/main.py']
+  if(!legacy)return sha(program)
+  const update='        fan.value(int(running))\n'
+  const commit='    # Never pulse a stopped fan on a partial or rejected measurement.\n    if fan is not None:\n'+update
+  assert.equal(program.split(commit).length,2)
+  return sha(program.replace(commit,'').replace('    stamp = rtc_seconds(bus) if cfg["rtc"] else uptime',line=>update+line))
+}
+
 // 复算已公开的模型答复。此测试不请求模型、不启动 EDA，原生检查值来自当次运行。
-for(const [name,conflict] of [
+for(const [name,conflict,count=12] of [
   ['instrument-06.json',/U3 已锁定/],
-  ['channels-07.json',/第 3 路量程已锁定/]
+  ['channels-07.json',/第 3 路量程已锁定/],
+  ['converter-08.json',/第 3 路量程已锁定/,8]
 ])test(name+' 宿主记录与本地解析复算出相同的板、物料与固件，并拒绝锁定冲突',async()=>{
   const record=JSON.parse(await readFile(new URL('../docs/'+name,import.meta.url),'utf8'))
   assert.equal(record.source,'host')
@@ -31,7 +42,7 @@ for(const [name,conflict] of [
       }else{
         const v=plan(intent,base)
         assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)
-        assert.equal(sha(bringup(v.board,v.spec)['firmware/main.py']),row.firmware,row.label)
+        assert.equal(recordedFirmware(v,name!=='converter-08.json'),row.firmware,row.label)
         assert.equal(v.board.traces.length,row.routes)
         assert.equal(row.erc,0)
         assert.equal(row.drc,0)
@@ -40,12 +51,12 @@ for(const [name,conflict] of [
       if(base)assert.equal(JSON.stringify(base),original,row.label)
     }
   }
-  assert.equal(parents.size,12)
+  assert.equal(parents.size,count)
   assert.equal(record.cases.filter(r=>r.rejected).length,1)
 })
 
-test('复算五份选型对照和花房两版的物料、固件、板图',async()=>{
-  const record=JSON.parse(await readFile(new URL('../docs/instrument-fit-061.json',import.meta.url),'utf8'))
+for(const [fixture,count] of [['instrument-fit-061.json',7],['bench-08.json',2]])test(fixture+' 复算离线选型的物料、固件与板图',async()=>{
+  const record=JSON.parse(await readFile(new URL('../docs/'+fixture,import.meta.url),'utf8'))
   assert.equal(record.source,'local')
   const parents=new Map()
   for(const row of record.cases){
@@ -55,17 +66,17 @@ test('复算五份选型对照和花房两版的物料、固件、板图',async(
     assert.deepEqual(local.intent,row.intent)
     const v=plan(local.intent,base)
     assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)
-    assert.equal(sha(bringup(v.board,v.spec)['firmware/main.py']),row.firmware,row.label)
+    assert.equal(recordedFirmware(v,true),row.firmware,row.label)
     assert.equal(v.board.traces.length,row.routes)
     assert.equal(v.board.components.length,row.parts)
     assert.equal(v.spec.sensor,row.sensor)
     assert.equal(v.bom.unit,row.unit)
     assert.equal(row.erc,0)
     assert.equal(row.drc,0)
-    if(row.origin==='workbench-0.6.0')assert.equal(row.browserDownloadSha256,row.sha256)
+    if(row.origin?.startsWith('workbench-'))assert.equal(row.browserDownloadSha256,row.sha256)
     if(row.layouts)assert.deepEqual(v.selection.sizing.attempts.map(a=>({models:a.models,selected:a.selected,
       candidates:a.trials.length,last:a.trials.at(-1)})),row.layouts)
     parents.set(row.id,v)
   }
-  assert.equal(parents.size,7)
+  assert.equal(parents.size,count)
 })

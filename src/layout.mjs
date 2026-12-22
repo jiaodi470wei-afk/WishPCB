@@ -388,6 +388,27 @@ function gridPath(board,start,end,obs,width,valid) {
   }
 }
 
+// MCP3204 两列引脚之间、C6 两脚之间禁止穿线。保留连续地铜，数字时钟从右侧进入。
+function converterObstacles(board){
+  const adc=board.components.find(c=>c.kind==='converter')
+  if(!adc)return []
+  const cap=board.components.find(c=>c.ref==='C6')
+  const bars=[]
+  for(let i=-3;i<=3;i++){
+    const x=adc.x+.84*i
+    bars.push({a:[x,adc.y-9.45],b:[x,adc.y+9.45],radius:.49})
+  }
+  if(cap)for(let i=-1;i<=1;i++){
+    const y=cap.y+1.04*i
+    bars.push({a:[cap.x-1.65,y],b:[cap.x+1.65,y],radius:.54})
+  }
+  return bars
+}
+export function clearConverter(board){
+  const zones=converterObstacles(board)
+  return !strips(board.traces).some(s=>zones.some(ob=>hits(s.a,s.b,{...ob,radius:ob.radius+s.radius-.3})))
+}
+
 function branch(board,pads,a,b) {
   const net=a.net
   const loadReturn=board.components[0].feature==='instrument'&&net==='GND'&&
@@ -398,8 +419,13 @@ function branch(board,pads,a,b) {
   const paths=simplePaths(start,end)
   const tracks=strips(board.traces)
   const layers=power(net)&&!((['comparator','timer'].includes(board.components[0].kind)||board.components[0].feature==='panel')&&net==='5V')?['bottom','top']:['top','bottom']
+  const limits=converterObstacles(board)
+  if(limits.length&&/^(?:SPI_|(?:ADC|IN)[1-4]$)/.test(net)){
+    const x=board.components.find(c=>c.kind==='converter').x
+    limits.push({a:[x,0],b:[x,board.heightMm],radius:1})
+  }
   const options=layers.map(layer=>{
-    const obstacles=[...exclusions(board),...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
+    const obstacles=[...exclusions(board),...limits,...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
       .map(o=>({...o,radius:o.radius+width/2}))
     const sameNet=tracks.filter(o=>o.layer===layer && o.net===net)
     const valid=path=>path?.every((pt,i)=>!i||(
@@ -429,6 +455,7 @@ function route(board,mode) {
     for(const p of groups.get(a.net))if(roots.get(p)===right)roots.set(p,left)
   }
   // 跨网按器件间的共享网络数、距离排序，先布成组的平行总线。
+  const converter=board.components.some(c=>c.kind==='converter')
   const edges=[],bundles=new Map()
   for(const group of groups.values()){
     for(const trace of board.traces.filter(t=>t.net===group[0].net))
@@ -456,7 +483,11 @@ function route(board,mode) {
       // 通孔换层前先完成电源旁路、低侧开关和 ADC 滤波，防止短连线被密集总线隔开。
       const direct=['U1.3-C1.1','U1.2-C1.2','U2.1-C2.1','U2.3-C2.2','U2.1-C2.2','U2.3-C2.1',
         'U3.8-C3.1','U3.4-C3.2','U3.7-C3.2','U4.16-J5.2','J4.1-C4.1','J4.2-C4.2','J4.1-C5.1','J4.2-C5.2',
-        'U4.9-J4.1','J4.1-J5.1','U4.8-C5.2','U4.1-R5.1','U1.9-C11.1','U1.10-C12.1','U1.4-R5.1','U1.8-C13.1','U1.11-C14.1']
+        'U4.9-J4.1','J4.1-J5.1','U4.8-C5.2','U4.1-R5.1','U1.9-C11.1','U1.10-C12.1','U1.4-R5.1','U1.8-C13.1','U1.11-C14.1',
+        'U5.14-C6.1','U5.12-C6.2','U5.13-U5.14','U5.1-C11.1','U5.2-C12.1','U5.3-C13.1','U5.4-C14.1',
+        'U5.8-R6.2','U1.10-U5.11','U1.9-U5.8']
+      // 片选和时钟先向左出线，给中间两个 I²C 引脚留出向右的连接，再接收发数据。
+      if(converter)direct.push('U1.12-R1.2','U1.13-R2.2','U1.11-R3.2','U2.2-R3.2','U1.7-U5.10','U1.14-U5.9','U1.2-C6.2')
       const priority=direct.indexOf(edge.a.id+'-'+edge.b.id)
       if(priority>=0)edge.cost=-11000+priority
       else if(edge.a.net==='FAN_5V')edge.cost-=4500

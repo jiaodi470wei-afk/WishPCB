@@ -1,5 +1,15 @@
 # 用 Codex 宿主生成愿板工程
 
+## 无线四路采集和追加输入
+
+> 做块 Wi-Fi 四路电压采集板，前两路 0–5 V，后两路 0–3.3 V，单板预算 70 元。
+
+```json
+{"prompt":"做块 Wi-Fi 四路电压采集板，前两路 0–5 V，后两路 0–3.3 V，单板预算 70 元。","intent":{"instrument":true,"wifi":true,"inputs":4,"rangesV":[5,5,3.3,3.3],"budgetCny":70}}
+```
+
+把明确的功能要求交给规划器。上例没有点名转换器，规划器根据 Wi-Fi 和路数选用 MCP3204。若用户限定片内 ADC，传 `externalAdc=false`，此组合会被拒绝。若明确提出外置 ADC 或 MCP3204 则传 `externalAdc=true`。从三路外置版追加第四路 2.5 V 时，用旧版 `parent` 和 `{"instrument":true,"inputs":4,"rangeV":2.5}`。操作与原生检查见[无线采集](engineering-08.md)。
+
 ## 组合采集仪
 
 > 给仓库做块板载温湿度记录仪，每分钟记录一次，保留一天，配 OLED，单板预算 75 元。

@@ -15,6 +15,8 @@ import { Conflict,plan } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
+import { bringup } from './bringup.mjs'
+import { archive } from './zip.mjs'
 const run = promisify(execFile)
 
 const assets = new Map([
@@ -31,7 +33,8 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
     try{files=await readFiles(v,dir)}
     catch{return {...v,metrics:await review(v,dir),native:null,invalid:'工程文件与快照不符。当前显示快照，不能派生或导出，原生检查结果已失效。'}}
     const view=v.board.artwork?projectView(v.board,files):undefined
-    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view}
+    const firmwareUpdated=!!v.spec.instrument&&!files['firmware/main.py']?.equals(Buffer.from(bringup(v.board,v.spec)['firmware/main.py']))
+    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view,firmwareUpdated}
   }
   const connection=()=>pendingProbe??=probe().finally(()=>{pendingProbe=undefined})
   const app = createServer(async (req, res) => {
@@ -55,10 +58,20 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
+          if(match[1]==='firmware'){
+            if(!v.spec.instrument)return send({error:'仅采集仪支持单独下载程序。'},404)
+            // 保留通过验收的历史 ZIP。只按已核验的快照重新生成当前程序，不读取用户的本地网络配置。
+            await readFiles(v,dir)
+            const current=bringup(v.board,v.spec)
+            const zipped=archive(Object.fromEntries(Object.entries(current).map(([k,data])=>[k,Buffer.from(data)])))
+            res.writeHead(200,{'Content-Type':'application/zip',
+              'Content-Disposition':'attachment; filename="WishPCB-'+v.id+'-firmware.zip"'})
+            return res.end(zipped)
+          }
           if(['procurement','truth-table'].includes(match[1])){
             const csv=(await readFiles(v,dir))[match[1]+'.csv']
             if(!csv)return send({error:match[1]==='procurement'?'本版未生成备料清单。':'本版没有按键状态表。'},404)

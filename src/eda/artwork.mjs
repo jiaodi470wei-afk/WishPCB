@@ -53,17 +53,17 @@ export function partGraphics(c,legend,board,refs) {
     for(const p of c.pads)text(p.x-x,-1.90,p.number,.94,.14)
     for(let i=-4;i<=4;i++)line([[i*1.03,1.50],[i*1.03,2.34]],.22)
     line([[-5.05,1.45],[-5.05,2.36],[5.05,2.36],[5.05,1.45]])
-  }else if(kind==='memory'||kind==='sink'){
-    const edge=kind==='memory'?5.06:10.16
+  }else if(kind==='memory'||kind==='sink'||kind==='converter'){
+    const edge=kind==='memory'?5.06:kind==='converter'?8.89:10.16
     line([[-1.3,-edge],[-4.56,-edge],[-5.14,-edge+.58],[-5.14,edge],[5.14,edge],[5.14,-edge],[1.3,-edge]],.18)
     line(Array.from({length:25},(_,i)=>[1.3*Math.cos(i*Math.PI/24),-edge+1.3*Math.sin(i*Math.PI/24)]),.18)
     circle(-2.11,1.27-edge,.33,.21)
-    text(1.96,1.27-edge,kind==='memory'?'8':'16',.91,.14)
-    text(-1.98,edge-1.27,kind==='memory'?'4':'8',.91,.14)
-    text(1.98,edge-1.27,kind==='memory'?'5':'9',.91,.14)
+    text(1.96,1.27-edge,String(c.pads.length),.91,.14)
+    text(-1.98,edge-1.27,String(c.pads.length/2),.91,.14)
+    text(1.98,edge-1.27,String(c.pads.length/2+1),.91,.14)
     line([[-2.26,-1.87],[2.26,-1.87]])
-    text(0,-.8,kind==='memory'?'24LC':'TBD',1,.15)
-    text(0,.84,kind==='memory'?'LOG':'62003',1,.15)
+    text(0,-.8,kind==='memory'?'24LC':kind==='converter'?'MCP':'TBD',1,.15)
+    text(0,.84,kind==='memory'?'LOG':kind==='converter'?'3204':'62003',1,.15)
     line([[-2.26,1.87],[2.26,1.87]])
   }else if(kind==='thermometer'){
     const outline=Array.from({length:41},(_,i)=>{
@@ -127,7 +127,8 @@ export function partGraphics(c,legend,board,refs) {
     for(const a of [-1,1])for(const b of [-1,1])circle(3.2*a,2.02*b,.23,.14)
     text(0,0,c.value==='HOLD'?'HOLD':'KEY',c.value==='HOLD'?.91:1.05,.15)
   }else if(kind==='capacitor'){
-    box(7.9,c.footprint.startsWith('Film')?5.4:3.15,.5)
+    if(c.footprint==='Ceramic-P5.08-V')box(7.5,4.1,.5)
+    else box(7.9,c.footprint.startsWith('Film')?5.4:3.15,.5)
     line([[-.27,-.87],[-.27,.87]],.22)
     line([[.27,-.87],[.27,.87]],.22)
     line([[-1.14,0],[-.27,0]])

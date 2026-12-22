@@ -1,10 +1,11 @@
 import {readFileSync} from 'node:fs'
-import {accessories,cpus,needsBus} from './instrument-parts.mjs'
+import {accessories,cpus,adcCeiling,needsBus} from './instrument-parts.mjs'
 import {frameSize,fullScales} from './input-channels.mjs'
 import {instrumentFacts} from './instrument.mjs'
 
 const source=readFileSync(new URL('../firmware/instrument.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
 const channels=readFileSync(new URL('../firmware/instrument_channels.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
+const mcp=readFileSync(new URL('../firmware/mcp3204.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
 function section(text,start,end){
   const i=text.indexOf(start),j=end?text.indexOf(end,i+1):text.length
   if(i<0||i>=j)throw new Error('采集程序模板不完整。')
@@ -25,6 +26,11 @@ function program(s){
     section(channels,'def measure('),
     section(source,'def next_slot(')
   ].join('\n\n\n')
+  if(s.externalAdc){
+    const internal=section(py,'def init_analog(','def temperature(')
+    const read=section(py,'    def read():','    read()')
+    py=py.replace(internal,mcp).replace(read,'    def read():\n        return adc.read_mv()')
+  }
   if(many||s.rangesV){
     if(!py.includes('cfg["range_mv"] * 1.05'))throw new Error('缺少逐路量程检查。')
     py=py.replace('cfg["range_mv"] * 1.05','cfg["range_mv"][channel] * 1.05')
@@ -41,9 +47,15 @@ const readme=s=>[s.cpu==='c3'?'在 Seeed XIAO ESP32C3 上安装对应的 MicroPy
   ...(s.logging?['## 导出历史记录','','断电前尽量让程序结束当前写入。在串口按 Ctrl+C，输入 dump()。把列名和后续行保存为 UTF-8 CSV，按 Ctrl+D 恢复运行。记录按写入顺序导出，序号在 65535 后回零。',
     '首次使用全 FF 的新 EEPROM，按板上 U3 料号核实容量。每条 '+frameSize(s)+' 字节，页内写入，等待 7 ms 后回读，写满循环覆盖最早一条。复位时扫描有效帧。出现 CRC 错误、地址错位或陌生数据即停写，先备份原器件再排查。不会自动格式化。突然断电可能损坏正在写入的一条。换型号不会自动迁移历史数据。',
     '容量按均匀采样且采集成功计算，数据量不代表连续运行保证。还需评估写入寿命、时钟偏差和供电中断。']:[]),
-  ...(s.inputs>2?['三至四路使用普通版 XIAO RP2040，禁止换用 Plus。各输入依次采样，不能同时采样。与一至两路的 EEPROM 格式不同。改板时先用原程序导出历史，再安装匹配容量的全 FF 芯片。']:[]),
+  ...(s.externalAdc?[
+    'U5 为 MCP3204-CI/P。3.3 V 同时作为基准，先实测并修正 VREF_MV。软件 SPI 模式 0，目标时钟 100 kHz，D1 片选、D2 时钟、D6 发送、D7 接收。上电期间由 R6 保持片选无效。'+
+      (s.cpu==='c3'?'使用 USB Serial/JTAG 控制台的 ESP32_GENERIC_C3 固件，D6 仅接输出，不可再启用 UART0 或外接串口。上电复核 D6 引导消息期间的片选。':'不要同时使用 D6 和 D7 上的 UART。'),
+    '输入按 CH0 至 CH'+(s.inputs-1)+' 依次读取。每次检查 MISO 的空闲电平、空位和传输时长。不能检测模拟端子悬空，读数精度需实测。'
+  ]:[]),
+  ...(s.inputs>2&&!s.externalAdc?['三至四路使用普通版 XIAO RP2040，禁止换用 Plus。各输入依次采样，不能同时采样。与一至两路的 EEPROM 格式不同。改板时先用原程序导出历史，再安装匹配容量的全 FF 芯片。']:[]),
+  ...(s.inputs>2&&s.externalAdc&&s.logging?['每条记录 32 字节，与一至两路的格式不同。改板前先导出历史，再安装正确容量的全 FF 芯片。']:[]),
   ...(s.inputs?['## 电压标定','',fullScales(s).map((v,i)=>'J1'+(i+1)+' 为 0–'+v+' V').join('，')+'。','低阻信号源共地，先开主控再接输入，先断输入再关主控。用电表和已知的两点直流电压检查每路，把增益和零偏写到 GAIN、OFFSET_MV。'+
-    (s.cpu==='c3'?'ESP32-C3 使用 ADC1 和 ADC.ATTN_11DB，要求支持 read_uv() 的固件。靠近地端的读数及全量程线性度均需实测。':'RP2040 的 VREF_MV 是标称值，应按实测参考电压修正。')]:[]),
+    (s.externalAdc?'基准、分压比及信号源内阻均会影响读数。用阻抗足够低的稳定直流源分别标定。':s.cpu==='c3'?'ESP32-C3 使用 ADC1 和 ADC.ATTN_11DB，要求支持 read_uv() 的固件。靠近地端的读数及全量程线性度均需实测。':'RP2040 的 VREF_MV 是标称值，应按实测参考电压修正。')]:[]),
   ...(s.wifi?['## 可选局域网接收','','不含任何密钥。离线也可本地采集。需要发送时，仅在主控上创建 wifi_config.py，填写自己的 SSID、PASSWORD、HOST 和 PORT 四个变量。HOST 是接收电脑的私网 IPv4 字符串，PORT 为 1024–65535 的整数。',
     '先在隔离的可信测试局域网运行 python receive.py 9071，将端口改为与设备一致。程序仅发送单行明文 UDP，可能丢包，不保证送达或保密。不要传敏感数据，不要将配置上传到仓库。']:[])
 ].join('\n\n').replace(/\n{3,}/g,'\n\n')+'\n'
@@ -77,18 +89,22 @@ export function instrumentFiles(board,s,common){
   const expected=Object.fromEntries(board.components.filter(c=>c.address).map(c=>[c.value,Number.parseInt(c.address,16)]))
   const cfg={cpu:s.cpu,sensor:s.sensor,pins,expected,interval_s:s.intervalS,
     memory:f.memory?[f.memory.bytes,f.memory.page]:null,dividers:f.dividers.map(d=>[d.top,d.bottom]),
-    range_mv:s.inputs>2||s.rangesV?fullScales(s).map(v=>Math.round(v*1000)):Math.round((s.rangeV??0)*1000),ceiling_mv:cpus[s.cpu].ceiling*1000,oled:s.display,
+    range_mv:s.inputs>2||s.rangesV?fullScales(s).map(v=>Math.round(v*1000)):Math.round((s.rangeV??0)*1000),ceiling_mv:adcCeiling(s)*1000,oled:s.display,
     rtc:s.clock,light:s.light,wifi:s.wifi,onC:s.fanOnC??null,offC:s.fanOffC??null,onStrict:!!s.onStrict,offStrict:!!s.offStrict}
+  if(s.externalAdc)cfg.adc='MCP3204'
   const oled=s.display?common.slice(common.indexOf('class OLED:'),common.indexOf('def run(')):''
   const main=program(s)+'\n\n\n'+oled+'import json\nCONFIG = json.loads('+JSON.stringify(JSON.stringify(cfg))+')\n\nif __name__ == "__main__":\n    run(CONFIG)\n'
   return {'firmware/main.py':main,'firmware/README.md':'# 愿板采集程序\n\n'+readme(s),
-    ...(s.wifi?{'firmware/receive.py':receiver}:{})}
+    ...(s.wifi?{'firmware/receive.py':s.inputs>2?
+      receiver.replace('in2_mv,lux','in2_mv,in3_mv,in4_mv,lux').replace('){5}','){7}'):receiver}:{})}
 }
 
 export function instrumentTips(board,s){
   const f=instrumentFacts(board,s)
   const rows=[['U1 · '+cpus[s.cpu].model,'用两条 1×7 母座，排距 15.24 mm，USB-C 朝上。5V 脚悬空。'+(s.cpu==='c3'?'接原配外置天线并实测壳体净空。':'')]]
-  if(s.inputs>2)rows.push(['多路模拟输入','仅使用普通版 XIAO RP2040，禁止换用 Plus。输入依次连接到 '+(s.inputs===3?'D1、D2、D0':'D1、D2、D0、D3')+'，按序读取。'+
+  if(s.externalAdc)rows.push(['U5 · MCP3204-CI/P','PDIP-14 凹口朝上。CH0 至 CH'+(s.inputs-1)+' 对应 J11 至 J1'+s.inputs+
+    '。C6 为 1 µF，R6、R7 为 10 kΩ。SPI 使用 D1、D2、D6、D7，D6、D7 不再用作外部串口。'])
+  else if(s.inputs>2)rows.push(['多路模拟输入','仅使用普通版 XIAO RP2040，禁止换用 Plus。输入依次连接到 '+(s.inputs===3?'D1、D2、D0':'D1、D2、D0、D3')+'，按序读取。'+
     (s.sensor==='DS18B20'&&s.inputs===4?'单总线改用 D6。':'')+'板上 3V3、1V8 等输入标识代表量程，不向外供电。'])
   if(s.sensor)rows.push(['U2 · '+s.sensor,s.sensor==='DHT20'?'网格面朝板图下方，从左到右为 3V3、SDA、GND、SCL。不得反插。':
     'TO-92 平面朝板图下方，从左到右为 GND、DQ、3V3。中脚往平面侧预弯 1.27 mm，R3 上拉 4.7 kΩ。'])

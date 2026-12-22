@@ -26,8 +26,9 @@ export const accessories={
 }
 
 // 以实际量程和芯片 ADC 窗口选取 E24 分压值。考虑输入高 5%、电阻偏差及电源余量。
-export function adcDivider(cpu,range){
-  const ceiling=cpus[cpu].ceiling
+export const adcCeiling=s=>s.externalAdc?3:cpus[s.cpu].ceiling
+export function adcDivider(cpu,range,externalAdc=false){
+  const ceiling=adcCeiling({cpu,externalAdc})
   const series=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2,10,12,15,18,22,27,33,39]
   const options=[]
   for(const top of series)for(const bottom of series){
@@ -56,7 +57,9 @@ function controllerPads(s){
   if(needsBus(s)){net[4]='SDA';net[5]='SCL'}
   if(s.sensor==='DS18B20')net[oneWirePin(s)]='DQ'
   if(s.fan)net[10]='FAN_EN'
-  for(let i=1;i<=s.inputs;i++)net[analogPins[i-1]]='ADC'+i
+  // D6 只作输出。上电串口日志期间 R6 已把 U5 的片选拉高。D0、D8、D9 保持空置。
+  if(s.externalAdc)Object.assign(net,{1:'SPI_CS',2:'SPI_CLK',6:'SPI_MOSI',7:'SPI_MISO'})
+  else for(let i=1;i<=s.inputs;i++)net[analogPins[i-1]]='ADC'+i
   return ['5V','GND','3V3',10,9,8,7,0,1,2,3,4,5,6].map((d,i)=>pad(i+1,
     typeof d==='number'?'GPIO'+map[d]:d,typeof d==='number'?net[d]??null:d==='5V'?null:d,
     i<7?7.62:-7.62,(i%7-3)*2.54,1.02))
@@ -131,12 +134,27 @@ export function instrumentParts(s,previous){
     connector(ref,name,['GND','3V3','SDA','SCL'],'外接 '+note,true,{address:m.address,features:[feature]})
     extra(ref+' 外接',name+' 模块和短线束，'+note,1,m.price)
   }
+  if(s.externalAdc){
+    const channels=Array.from({length:4},(_,i)=>i<s.inputs?'ADC'+(i+1):null)
+    add('U5','converter','MCP3204','PDIP-14-P2.54-W7.62',10.5,19.8,
+      dip(['CH0','CH1','CH2','CH3','NC','NC','DGND','CS','DIN','DOUT','CLK','AGND','VREF','VDD'],
+        [...channels,null,null,'GND','SPI_CS','SPI_MOSI','SPI_MISO','SPI_CLK','GND','3V3','3V3']),
+      2960,'四通道 12 位逐次逼近 ADC，按序单端读取。VREF 与 VDD 同接 3.3 V，参考电压需实测。',
+      boardSource('Microchip','MCP3204-CI/P','PDIP-14，排距 7.62 mm，凹口朝上，CH0 在左上角',
+        'https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf','C636799'))
+    add('C6','capacitor','1uF','Ceramic-P5.08-V',4.3,7.4,pair(5.08,'3V3','GND',true),125,
+      'U5 电源与基准共用 3.3 V，就近接 1 µF 旁路至模拟地。',boardSource('KEMET','C330C105K5R5TA',
+        '1 µF 50 V X7R ±10%，径向直插，脚距 5.08 mm',
+        'https://search.kemet.com/component-documentation/download/specsheet/C330C105K5R5TA'),{pitchAxis:'y'})
+    resistor('R6',10,'3V3','SPI_CS','U5 片选上拉，复位阶段不响应 D6 上的引导消息')
+    resistor('R7',10,'3V3','SPI_MISO','数据线空闲上拉，程序检查释放电平和应答空位，防止误收全零或全一。',true)
+  }
   for(let n=1;n<=s.inputs;n++){
-    const full=rangeFor(s,n),r=adcDivider(s.cpu,full),net='ADC'+n
+    const full=rangeFor(s,n),r=adcDivider(s.cpu,full,s.externalAdc),net='ADC'+n
     connector('J1'+n,'VIN'+n,['IN'+n,'GND'],'低阻信号源，输入 0–'+full+' V 直流，1 脚信号，2 脚地')
     resistor('R'+n+'1',r.top,'IN'+n,net,'按量程和 ADC 窗口选择上臂，输入不得超出额定范围')
     resistor('R'+n+'2',r.bottom,net,'GND','下臂与上臂配对，标称分压比 '+r.k.toFixed(4),true)
-    const vertical=s.inputs<3||n<=s.verticalFilters
+    const vertical=!s.externalAdc&&(s.inputs<3||n<=s.verticalFilters)
     cap('C1'+n,net,'ADC 前低通滤波，标称时间常数 '+r.tauUs.toFixed(1)+' μs',vertical,!vertical)
     if(s.inputMarkings)components.find(c=>c.ref==='J1'+n).rangeV=full
   }

@@ -36,7 +36,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -327,7 +327,11 @@ function inspect(){
 }
 function suggestions(d){
   const samples=data.examples
-  if(!d)return [['四路采集','做个四路直流采集板，量程分别为 0–5 V、0–3.3 V、0–1.8 V 和 0–2.5 V，带 OLED 和实时时钟，每分钟记录一次，保存一天，预算 85 元。'],['育苗箱','给育苗箱做块四路直流采集板，第一路 0–5 V，第二路 0–3.3 V，第三路 0–1.8 V，第四路 0–2.5 V，记录温湿度和光照，配 OLED 和实时时钟，每 5 分钟记录一次，保留一周。35 ℃ 开、30 ℃ 关，外接 5 V 两线风扇，含启动电流不超过 80 mA。'],['双路独立量程','做一块双路直流电压采集板，第一路 0 到 5 V，第二路 0 到 3.3 V，带 OLED，每 5 分钟记录一次，留存一天。'],['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],
+  if(!d)return [
+    ['无线四路','做块 Wi-Fi 四路电压采集板，前两路 0–5 V，后两路 0–3.3 V，单板预算 70 元。'],
+    ['无线温室','给温室做一台 Wi-Fi 温湿度记录仪，采集四路直流电压，量程分别为 5、3.3、1.8、2.5 V，外接 OLED、照度和时钟，每五分钟记录一次，保留一周，35 ℃ 开、30 ℃ 关，风扇外供 5 V，含启动电流 80 mA，预算 120 元。'],
+    ['三路巡检','给实验架做一台无线电压记录仪，三路量程分别为 5、3.3、1.8 V，配 OLED 和实时时钟，每分钟记录一次，保留一天，板框 110 × 75 mm。'],
+    ['四路采集','做个四路直流采集板，量程分别为 0–5 V、0–3.3 V、0–1.8 V 和 0–2.5 V，带 OLED 和实时时钟，每分钟记录一次，保存一天，预算 85 元。'],['育苗箱','给育苗箱做块四路直流采集板，第一路 0–5 V，第二路 0–3.3 V，第三路 0–1.8 V，第四路 0–2.5 V，记录温湿度和光照，配 OLED 和实时时钟，每 5 分钟记录一次，保留一周。35 ℃ 开、30 ℃ 关，外接 5 V 两线风扇，含启动电流不超过 80 mA。'],['双路独立量程','做一块双路直流电压采集板，第一路 0 到 5 V，第二路 0 到 3.3 V，带 OLED，每 5 分钟记录一次，留存一天。'],['温湿度记录仪',samples[19]],['温控风扇',samples[20]],['双路电压',samples[21]],['温室综合板',samples[22]],['时钟测温',samples[23]],['无线照度',samples[24]],
     ['限定板框','做一块带 OLED 的温度记录仪，板框 45 × 50 mm，每 5 分钟记录一次，留存一周，单板预算 80 元。'],['成本优先','做一块带 OLED 的温度记录仪，每 5 分钟记录一次，留存一周，单板预算 80 元，成本优先。'],
     ['温湿度板',samples[0]],['三路五键',samples[15]],['三色独立',samples[16]],['天黑亮灯',samples[11]],['热敏双门限',samples[12]],['纯硬件闪灯',samples[6]],['高温亮灯',samples[9]],['Wi-Fi 气象站',samples[3]],['I²C 扩展板',samples[4]],['按键与指示灯',samples[5]],
     ['板载测温',samples[8]],['明暗感应',samples[7]],['见光亮灯',samples[13]],['低温亮灯',samples[14]],['板载上拉',samples[10]],['三键任选',samples[17]],['常亮电源灯',samples[18]],
@@ -347,7 +351,7 @@ function suggestions(d){
       const scale=s.rangesV?.[n-1]??s.rangeV
       if(n)chips.push(['调整第 '+n+' 路','只把第 '+n+' 路量程改为 0 到 '+(scale===5?'3.3':'5')+' V。'])
       if(open.length)chips.push(['锁定第 '+open[0]+' 路','锁定第 '+open[0]+' 路的量程。'])
-      if(s.inputs===3&&s.sensor!=='DS18B20')chips.push(['增加第四路','再加一路 0 到 3.3 V 直流输入，保留原有走线。'])
+      if(s.inputs===3&&(s.externalAdc||s.sensor!=='DS18B20'))chips.push(['增加第四路','再加一路 0 到 3.3 V 直流输入，保留原有走线。'])
     }
     if(s.logging){
       const hours=s.historyHours===48?24:48
@@ -789,6 +793,7 @@ function instrumentPanel(d){
   return `<section class="measure-card"><h3>采集与控制 <small>MicroPython</small></h3>
     ${row('主控',unit('U1'))}
     ${s.sensor?row('板载传感器',unit('U2')):''}
+    ${s.inputs?row('模数转换',s.externalAdc?'U5 · '+unit('U5')+' · 12 位':'U1 · 片内 ADC'):''}
     ${s.inputs?row('直流输入',s.inputs+' 路 · '+(s.rangesV?'独立量程':'0–'+s.rangeV+' V')):''}
     ${s.fan?row('两线风扇',(s.onStrict?'&gt;':'≥')+s.fanOnC+' ℃ 开 · '+(s.offStrict?'&lt;':'≤')+s.fanOffC+' ℃ 关')+
       row('含启动电流','≤ '+s.fanMa+' mA'):''}
@@ -801,11 +806,15 @@ function instrumentPanel(d){
     ${s.wifi?row('无线输出','局域网 UDP · 需配置'):''}
     ${ports.length?'<p>外接 '+ports.map(c=>esc(c.ref+' '+c.value)).join('、')+'。按引脚名接线，并去除重复上拉。</p>':''}
     ${s.fan?'<p>J4 接外部限流 5 V，J5 接风扇。共地，风扇负极只接 J5.2。</p>':''}
-    <small>导出包含固件、接线说明和标定步骤。需实物验证。</small></section>`
+    ${d.id&&!d.invalid?`${d.firmwareUpdated&&s.fan?'<p class="firmware-note">旧版程序在采集失败时可能短暂启动风扇。请下载新版程序，核对标定值后再测试。</p>':''}
+      <a class="firmware-link" download href="/api/firmware/${d.id}">${d.firmwareUpdated?'下载新版采集程序':'单独下载采集程序'} ↓</a>
+      <small>${d.firmwareUpdated?'按本版引脚与量程重新生成，原工程包保持不变。':'含接线和标定说明。'}需实物验证。</small>`:
+      '<small>导出包含固件、接线说明和标定步骤。需实物验证。</small>'}</section>`
 }
 
 function channelTable({id,board,spec:s}){
-  const u=board.components.find(c=>c.ref==='U1')
+  const u=board.components.find(c=>c.ref===(s.externalAdc?'U5':'U1'))
+  const cpu=board.components.find(c=>c.ref==='U1')
   const current=id?$('net').value:''
   const button=(net,label)=>`<button data-net="${net}" aria-pressed="${net===current}">${label}</button>`
   const channel=i=>{
@@ -815,11 +824,18 @@ function channelTable({id,board,spec:s}){
     return `<div class="channel-line">
       <div><b>${i}　0–${limit} V</b><span>${s.lockedRanges?.includes(i)?'已锁定　':''}${r(1)} / ${r(2)}</span></div>
       <div>${button(input,'J1'+i+' · '+input)}<i>→</i>${button(adc,adc+' · '+esc(pin?.name??''))}</div>
-      ${id&&current===adc&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回第 '+i+' 路分压电路':'查看 U1 · '+esc(pin?.name??''))+' ↗</button>':''}</div>`
+      ${id&&current===adc&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回第 '+i+' 路分压电路':'查看 '+u.ref+' · '+esc(pin?.name??''))+' ↗</button>':''}</div>`
   }
+  const links=['CS','CLK','MOSI','MISO']
+  const spiPin=net=>esc(cpu.pads.find(p=>p.net===net)?.name??'')
+  const serial=s.externalAdc?`<div class="serial-links">
+    <h4>U5 → U1 <span>SPI · 100 kHz</span></h4>
+    <div>${links.map(name=>button('SPI_'+name,name+' · '+spiPin('SPI_'+name))).join('')}</div>
+    ${id&&current.startsWith('SPI_')&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回 U5 · MCP3204':'查看 U1 · '+spiPin(current))+' ↗</button>':''}
+    <small>R6 保持片选空闲，R7 上拉 MISO。D6、D7 请勿外接串口。</small></div>`:''
   return `<div class="channels"><h4>直流采集 <span>点选追踪网络</span></h4>
     ${Array.from({length:s.inputs},(_,i)=>channel(i+1)).join('')}
-    <small>1 脚输入，2 脚共地。逐路读取，阻值依次为上臂和下臂。</small></div>`
+    <small>1 脚输入，2 脚共地。逐路读取，阻值依次为上臂和下臂。</small>${serial}</div>`
 }
 let trial=null,trialSheet=false,trialRef='',trialNet=''
 function trialDraw(){

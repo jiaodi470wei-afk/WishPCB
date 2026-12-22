@@ -18,7 +18,7 @@ const outOfScope=new RegExp([
   /可调电压|恒流|防反|防水|防尘|防爆|过压|欠压|电源管理|降压|升压|稳压芯片|滤波频率|量程可调/,
   /(?<!串口)协议|mqtt|上云|云端|云平台|小程序|手机app|远程控制|推送|上传|网页控制|同步到|服务器|数据加密/,
   /图像|画曲线|绘制|按时间查询|小时平均|均值|定时开关|休眠/,
-  /精度|误差|分辨率|[0-9]+位(?:adc|采集|精度)|温度范围|湿度范围/,
+  /精度|误差|有效位|ENOB|分辨率|[0-9]+位(?:adc|采集|精度)|温度范围|湿度范围/,
   /防护|防雷|隔离|差分|负压|双电源|无主控|纯硬件|无单片机|寄生供电/,
   /板厚|多层板|四层|单层|异形|单面板|圆形板|小于\d+mm/,
   /美元|总预算|批量预算|总共|总价|整批|合计/,
@@ -33,7 +33,7 @@ export function instrumentRequest(text,prior){
   // 既有高温亮灯和闪灯功能有自己的采样约束，不把它们误判成温控风扇。
   if(/灯|(?<!o)led/i.test(text)&&!airflow.test(text)&&!analog.test(text)&&!storage.test(text)&&
     !/DHT20|记录|板载温湿度/i.test(text))return false
-  return /板载(?:的)?(?:温湿度|湿度|温度和湿度)|DHT20|24LC\d+|EEPROM|数据记录仪|记录器|记录仪|XIAOESP32-?C3/i.test(text)||
+  return /MCP32\d{2}|模数转换|板载(?:的)?(?:温湿度|湿度|温度和湿度)|DHT20|24LC\d+|EEPROM|数据记录仪|记录器|记录仪|XIAOESP32-?C3/i.test(text)||
     airflow.test(text)||analog.test(text)&&/采集|直流|采样|检测|测量|测电压|模拟|量程|adc|路|通道/i.test(text)||
     (observes.test(text)&&(storage.test(text)||/记录|留存|保留至少|保存至|采集日志|(?:秒|小时|分钟)(?:钟)?(?:采集|采样|记|读|测|存|保存|记录)?(?:一次|一条|1次|1条)|无线照度采集|每(?:隔)?[\d一二两三四五六七八九十.]+(?:秒|分钟|小时).{0,5}(?:采样|采集)|采样周期|采样间隔|(?:无线|数字)?照度计/.test(text)))
 }
@@ -116,7 +116,7 @@ function voltages(text,add,issues,prior,fan){
     // 量程列表可在最后一项统一写 V。只接受带范围标识或明确「分别」的列表。
     .replace(/(?:0(?:v|伏)?[-~—–至到]\d+(?:\.\d+)?[,、和与及]){1,3}0(?:v|伏)?[-~—–至到]\d+(?:\.\d+)?(?:v|伏)/gi,
       list=>list.replace(/(\d)(?=[,、和与及])/g,'$1V'))
-    .replace(/((?:分别|依次)(?:为|是|测|测量|采集|接)?[:：]?)((?:\d+(?:\.\d+)?[,、和与及]){1,3}\d+(?:\.\d+)?(?:v|伏))/gi,
+    .replace(/((?:分别|依次|直流输入|模拟输入|量程|电压|采集|通道|路)(?:为|是|测|测量|采集|接)?[:：]?)((?:\d+(?:\.\d+)?[,、和与及]){1,3}\d+(?:\.\d+)?(?:v|伏))/gi,
       (_,head,list)=>head+list.replace(/(\d)(?=[,、和与及])/g,'$1V'))
   const local=expandChannelGroups(normalized,old.length,mismatch)
   const counts=[],values=[],named=new Map(),kept=new Set(),pending=[]
@@ -241,7 +241,7 @@ const knownFields={
   instrument:'采集仪',cpu:'主控',sensor:'传感器',memory:'存储型号',intervalS:'采样周期',historyHours:'历史时长',fan:'风扇',
   fanOnC:'启动阈值',fanOffC:'关闭阈值',onStrict:'开启比较',offStrict:'停机比较',fanMa:'风扇电流',
   air:'温湿度',temperatureOnly:'温度',display:'显示',clock:'实时时钟',light:'照度',wifi:'Wi-Fi',logging:'记录',
-  inputs:'采集路数',lockInputs:'通道量程锁定',channel:'输入通道编号',rangesV:'逐路直流量程',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
+  inputs:'采集路数',externalAdc:'外置 ADC',lockInputs:'通道量程锁定',channel:'输入通道编号',rangesV:'逐路直流量程',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
   lockRefs:'器件锁定',lockRoutes:'走线锁定',refine:'图纸优化'
 }
 export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevision,prior}){
@@ -252,7 +252,18 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
   }
   add('instrument',true)
   const refs=new Set(),locks=new Set()
-  const lockText=quantities(raw).replace(/(?<!解除|撤销|不要|不用|别|不)(?:锁定|锁住)(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|IN|J1)([1-9]))(?:的)?(?:输入)?(?:量程)?/gi,(_,a,b)=>{
+  // 型号以数字结尾时，先隔开后面的路数，防止 ESP32-C3 四路被读成 34 路。
+  const setMethod=external=>{add('externalAdc',external);return '模拟采集'}
+  // 单说「12 位 ADC」按标称分辨率选用 U5。位数在型号前后都要核对，不能在移除型号后漏掉 16 位等约束。
+  const request=raw.replace(/([一二两三四五六七八九十]{1,3})(?=位|比特)/g,n=>String(chinese(n)))
+    .replace(/(\d+)(?:-?bits?|比特)/gi,'$1位')
+  for(const [,bits] of request.matchAll(/(\d+)位/g))if(bits!=='12')issues.add('仅支持标称 12 位的外置 MCP3204，不能保证指定的位数。')
+  const method=request.replace(/(ESP32-?C3|XIAO-?C3|RP2040|MCP3204(?:-CI\/P)?|DHT20|DS18B20|BH1750|SSD1306|DS3231|24LC(?:64|256|512))(?=\d+(?:路|个?通道))/gi,'$1,')
+    .replace(/(?:不要|不装|不加|不用|禁止|不使用|不需要)(?:(?:外置|独立|外接)(?:的)?(?:ADC|模数转换器)|MCP3204(?:-CI\/P)?(?![-/\da-z]))/gi,()=>setMethod(false))
+    .replace(/(?:只用|使用|用)?(?:自带|内置|片内|内建)(?:的)?(?:ADC|模数转换器)/gi,()=>setMethod(false))
+    .replace(/(?:12位)?(?:外置|独立|外接)(?:的)?(?:12位)?(?:ADC|模数转换器)|(?:ADC|模数转换器)(?:外置|独立|外接)|(?:SPI(?:接口|总线)的?)?MCP3204(?:-CI\/P)?(?![-/\da-z])|12位(?:的)?(?:ADC|模数转换器)|(?:ADC|模数转换器)12位/gi,()=>setMethod(true))
+  if(/MCP\d+|(?:ADS|MAX|LTC)\d{3,}/i.test(method))issues.add('外置 ADC 仅支持 MCP3204-CI/P，无法替换成指定型号。')
+  const lockText=quantities(method).replace(/(?<!解除|撤销|不要|不用|别|不)(?:锁定|锁住)(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|IN|J1)([1-9]))(?:的)?(?:输入)?(?:量程)?/gi,(_,a,b)=>{
     const n=Number(a||b)
     if(!isRevision||!prior?.inputs||n<1||n>prior.inputs)issues.add('只能锁定父版已有通道的量程。')
     else locks.add(n)
@@ -306,7 +317,7 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
   if(/(?:[2-9]|多|双)(?:个|只|路|套)(?:[0-9.]+(?:v|伏))?(?:小)?风扇/i.test(active))
     issues.add('J5 支持一只两线小风扇。')
   const addrKeys={'23':'light','38':'air','3c':'display','50':'logging','68':'clock'}
-  let rest=active.replace(/(?:128[x×*]64|i2c)/gi,'').replace(/(?<![0-9a-z])0x([\da-f]+)/gi,(_,id)=>{
+  let rest=active.replace(/(?:ESP32-?C3|XIAO-?C3|RP2040|DHT20|DS18B20|BH1750|SSD1306|DS3231|24LC(?:64|256|512))/gi,' ').replace(/(?:128[x×*]64|i2c)/gi,'').replace(/(?<![0-9a-z])0x([\da-f]+)/gi,(_,id)=>{
     const feature=addrKeys[id.toLowerCase()]
     if(!feature||!(intent[feature]||prior?.[feature]||feature==='air'&&intent.sensor==='DHT20'))issues.add('I²C 地址与选定器件不符。')
     return ''

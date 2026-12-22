@@ -1,0 +1,127 @@
+{
+  "source": "local",
+  "cases": [
+    {
+      "id": "v1-133d2540ec1b",
+      "parent": null,
+      "prompt": "做一台实验台电压巡检仪，前两路 0–5 V，后两路 0–3.3 V，测温湿度，外接 OLED，板宽 100 mm，板高 75 mm，每十分钟记录一次，保存三天，单板预算 75 元。",
+      "title": "温湿度 · 4 路直流采集 · 记录仪 · OLED",
+      "unit": 57.43,
+      "parts": 25,
+      "pins": 72,
+      "segments": 167,
+      "nets": 12,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 6626.49,
+        "regions": 1,
+        "thermalSpokes": 83,
+        "groundPads": 23,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 599,
+        "textSegments": 2176,
+        "minMaskGapMm": 0.23
+      },
+      "sha256": "056c141e5d638ad4bb5347d191aae6aa1d7b915ca002deb3243d48930b2e269d",
+      "name": "WishPCB-v1-133d2540ec1b.zip",
+      "changes": [
+        "生成 100 × 75 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "bench-first",
+      "origin": "workbench-0.7.0",
+      "browserDownloadSha256": "056c141e5d638ad4bb5347d191aae6aa1d7b915ca002deb3243d48930b2e269d",
+      "intent": {
+        "instrument": true,
+        "air": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 600,
+        "historyHours": 72,
+        "inputs": 4,
+        "rangesV": [
+          5,
+          5,
+          3.3,
+          3.3
+        ],
+        "widthMm": 100,
+        "heightMm": 75,
+        "budgetCny": 75
+      },
+      "sensor": "DHT20",
+      "routes": 54,
+      "checkedAt": "2026-12-21T13:34:27.692Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "5df7cb2a4504ee1407cbb92adb5bd42cacf5745725941f524645c508242b63d8",
+      "firmware": "4f33a7fdd68d8b3cf842b60a10217885ba15d7bb2ac7eb9684dadfd9fd2fbd3f"
+    },
+    {
+      "id": "v2-40b15bb01e7e",
+      "parent": "v1-133d2540ec1b",
+      "prompt": "锁定第一路量程，第三路改成 0 到 1.2 V，第四路改成 0 到 2.048 V，加实时时钟。",
+      "title": "温湿度 · 4 路直流采集 · 记录仪 · OLED · 时钟",
+      "unit": 64.78,
+      "parts": 26,
+      "pins": 76,
+      "segments": 182,
+      "nets": 12,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 6597.35,
+        "regions": 1,
+        "thermalSpokes": 86,
+        "groundPads": 24,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 605,
+        "textSegments": 2366,
+        "minMaskGapMm": 0.23
+      },
+      "sha256": "194589e9ce331261a384418191cf41cf1a1642218df068c03477b44dec987bde",
+      "name": "WishPCB-v2-40b15bb01e7e.zip",
+      "changes": [
+        "新增 J2 DS3231",
+        "R31 从 5K6 改为 1K，保留原封装与铜线",
+        "R32 从 33K 改为 39K，保留原封装与铜线",
+        "R41 从 5K6 改为 1K，保留原封装与铜线",
+        "R42 从 33K 改为 39K，保留原封装与铜线",
+        "锁定第 1 路量程及分压器",
+        "第 3 路量程设为 0–1.2 V",
+        "第 4 路量程设为 0–2.048 V",
+        "保留 25 个器件位置和 54 条原有铜线"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "bench-rev",
+      "origin": "workbench-0.7.0",
+      "browserDownloadSha256": "194589e9ce331261a384418191cf41cf1a1642218df068c03477b44dec987bde",
+      "intent": {
+        "instrument": true,
+        "lockInputs": [
+          1
+        ],
+        "clock": true,
+        "inputs": 4,
+        "rangesV": [
+          5,
+          5,
+          1.2,
+          2.048
+        ]
+      },
+      "sensor": "DHT20",
+      "routes": 58,
+      "checkedAt": "2026-12-21T13:35:20.432Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "ed80da25c1d6aa4b6e6f4c889aeb7e83f685d15f21d70c4c68f31814f6fac754",
+      "firmware": "f102f6d972890f751ded6550a1a79d8ea3a8d3e11161965c3398a3cb79ce6613"
+    }
+  ]
+}

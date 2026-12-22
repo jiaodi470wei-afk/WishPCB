@@ -47,6 +47,10 @@ export function measures(v) {
       add('fanMa','含启动电流上限','mA',spec.fanMa,1)
       add('fanPath','开关至风扇负极','mm',f.fanPath,2)
     }
+    if(f.spi){
+      add('clockTrace','SPI 时钟铜长','mm',f.spi.clk,2)
+      add('spiTrace','最长 SPI 信号','mm',Math.max(...Object.values(f.spi)),2)
+    }
     if(spec.inputs&&!spec.rangesV)add('rangeV','直流量程上限','V',spec.rangeV,2)
     for(const d of f.dividers){
       const prefix='ADC'+d.i+' '

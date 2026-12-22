@@ -1,0 +1,1129 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "wireless": {
+      "instrument": true,
+      "wifi": true,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        5,
+        3.3,
+        3.3
+      ],
+      "budgetCny": 70
+    },
+    "rack": {
+      "instrument": true,
+      "wifi": true,
+      "inputs": 3,
+      "rangesV": [
+        5,
+        3.3,
+        1.8
+      ],
+      "display": true,
+      "clock": true,
+      "logging": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "widthMm": 110,
+      "heightMm": 75
+    },
+    "more": {
+      "instrument": true,
+      "inputs": 4,
+      "rangeV": 2.5
+    },
+    "calibrate": {
+      "instrument": true,
+      "lockInputs": [
+        3
+      ],
+      "channel": 4,
+      "rangeV": 5
+    },
+    "conflict": {
+      "instrument": true,
+      "channel": 3,
+      "rangeV": 3.3
+    },
+    "air": {
+      "instrument": true,
+      "wifi": true,
+      "air": true,
+      "logging": true,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        3.3,
+        1.8,
+        2.5
+      ],
+      "display": true,
+      "light": true,
+      "clock": true,
+      "intervalS": 300,
+      "historyHours": 168,
+      "fan": true,
+      "fanOnC": 35,
+      "fanOffC": 30,
+      "fanMa": 80,
+      "budgetCny": 120
+    },
+    "external": {
+      "instrument": true,
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "inputs": 2,
+      "rangesV": [
+        1.8,
+        5
+      ],
+      "display": true
+    },
+    "sensor": {
+      "instrument": true,
+      "sensor": "DS18B20",
+      "wifi": true,
+      "inputs": 4,
+      "rangeV": 5,
+      "display": true
+    },
+    "direct": {
+      "instrument": true,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        5,
+        3.3,
+        3.3
+      ],
+      "budgetCny": 40
+    }
+  },
+  "cases": [
+    {
+      "label": "wireless",
+      "prompt": "做块 Wi-Fi 四路电压采集板，前两路 0–5 V，后两路 0–3.3 V，单板预算 70 元。",
+      "id": "v1-9693e707371f",
+      "parent": null,
+      "title": "无线 · 4 路直流采集",
+      "unit": 62.93,
+      "parts": 22,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 68,
+      "segments": 130,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4853.44,
+        "regions": 1,
+        "thermalSpokes": 68,
+        "groundPads": 17,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 559,
+        "textSegments": 1987,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        5,
+        3.3,
+        3.3
+      ],
+      "rangeV": null,
+      "routes": 44,
+      "widthMm": 90,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T05:59:33.252Z",
+      "sha256": "ef0061e626b0c6493d455a4b96e3937923948f0ab6786313298f0c17e7febf08",
+      "zip": "wireless.zip",
+      "designSha256": "b105b11c14104f15bbb7a493e81a50a8b5fa1ec742bc16935823d2be37da25a8",
+      "netsChecked": 14,
+      "materialKinds": 10,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "MCP3204-CI/P"
+      ],
+      "logging": null,
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          6.987
+        ],
+        [
+          2,
+          12,
+          15,
+          2.9426,
+          5.761
+        ],
+        [
+          3,
+          5.6,
+          33,
+          2.9708,
+          5.645
+        ],
+        [
+          4,
+          5.6,
+          33,
+          2.9708,
+          6.871
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 31.391,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 90 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "09220a395476ce70736341215adc3ea3cdf40810636b2b18ef6a41e364506d67"
+    },
+    {
+      "label": "rack",
+      "prompt": "给实验架做一台无线电压记录仪，三路量程分别为 5、3.3、1.8 V，配 OLED 和实时时钟，每分钟记录一次，保留一天，板框 110 × 75 mm。",
+      "id": "v1-ab72293297b6",
+      "parent": null,
+      "title": "无线 · 3 路直流采集 · 记录仪 · OLED · 时钟",
+      "unit": 91.71,
+      "parts": 24,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "IN1",
+        "IN2",
+        "IN3"
+      ],
+      "pins": 82,
+      "segments": 196,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7515.49,
+        "regions": 1,
+        "thermalSpokes": 87,
+        "groundPads": 22,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 627,
+        "textSegments": 2402,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 3,
+      "rangesV": [
+        5,
+        3.3,
+        1.8
+      ],
+      "rangeV": null,
+      "routes": 59,
+      "widthMm": 110,
+      "heightMm": 75,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:00:33.804Z",
+      "sha256": "651b2d3a6a5499a9cb349096ccca4c3b8e7557386ede08a5092372b34530958b",
+      "zip": "rack.zip",
+      "designSha256": "6a41a005b8679688d44f44209a5499e044cd470e4a61821eb90b8ac9dd8afcf1",
+      "netsChecked": 14,
+      "materialKinds": 15,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          6.987
+        ],
+        [
+          2,
+          5.6,
+          33,
+          2.9708,
+          5.761
+        ],
+        [
+          3,
+          1,
+          39,
+          1.8437,
+          5.645
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 110 × 75 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "19824f0cecd539de9ebe4898d94e6a026416365e888afef5bec39dce5a70a683"
+    },
+    {
+      "label": "more",
+      "prompt": "再加一路 0–2.5 V 直流输入，保持原有走线。",
+      "id": "v2-1c55f5851fca",
+      "parent": "v1-ab72293297b6",
+      "title": "无线 · 4 路直流采集 · 记录仪 · OLED · 时钟",
+      "unit": 92.05,
+      "parts": 28,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 90,
+      "segments": 214,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7474.86,
+        "regions": 1,
+        "thermalSpokes": 99,
+        "groundPads": 25,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 661,
+        "textSegments": 2592,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        3.3,
+        1.8,
+        2.5
+      ],
+      "rangeV": null,
+      "routes": 66,
+      "widthMm": 110,
+      "heightMm": 75,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:01:38.170Z",
+      "sha256": "4a9817f9257d1819e9659002f9b7ce64f021e29da07857b2eff15924148b8fd4",
+      "zip": "more.zip",
+      "designSha256": "06790085a6a134a5ef514ab03debdba58a4431e3d76043f4ec2effa0bf66c24e",
+      "netsChecked": 16,
+      "materialKinds": 15,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          6.987
+        ],
+        [
+          2,
+          5.6,
+          33,
+          2.9708,
+          5.761
+        ],
+        [
+          3,
+          1,
+          39,
+          1.8437,
+          5.645
+        ],
+        [
+          4,
+          1,
+          39,
+          2.5606,
+          11.408
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "新增 J14 VIN4、R41 1K、R42 39K、C14 100nF",
+        "第 4 路量程设为 0–2.5 V",
+        "保留 24 个器件位置和 59 条原有铜线"
+      ],
+      "firmware": "9e1f2a05b0cd35891340fd1edecf1a28bc3671e396a7fc44256beef437b29299"
+    },
+    {
+      "label": "calibrate",
+      "prompt": "锁定第三路的量程，把第四路改为 0–5 V，保留原有走线和安装孔。",
+      "id": "v3-4ffe78f2390b",
+      "parent": "v2-1c55f5851fca",
+      "title": "无线 · 4 路直流采集 · 记录仪 · OLED · 时钟",
+      "unit": 92.05,
+      "parts": 28,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 90,
+      "segments": 214,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7474.86,
+        "regions": 1,
+        "thermalSpokes": 99,
+        "groundPads": 25,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 661,
+        "textSegments": 2575,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        3.3,
+        1.8,
+        5
+      ],
+      "rangeV": null,
+      "routes": 66,
+      "widthMm": 110,
+      "heightMm": 75,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:02:17.637Z",
+      "sha256": "14b264198a653f2e9dab88db97c8cbfedd7b4f240aa438d7228338bfb9dd600a",
+      "zip": "calibrate.zip",
+      "designSha256": "39e7913ddf4e56aaaa432c23bbac11aa8584f96e334b4646491525dd8761936f",
+      "netsChecked": 16,
+      "materialKinds": 15,
+      "copperSource": "identical-geometry",
+      "models": [
+        "113991054",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          6.987
+        ],
+        [
+          2,
+          5.6,
+          33,
+          2.9708,
+          5.761
+        ],
+        [
+          3,
+          1,
+          39,
+          1.8437,
+          5.645
+        ],
+        [
+          4,
+          12,
+          15,
+          2.9426,
+          11.408
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "R41 从 1K 改为 12K，保留原封装与铜线",
+        "R42 从 39K 改为 15K，保留原封装与铜线",
+        "锁定第 3 路量程及分压器",
+        "第 4 路量程设为 0–5 V",
+        "保留 28 个器件位置和 66 条原有铜线"
+      ],
+      "firmware": "affcbf6bdcc8b04e4b56c17c2239b88c81eca4402c3655db2b400425c43f2017"
+    },
+    {
+      "label": "conflict",
+      "prompt": "第三路量程改为 0 到 3.3 V。",
+      "parent": "v3-4ffe78f2390b",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "air",
+      "prompt": "给温室做一台 Wi-Fi 温湿度记录仪，采集四路直流电压，量程分别为 5、3.3、1.8、2.5 V，外接 OLED、照度和时钟，每五分钟记录一次，保留一周，35 ℃ 开、30 ℃ 关，风扇外供 5 V，含启动电流 80 mA，预算 120 元。",
+      "id": "v1-e3f41f4249d7",
+      "parent": null,
+      "title": "无线 · 温湿度 · 4 路直流采集 · 照度 · 温控风扇 · 记录仪 · OLED · 时钟",
+      "unit": 111.74,
+      "parts": 37,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "FAN_5V",
+        "FAN_NEG"
+      ],
+      "pins": 126,
+      "segments": 332,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8168.72,
+        "regions": 1,
+        "thermalSpokes": 145,
+        "groundPads": 39,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 886,
+        "textSegments": 3238,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        3.3,
+        1.8,
+        2.5
+      ],
+      "rangeV": null,
+      "routes": 94,
+      "widthMm": 115,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:03:22.804Z",
+      "sha256": "96a72be17c3db6b40f5319de1ae0add3ba88d73947bedb15f722785e28f73d2c",
+      "zip": "air.zip",
+      "designSha256": "739823b333f10ef147689e73cc57988287ca7c11a2a9539dfcf854f74c5cbbed",
+      "netsChecked": 19,
+      "materialKinds": 18,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "DHT20",
+        "24LC512-I/P",
+        "MCP3204-CI/P",
+        "TBD62003APG"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 300,
+        "hours": 168,
+        "count": 2016,
+        "capacity": 2048
+      },
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          6.987
+        ],
+        [
+          2,
+          5.6,
+          33,
+          2.9708,
+          5.761
+        ],
+        [
+          3,
+          1,
+          39,
+          1.8437,
+          5.645
+        ],
+        [
+          4,
+          1,
+          39,
+          2.5606,
+          6.871
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 115 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "be9b71a0323f12ba77578a1e7ee8f05f21d249727c944707c42f1a78327bd778"
+    },
+    {
+      "label": "external",
+      "prompt": "用 XIAO RP2040 和 MCP3204 测两路直流电压，第一路 0 到 1.8 V，第二路 0 到 5 V，带 OLED。",
+      "id": "v1-b5c539494883",
+      "parent": null,
+      "title": "2 路直流采集 · OLED",
+      "unit": 75.02,
+      "parts": 17,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "IN1",
+        "IN2"
+      ],
+      "pins": 60,
+      "segments": 132,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4638.72,
+        "regions": 1,
+        "thermalSpokes": 48,
+        "groundPads": 12,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 513,
+        "textSegments": 1713,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 2,
+      "rangesV": [
+        1.8,
+        5
+      ],
+      "rangeV": null,
+      "routes": 38,
+      "widthMm": 95,
+      "heightMm": 55,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:04:20.391Z",
+      "sha256": "66d6dadab5fe4cbb8aefed0c0b805bd7725708e075ed60dc042241cd5743e8b5",
+      "zip": "external.zip",
+      "designSha256": "846b249c42d3f523a58acec1855285477fd5389449885652b023c8c20841cd49",
+      "netsChecked": 12,
+      "materialKinds": 12,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "MCP3204-CI/P"
+      ],
+      "logging": null,
+      "adc": [
+        [
+          1,
+          1,
+          39,
+          1.8437,
+          6.987
+        ],
+        [
+          2,
+          12,
+          15,
+          2.9426,
+          5.761
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 95 × 55 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "30209f2d195f133e26223b342cf41b5799fdd6e6097e57710518ec81b5e7ddc7"
+    },
+    {
+      "label": "sensor",
+      "prompt": "带 DS18B20 的无线四路 0–5 V 直流采集板，加一块 OLED 屏。",
+      "id": "v1-5f367e42d086",
+      "parent": null,
+      "title": "无线 · 测温 · 4 路直流采集 · OLED",
+      "unit": 95.06,
+      "parts": 28,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "DQ",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 83,
+      "segments": 182,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 6744.26,
+        "regions": 1,
+        "thermalSpokes": 80,
+        "groundPads": 20,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 645,
+        "textSegments": 2211,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "spiClockMm": 21.61,
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": 5,
+      "routes": 59,
+      "widthMm": 95,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:05:29.027Z",
+      "sha256": "d435ae85ce006be325d82bf70fd484174e0598ca705565f33761b47e1725e9c8",
+      "zip": "sensor.zip",
+      "designSha256": "55b310678ec9a1d7202b467317fc487caa8c0e1396c26671f813c8a29ff0a109",
+      "netsChecked": 17,
+      "materialKinds": 11,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "DS18B20+",
+        "MCP3204-CI/P"
+      ],
+      "logging": null,
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          6.987
+        ],
+        [
+          2,
+          12,
+          15,
+          2.9426,
+          5.761
+        ],
+        [
+          3,
+          12,
+          15,
+          2.9426,
+          5.645
+        ],
+        [
+          4,
+          12,
+          15,
+          2.9426,
+          6.871
+        ]
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 46.424,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 95 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "8a2348d6f622aa9b2f2f1fc09a741cb05f508e16639e1296f6d1097af40d248e"
+    },
+    {
+      "label": "direct",
+      "prompt": "四路电压采集板，前两路 0–5 V，后两路 0–3.3 V，单板预算 40 元。",
+      "id": "v1-43b70016807f",
+      "parent": null,
+      "title": "4 路直流采集",
+      "unit": 34.66,
+      "parts": 18,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC3",
+        "ADC1",
+        "ADC2",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 48,
+      "segments": 78,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4374.37,
+        "regions": 1,
+        "thermalSpokes": 56,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 469,
+        "textSegments": 1712,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "spiClockMm": null,
+      "inputs": 4,
+      "rangesV": [
+        5,
+        5,
+        3.3,
+        3.3
+      ],
+      "rangeV": null,
+      "routes": 30,
+      "widthMm": 80,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-22T06:06:27.049Z",
+      "sha256": "773ee10f70029c5919cd6c656d6629791de6ce717da1e91078cb2903e9a68947",
+      "zip": "direct.zip",
+      "designSha256": "610b33bf246449d89bc27c088d2fc02fb2012b82c042e139431cb13e712bd323",
+      "netsChecked": 10,
+      "materialKinds": 7,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428"
+      ],
+      "logging": null,
+      "adc": [
+        [
+          1,
+          12,
+          15,
+          2.9426,
+          7.329
+        ],
+        [
+          2,
+          12,
+          15,
+          2.9426,
+          9.593
+        ],
+        [
+          3,
+          5.6,
+          33,
+          2.9708,
+          5.978
+        ],
+        [
+          4,
+          5.6,
+          33,
+          2.9708,
+          12.853
+        ]
+      ],
+      "changes": [
+        "生成 80 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "e03ae982b24b13c28d5d2617f43cec1c6eac102d3ec0a51874ed856397e41826"
+    }
+  ]
+}

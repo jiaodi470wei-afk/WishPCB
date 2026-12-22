@@ -194,3 +194,30 @@ test('旧版严格导出要求匹配快照、原生复验、原图和制造记�
   const fallback=await bundle(v,{dir})
   assert.ok(!fallback.native&&!fallback.zipped.includes('native/gerber.zip'))
 })
+
+test('按已核对的引脚单独下载采集程序，拒绝被改动的工程且不夹带网络配置',async t=>{
+  const options=await work(t)
+  const v=await generate({prompt:'无线四路0到5V直流电压采集，配温控风扇。'},options)
+  const other=await generate({prompt:examples[0]},options)
+  const app=start(0,options.dir)
+  t.after(()=>app.close())
+  await once(app,'listening')
+  const url='http://127.0.0.1:'+app.address().port+'/api/'
+  const file=key=>join(options.dir,v.id,'firmware',key)
+  const endpoint=url+'firmware/'+v.id
+  await writeFile(file('wifi_config.py'),'PRIVATE_VALUE')
+  const design=await (await fetch(url+'design/'+v.id)).json()
+  assert.equal(design.firmwareUpdated,false)
+  const response=await fetch(endpoint)
+  assert.equal(response.status,200)
+  assert.ok(response.headers.get('content-disposition').includes(v.id+'-firmware.zip'))
+  const zip=Buffer.from(await response.arrayBuffer())
+  for(const key of ['main.py','receive.py','README.md']){
+    assert.ok(zip.includes(Buffer.from('firmware/'+key)))
+    assert.ok(zip.includes(await readFile(file(key))))
+  }
+  assert.ok(!zip.includes(Buffer.from('PRIVATE_VALUE'))&&!zip.includes(Buffer.from('design.json')))
+  assert.equal((await fetch(url+'firmware/'+other.id)).status,404)
+  await writeFile(file('main.py'),'modified')
+  assert.equal((await fetch(endpoint)).status,422)
+})

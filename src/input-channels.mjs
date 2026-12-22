@@ -1,11 +1,13 @@
 // 每个通道从接线端子到固件使用同一个编号。D1、D2 与既有工程保持一致。
-// 普通版 XIAO RP2040 的 D0..D3 对应 GP26..GP29。C3 只使用已核实的两路 ADC1。
+// 普通版 XIAO RP2040 的 D0..D3 对应 GP26..GP29。C3 片内只使用已核实的两路 ADC1。
 export const analogPins=[1,2,0,3]
 export const pinNumber=channel=>8+analogPins[channel-1]
 export const frameSize=s=>s.inputs>2?32:16
 export const rangeFor=(s,channel)=>s.rangesV?.[channel-1]??s.rangeV
 export const fullScales=s=>Array.from({length:s.inputs},(_,i)=>rangeFor(s,i+1))
-export const oneWirePin=s=>s.inputs===4?6:3
+export const oneWirePin=s=>s.inputs===4&&!s.externalAdc?6:3
+export const adcPort=(s,i)=>s.externalAdc?'U5.'+i:'U1.'+pinNumber(i)
+export const adcLabel=(s,i)=>s.externalAdc?'U5 · CH'+(i-1):'D'+analogPins[i-1]
 
 export function setRanges(s,input,previous){
   if(!Number.isInteger(s.inputs)||s.inputs<0||s.inputs>4)
@@ -44,5 +46,5 @@ export function setRanges(s,input,previous){
   delete s.rangesV
   if(ranges.every(v=>v===ranges[0]))s.rangeV=ranges[0]
   else s.rangesV=ranges
-  if(s.rangesV||s.inputs>2)s.inputMarkings=true
+  if(s.rangesV||s.inputs>2||s.externalAdc)s.inputMarkings=true
 }

@@ -324,12 +324,14 @@ def measure(cfg, bus, probe, adcs, fan, previous, uptime, wait):
     running = False
     if fan is not None:
         running = next_fan(cfg, t, previous)
-        fan.value(int(running))
     stamp = rtc_seconds(bus) if cfg["rtc"] else uptime
     values = [None, None]
     for i, adc in enumerate(adcs):
         values[i] = voltage(adc, cfg, i, wait)
     lux = light_lux(bus, wait) if cfg["light"] else None
+    # Never pulse a stopped fan on a partial or rejected measurement.
+    if fan is not None:
+        fan.value(int(running))
     return (cfg["rtc"], stamp, t, rh, values[0], values[1], lux), running
 
 
