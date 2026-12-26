@@ -40,6 +40,8 @@ export function purchaseList(v){
     const {maker,mpn}=c.source,key=maker+'|'+mpn
     if(!groups.has(key))groups.set(key,{...c.source,value:c.value,refs:[],count:0,total:0})
     const row=groups.get(key)
+    // 一种排针可能同时用于输入、负载和供电。按订货号合并采购数量，保留所有用途。
+    if(!row.value.split(' / ').includes(c.value))row.value+=' / '+c.value
     row.refs.push(c.ref)
     row.count++
     row.total+=v.spec.quantity

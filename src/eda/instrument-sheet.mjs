@@ -1,5 +1,5 @@
 // 按已选器件组织图页。分区内部用实线，跨区以同名 NET 对接。
-import {adcLabel,frameSize} from '../input-channels.mjs'
+import {adcLabel,frameSize,scaleLabel} from '../input-channels.mjs'
 export function instrumentSheet(board,tools){
   const {put,tag,connect,pen,frame,text,earth,ink,muted,accent}=tools
   const get=ref=>board.components.find(c=>c.ref===ref)
@@ -7,6 +7,8 @@ export function instrumentSheet(board,tools){
   const ports=board.components.filter(c=>c.kind==='header')
   const humidity=sensor?.kind==='humidity'
   const inputs=board.components.filter(c=>/^J1[1-4]$/.test(c.ref)).length
+  const scales=Array.from({length:inputs},(_,i)=>get('J1'+(i+1)))
+  const bytes=frameSize({inputs,rangesV:scales.map(p=>p.rangeV),signals:scales.some(p=>p.currentMa)||undefined})
   const sections=[]
   const add=(name,badge,foot,draw)=>sections.push({name,badge,foot,draw})
   const tags=(c,len=60)=>c.pads.forEach(p=>tag(c.ref+'.'+p.number,len))
@@ -35,7 +37,7 @@ export function instrumentSheet(board,tools){
       ground(170,-70)
     })
   if(logging)add('非易失记录',logging.value+'   /   0x50',
-    'A0、A1、A2 固定为低电平。WP 接地允许写入，数据按 '+frameSize({inputs})+' 字节对齐。',({place,join,ground})=>{
+    'A0、A1、A2 固定为低电平。WP 接地允许写入，数据按 '+bytes+' 字节对齐。',({place,join,ground})=>{
       place('U3',230,0);place('C3',535,0)
       join('U3.1',[['U3.1',[90,60],[90,20],[90,-20],[90,-60],'U3.7'],['U3.2',[90,20]],['U3.3',[90,-20]]],[110,60])
       ground(90,-60)
@@ -68,6 +70,17 @@ export function instrumentSheet(board,tools){
     const port=get('J1'+n)
     if(!port)continue
     const upper='R'+n+'1',lower='R'+n+'2',cap='C1'+n
+    if(port.currentMa){
+      add('直流电流采集  '+String(n).padStart(2,'0'),scaleLabel(port.currentMa)+'    /    ADC'+n+'   /   '+adcLabel({externalAdc},n),
+        lower+' 为采样电阻，'+upper+' 与 '+cap+' 滤波。仅接共地有源电流信号，禁止接电压源。',({place,join,ground})=>{
+          place(port.ref,80,0);place(lower,235,0);place(upper,345,55);place(cap,485,0)
+          join(port.ref+'.1',[[port.ref+'.1',[235,55],upper+'.1'],[[235,55],lower+'.1']],[165,55])
+          join(upper+'.2',[[upper+'.2',[485,55],cap+'.1']],[430,55])
+          join(port.ref+'.2',[[port.ref+'.2',[235,-55],[485,-55],cap+'.2'],[[235,-55],lower+'.2']],[340,-55])
+          ground(235,-55)
+        })
+      continue
+    }
     add('直流电压采集  '+String(n).padStart(2,'0'),(port.rangeV?'0–'+port.rangeV+' V    /    ':'')+'ADC'+n+'   /   '+adcLabel({externalAdc},n),
       '低阻信号源，输入与载板共地。滤波电容靠近 ADC，禁止负压和带电回灌。',({place,join,ground})=>{
         place(port.ref,80,0);place(upper,240,55);place(lower,340,0);place(cap,475,0)
@@ -131,7 +144,8 @@ export function instrumentSheet(board,tools){
   const W=1300,H=110+Math.ceil(sections.length/2)*325
   frame(0,H,W,0,true)
   pen([[22,H-22],[22,H-54]],accent,5)
-  const kind=[sensor?(humidity?'温湿度':'温度'):'',get('J11')?'电压':'',get('J3')?'照度':'',logging?'记录':'',fan?'温控':''].filter(Boolean)
+  const quantities=[scales.some(p=>p.currentMa)?'电流':'',scales.some(p=>!p.currentMa)?'电压':'']
+  const kind=[sensor?(humidity?'温湿度':'温度'):'',...quantities,get('J3')?'照度':'',logging?'记录':'',fan?'温控':''].filter(Boolean)
   text(40,H-37,'愿板   /   '+kind.join(' · ')+' 采集系统',21,ink,true)
   text(W-22,H-27,'WISHPCB     /     '+cpu.value.toUpperCase(),13,accent,true,'RIGHT_MIDDLE')
   text(W-22,H-48,board.widthMm+' × '+board.heightMm+' mm     ·     2 层     ·     '+board.components.length+' 个器件',11,muted,false,'RIGHT_MIDDLE')

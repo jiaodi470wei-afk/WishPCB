@@ -51,11 +51,19 @@ export function measures(v) {
       add('clockTrace','SPI 时钟铜长','mm',f.spi.clk,2)
       add('spiTrace','最长 SPI 信号','mm',Math.max(...Object.values(f.spi)),2)
     }
-    if(spec.inputs&&!spec.rangesV)add('rangeV','直流量程上限','V',spec.rangeV,2)
+    if(spec.inputs&&!spec.rangesV&&!spec.signals)add('rangeV','直流量程上限','V',spec.rangeV,2)
     for(const d of f.dividers){
       const prefix='ADC'+d.i+' '
-      if(spec.inputs>2||spec.rangesV)add('inputRange'+d.i,prefix+'量程上限','V',d.rangeV,3)
-      add('ratio'+d.i,prefix+'标称分压比','',d.k,4)
+      if(d.currentMa){
+        add('currentMin'+d.i,prefix+'量程下限','mA',Number(d.currentMa[0]),0)
+        add('currentMax'+d.i,prefix+'量程上限','mA',20,0)
+        add('shunt'+d.i,prefix+'采样电阻','Ω',d.ohms,0)
+        add('burden'+d.i,prefix+'满量程压降','V',d.nominal,3)
+        add('power'+d.i,prefix+'22 mA 时最大耗散','mW',d.powerMw,2)
+      }else{
+        if(spec.inputs>2||spec.rangesV||spec.signals)add('inputRange'+d.i,prefix+'量程上限','V',d.rangeV,3)
+        add('ratio'+d.i,prefix+'标称分压比','',d.k,4)
+      }
       add('adc'+d.i,prefix+'最坏输入','V',d.high,3)
       add('tau'+d.i,prefix+'RC 时间常数','µs',d.tauUs,1)
       add('adcLength'+d.i,prefix+'至滤波电容','mm',d.mm,2)

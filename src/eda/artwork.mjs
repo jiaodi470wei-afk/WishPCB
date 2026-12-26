@@ -225,12 +225,12 @@ export function boardGraphics(board,legend=new Map()) {
   if(board.components[0].feature==='instrument'){
     for(const c of board.components.filter(c=>c.kind==='terminal')){
       const adc=c.ref.startsWith('J1'),out=c.ref==='J5'
-      const tags=adc?['V'+c.ref.at(-1),'0V']:out?['F+','F-']:['5V','0V']
+      const tags=adc?[(c.currentMa?'I':'V')+c.ref.at(-1),'0V']:out?['F+','F-']:['5V','0V']
       const x=c.x+(adc?3.33:-2.91)
       for(const [i,p] of c.pads.entries())text(x,p.y,tags[i],.94,.145)
       protect(x,c.y,.93,2.1)
       const scale=c.rangeV&&(Number.isInteger(c.rangeV)?c.rangeV+'V':String(c.rangeV).replace('.','V'))
-      const name=adc?(scale?(scale.length<=3?scale+'MAX':scale):'ADC'+c.ref.at(-1)):out?'FAN':'5V IN'
+      const name=c.currentMa?c.currentMa[0]+'-20mA':adc?(scale?(scale.length<=3?scale+'MAX':scale):'ADC'+c.ref.at(-1)):out?'FAN':'5V IN'
       for(const dy of [5.8,-5.8,3.87,-3.87]){
         if(!clear(c.x,c.y+dy,name.length*.46,.66))continue
         text(c.x,c.y+dy,name,1.04,.16);protect(c.x,c.y+dy,name.length*.46,.66)
@@ -238,7 +238,7 @@ export function boardGraphics(board,legend=new Map()) {
       }
     }
     const has=ref=>board.components.some(c=>c.ref===ref)
-    const caption=has('U4')?'FAN CTRL':has('J11')?'DC INPUT':has('U3')?'DATA LOG':has('U2')?'SENSOR':'I2C'
+    const caption=board.components.some(p=>p.currentMa)?(board.components.some(p=>p.rangeV)?'V + mA':'mA INPUT'):has('U4')?'FAN CTRL':has('J11')?'DC INPUT':has('U3')?'DATA LOG':has('U2')?'SENSOR':'I2C'
     // 按可用空白放置板名和采样折线标志，先给所有端口和极性标识留出空间。
     const candidates=[]
     for(let x=10;x<=w-10;x+=1)for(let y=8;y<=h-7;y+=1)if(clear(x,y,8.5,5.65))

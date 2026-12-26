@@ -329,3 +329,22 @@ export function channelRegion(design,net,sheet,cpu=false){
   for(const t of design.board.traces)if(t.net===net)points.push(...t.points)
   return points.length?bounds(points,3.2):null
 }
+
+// 从当前板的实际阻值计算标称工作点。电流口的串联电阻在采样支路，不能拿来做直流分压。
+export function signalReading({board,spec:s},index,fraction=.5){
+  const n=Number(index)
+  if(!s.instrument||!(Number.isInteger(n)&&n>=1&&n<=s.inputs)||!Number.isFinite(fraction)||fraction<0||fraction>1)return null
+  const scale=s.signals?.[n-1]??s.rangesV?.[n-1]??s.rangeV
+  const current=scale==='4-20mA'||scale==='0-20mA'
+  const min=current?Number(scale[0]):0,max=current?20:scale
+  const input=min+(max-min)*fraction
+  const resistor=k=>{
+    const value=board.components.find(c=>c.ref==='R'+n+k)?.value??''
+    return /^\d+R$/.test(value)?parseInt(value,10):/^\d+K\d*$/.test(value)?1000*Number(value.replace('K','.')):NaN
+  }
+  const a=resistor(1),b=resistor(2)
+  if(!(a>0&&b>0&&Number.isFinite(input)))return null
+  const voltage=current?input*b/1000:input*b/(a+b)
+  const dissipationMw=1000*voltage*voltage/b
+  return {n,min,max,input,unit:current?'mA':'V',current,voltage,dissipationMw,a,b}
+}

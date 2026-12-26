@@ -1,5 +1,5 @@
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
-import { channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
+import { signalReading, channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
 const icons={
   chevron:'M6 9l6 6 6-6',search:'M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0',
@@ -328,6 +328,9 @@ function inspect(){
 function suggestions(d){
   const samples=data.examples
   if(!d)return [
+    ['混合采集','做个无线四路采集仪，第一路 4–20 mA，第二路 0 到 10 V，第三路 0–20 mA，第四路 0 到 5 V，接 OLED 和实时时钟，每五分钟记录一次，保留一周，单板预算 100 元。'],
+    ['电流与温控','给温室做一台 Wi-Fi 温湿度记录仪，两路 4–20 mA 和两路 0–10 V，外接 OLED、光照和时钟，每五分钟记录一次，保留一周，35 ℃ 开、30 ℃ 关，风扇外供 5 V，含启动电流 80 mA，预算 120 元。'],
+    ['电压巡检','做一块两路0-10V的电压记录仪，带 OLED 和外置ADC，每分钟一次存一天，板框 115×80mm。'],
     ['无线四路','做块 Wi-Fi 四路电压采集板，前两路 0–5 V，后两路 0–3.3 V，单板预算 70 元。'],
     ['无线温室','给温室做一台 Wi-Fi 温湿度记录仪，采集四路直流电压，量程分别为 5、3.3、1.8、2.5 V，外接 OLED、照度和时钟，每五分钟记录一次，保留一周，35 ℃ 开、30 ℃ 关，风扇外供 5 V，含启动电流 80 mA，预算 120 元。'],
     ['三路巡检','给实验架做一台无线电压记录仪，三路量程分别为 5、3.3、1.8 V，配 OLED 和实时时钟，每分钟记录一次，保留一天，板框 110 × 75 mm。'],
@@ -348,9 +351,11 @@ function suggestions(d){
     if(s.inputs){
       const open=Array.from({length:s.inputs},(_,i)=>i+1).filter(n=>!s.lockedRanges?.includes(n))
       const n=open.at(-1)
-      const scale=s.rangesV?.[n-1]??s.rangeV
-      if(n)chips.push(['调整第 '+n+' 路','只把第 '+n+' 路量程改为 0 到 '+(scale===5?'3.3':'5')+' V。'])
+      const scale=s.signals?.[n-1]??s.rangesV?.[n-1]??s.rangeV
+      if(n&&typeof scale==='string')chips.push(['调整第 '+n+' 路','只把第 '+n+' 路量程改为 '+(scale==='4-20mA'?'0':'4')+' 到 20 mA。'])
+      else if(n)chips.push(['调整第 '+n+' 路','只把第 '+n+' 路量程改为 0 到 '+(scale===5?'3.3':'5')+' V。'])
       if(open.length)chips.push(['锁定第 '+open[0]+' 路','锁定第 '+open[0]+' 路的量程。'])
+      if(s.inputs===2&&s.externalAdc)chips.push(['加两路电流','再加两路 4 到 20 mA 电流输入，保留原有走线。'])
       if(s.inputs===3&&(s.externalAdc||s.sensor!=='DS18B20'))chips.push(['增加第四路','再加一路 0 到 3.3 V 直流输入，保留原有走线。'])
     }
     if(s.logging){
@@ -794,7 +799,7 @@ function instrumentPanel(d){
     ${row('主控',unit('U1'))}
     ${s.sensor?row('板载传感器',unit('U2')):''}
     ${s.inputs?row('模数转换',s.externalAdc?'U5 · '+unit('U5')+' · 12 位':'U1 · 片内 ADC'):''}
-    ${s.inputs?row('直流输入',s.inputs+' 路 · '+(s.rangesV?'独立量程':'0–'+s.rangeV+' V')):''}
+    ${s.inputs?row('直流输入',s.inputs+' 路 · '+(s.signals?s.signals.every(x=>typeof x==='string')?'电流':'电压与电流':s.rangesV?'独立量程':'0–'+s.rangeV+' V')):''}
     ${s.fan?row('两线风扇',(s.onStrict?'&gt;':'≥')+s.fanOnC+' ℃ 开 · '+(s.offStrict?'&lt;':'≤')+s.fanOffC+' ℃ 关')+
       row('含启动电流','≤ '+s.fanMa+' mA'):''}
     ${row('输出周期',s.intervalS+' 秒')}
@@ -820,11 +825,13 @@ function channelTable({id,board,spec:s}){
   const channel=i=>{
     const adc='ADC'+i,input='IN'+i,pin=u.pads.find(p=>p.net===adc)
     const r=n=>esc(board.components.find(c=>c.ref==='R'+i+n)?.value??'')
-    const limit=esc(s.rangesV?.[i-1]??s.rangeV)
+    const scale=s.signals?.[i-1]??s.rangesV?.[i-1]??s.rangeV
+    const ma=typeof scale==='string'
+    const limit=ma?esc(scale.replace('-','–').replace('mA',' mA')):'0–'+esc(scale)+' V'
     return `<div class="channel-line">
-      <div><b>${i}　0–${limit} V</b><span>${s.lockedRanges?.includes(i)?'已锁定　':''}${r(1)} / ${r(2)}</span></div>
+      <div><b>${i}　${limit}</b><span>${s.lockedRanges?.includes(i)?'已锁定　':''}${ma?'取样 '+r(2).replace('R',' Ω')+' · 串联 '+r(1):r(1)+' / '+r(2)}</span></div>
       <div>${button(input,'J1'+i+' · '+input)}<i>→</i>${button(adc,adc+' · '+esc(pin?.name??''))}</div>
-      ${id&&current===adc&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回第 '+i+' 路分压电路':'查看 '+u.ref+' · '+esc(pin?.name??''))+' ↗</button>':''}</div>`
+      ${id&&current===adc&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回第 '+i+(ma?' 路采样电路':' 路分压电路'):'查看 '+u.ref+' · '+esc(pin?.name??''))+' ↗</button>':''}</div>`
   }
   const links=['CS','CLK','MOSI','MISO']
   const spiPin=net=>esc(cpu.pads.find(p=>p.net===net)?.name??'')
@@ -835,7 +842,9 @@ function channelTable({id,board,spec:s}){
     <small>R6 保持片选空闲，R7 上拉 MISO。D6、D7 请勿外接串口。</small></div>`:''
   return `<div class="channels"><h4>直流采集 <span>点选追踪网络</span></h4>
     ${Array.from({length:s.inputs},(_,i)=>channel(i+1)).join('')}
-    <small>1 脚输入，2 脚共地。逐路读取，阻值依次为上臂和下臂。</small>${serial}</div>`
+    ${s.signals?'<p class="signal-caution">电流口仅接低压有源限流信号。禁止接电压源和 24 V 回路。</p>':''}
+    <small>1 脚输入，2 脚共地。点 IN 或 ADC 核对标称电压。</small>
+    <div class="signal-meter" data-meter>${id?meterMarkup({board,spec:s},current):''}</div>${serial}</div>`
 }
 let trial=null,trialSheet=false,trialRef='',trialNet=''
 function trialDraw(){
@@ -845,6 +854,11 @@ function trialDraw(){
   $('trialGraphic').innerHTML=trialSheet?schematic(board,trialRef,trialNet,view):pcb(board,'all',trialRef,null,trialNet,view)
   const region=channelRegion(trial,trialNet,trialSheet)
   if(region)$('trialGraphic').querySelector('svg').setAttribute('viewBox',region.join(' '))
+  const meter=$('trialInfo').querySelector('[data-meter]')
+  if(meter&&meter.dataset.meter!==trialNet){
+    meter.dataset.meter=trialNet
+    meter.innerHTML=meterMarkup(trial,trialNet)
+  }
   for(const btn of $('trialInfo').querySelectorAll('[data-net]'))btn.setAttribute('aria-pressed',String(btn.dataset.net===trialNet))
   for(const btn of $('trialInfo').querySelectorAll('[data-ref]'))btn.classList.toggle('active',btn.dataset.ref===trialRef)
 }
@@ -883,3 +897,23 @@ $('trialDialog').addEventListener('click',e=>{
 $('trialClose').onclick=()=>{ $('trialDialog').close() }
 $('trialBack').onclick=()=>{ $('trialDialog').close();$('prompt').focus() }
 $('trialCreate').onclick=()=>{ $('trialDialog').close();if($('provider').value==='local')$('run').click() }
+
+function readingText({n,input,unit,current,voltage,dissipationMw,a,b}){
+  return `<strong>IN${n}　${+input.toFixed(3)} ${unit}</strong><strong>ADC${n}　${voltage.toFixed(3)} V</strong>
+    <small>${current?'R'+n+'2　'+b+' Ω · '+dissipationMw.toFixed(2)+' mW':'分压比 '+(b/(a+b)).toFixed(4)+' · 输入阻抗 '+(+((a+b)/1000).toFixed(2))+' kΩ'}</small>`
+}
+function meterMarkup(v,net){
+  const m=/^(?:IN|ADC)([1-4])$/.exec(net)
+  const row=m&&signalReading(v,+m[1])
+  return row?`<div class="meter-data">${readingText(row)}</div>
+    <input type="range" step="1" min="0" max="1000" value="500" data-signal="${row.n}" aria-label="第 ${row.n} 路标称输入" aria-valuetext="${row.input} ${row.unit}">
+    <div class="meter-scale"><span>${row.min} ${row.unit}</span><span>按电阻标称值估算</span><span>${row.max} ${row.unit}</span></div>`:''
+}
+for(const name of ['content','trialInfo'])$(name).addEventListener('input',e=>{
+  const input=e.target
+  if(!input.matches('[data-signal]'))return
+  const r=signalReading(name==='content'?design:trial,+input.dataset.signal,+input.value/1000)
+  if(!r)return
+  input.setAttribute('aria-valuetext',+r.input.toFixed(3)+' '+r.unit)
+  input.closest('[data-meter]').querySelector('.meter-data').innerHTML=readingText(r)
+})

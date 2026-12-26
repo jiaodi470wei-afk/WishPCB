@@ -286,3 +286,12 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .measure-card .firmware-link{display:block;padding:8px;border:1px solid var(--line);border-radius:6px;margin:12px 0 6px;text-align:center;color:var(--green);text-decoration:none}
 .measure-card .firmware-link:hover{border-color:var(--green);background:#f0f9f5}
 .measure-card .firmware-note{padding:9px;background:#fff4dd;color:#7f4b04;border-radius:6px}
+
+.measure-card .signal-caution{margin:8px 0;color:#854612;background:#fff6e4;border-radius:6px;padding:7px 9px;font-size:12px}
+.signal-meter:empty{display:none}
+.signal-meter{background:#edf8f4;color:#18483c;border:1px solid #d4ebe3;border-radius:8px;padding:10px;margin:10px 0 2px;font-size:12px}
+.signal-meter input[type=range]{width:100%;display:block;margin:8px 0 4px;padding:0;height:18px;accent-color:var(--green);cursor:ew-resize}
+.meter-data{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.meter-data strong:last-of-type{text-align:right}
+.meter-data small{grid-column:span 2}
+.meter-scale{display:flex;justify-content:space-between;gap:3px;color:var(--muted);font-size:11px}

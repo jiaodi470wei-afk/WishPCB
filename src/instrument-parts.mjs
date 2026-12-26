@@ -1,5 +1,5 @@
 // 可组合仪表的器件库。所有金额都是单板估算，单位为分。直插件按顶视方向编号。
-import {analogPins,oneWirePin,rangeFor,frameSize} from './input-channels.mjs'
+import {analogPins,oneWirePin,rangeFor,frameSize,isCurrent,scaleLabel} from './input-channels.mjs'
 import {sourceFor} from './sourcing.mjs'
 import {modules} from './catalog.mjs'
 import {kLabel} from './threshold.mjs'
@@ -27,6 +27,17 @@ export const accessories={
 
 // 以实际量程和芯片 ADC 窗口选取 E24 分压值。考虑输入高 5%、电阻偏差及电源余量。
 export const adcCeiling=s=>s.externalAdc?3:cpus[s.cpu].ceiling
+// 接受有源、共地且受限流的低压信号。本板不为二线制变送器供电。
+// 在核对过的两个料号中选 20 mA 时压降较大的一个，按 22 mA 和 +1% 验证输入窗口与 50% 功耗降额。
+export function currentFrontEnd(cpu,externalAdc=false){
+  const limit=adcCeiling({cpu,externalAdc})
+  for(const ohms of [120,100]){
+    const high=.022*ohms*1.01,watts=.022*high
+    if(high<=limit&&watts<=1/12)return {ohms,seriesK:1,high,watts,tauUs:100*(1+ohms/1000)}
+  }
+  throw new Error('采样电阻压降或功耗超限。')
+}
+
 export function adcDivider(cpu,range,externalAdc=false){
   const ceiling=adcCeiling({cpu,externalAdc})
   const series=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2,10,12,15,18,22,27,33,39]
@@ -150,7 +161,21 @@ export function instrumentParts(s,previous){
     resistor('R7',10,'3V3','SPI_MISO','数据线空闲上拉，程序检查释放电平和应答空位，防止误收全零或全一。',true)
   }
   for(let n=1;n<=s.inputs;n++){
-    const full=rangeFor(s,n),r=adcDivider(s.cpu,full,s.externalAdc),net='ADC'+n
+    const full=rangeFor(s,n),net='ADC'+n
+    if(isCurrent(full)){
+      const {ohms,seriesK,tauUs}=currentFrontEnd(s.cpu,s.externalAdc)
+      connector('J1'+n,'IIN'+n,['IN'+n,'GND'],scaleLabel(full)+' 有源共地输入，1 脚接限流信号，2 脚共地，不能接电压源或回路电源',
+        null,{currentMa:full})
+      resistor('R'+n+'1',seriesK,'IN'+n,net,'串联滤波电阻，采样电流经旁路采样电阻回地')
+      add('R'+n+'2','resistor',ohms+'R','Axial-P7.62',9.6,2.8,pair(7.62,'IN'+n,'GND'),6,
+        '直接跨接输入与地，20 mA 时标称 '+(ohms*.02).toFixed(2)+' V',
+        boardSource('YAGEO','MFR-12FRF52-'+ohms+'R','MFR-12 金属膜 1/6 W ±1%，轴向预弯 7.62 mm',
+          'https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf',ohms===120?'C1743276':''))
+      const vertical=!s.externalAdc&&(s.inputs<3||n<=s.verticalFilters)
+      cap('C1'+n,net,'电流输入低通滤波，标称时间常数 '+tauUs.toFixed(1)+' μs',vertical,!vertical)
+      continue
+    }
+    const r=adcDivider(s.cpu,full,s.externalAdc)
     connector('J1'+n,'VIN'+n,['IN'+n,'GND'],'低阻信号源，输入 0–'+full+' V 直流，1 脚信号，2 脚地')
     resistor('R'+n+'1',r.top,'IN'+n,net,'按量程和 ADC 窗口选择上臂，输入不得超出额定范围')
     resistor('R'+n+'2',r.bottom,net,'GND','下臂与上臂配对，标称分压比 '+r.k.toFixed(4),true)

@@ -2,11 +2,12 @@ import { pcb, schematic, netsOf, projectTitle } from '../web/board.js'
 import { projectView } from './eda/view.mjs'
 import {describeChannels} from '../web/keys.js'
 import {thresholdMetrics} from './threshold.mjs'
-import {instrumentTips} from './instrument-kit.mjs'
+import {instrumentTips,benchPoints} from './instrument-kit.mjs'
+import {instrumentFacts} from './instrument.mjs'
 import { modules } from './catalog.mjs'
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const types={humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
+const types={converter:'模数转换器',humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
   led:'指示灯',button:'常开按键',header:'外接端口',thermometer:'温度计',resistor:'电阻',capacitor:'电容',photoresistor:'光敏电阻'}
 
 function connections(board){
@@ -54,6 +55,31 @@ function tips({board,spec:s}){
   return rows.join('')
 }
 
+function testSheet(v,nets){
+  if(!v.spec.instrument||!v.spec.inputs)return ''
+  const s=v.spec
+  const rows=benchPoints(s,instrumentFacts(v.board,s)).map(p=>{
+    const net='ADC'+p.n,index=nets.indexOf(net)
+    if(index<0)throw new Error('检查表缺少 '+net)
+    const src=p.input+' '+p.unit
+    const mark=(p.port+' 在 '+src+' 的实测')
+    return `<tr class="station-${index}">
+      <td><b>${p.port}.1</b><small>${src}</small></td>
+      <td><label for="net${index}" title="选择 ${net}">${net} ↗</label><small>${p.probe} → ${p.adc}</small></td>
+      <td>${p.nominal.toFixed(4)} V<small>${(Math.floor(p.low*10000+1e-8)/10000).toFixed(4)}–${(Math.ceil(p.high*10000-1e-8)/10000).toFixed(4)} V</small></td>
+      <td>${p.expected}<small>${p.column}</small></td>
+      <td><input inputmode="decimal" autocomplete="off" maxlength="12" placeholder="V" aria-label="${mark}电压">
+      <input inputmode="decimal" autocomplete="off" maxlength="12" placeholder="串口值" aria-label="${mark}串口读数"></td></tr>`
+  })
+  return `<section class="measure"><h2>逐路三点检查 <small>点 ADC 选中图上的网络。实测值只保留在当前页面，可打印存档。</small></h2>
+    <p>先给主控上电，再接共地低压信号。表笔测电容 1 脚对 GND。切换接线前先关闭信号。${s.fan?'断开风扇与 J4。':''}
+    ${s.signals?'电流口限用有源信号，源空载 ≤ 3.3 V、硬件限流 ≤ 22 mA，工作时 ≤ 20 mA。严禁接电压源或 24 V 回路。':''}
+    ${s.signals?.includes('4-20mA')?'所有 4–20 mA 端口均需有效输入，开路会丢弃整帧。':''}</p>
+    <table><thead><tr><th>端子与输入</th><th>测点与引脚</th><th>标称电压与区间</th><th>理想串口值</th><th>实测电压与串口值</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table>
+    <p>电压区间只计电阻 ±1% 偏差。串口值按列名以 mV 或 µA 表示。请另测基准、信号源和转换误差，标定步骤见程序说明。</p></section>`
+}
+
 // 内联 SVG 与 CSS 控件。离线文件不执行脚本，也不请求字体、CDN 或外部服务。
 export function guide(v,files,{archive}={}){
   const {spec,board,id}=v
@@ -70,6 +96,7 @@ export function guide(v,files,{archive}={}){
 ${sel} .pin[data-net="${n}"]{color:#005d47;background:#c3f0db}
 ${sel} svg [data-net="${n}"] polyline{stroke:${n==='GND'?'#de7b16':'#d86015'}}
 ${sel} .art .board [data-net="${n}"] polyline{stroke:#faff85}
+${sel} .station-${i}{background:#edf9f5}
 ${sel} .pins-${i}{display:block}`
   }).join('\n')
   const trace=nets.map((n,i)=>`<span class="pins-${i}"><b>${esc(n)}</b>　${esc(pins(n).join(' · '))}</span>`).join('')
@@ -94,6 +121,7 @@ ${sel} .pins-${i}{display:block}`
   <div class="art"><div class="board">${pcb(board,'all','',null,'',view)}</div><div class="sheet">${schematic(board,'','',view)}</div></div>
   <div class="trace"><span class="none">选择网络查看对应引脚，切换图纸保留选择。${view.plane.length?'底层地铜已填充。':'当前未包含实铺铜。'}</span>${trace}</div>
   </div><aside><h2>接线与方向</h2>${tips(v)}</aside></div>
+  ${testSheet(v,nets)}
   <section><h2>逐件核对 <small>按板上位号和信号对线，NC 表示不接。勾选仅用于本次核对。</small></h2>
     <table><thead><tr><th>位号</th><th>器件与安装要求</th><th>焊盘与网络</th></tr></thead><tbody>${connections(board)}</tbody></table>
   </section><footer>本页用于装配核对。图纸预览不按实物比例显示。打印 1∶1 孔位图请选实际大小并测量 50 mm 标尺。仍需核实器件批次、供电和装配，尚未完成实物测试。</footer></main></body></html>`
@@ -124,10 +152,15 @@ th{font-weight:500;color:#5b7370;font-size:13px}td:first-child{white-space:nowra
 td input{margin-right:8px;accent-color:#007d61}tr:has(:checked){background:#f1faf6}
 .pin{font:13px/1.6 Consolas,monospace;background:#edf5f2;color:#274c47;padding:2px 6px;margin:2px;border-radius:4px;display:inline-block}
 .nc{background:#f3f4f4;color:#768684}footer{font-size:13px;padding:18px 1px 36px}
+.measure p{margin-top:10px}.measure table{font-variant-numeric:tabular-nums}.measure td:nth-child(2){width:auto}
+.measure label{cursor:pointer;color:#00735c;font-weight:600;border-bottom:1px dotted #229680}
+.measure input{border:1px solid #bfd5cc;border-radius:6px;padding:7px 9px;background:#fcfefd;width:8em;max-width:45%;font:inherit;color:inherit}
+.measure tr:nth-child(3n+1){border-top:2px solid #b0cfc3}.measure small{font-size:12px}
 @media(max-width:840px){.view{grid-template-columns:minmax(0,1fr)}.intro strong{text-align:left}.intro{padding:15px 0}.net,.mode{padding-inline:12px}section,aside{padding:14px}nav a{font-size:12px;padding:5px 8px}}
 @media(max-width:580px){thead{display:none}tr{display:grid;grid-template-columns:72px 1fr;align-items:start;border-top:1px solid #deeae6;padding-block:9px}
 td,td:nth-child(2){width:auto;border:0;padding:2px}td:last-child{grid-column:1/-1}h2 small{display:block;margin:5px 0}.pin{font-size:12px}.mode label{font-size:12px;padding:6px 8px}}
-@media print{@page{size:A4;margin:12mm}body{background:white;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media(max-width:580px){.measure tr{grid-template-columns:1fr 1fr;gap:7px}.measure td:last-child{grid-column:1/-1}.measure input{width:45%}}
+@media print{.measure input{width:7em;padding:2px 3px}.measure small{font-size:9px}.measure tr:nth-child(3n+1){border-width:1px}@page{size:A4;margin:12mm}body{background:white;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{width:100%}header{padding:0 0 6px}.intro{padding:10px 0}.intro strong{font-size:15px;text-align:left}h1{font-size:17px}
 p,.note p,.note b,small,.pin,th,td,footer{font-size:10px}.view{display:block}.mode,.net,nav,.trace,.art .sheet{display:none!important}
 .art,.art svg{width:100%!important;max-height:94mm!important;overflow:visible;padding:0}.art .board{display:block!important}

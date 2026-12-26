@@ -1,10 +1,11 @@
 // 从用途、动作、物理量和单位提取约束。不把未明确提出的芯片、容量或阈值写入用户意图。
 import {isDeepStrictEqual as same} from 'node:util'
-import {fullScales} from './input-channels.mjs'
+import {fullScales,isCurrent} from './input-channels.mjs'
 
 const observes=/温湿度|温度|室温|气温|湿度|测温|温控|采温|冷热|电压|模拟(?:量|输入|信号)|直流采集|照度|光照|dht20|ds18b20|bh1750|adc/i
 const storage=/记录(?:仪|器|板|采样|温度|湿度|电压|数据|一次|一条|每|历史|曲线|环境)|(?:采集|测量|测温|监测|保存|存储|留存|记录|导出).{0,10}(?:记录|历史|曲线|数据)|历史数据|断电(?:保存|保留|不丢)|(?:保留|留存|保存|存储|连续记录|能存|存满|存下|记录)(?:至少|最近|约|时长|时间|改为|改成|到|为|达|近|过去|的)*[\d一二三四五六七八九十两半.]+(?:天|日|小时|分钟|h|min)|EEPROM|24LC\d+|数据日志|csv/i
 const airflow=/风扇|温控散热|散热风机|自动散热/
+const activeCurrent=/(?:\d+(?:\.\d+)?(?:ma|毫安)?[-~—–至到]\d+(?:\.\d+)?(?:ma|毫安)|电流(?:表|计|采集|测量|输入|信号|环|变送器)|测电流|毫安表)/i
 const analog=/电压|模拟(?:量|信号|输入|采集)|直流(?:采集|输入|检测)|adc(?![a-z])|[0０](?:[-~—–至到])[\d.]+(?:v|伏)/i
 
 // 未实现的功能按类别维护。合成同一个表达式，使错误信息按原文顺序指出第一个不支持的要求。
@@ -31,10 +32,10 @@ export function instrumentRequest(text,prior){
   if(prior?.instrument)return true
   if(/(?:NTC|LM393|热敏电阻)/i.test(text))return false
   // 既有高温亮灯和闪灯功能有自己的采样约束，不把它们误判成温控风扇。
-  if(/灯|(?<!o)led/i.test(text)&&!airflow.test(text)&&!analog.test(text)&&!storage.test(text)&&
+  if(/灯|(?<!o)led/i.test(text)&&!activeCurrent.test(text)&&!airflow.test(text)&&!analog.test(text)&&!storage.test(text)&&
     !/DHT20|记录|板载温湿度/i.test(text))return false
-  return /MCP32\d{2}|模数转换|板载(?:的)?(?:温湿度|湿度|温度和湿度)|DHT20|24LC\d+|EEPROM|数据记录仪|记录器|记录仪|XIAOESP32-?C3/i.test(text)||
-    airflow.test(text)||analog.test(text)&&/采集|直流|采样|检测|测量|测电压|模拟|量程|adc|路|通道/i.test(text)||
+  return activeCurrent.test(text)||/MCP32\d{2}|模数转换|板载(?:的)?(?:温湿度|湿度|温度和湿度)|DHT20|24LC\d+|EEPROM|数据记录仪|记录器|记录仪|XIAOESP32-?C3/i.test(text)||
+    airflow.test(text)||analog.test(text)&&/采集|直流|采样|检测|测量|测电压|模拟|量程|adc|路|通道|电压表|伏表|[v伏]表|输出|信号源|输入/i.test(text)||
     (observes.test(text)&&(storage.test(text)||/记录|留存|保留至少|保存至|采集日志|(?:秒|小时|分钟)(?:钟)?(?:采集|采样|记|读|测|存|保存|记录)?(?:一次|一条|1次|1条)|无线照度采集|每(?:隔)?[\d一二两三四五六七八九十.]+(?:秒|分钟|小时).{0,5}(?:采样|采集)|采样周期|采样间隔|(?:无线|数字)?照度计/.test(text)))
 }
 
@@ -74,12 +75,23 @@ function durations(text,add,issues,prior){
 
 // 将成组输入分解成有编号的通道。先确认总路数，再展开，避免“前两路、后两路”被当成同一对。
 function expandChannelGroups(text,oldSize,mismatch){
-  const unit=String.raw`(?:-?\d+(?:\.\d+)?(?:v|伏)?[-~—–至到])?-?\d+(?:\.\d+)?(?:v|伏)(?![a-z])`
-  const item=String.raw`(前|后|另(?:外)?)?(\d+)(?:路|通道)(?:直流)?(?:电压|输入|量程)?(?:为|是|接|测量|测|改为|改成|改到|设为|都是|均为|:)?(${unit})`
+  const unit=String.raw`(?:[04]-20ma|(?:-?\d+(?:\.\d+)?(?:v|伏)?[-~—–至到])?-?\d+(?:\.\d+)?(?:v|伏)(?![a-z]))`
+  const item=String.raw`(前|后|另(?:外)?)?(\d+)(?:路|通道)(?:直流)?(?:电压|电流|模拟)?(?:输入|信号|量程)?(?:为|是|接|测量|测|改为|改成|改到|设为|都是|均为|:)?(${unit})(?:的)?(?:直流)?(?:电流|电压|模拟)?(?:信号|输入|采集|变送器(?:采集)?)?`
   const sequence=new RegExp(String.raw`${item}(?:(?:[,、和与及加+]|还有|再加)?${item}){1,3}`,'gi')
   const join=(start,n,v)=>Array.from({length:n},(_,i)=>'第'+(start+i)+'路'+v).join(',')
-  const expanded=text.replace(sequence,(group,...args)=>{
-    const head=text.slice(0,args.at(-2))
+  // “0–10 V 与 4–20 mA 各两路”和“0–10 V 两路，4–20 mA 一路”都按出现顺序编号。
+  const tail=String.raw`(?:的)?(?:直流)?(?:电压|电流|模拟)?(?:输入|采集|信号)?`
+  const group=String.raw`((?:${unit}${tail}(?:[,、和与及+]|还有)){1,3}${unit}${tail})`
+  const list=new RegExp(String.raw`${group}[,、]?(?:分别各?|各)(\d+)(?:路|通道)`,'gi')
+  const prefix=new RegExp(String.raw`各(\d+)(?:路|通道)(?:的)?${group}`,'gi')
+  const suffix=new RegExp(String.raw`(${unit})${tail}(\d+)(?:路|通道)(?!${unit})`,'gi')
+  const repeat=(items,n)=>items.match(new RegExp(unit,'gi')).map(v=>n+'路'+v).join(',')
+  const counted=text.replace(new RegExp(String.raw`(?:电压|电流)(?:输入|量程|信号)?(?:为|是|:)?(?=${unit})`,'gi'),'')
+    .replace(prefix,(_,n,items)=>repeat(items,n)).replace(list,(_,items,n)=>repeat(items,n))
+    .replace(suffix,(_,v,n)=>n+'路'+v)
+  if(/各(?:[2-9]|\d{2,})(?:路|通道)/.test(counted))mismatch()
+  const expanded=counted.replace(sequence,(group,...args)=>{
+    const head=counted.slice(0,args.at(-2))
     if(/(?:第|再加|新增|增加|追加|加上|扩为|补充)$/.test(head))return group
     const parts=[...group.matchAll(new RegExp(item,'gi'))].map(([,direction,n,v])=>({direction,n:Number(n),v}))
     const total=parts.reduce((t,p)=>t+p.n,0)
@@ -104,9 +116,9 @@ function expandChannelGroups(text,oldSize,mismatch){
 function voltages(text,add,issues,prior,fan){
   const old=prior?.inputs?fullScales(prior):[]
   const source=text.replace(/(?:风扇|额定|工作|供电|驱动|电源)电压/g,'')
-  const adc=analog.test(source)||!!(old.length&&/(?:量程|通道|第\d路|CH\d|IN\d|J1\d)/i.test(source))
-  if(/[±负双极]|交流|差分|4[-~至到]20ma|电流采集|毫伏|\d+mv/i.test(source)&&adc)
-    issues.add('只支持非负、低阻、共地的直流电压输入。')
+  const adc=analog.test(source)||activeCurrent.test(source)||!!(old.length&&/(?:量程|通道|第\d路|CH\d|IN\d|J1\d)/i.test(source))
+  if(/[±负双极]|交流|差分|毫伏|\d+mv/i.test(source)&&adc)
+    issues.add('只支持共地非负直流信号。电压源需低阻，电流源需有源限流。')
   if(!adc&& !/(?:\d|\.)[v伏]/i.test(text))return text
 
   // 先把带序号的通道与「共 N 路」分开。不可把「只改第二路」误解为「两路都改」。
@@ -129,8 +141,8 @@ function voltages(text,add,issues,prior,fan){
       else named.set(n,v)
     }
   }
-  const token=/(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|VIN|IN|J1)([0-9])(?=0(?:v|伏)?[-~—–至到]|[^\d]|$))|(\d+)(?:路|通道)|(-?\d+(?:\.\d+)?)(?:v|伏)?[-~—–至到](-?\d+(?:\.\d+)?)(?:v|伏)(?![a-z])|(-?\d+(?:\.\d+)?)(?:v|伏)(?![\da-z])/gi
-  const rest=local.replace(token,(m,ord,ch,total,low,high,volt,i)=>{
+  const token=/(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|VIN|IN|J1)([0-9])(?=[04](?:v|伏)?[-~—–至到]|[^\d]|$))|(\d+)(?:路|通道)|(-?\d+(?:\.\d+)?)(?:v|伏)?[-~—–至到](-?\d+(?:\.\d+)?)(?:v|伏)(?![a-z])|(-?\d+(?:\.\d+)?)(?:v|伏)(?![\da-z])|([04])-20ma(?![a-z])/gi
+  const rest=local.replace(token,(m,ord,ch,total,low,high,volt,ma,i)=>{
     const head=local.slice(0,i).split(/[,。;、]/).at(-1)
     const tail=local.slice(i+m.length).split(/[,。;、]/)[0]
     if(ord||ch){
@@ -150,7 +162,10 @@ function voltages(text,add,issues,prior,fan){
       const extra=/(?:再加|再增|增加|追加|新增|再来|加上?|补充|扩展)$/.test(head)
       if(extra&&old.length)partial=true
       counts.push(Number(total)+(extra?old.length:0))
+    }else if(ma!==undefined){
+      assign(ma+'-20mA')
     }else if(low!==undefined){
+      if(/^(?:的)?(?:电压|模拟)?(?:输出|可调电源)/.test(tail)||/(?:产生|输出)(?:电压|信号)?$/.test(head))issues.add('只支持电压采集，不能产生输出电压。')
       if(Number(low)!==0||!adc)issues.add('量程必须从 0 V 起。')
       else assign(Number(high))
     }else{
@@ -201,7 +216,7 @@ function voltages(text,add,issues,prior,fan){
     if(counts.length)for(const n of counts)add('inputs',n)
     else if(!old.length)add('inputs',1)
     if(values.length){
-      if(old.length&&!partial&&prior.rangesV&&!counts.length&&!/全部|所有|统一|各路|都改/.test(local))
+      if(old.length&&!partial&&(prior.rangesV||prior.signals&&new Set(prior.signals).size>1)&&!counts.length&&!/全部|所有|统一|各路|都改/.test(local))
         issues.add('父版各路量程不同，请说明要改哪一路，或明确「所有通道统一改为」。')
       add('rangeV',values[0])
     }
@@ -241,7 +256,7 @@ const knownFields={
   instrument:'采集仪',cpu:'主控',sensor:'传感器',memory:'存储型号',intervalS:'采样周期',historyHours:'历史时长',fan:'风扇',
   fanOnC:'启动阈值',fanOffC:'关闭阈值',onStrict:'开启比较',offStrict:'停机比较',fanMa:'风扇电流',
   air:'温湿度',temperatureOnly:'温度',display:'显示',clock:'实时时钟',light:'照度',wifi:'Wi-Fi',logging:'记录',
-  inputs:'采集路数',externalAdc:'外置 ADC',lockInputs:'通道量程锁定',channel:'输入通道编号',rangesV:'逐路直流量程',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
+  inputs:'采集路数',externalAdc:'外置 ADC',signals:'逐路电压和电流信号',lockInputs:'通道量程锁定',channel:'输入通道编号',rangesV:'逐路直流量程',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
   lockRefs:'器件锁定',lockRoutes:'走线锁定',refine:'图纸优化'
 }
 export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevision,prior}){
@@ -257,13 +272,17 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
   // 单说「12 位 ADC」按标称分辨率选用 U5。位数在型号前后都要核对，不能在移除型号后漏掉 16 位等约束。
   const request=raw.replace(/([一二两三四五六七八九十]{1,3})(?=位|比特)/g,n=>String(chinese(n)))
     .replace(/(\d+)(?:-?bits?|比特)/gi,'$1位')
+    .replace(/((?:通道|CH|ADC|VIN|IN|J1)[1-4])(?=[04](?:ma|毫安|v|伏)?[-~—–至到])/gi,'$1:')
   for(const [,bits] of request.matchAll(/(\d+)位/g))if(bits!=='12')issues.add('仅支持标称 12 位的外置 MCP3204，不能保证指定的位数。')
   const method=request.replace(/(ESP32-?C3|XIAO-?C3|RP2040|MCP3204(?:-CI\/P)?|DHT20|DS18B20|BH1750|SSD1306|DS3231|24LC(?:64|256|512))(?=\d+(?:路|个?通道))/gi,'$1,')
     .replace(/(?:不要|不装|不加|不用|禁止|不使用|不需要)(?:(?:外置|独立|外接)(?:的)?(?:ADC|模数转换器)|MCP3204(?:-CI\/P)?(?![-/\da-z]))/gi,()=>setMethod(false))
     .replace(/(?:只用|使用|用)?(?:自带|内置|片内|内建)(?:的)?(?:ADC|模数转换器)/gi,()=>setMethod(false))
     .replace(/(?:12位)?(?:外置|独立|外接)(?:的)?(?:12位)?(?:ADC|模数转换器)|(?:ADC|模数转换器)(?:外置|独立|外接)|(?:SPI(?:接口|总线)的?)?MCP3204(?:-CI\/P)?(?![-/\da-z])|12位(?:的)?(?:ADC|模数转换器)|(?:ADC|模数转换器)12位/gi,()=>setMethod(true))
   if(/MCP\d+|(?:ADS|MAX|LTC)\d{3,}/i.test(method))issues.add('外置 ADC 仅支持 MCP3204-CI/P，无法替换成指定型号。')
-  const lockText=quantities(method).replace(/(?<!解除|撤销|不要|不用|别|不)(?:锁定|锁住)(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|IN|J1)([1-9]))(?:的)?(?:输入)?(?:量程)?/gi,(_,a,b)=>{
+  // 连写的中文序号或有分隔符的序号可共用一个量程。不能把“第12路”拆成两路。
+  const named=method.replace(/第([一二三四]{2,4}|[1-4一二三四](?:[,、和与及]第?[1-4一二三四]){1,3})(?:路|通道)(?:都|均)?(?:为|是|接|改为|改成|:)?([04](?:mA|毫安|v|伏)?[-~—–至到](?:20(?:ma|毫安)|[\d.]+(?:v|伏)))/gi,
+    (_,ord,v)=>ord.match(/[1-4一二三四]/g).map(n=>'第'+n+'路'+v).join(','))
+  const lockText=quantities(named).replace(/(?<!解除|撤销|不要|不用|别|不)(?:锁定|锁住)(?:第(\d+)(?:路|通道)|(?:通道|CH|ADC|IN|J1)([1-9]))(?:的)?(?:输入)?(?:量程)?/gi,(_,a,b)=>{
     const n=Number(a||b)
     if(!isRevision||!prior?.inputs||n<1||n>prior.inputs)issues.add('只能锁定父版已有通道的量程。')
     else locks.add(n)
@@ -322,15 +341,64 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
     if(!feature||!(intent[feature]||prior?.[feature]||feature==='air'&&intent.sensor==='DHT20'))issues.add('I²C 地址与选定器件不符。')
     return ''
   })
-  rest=rest.replace(/(-?\d+(?:\.\d+)?)(?:ma|毫安)/gi,(_,n)=>{
+  // 电流量程作为一个整体保留，不让量程的上限落入风扇启动电流。
+  if(activeCurrent.test(rest)&&/(?:二线|2线|两线)(?:式|制)?(?:电流|回路|传感器|变送器|[04](?:mA|毫安)?[-~—–至到])|回路供电|环路供电|馈电|24V|24伏|无源电流|输出电流|电流输出|电流驱动/i.test(rest))
+    issues.add('只接有源、共地、低压限流的信号源，不能直接接二线制回路、24 V 或用作电流输出。')
+  // 先看信号方向与供电，再删去数值。避免把“输出板”或“回路供电”静默简化成被动输入。
+  if((activeCurrent.test(rest)||prior?.signals)&&/(?:二|2|两)线(?!小?风扇|风机)|(?:给|为|向)?(?:探头|变送器|传感器)(?:提供|提供回路|接|的)?(?:供电|电源)|(?:回路|环路)(?:电源|取电)|无源(?:探头|变送器|信号|传感器)/i.test(rest.replace(/风扇(?:为|是|用)?(?:二|2|两)线(?:制)?/g,'')))
+    issues.add('电流端仅接有源、共地、低压限流信号。不能给探头供电或接两线制回路。')
+  if((activeCurrent.test(rest)||analog.test(rest)||prior?.inputs)&&
+    /(?:模拟(?:量|信号)?|电压|电流|变送器)(?:信号)?输出|(?:输出|发生|产生)(?:模拟量?|电压|电流|信号)|(?:输出|产生|发生)(?:[1-9]路)?[0-9.]+(?:v|伏|mA|毫安)|(?:v|伏|mA|毫安)(?:的)?(?:模拟量?|信号|电压|电流|变送器|电压信号|电流信号)?(?:输出|可调电源|发生器?|信号源|转(?:换为)?\d)|(?:数模转换|dac(?:模块|输出|芯片|板)?\b)/i.test(rest))
+    issues.add('只支持采集模拟输入，无法产生电压或电流输出。')
+  if(/变送器/.test(rest)&&!/采集|测量|监测|输入|接收|检测|读(?:取|数)|记录仪/.test(rest))
+    issues.add('请明确是否采集变送器信号。本板只接收有源低压限流输入。')
+  let currentRanges=0
+  rest=rest.replace(/(-?\d+(?:\.\d+)?)(?:ma|毫安)?[-~—–至到](-?\d+(?:\.\d+)?)(?:ma|毫安)|(-?\d+(?:\.\d+)?)(?:ma|毫安)/gi,(m,lo,hi,n,index)=>{
+    if(lo!==undefined){
+      currentRanges++
+      const suffix=rest.slice(index+m.length)
+      if(/^(?:的)?(?:电流|模拟|信号)?(?:输出|发生|信号源|变送器输出板)/.test(suffix)||
+        /(?:输出|发生|产生)(?:电流|信号)?$/.test(rest.slice(0,index))||/生成$/.test(rest.slice(0,index))&&!/采集|输入|测量|仪|记录|电流表|监测/.test(suffix))issues.add('只支持测量电流输入，不能产生或输出电流信号。')
+      if(fan&&!prior?.inputs&&!/输入|采集|测量|电流信号|电流表|测电流|记录仪|通道|量程|\d路[04]-20ma|[04]-20ma(?:各)?\d路|0[-~—–至到][\d.]+(?:V|伏)/i.test(rest))
+        issues.add('请区分风扇的启动电流和要测量的输入量程。')
+      const head=rest.slice(0,index).split(/[,。;、]/).at(-1)
+      if(![0,4].includes(Number(lo))||Number(hi)!==20||/(?:风扇|启动电流|额定电流)(?:为|是|:)?$/.test(head))
+        issues.add('电流采集仅支持 0–20 mA、4–20 mA。风扇请给出含启动电流的单一上限。')
+      return Number(lo)+'-20mA'
+    }
     if(!fan)issues.add('电流约束只适用于风扇，包含启动电流。')
     else add('fanMa',Number(n))
     return ''
   })
   if(/\d+(?:\.\d+)?(?:安培|安|a(?![a-z])|瓦|w(?![a-z]))/i.test(rest))issues.add('请用 mA 指定含启动电流的风扇上限，最大 80 mA。')
+  if(!currentRanges&&activeCurrent.test(rest)&&!prior?.signals)
+    issues.add('请明确电流输入量程，支持 4–20 mA 或 0–20 mA。')
+  if(/电压(?:输入|量程|信号|采集)?(?:为|是|:)?[04]-20mA|电流(?:输入|量程|信号|采集)?(?:为|是|:)?0(?:V|伏)?[-~—–至到][\d.]+(?:v|伏)/i.test(rest))
+    issues.add('通道类型与单位不一致。电压量程用 V，电流量程用 mA。')
+  if(/(?:端子|排针|接口|连接器|传感器|主控|芯片|螺丝孔|安装孔).{0,9}(?:左侧|右侧|顶部|底部|左边|右边|上方|下方|居中|间距|坐标|靠左|靠右)|(?:左侧|右侧|顶部|底部|左边|右边|居中|靠左|靠右).{0,6}(?:端子|排针|接口|连接器|传感器|主控|芯片|安装孔)/.test(rest))
+    issues.add('暂不支持指定器件的相对位置。可先按默认布局试排，再核对坐标。')
   rest=thresholds(rest,add,issues,fan)
   rest=durations(rest,add,issues,prior)
   rest=voltages(rest,add,issues,prior,fan)
+  if(/(?:ma(?![a-z])|毫安)/i.test(rest)&&currentRanges)issues.add('电流量程没有与通道对应。')
+  if(currentRanges||prior?.signals&&(intent.rangeV!==undefined||intent.rangesV)){
+    const old=prior?.inputs?fullScales(prior):[]
+    const total=intent.inputs??old.length
+    if(!Number.isInteger(total)||total<1||total>4||!intent.rangesV&&intent.rangeV===undefined)
+      issues.add('请按路数逐一给出输入类型和量程。')
+    else{
+      let signals
+      if(intent.rangesV)signals=intent.rangesV
+      else if(intent.channel){signals=[...old];signals[intent.channel-1]=intent.rangeV}
+      else signals=total>old.length?[...old,...Array(total-old.length).fill(intent.rangeV)]:Array(total).fill(intent.rangeV)
+      if(!signals.some(isCurrent))issues.add('原有电流端子不能直接换为电压端子。')
+      else{
+        delete intent.rangeV;delete intent.rangesV;delete intent.channel
+        intent.inputs=total
+        intent.signals=signals
+      }
+    }
+  }
   rest=readNumbers(rest,add)
   if(/(?:尺寸|长宽|宽度|板宽|板高)(?:改为|改成|为|:)?\d|[\d.]+(?:毫米|mm|厘米|cm|伏特|kω|欧姆|kΩ|kbit|kb|mb|gb|°c|度|元钱|路|通道|%|条记录|字节)|[0-9](?:\.\d+)?v(?!\d)/i
     .test(rest.replace(/(?:\d+)(?:路|通道)/g,'')))issues.add('有未解析的尺寸、容量或电气约束，请逐项说明。')

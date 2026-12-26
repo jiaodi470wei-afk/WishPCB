@@ -1,8 +1,8 @@
 // 低压数据采集仪。先筛掉不满足接口、电气、容量及预算的组合，再按用户约束试排。
 import {isDeepStrictEqual as same} from 'node:util'
 import {anchoredLayout,clusterFit,wireLength,clearZones,fabricationZones,clearConverter} from './layout.mjs'
-import {instrumentParts,memories,needsBus,cpus,adcDivider,adcCeiling,accessories} from './instrument-parts.mjs'
-import {setRanges,rangeFor,frameSize,pinNumber,oneWirePin,adcPort} from './input-channels.mjs'
+import {instrumentParts,memories,needsBus,cpus,adcDivider,adcCeiling,currentFrontEnd,accessories} from './instrument-parts.mjs'
+import {setRanges,rangeFor,frameSize,isCurrent,scaleLabel,taggedFrame,fullScales,pinNumber,oneWirePin,adcPort} from './input-channels.mjs'
 import {kValue} from './threshold.mjs'
 import {checkFab} from './fab.mjs'
 import {assemblyGraphics} from './eda/artwork.mjs'
@@ -11,7 +11,7 @@ const ask=(ok,message)=>{if(!ok)throw new Error(message)}
 const part=(b,ref)=>b?.components.find(c=>c.ref===ref)
 const round=n=>Math.round(n*1000)/1000
 const booleans=['air','temperatureOnly','logging','display','clock','light','fan','wifi','externalAdc','onStrict','offStrict']
-const options=['cpu','sensor','inputs','rangeV','rangesV','channel','fanOnC','fanOffC','fanMa','intervalS','historyHours',
+const options=['cpu','sensor','inputs','rangeV','rangesV','signals','channel','fanOnC','fanOffC','fanMa','intervalS','historyHours',
   'memory','widthMm','heightMm','budgetCny','quantity',...booleans]
 const controls=['instrument','compact','costFirst','lockInputs','lockRefs','lockRoutes','unsupported','refine']
 const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max
@@ -33,7 +33,7 @@ function normalize(input,base){
       ask(typeof v==='boolean',k+' 必须是布尔值。')
       ask(!(base?.spec[k]&&!v),'不能删除父版已有功能 '+k+'。')
     }
-    if(!['rangeV','rangesV','channel'].includes(k))s[k]=v
+    if(!['rangeV','rangesV','signals','channel'].includes(k))s[k]=v
   }
   if(base){
     ask(!input.compact&&s.widthMm===base.spec.widthMm&&s.heightMm===base.spec.heightMm,'板框与安装孔已锁定。')
@@ -282,6 +282,17 @@ export function instrumentFacts(board,s){
   const legs=bypass.map(([net,from,to])=>({net,from,to,mm:wireLength(board,net,from,to)}))
   const dividers=[]
   for(let i=1;i<=s.inputs;i++){
+    const scale=rangeFor(s,i)
+    if(isCurrent(scale)){
+      const seriesK=pull('R'+i+'1'),value=at('R'+i+'2')?.value??''
+      const ohms=/^\d+R$/.test(value)?parseInt(value,10):NaN
+      const high=.022*ohms*1.01
+      const mm=wireLength(board,'ADC'+i,adcPort(s,i),'C1'+i+'.1')
+      const shuntMm=wireLength(board,'IN'+i,'J1'+i+'.1','R'+i+'2.1')
+      dividers.push({i,currentMa:scale,seriesK,ohms,high,nominal:.02*ohms,powerMw:high*22,
+        tauUs:100*(seriesK+ohms/1000),mm,shuntMm})
+      continue
+    }
     const top=pull('R'+i+'1'),bottom=pull('R'+i+'2'),k=bottom/(top+bottom)
     const rangeV=rangeFor(s,i),high=rangeV*1.05*bottom*1.01/(top*.99+bottom*1.01)
     const tauUs=100*top*k,nominal=rangeV*k
@@ -352,9 +363,21 @@ function electrical(board,s){
       '外供限流 5 V，共地，含启动 ≤ '+s.fanMa+' mA。钳位 COM 接外供正极，O1 至 J5.2 为 '+f.fanPath.toFixed(1)+' mm。'+(s.onStrict?'>':'≥')+s.fanOnC+' ℃ 开、'+(s.offStrict?'<':'≤')+s.fanOffC+' ℃ 关。')
   }
   for(const d of f.dividers){
-    const n=d.i,want=adcDivider(s.cpu,d.rangeV,s.externalAdc)
+    const n=d.i
+    if(d.currentMa){
+      const want=currentFrontEnd(s.cpu,s.externalAdc)
+      const ok=pins('J1'+n,['IN'+n,'GND'])&&at('J1'+n).currentMa===d.currentMa&&
+        pins('R'+n+'2',['IN'+n,'GND'])&&pins('R'+n+'1',['IN'+n,'ADC'+n])&&pins('C1'+n,['ADC'+n,'GND'])&&
+        d.ohms===want.ohms&&d.seriesK===want.seriesK&&at('C1'+n).value==='100nF'&&
+        d.high<=adcCeiling(s)&&d.powerMw<=1000/12&&d.mm<24&&d.shuntMm<24
+      check('adc'+n,'第 '+n+' 路电流采样与滤波',ok,scaleLabel(d.currentMa)+'，'+d.ohms+' Ω 跨输入与地。'+
+        '按 22 mA、阻值 +1% 核算，压降 '+d.high.toFixed(3)+' V，功耗 '+d.powerMw.toFixed(1)+' mW。'+
+        '仅接低压有源信号，禁止接电压源。')
+      continue
+    }
+    const want=adcDivider(s.cpu,d.rangeV,s.externalAdc)
     const ok=pins('J1'+n,['IN'+n,'GND'])&&pins('R'+n+'1',['IN'+n,'ADC'+n])&&pins('R'+n+'2',['ADC'+n,'GND'])&&
-      pins('C1'+n,['ADC'+n,'GND'])&&d.top===want.top&&d.bottom===want.bottom&&d.high<=adcCeiling(s)&&d.tauUs<=1200&&d.mm<24
+      pins('C1'+n,['ADC'+n,'GND'])&&at('C1'+n).value==='100nF'&&d.top===want.top&&d.bottom===want.bottom&&d.high<=adcCeiling(s)&&d.tauUs<=1200&&d.mm<24
     check('adc'+n,'第 '+n+' 路分压与 ADC 滤波',ok,'量程 0–'+d.rangeV+' V，'+d.top+' kΩ / '+d.bottom+' kΩ，输入 +5%、电阻 ±1% 时上界 '+
       d.high.toFixed(3)+' V，限值 '+adcCeiling(s)+' V。RC 时间常数 '+d.tauUs.toFixed(0)+' µs，滤波电容至 ADC '+d.mm.toFixed(1)+' mm。')
   }
@@ -370,7 +393,7 @@ export function checkInstrument(board,s,before){
   const shape=components.length===board.components.length&&components.every(c=>{
     const item=part(board,c.ref)
     return item&&c.kind===item.kind&&item.footprint===c.footprint&&item.value===c.value&&same(c.source,item.source)&&
-      c.address===item.address&&c.rangeV===item.rangeV&&c.pads.length===item.pads.length&&c.pads.every((p,i)=>same(item.pads[i],{...p,x:round(item.x+p.x),y:round(item.y+p.y)}))
+      c.address===item.address&&c.rangeV===item.rangeV&&c.currentMa===item.currentMa&&c.pads.length===item.pads.length&&c.pads.every((p,i)=>same(item.pads[i],{...p,x:round(item.x+p.x),y:round(item.y+p.y)}))
   })
   check('parts','器件、封装与引脚映射',shape,'按选定型号核对每个网络、焊盘方向、钻孔与备料型号。')
   try{checks.push(...electrical(board,s))}catch(e){check('electrical','电气复核',false,e.message)}
@@ -473,16 +496,18 @@ export function instrumentPlan(input,base,changes=[]){
     }
     for(const [key,name] of [['intervalS','周期（秒）'],['historyHours','留存（小时）'],['fanOnC','开启温度（℃）'],['fanOffC','关闭温度（℃）']])
       if(base.spec[key]!==s[key])changes.push(name+' 设为 '+s[key])
-    for(const i of s.lockedRanges??[])if(!base.spec.lockedRanges?.includes(i))changes.push('锁定第 '+i+' 路量程及分压器')
-    if(!s.rangesV&&!base.spec.rangesV&&base.spec.rangeV!==s.rangeV)changes.push('量程（V） 设为 '+s.rangeV)
-    if(s.rangesV||base.spec.rangesV)for(let i=1;i<=s.inputs;i++){
+    for(const i of s.lockedRanges??[])if(!base.spec.lockedRanges?.includes(i))changes.push('锁定第 '+i+' 路量程及'+(isCurrent(rangeFor(s,i))?'采样电阻':'分压器'))
+    if(!s.signals&&!s.rangesV&&!base.spec.rangesV&&base.spec.rangeV!==s.rangeV)changes.push('量程（V） 设为 '+s.rangeV)
+    if(s.signals||s.rangesV||base.spec.rangesV)for(let i=1;i<=s.inputs;i++){
       if(rangeFor(s,i)!==rangeFor(base.spec,i)||i>base.spec.inputs)
-        changes.push('第 '+i+' 路量程设为 0–'+rangeFor(s,i)+' V')
+        changes.push('第 '+i+' 路量程设为 '+scaleLabel(rangeFor(s,i)))
     }
     if(frameSize(s)!==frameSize(base.spec)&&base.spec.logging)changes.push('日志帧长度已变化。先导出历史，更换全 FF 的存储器后再运行。')
+    else if(base.spec.logging&&(taggedFrame(s)||taggedFrame(base.spec))&&!same(fullScales(s),fullScales(base.spec)))
+      changes.push('日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。')
     changes.push('保留 '+before.components.length+' 个器件位置和 '+before.traces.length+' 条原有铜线')
   }
-  const blocks=[s.sensor==='DHT20'?'温湿度':s.sensor?'测温':'',s.inputs?s.inputs+' 路直流采集':'',s.light?'照度':'',
+  const blocks=[s.sensor==='DHT20'?'温湿度':s.sensor?'测温':'',s.inputs?s.inputs+(s.signals?s.signals.every(isCurrent)?' 路电流采集':' 路电压电流采集':' 路直流采集'):'',s.light?'照度':'',
     s.fan?'温控风扇':'',s.logging?'记录仪':'',s.display?'OLED':'',s.clock?'时钟':''].filter(Boolean)
   const title=(s.wifi?'无线 · ':'')+blocks.join(' · ')
   const sizing={compact:!!input.compact,fixedWidth:!!(base||input.widthMm),fixedHeight:!!(base||input.heightMm),trials,
@@ -495,7 +520,7 @@ export function instrumentPlan(input,base,changes=[]){
     (s.logging?'按 '+s.intervalS+' 秒/条、'+s.historyHours+' 小时计算，需 '+logCount(s)+' 条，'+s.memory+' 可存 '+capacity+' 条。':'')+
     (s.externalAdc?(s.cpu==='c3'&&s.inputs>2?'片内 ADC1 只能接两路，':'')+'选用 12 位 MCP3204，SPI 逐路采集。D1 片选，D2 时钟，D6 发，D7 收。':s.inputs>2?'三、四路仅采用普通版 XIAO RP2040，按 D1、D2、D0'+(s.inputs===4?'、D3':'')+' 的顺序采样。'+
       (s.sensor==='DS18B20'&&s.inputs===4?'单总线使用 D6。':''):'')+
-    (s.inputs?'依据量程及 ADC 电压窗口选择分压器。':'')+(s.fan?
+    (s.signals?'电流端选取 '+(s.cpu==='c3'&&!s.externalAdc?100:120)+' Ω 采样电阻和串联滤波电阻。'+(s.signals.every(isCurrent)?'':'电压端按量程单独分压。'):s.inputs?'依据量程及 ADC 电压窗口选择分压器。':'')+(s.fan?
       '两线风扇另接限流 5 V 电源，与主控共地。含启动电流须 ≤ '+s.fanMa+' mA，'+
       (s.onStrict?'超过':'达到')+s.fanOnC+' ℃ 开，'+(s.offStrict?'低于':'降至')+s.fanOffC+' ℃ 关。':'')
   return {spec:s,title,selection:{reason,choices,alternatives,sizing,extras},checks,board,bom,changes,

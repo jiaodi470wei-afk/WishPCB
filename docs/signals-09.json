@@ -1,0 +1,1438 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "mix-field": {
+      "instrument": true,
+      "wifi": true,
+      "inputs": 4,
+      "signals": [
+        "4-20mA",
+        10,
+        "0-20mA",
+        5
+      ],
+      "display": true,
+      "clock": true,
+      "logging": true,
+      "intervalS": 300,
+      "historyHours": 168,
+      "budgetCny": 100
+    },
+    "mix-desk": {
+      "instrument": true,
+      "inputs": 4,
+      "signals": [
+        "4-20mA",
+        "4-20mA",
+        10,
+        10
+      ]
+    },
+    "mix-fan": {
+      "instrument": true,
+      "wifi": true,
+      "air": true,
+      "inputs": 4,
+      "signals": [
+        "4-20mA",
+        "4-20mA",
+        10,
+        10
+      ],
+      "display": true,
+      "light": true,
+      "clock": true,
+      "logging": true,
+      "intervalS": 300,
+      "historyHours": 168,
+      "fan": true,
+      "fanOnC": 35,
+      "fanOffC": 30,
+      "fanMa": 80,
+      "budgetCny": 120
+    },
+    "mix-radio": {
+      "instrument": true,
+      "wifi": true,
+      "inputs": 2,
+      "signals": [
+        "4-20mA",
+        10
+      ]
+    },
+    "mix-one": {
+      "instrument": true,
+      "inputs": 4,
+      "signals": [
+        "4-20mA",
+        "4-20mA",
+        "4-20mA",
+        "4-20mA"
+      ]
+    },
+    "mix-rack": {
+      "instrument": true,
+      "inputs": 2,
+      "rangeV": 10,
+      "logging": true,
+      "display": true,
+      "externalAdc": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "widthMm": 115,
+      "heightMm": 80
+    },
+    "mix-more": {
+      "instrument": true,
+      "inputs": 4,
+      "signals": [
+        10,
+        10,
+        "4-20mA",
+        "4-20mA"
+      ]
+    },
+    "mix-retune": {
+      "instrument": true,
+      "inputs": 4,
+      "lockInputs": [
+        3
+      ],
+      "signals": [
+        10,
+        5,
+        "4-20mA",
+        "0-20mA"
+      ]
+    },
+    "conflict": {
+      "instrument": true,
+      "inputs": 4,
+      "signals": [
+        10,
+        5,
+        "0-20mA",
+        "0-20mA"
+      ]
+    },
+    "mix-volts": {
+      "instrument": true,
+      "inputs": 1,
+      "rangeV": 5,
+      "logging": true,
+      "display": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "widthMm": 85,
+      "heightMm": 60
+    },
+    "mix-ten": {
+      "instrument": true,
+      "channel": 1,
+      "rangeV": 10
+    },
+    "mix-small": {
+      "instrument": true,
+      "inputs": 1,
+      "signals": [
+        "4-20mA"
+      ],
+      "display": true,
+      "sensor": "DS18B20",
+      "temperatureOnly": true,
+      "budgetCny": 70
+    }
+  },
+  "cases": [
+    {
+      "label": "mix-field",
+      "prompt": "做个无线四路采集仪，第一路 4–20 mA，第二路 0 到 10 V，第三路 0–20 mA，第四路 0 到 5 V，接 OLED 和实时时钟，每五分钟记录一次，保留一周，单板预算 100 元。",
+      "id": "v1-83d7bbf3af11",
+      "parent": null,
+      "title": "无线 · 4 路电压电流采集 · 记录仪 · OLED · 时钟",
+      "unit": 92.05,
+      "parts": 28,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 90,
+      "segments": 225,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 5560.96,
+        "regions": 1,
+        "thermalSpokes": 100,
+        "groundPads": 25,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 661,
+        "textSegments": 2573,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "signals": [
+        "4-20mA",
+        10,
+        "0-20mA",
+        5
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 66,
+      "widthMm": 105,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:36:35.387Z",
+      "sha256": "4eed5aac5ede43fb7a7c41869d3d3df298617b00f55c21679de1b7b743ba67df",
+      "zip": "mix-field.zip",
+      "designSha256": "f135c254d312ed2b125af07eb51a51f6d90d43d4c028f0195c8a629b8751912d",
+      "netsChecked": 16,
+      "materialKinds": 14,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 300,
+        "hours": 168,
+        "count": 2016,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "scale": "0-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.645
+        },
+        {
+          "channel": 4,
+          "limitV": 5,
+          "topK": 12,
+          "bottomK": 15,
+          "highV": 2.9426,
+          "tauUs": 666.667,
+          "filterMm": 6.871
+        }
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 105 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "18c4a0b1c38da01e7adae56413524f5c0ed80e761309e3cbe5d2444001026769"
+    },
+    {
+      "label": "mix-desk",
+      "prompt": "前两路 4-20mA，后两路 0-10V，四路直流采集板。",
+      "id": "v1-83722815e510",
+      "parent": null,
+      "title": "4 路电压电流采集",
+      "unit": 34.66,
+      "parts": 18,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC3",
+        "ADC1",
+        "ADC2",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 48,
+      "segments": 77,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4374.37,
+        "regions": 1,
+        "thermalSpokes": 56,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 469,
+        "textSegments": 1696,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": [
+        "4-20mA",
+        "4-20mA",
+        10,
+        10
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 30,
+      "widthMm": 80,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:37:23.341Z",
+      "sha256": "37eb273387ba7151ee9cb892f08e56f37849c0b90845125609790a3bc404e6e1",
+      "zip": "mix-desk.zip",
+      "designSha256": "1e6c513fd0ca69ecefd32d6a7b782e1ce51da4ad20a21d992320d8b5f478eac4",
+      "netsChecked": 10,
+      "materialKinds": 7,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428"
+      ],
+      "logging": null,
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 7.329
+        },
+        {
+          "channel": 2,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 9.593
+        },
+        {
+          "channel": 3,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.978
+        },
+        {
+          "channel": 4,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 12.853
+        }
+      ],
+      "changes": [
+        "生成 80 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "c5d102d46e40f123afcf4823c4ac4967d32eca574a855089994dcf67055e2c05"
+    },
+    {
+      "label": "mix-fan",
+      "prompt": "给温室做一台 Wi-Fi 温湿度记录仪，两路 4–20 mA 和两路 0–10 V，外接 OLED、光照和时钟，每五分钟记录一次，保留一周，35 ℃ 开、30 ℃ 关，风扇外供 5 V，含启动电流 80 mA，预算 120 元。",
+      "id": "v1-f862eccc25d8",
+      "parent": null,
+      "title": "无线 · 温湿度 · 4 路电压电流采集 · 照度 · 温控风扇 · 记录仪 · OLED · 时钟",
+      "unit": 111.74,
+      "parts": 37,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "FAN_5V",
+        "FAN_NEG"
+      ],
+      "pins": 126,
+      "segments": 333,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8168.72,
+        "regions": 1,
+        "thermalSpokes": 145,
+        "groundPads": 39,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 886,
+        "textSegments": 3242,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "c3",
+      "externalAdc": true,
+      "signals": [
+        "4-20mA",
+        "4-20mA",
+        10,
+        10
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 94,
+      "widthMm": 115,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:38:15.672Z",
+      "sha256": "ea034d49a41d8880c4fc28933e33bfdbc3f0185ad34f38a7f77447fed9b5ba78",
+      "zip": "mix-fan.zip",
+      "designSha256": "a85548c8a9f71908f6d2ea8639b8ac0a53d8fe6123d3522bbfd59e3cb1fc9c10",
+      "netsChecked": 19,
+      "materialKinds": 16,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054",
+        "DHT20",
+        "24LC512-I/P",
+        "MCP3204-CI/P",
+        "TBD62003APG"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 300,
+        "hours": 168,
+        "count": 2016,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.645
+        },
+        {
+          "channel": 4,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.871
+        }
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 115 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "2098bd850a973311a15b6efa3858c6874c27c027269e77d30398908cb7bcc5ab"
+    },
+    {
+      "label": "mix-radio",
+      "prompt": "双路 WiFi 采集，第一路 4–20mA，第二路 0–10V。",
+      "id": "v1-bd27240a4126",
+      "parent": null,
+      "title": "无线 · 2 路电压电流采集",
+      "unit": 31.28,
+      "parts": 10,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "ADC2",
+        "IN1",
+        "IN2"
+      ],
+      "pins": 32,
+      "segments": 51,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 2275.93,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 401,
+        "textSegments": 1235,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "c3",
+      "externalAdc": false,
+      "signals": [
+        "4-20mA",
+        10
+      ],
+      "inputs": 2,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 16,
+      "widthMm": 65,
+      "heightMm": 40,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:39:03.231Z",
+      "sha256": "a7c9908bb0d5e2b4d128e363159d947314af897d88899386b780600b5251e46a",
+      "zip": "mix-radio.zip",
+      "designSha256": "b88b65ab52a7bd6ce03c1fb3edde061e083513dc1711066cc38a8bd2b9d0a284",
+      "netsChecked": 6,
+      "materialKinds": 7,
+      "copperSource": "lceda-pro",
+      "models": [
+        "113991054"
+      ],
+      "logging": null,
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 100,
+          "seriesK": 1,
+          "powerMw": 48.884,
+          "shuntMm": 8.259,
+          "highV": 2.222,
+          "tauUs": 110,
+          "filterMm": 7.456
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 18,
+          "bottomK": 4.7,
+          "highV": 2.2087,
+          "tauUs": 372.687,
+          "filterMm": 20.1
+        }
+      ],
+      "changes": [
+        "生成 65 × 40 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "b0525cd5ecd6d4639f23e17608d98f357197f024ba4c61f1734a1cb5393d3fe1"
+    },
+    {
+      "label": "mix-one",
+      "prompt": "四路4到20毫安电流采集。",
+      "id": "v1-15b2bc92bd3a",
+      "parent": null,
+      "title": "4 路电流采集",
+      "unit": 34.66,
+      "parts": 18,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC3",
+        "ADC1",
+        "ADC2",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 48,
+      "segments": 76,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4374.37,
+        "regions": 1,
+        "thermalSpokes": 56,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 469,
+        "textSegments": 1729,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": [
+        "4-20mA",
+        "4-20mA",
+        "4-20mA",
+        "4-20mA"
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 30,
+      "widthMm": 80,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:39:53.500Z",
+      "sha256": "4d74cb05bac98374128f35e93160f4f6a59610715d4fa173fe995635f899267a",
+      "zip": "mix-one.zip",
+      "designSha256": "fa71bb9cb648eb308655ad26c91c20dd3ad3fba22b81f435d0f30b06465d55e6",
+      "netsChecked": 10,
+      "materialKinds": 5,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428"
+      ],
+      "logging": null,
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 7.329
+        },
+        {
+          "channel": 2,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 9.593
+        },
+        {
+          "channel": 3,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.978
+        },
+        {
+          "channel": 4,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 12.853
+        }
+      ],
+      "changes": [
+        "生成 80 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "d51072bf3eb8806515ad0a229733b9dcd63b3b1b863594ed18a8fe0f0208dc36"
+    },
+    {
+      "label": "mix-rack",
+      "prompt": "做一块两路0-10V的电压记录仪，带 OLED 和外置ADC，每分钟一次存一天，板框 115×80mm。",
+      "id": "v1-1a453a37aa16",
+      "parent": null,
+      "title": "2 路直流采集 · 记录仪 · OLED",
+      "unit": 86.72,
+      "parts": 19,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "IN1",
+        "IN2"
+      ],
+      "pins": 70,
+      "segments": 169,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8528.34,
+        "regions": 1,
+        "thermalSpokes": 72,
+        "groundPads": 18,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 587,
+        "textSegments": 1917,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": null,
+      "inputs": 2,
+      "rangesV": null,
+      "rangeV": 10,
+      "routes": 48,
+      "widthMm": 115,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:40:45.941Z",
+      "sha256": "6d9e9b130ba441a6e991ad3b5272429a01b725cabd44533022be30e03c81bb7c",
+      "zip": "mix-rack.zip",
+      "designSha256": "9aff0504a96d195930d49a908c10895403e71126249f60251cf325d48867a480",
+      "netsChecked": 12,
+      "materialKinds": 11,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.761
+        }
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "生成 115 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "40f12fee18956e83216ff1ce448d2a123b729d66a2f650d1aa66e4707abf8bf1"
+    },
+    {
+      "label": "mix-more",
+      "prompt": "再加两路4-20mA的电流输入。",
+      "id": "v2-2c0685ceb43d",
+      "parent": "v1-1a453a37aa16",
+      "title": "4 路电压电流采集 · 记录仪 · OLED",
+      "unit": 87.4,
+      "parts": 27,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 86,
+      "segments": 213,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8400.49,
+        "regions": 1,
+        "thermalSpokes": 91,
+        "groundPads": 24,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 655,
+        "textSegments": 2342,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": [
+        10,
+        10,
+        "4-20mA",
+        "4-20mA"
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 62,
+      "widthMm": 115,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:41:48.999Z",
+      "sha256": "87729d02e4c7b007ec0c5763557191e5113133d3024339774a4ebfaa22543b41",
+      "zip": "mix-more.zip",
+      "designSha256": "d45b71006e755f14b45ffca727bebbd6230cdb1f5060a140c037361d00d1d996",
+      "netsChecked": 16,
+      "materialKinds": 13,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.645
+        },
+        {
+          "channel": 4,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.871
+        }
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "新增 J13 IIN3、R31 1K、R32 120R、C13 100nF、J14 IIN4、R41 1K、R42 120R、C14 100nF",
+        "第 3 路量程设为 4–20 mA",
+        "第 4 路量程设为 4–20 mA",
+        "日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。",
+        "保留 19 个器件位置和 48 条原有铜线"
+      ],
+      "firmware": "e0c3cd7adb66f1fbc0fb0b47ebd333faa6b3dab1acbbf8dbed5921e4b0bbdf07"
+    },
+    {
+      "label": "mix-retune",
+      "prompt": "锁定第三路量程，第四路改成0到20毫安，第二路量程改为0–5V。",
+      "id": "v3-7eae080b6ff7",
+      "parent": "v2-2c0685ceb43d",
+      "title": "4 路电压电流采集 · 记录仪 · OLED",
+      "unit": 87.4,
+      "parts": 27,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "SPI_MOSI",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "pins": 86,
+      "segments": 213,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8400.49,
+        "regions": 1,
+        "thermalSpokes": 91,
+        "groundPads": 24,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 655,
+        "textSegments": 2332,
+        "minMaskGapMm": 0.205
+      },
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": [
+        10,
+        5,
+        "4-20mA",
+        "0-20mA"
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 62,
+      "widthMm": 115,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:42:26.702Z",
+      "sha256": "211476f50ccf878daa5a46b33cd5aca0c67d0987b26d52aaa092a1180d2474c7",
+      "zip": "mix-retune.zip",
+      "designSha256": "849683538382a94a50895b86e45b97a327fb2df4888a3175f7da4ed09424bc37",
+      "netsChecked": 16,
+      "materialKinds": 14,
+      "copperSource": "identical-geometry",
+      "models": [
+        "102010428",
+        "24LC512-I/P",
+        "MCP3204-CI/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 5,
+          "topK": 12,
+          "bottomK": 15,
+          "highV": 2.9426,
+          "tauUs": 666.667,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.645
+        },
+        {
+          "channel": 4,
+          "scale": "0-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.871
+        }
+      ],
+      "spiMm": {
+        "clk": 21.615,
+        "mosi": 17.203,
+        "miso": 40.394,
+        "cs": 33.408
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "changes": [
+        "R21 从 39K 改为 12K，保留原封装与铜线",
+        "锁定第 3 路量程及采样电阻",
+        "第 2 路量程设为 0–5 V",
+        "第 4 路量程设为 0–20 mA",
+        "日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。",
+        "保留 27 个器件位置和 62 条原有铜线"
+      ],
+      "firmware": "f3b2a415384f51a677540ad7d51260b0e6010de3a62532e6e07cb366afe3cde7"
+    },
+    {
+      "label": "conflict",
+      "prompt": "第三路改成0-20mA。",
+      "parent": "v3-7eae080b6ff7",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "mix-volts",
+      "prompt": "给测试架做单路 0–5 V 电压记录仪，配 OLED，每分钟一次，保存一天，板框 85 × 60 mm。",
+      "id": "v1-6e57acdb3f63",
+      "parent": null,
+      "title": "1 路直流采集 · 记录仪 · OLED",
+      "unit": 49.49,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "SDA",
+        "SCL",
+        "IN1"
+      ],
+      "pins": 42,
+      "segments": 89,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4631.41,
+        "regions": 1,
+        "thermalSpokes": 48,
+        "groundPads": 12,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 463,
+        "textSegments": 1389,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 1,
+      "rangesV": null,
+      "rangeV": 5,
+      "routes": 27,
+      "widthMm": 85,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:43:26.422Z",
+      "sha256": "6e9151617e3237b7deb82497e41df9ee46d34f0213dcebde1221982bff2470b1",
+      "zip": "mix-volts.zip",
+      "designSha256": "494c9c37c5693001dc375d02f49e43cb9dd54e9c1c20ac83f2aafab0c1da0d0f",
+      "netsChecked": 6,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "24LC256-I/P"
+      ],
+      "logging": {
+        "bytes": 16,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 5,
+          "topK": 12,
+          "bottomK": 15,
+          "highV": 2.9426,
+          "tauUs": 666.667,
+          "filterMm": 7.456
+        }
+      ],
+      "changes": [
+        "生成 85 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "dc349d00a975e698c3e28b1bed8e47e32adb7441e3f0419d797dbd208a191606"
+    },
+    {
+      "label": "mix-ten",
+      "prompt": "把第一路量程改到 0–10 V，保留原有走线。",
+      "id": "v2-daeb7934dd03",
+      "parent": "v1-6e57acdb3f63",
+      "title": "1 路直流采集 · 记录仪 · OLED",
+      "unit": 55.41,
+      "parts": 11,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "SDA",
+        "SCL",
+        "IN1"
+      ],
+      "pins": 42,
+      "segments": 89,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4631.41,
+        "regions": 1,
+        "thermalSpokes": 48,
+        "groundPads": 12,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 463,
+        "textSegments": 1404,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 1,
+      "rangesV": null,
+      "rangeV": 10,
+      "routes": 27,
+      "widthMm": 85,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:44:00.357Z",
+      "sha256": "61d751b28bd47970a013886885c719326d41326ee3cb7e3c89f406055b635fca",
+      "zip": "mix-ten.zip",
+      "designSha256": "ee1c0b6d48928733ca75a2b4cc5890ec30d1de58aa17d74d153c4d79cf117eb0",
+      "netsChecked": 6,
+      "materialKinds": 8,
+      "copperSource": "identical-geometry",
+      "models": [
+        "102010428",
+        "24LC512-I/P"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 7.456
+        }
+      ],
+      "changes": [
+        "U3 从 24LC256 改为 24LC512，保留原封装与铜线",
+        "R11 从 12K 改为 39K，保留原封装与铜线",
+        "量程（V） 设为 10",
+        "日志帧长度已变化。先导出历史，更换全 FF 的存储器后再运行。",
+        "保留 11 个器件位置和 27 条原有铜线"
+      ],
+      "firmware": "cc07090668fd6a14364e100399cce9e0ee2572cd9a48594be2449bbd0a4e4244"
+    },
+    {
+      "label": "mix-small",
+      "prompt": "做 4–20 mA 电流表，带 OLED 显示和 DS18B20 测温，单板预算 70 元。",
+      "id": "v1-7417666c1f8a",
+      "parent": null,
+      "title": "测温 · 1 路电流采集 · OLED",
+      "unit": 65.77,
+      "parts": 12,
+      "nets": [
+        "GND",
+        "3V3",
+        "ADC1",
+        "DQ",
+        "SDA",
+        "SCL",
+        "IN1"
+      ],
+      "pins": 39,
+      "segments": 71,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3765.47,
+        "regions": 1,
+        "thermalSpokes": 32,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 453,
+        "textSegments": 1328,
+        "minMaskGapMm": 0.23
+      },
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": [
+        "4-20mA"
+      ],
+      "inputs": 1,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 24,
+      "widthMm": 70,
+      "heightMm": 60,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-26T09:45:05.219Z",
+      "sha256": "f89ad48329939296e637140b2c9555d6b0743d40af703dcb64d21cbc6329357b",
+      "zip": "mix-small.zip",
+      "designSha256": "cd11f393c902b44a9d566baf4d05aa3d35ab94e866d892206e7526f612223690",
+      "netsChecked": 7,
+      "materialKinds": 8,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DS18B20+"
+      ],
+      "logging": null,
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 7.456
+        }
+      ],
+      "changes": [
+        "生成 70 × 60 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "bd6bc151dc22cad51ef75a18b58ac3aea114750a83ad51a45500ac5bcf974642"
+    }
+  ]
+}

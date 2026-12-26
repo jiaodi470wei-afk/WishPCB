@@ -22,7 +22,8 @@ function recordedFirmware(v,legacy){
 for(const [name,conflict,count=12] of [
   ['instrument-06.json',/U3 已锁定/],
   ['channels-07.json',/第 3 路量程已锁定/],
-  ['converter-08.json',/第 3 路量程已锁定/,8]
+  ['converter-08.json',/第 3 路量程已锁定/,8],
+  ['signals-09.json',/第 3 路量程已锁定/,11]
 ])test(name+' 宿主记录与本地解析复算出相同的板、物料与固件，并拒绝锁定冲突',async()=>{
   const record=JSON.parse(await readFile(new URL('../docs/'+name,import.meta.url),'utf8'))
   assert.equal(record.source,'host')
@@ -42,7 +43,7 @@ for(const [name,conflict,count=12] of [
       }else{
         const v=plan(intent,base)
         assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)
-        assert.equal(recordedFirmware(v,name!=='converter-08.json'),row.firmware,row.label)
+        assert.equal(recordedFirmware(v,['instrument-06.json','channels-07.json'].includes(name)),row.firmware,row.label)
         assert.equal(v.board.traces.length,row.routes)
         assert.equal(row.erc,0)
         assert.equal(row.drc,0)
@@ -55,7 +56,7 @@ for(const [name,conflict,count=12] of [
   assert.equal(record.cases.filter(r=>r.rejected).length,1)
 })
 
-for(const [fixture,count] of [['instrument-fit-061.json',7],['bench-08.json',2]])test(fixture+' 复算离线选型的物料、固件与板图',async()=>{
+for(const [fixture,count] of [['instrument-fit-061.json',7],['bench-08.json',2],['expansion-09.json',2]])test(fixture+' 复算离线选型的物料、固件与板图',async()=>{
   const record=JSON.parse(await readFile(new URL('../docs/'+fixture,import.meta.url),'utf8'))
   assert.equal(record.source,'local')
   const parents=new Map()
@@ -66,7 +67,7 @@ for(const [fixture,count] of [['instrument-fit-061.json',7],['bench-08.json',2]]
     assert.deepEqual(local.intent,row.intent)
     const v=plan(local.intent,base)
     assert.equal(sha(JSON.stringify([v.board,v.bom])),row.designSha256,row.label)
-    assert.equal(recordedFirmware(v,true),row.firmware,row.label)
+    assert.equal(recordedFirmware(v,fixture!=='expansion-09.json'),row.firmware,row.label)
     assert.equal(v.board.traces.length,row.routes)
     assert.equal(v.board.components.length,row.parts)
     assert.equal(v.spec.sensor,row.sensor)

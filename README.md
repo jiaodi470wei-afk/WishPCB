@@ -2,7 +2,19 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 同一台仪表怎样接两种电流和两种电压
+
+> 做个无线四路采集仪，第一路 4–20 mA，第二路 0 到 10 V，第三路 0–20 mA，第四路 0 到 5 V，接 OLED 和实时时钟，每五分钟记录一次，保留一周，单板预算 100 元。
+
+点「新建设计 → 混合采集 → 本地试排」。这句话会选出 XIAO ESP32C3、MCP3204-CI/P 和 24LC512。电流端各用一个 120 Ω 采样电阻，10 V 和 5 V 端分别使用 39 kΩ / 15 kΩ、12 kΩ / 15 kΩ 分压。板框 105 × 60 mm，28 个位号，物料估算 ¥92.05。改成无线双路 4–20 mA 和 0–10 V 时，片内 ADC 搭配 100 Ω 采样电阻即可省去 U5。
+
+再试「电流与温控」。下图是两路 4–20 mA、两路 0–10 V 的温室版，增加板载温湿度、外接照度和风扇驱动。点 J11 · IN1 和 ADC1 · CH0 可核对分支。拖动滑块查看标称压降与功耗。接线页提供可打印的三点检查表。
+
+![混合采集与温控板](docs/board-09.svg)
+
+电流口只适用于实验台低压有源限流源，禁止接电压源、24 V 或二线制回路。没有隔离和浪涌保护。电压与电流端子不能互换。接线前阅读[输入条件与标定步骤](docs/engineering-09.md)。参见[完整原理图](docs/sheet-09.svg)、[11 份嘉立创检查记录和锁定冲突](docs/signals-09.json)、[两份工作台扩板记录](docs/expansion-09.json)。原生检查通过后仍需实物验证。
 
 ## 同样要采集四路电压，加上 Wi-Fi 会改哪些电路
 
@@ -207,7 +219,7 @@ node scripts/channel-matrix.mjs
 
 目前从[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和支持的电路组合生成矩形双层通孔板。尺寸需实际通过布局与走线检查。采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
 
-- [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。[1–4 路共地低阻直流输入](docs/engineering-07.md)逐路读取，量程从 0 V 起，各路上限 0.5–5 V。Wi-Fi 版用片内 ADC 最多两路，三、四路自动选用[外置 MCP3204](docs/engineering-08.md)。普通版 XIAO RP2040 可用片内 ADC 采四路。EEPROM 在两路及以下最多保存 4,096 条，三、四路最多 2,048 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
+- [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。[1–4 路共地直流输入](docs/engineering-09.md)逐路读取，电压从 0 V 起，满量程 0.5–10 V，电流支持 4–20 mA 和 0–20 mA。Wi-Fi 版用片内 ADC 最多两路，三、四路自动选用[外置 MCP3204](docs/engineering-08.md)。普通版 XIAO RP2040 可用片内 ADC 采四路。仅含 5 V 以内电压且不超过两路时 EEPROM 最多保存 4,096 条。包含电流、任一电压超过 5 V 或超过两路时最多 2,048 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
 - 主控与扩展板宽 20–120 mm、高 16–100 mm，每种功能最多一路，默认预算 60 元。
 - [TLC555CP 闪灯](src/timer.mjs)宽 44–120 mm、高 30–100 mm，默认预算 20 元、频率 1 Hz，可指定 0.5–10 Hz。
 - [LM393P 感应板](docs/engineering-04.md)宽 50–120 mm、高 35–100 mm，可指定 5–50 kΩ 的光敏门限，或 10–55 ℃ 的亮灯温度和 2–8 ℃ 的温差。

@@ -1,0 +1,120 @@
+{
+  "source": "local",
+  "cases": [
+    {
+      "id": "v1-9ed55a605ec6",
+      "parent": null,
+      "prompt": "做个 Wi-Fi 无线数据记录仪，外置 ADC，测两路直流电压，分别为 0–2.048 V 和 0–5 V，采集温湿度，带一个 OLED。每 2 分钟记录一次，留 2 天。板框 115 × 80 mm，单板 110 元内。",
+      "title": "无线 · 温湿度 · 2 路直流采集 · 记录仪 · OLED",
+      "unit": 85.02,
+      "parts": 21,
+      "pins": 76,
+      "segments": 194,
+      "nets": 12,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8473.5,
+        "regions": 1,
+        "thermalSpokes": 80,
+        "groundPads": 20,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 621,
+        "textSegments": 2003,
+        "minMaskGapMm": 0.205
+      },
+      "sha256": "b928eaa76722c8883c705c725536d5b03184d0abc53a0c018cfb6a82d4c52b56",
+      "name": "WishPCB-v1-9ed55a605ec6.zip",
+      "changes": [
+        "生成 115 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "expand-wireless",
+      "origin": "workbench-0.8.0",
+      "browserDownloadSha256": "b928eaa76722c8883c705c725536d5b03184d0abc53a0c018cfb6a82d4c52b56",
+      "intent": {
+        "instrument": true,
+        "externalAdc": true,
+        "air": true,
+        "wifi": true,
+        "display": true,
+        "logging": true,
+        "intervalS": 120,
+        "historyHours": 48,
+        "inputs": 2,
+        "rangesV": [
+          2.048,
+          5
+        ],
+        "widthMm": 115,
+        "heightMm": 80,
+        "budgetCny": 110
+      },
+      "sensor": "DHT20",
+      "routes": 54,
+      "checkedAt": "2026-12-24T07:37:01.450Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "26b246b51fd8c30a2c24eb81504d30e0b4ea64326b19ea590103ba83a339a5df",
+      "firmware": "df45a76a70da3cc73a98f961e15fe3866ead61b8dabf8c7847999341535b3aa2"
+    },
+    {
+      "id": "v2-2afb5afbd969",
+      "parent": "v1-9ed55a605ec6",
+      "prompt": "锁定第一路量程，增加两路 0 到 3.3 V 直流输入，再加实时时钟，原有走线、板框和孔位不动。",
+      "title": "无线 · 温湿度 · 4 路直流采集 · 记录仪 · OLED · 时钟",
+      "unit": 98.97,
+      "parts": 30,
+      "pins": 96,
+      "segments": 244,
+      "nets": 16,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8264.02,
+        "regions": 1,
+        "thermalSpokes": 106,
+        "groundPads": 27,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 695,
+        "textSegments": 2723,
+        "minMaskGapMm": 0.205
+      },
+      "sha256": "3955fcb62d94da9a8ef4be37915d4552b4fa5732d40d944fc7dcc2c70c11fd05",
+      "name": "WishPCB-v2-2afb5afbd969.zip",
+      "changes": [
+        "新增 J2 DS3231、J13 VIN3、R31 5K6、R32 33K、C13 100nF、J14 VIN4、R41 5K6、R42 33K、C14 100nF",
+        "U3 从 24LC256 改为 24LC512，保留原封装与铜线",
+        "锁定第 1 路量程及分压器",
+        "第 3 路量程设为 0–3.3 V",
+        "第 4 路量程设为 0–3.3 V",
+        "日志帧长度已变化。先导出历史，更换全 FF 的存储器后再运行。",
+        "保留 21 个器件位置和 54 条原有铜线"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "expand-rtc",
+      "origin": "workbench-0.8.0",
+      "browserDownloadSha256": "3955fcb62d94da9a8ef4be37915d4552b4fa5732d40d944fc7dcc2c70c11fd05",
+      "intent": {
+        "instrument": true,
+        "lockInputs": [
+          1
+        ],
+        "clock": true,
+        "inputs": 4,
+        "rangeV": 3.3
+      },
+      "sensor": "DHT20",
+      "routes": 72,
+      "checkedAt": "2026-12-24T07:37:52.894Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "7056bd30077a5c3f7ffd89ba09711265f2fb02f94aa14811042b093fc5eae7bd",
+      "firmware": "246f69399d6c82506dc05a32377cebea88eb4e6e625fa14d3e00ef0a271a450c"
+    }
+  ]
+}
