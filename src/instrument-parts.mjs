@@ -1,5 +1,6 @@
 // 可组合仪表的器件库。所有金额都是单板估算，单位为分。直插件按顶视方向编号。
 import {analogPins,oneWirePin,rangeFor,frameSize,isCurrent,scaleLabel} from './input-channels.mjs'
+import {addWireParts} from './rs485.mjs'
 import {sourceFor} from './sourcing.mjs'
 import {modules} from './catalog.mjs'
 import {kLabel} from './threshold.mjs'
@@ -68,8 +69,9 @@ function controllerPads(s){
   if(needsBus(s)){net[4]='SDA';net[5]='SCL'}
   if(s.sensor==='DS18B20')net[oneWirePin(s)]='DQ'
   if(s.fan)net[10]='FAN_EN'
-  // D6 只作输出。上电串口日志期间 R6 已把 U5 的片选拉高。D0、D8、D9 保持空置。
-  if(s.externalAdc)Object.assign(net,{1:'SPI_CS',2:'SPI_CLK',6:'SPI_MOSI',7:'SPI_MISO'})
+  // 有线板使用 UART0，把可重映射的软件 SPI 数据线分配给 D0 和 D9。
+  if(s.rs485)Object.assign(net,{6:'RS_TX',7:'RS_RX',8:'RS_EN'})
+  if(s.externalAdc)Object.assign(net,{1:'SPI_CS',2:'SPI_CLK',[s.rs485?0:6]:'SPI_MOSI',[s.rs485?9:7]:'SPI_MISO'})
   else for(let i=1;i<=s.inputs;i++)net[analogPins[i-1]]='ADC'+i
   return ['5V','GND','3V3',10,9,8,7,0,1,2,3,4,5,6].map((d,i)=>pad(i+1,
     typeof d==='number'?'GPIO'+map[d]:d,typeof d==='number'?net[d]??null:d==='5V'?null:d,
@@ -103,7 +105,8 @@ export function instrumentParts(s,previous){
     const n=nets.length
     add(ref,feature?'header':'terminal',name,'PinHeader-1x0'+n+'-P2.54',2.54,n*2.54,
       nets.map((net,i)=>pad(i+1,net,net,0,(i-(n-1)/2)*2.54,1.02)),n===2?12:15,desc,
-      n===2?sourceFor({kind:'power'}):boardSource('Samtec','TSW-104-07-G-S','单排 1×4，2.54 mm，按网名用线束接模块',
+      n===2?sourceFor({kind:'power'}):n===3?boardSource('XKB Connection','X6511WV-03H-C60D30','单排 1×3，2.54 mm，孔径 1.02 mm',
+        'https://www.lcsc.com/product-detail/C706875.html','C706875'):boardSource('Samtec','TSW-104-07-G-S','单排 1×4，2.54 mm，按网名用线束接模块',
       'https://www.samtec.com/products/tsw-104-07-g-s'),{...extraFields})
   }
   const cpu=cpus[s.cpu]
@@ -157,7 +160,7 @@ export function instrumentParts(s,previous){
       'U5 电源与基准共用 3.3 V，就近接 1 µF 旁路至模拟地。',boardSource('KEMET','C330C105K5R5TA',
         '1 µF 50 V X7R ±10%，径向直插，脚距 5.08 mm',
         'https://search.kemet.com/component-documentation/download/specsheet/C330C105K5R5TA'),{pitchAxis:'y'})
-    resistor('R6',10,'3V3','SPI_CS','U5 片选上拉，复位阶段不响应 D6 上的引导消息')
+    resistor('R6',10,'3V3','SPI_CS',s.rs485?'U5 片选上拉，主控复位时保持片选无效。':'U5 片选上拉，复位阶段不响应 D6 上的引导消息')
     resistor('R7',10,'3V3','SPI_MISO','数据线空闲上拉，程序检查释放电平和应答空位，防止误收全零或全一。',true)
   }
   for(let n=1;n<=s.inputs;n++){
@@ -199,5 +202,6 @@ export function instrumentParts(s,previous){
       boardSource('Panasonic','EEU-FC1C470','47 µF 16 V，直径 5 mm，脚距 2 mm，正极在上',
         'https://www.digikey.com/en/products/detail/panasonic-industry/EEU-FC1C470/356100'),{pitchAxis:'y'})
   }
+  if(s.rs485)addWireParts(s,{add,dip,pair,connector,cap,resistor,source:boardSource,extra})
   return {components,choices,extras,bom:{items,unit:cents/100,batch:cents*s.quantity/100,estimated:true}}
 }

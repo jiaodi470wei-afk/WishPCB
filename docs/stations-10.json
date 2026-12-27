@@ -1,0 +1,145 @@
+{
+  "source": "local",
+  "cases": [
+    {
+      "id": "v1-c49a0a5dd80f",
+      "parent": null,
+      "prompt": "做 3 台 RS-485 从站，站号 11 到 13，9600 bps，8E1，跳线端接。每台测温湿度和照度，采集一路 4–20 mA 和一路 0–10 V，接 OLED 和实时时钟，每五分钟记录一次，保留一周，单板预算 110 元。",
+      "title": "RS-485 · 温湿度 · 2 路电压电流采集 · 照度 · 记录仪 · OLED · 时钟",
+      "unit": 81.05,
+      "parts": 27,
+      "pins": 87,
+      "segments": 288,
+      "nets": 14,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7101.16,
+        "regions": 1,
+        "thermalSpokes": 78,
+        "groundPads": 23,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 661,
+        "textSegments": 2973,
+        "minMaskGapMm": 0.23
+      },
+      "sha256": "d3ecd41937d344cbc4759c1ae26d91dea6aa6ac32c2cb5cf694c17fb9280388d",
+      "name": "WishPCB-v1-c49a0a5dd80f.zip",
+      "changes": [
+        "生成 95 × 85 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "station-three",
+      "origin": "workbench-0.10.0",
+      "browserDownloadSha256": "d3ecd41937d344cbc4759c1ae26d91dea6aa6ac32c2cb5cf694c17fb9280388d",
+      "intent": {
+        "instrument": true,
+        "rs485": true,
+        "stations": [
+          11,
+          12,
+          13
+        ],
+        "quantity": 3,
+        "baud": 9600,
+        "framing": "8E1",
+        "termination": "jumper",
+        "air": true,
+        "display": true,
+        "clock": true,
+        "light": true,
+        "logging": true,
+        "intervalS": 300,
+        "historyHours": 168,
+        "inputs": 2,
+        "signals": [
+          "4-20mA",
+          10
+        ],
+        "budgetCny": 110
+      },
+      "stations": [
+        11,
+        12,
+        13
+      ],
+      "baud": 9600,
+      "batch": 243.15,
+      "poller": "25f7da68825b6b71394cf911d2264486ae176c7b5f81f66d646b14df2d23c167",
+      "stationMap": "3f7bebccbbccf93a8cf666d4eee524a9d07d18e25fdf99a36d908cee8f4d2f5f",
+      "sensor": "DHT20",
+      "routes": 68,
+      "checkedAt": "2026-12-27T03:36:55.454Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "8c4ffb4f7bdff0767a2dafd32099c9dd87fb6bc5c71ebe492048840ab4a9f41f",
+      "firmware": "2589dca45bdfdfb8bca783b0b34fa30eee371d2164f093ae8cc4172dea2ebb90"
+    },
+    {
+      "id": "v2-31f01b8ce8f4",
+      "parent": "v1-c49a0a5dd80f",
+      "prompt": "扩为 4 台，站号分别为 11、12、13、19，改为 19200 bps，锁定所有走线。",
+      "title": "RS-485 · 温湿度 · 2 路电压电流采集 · 照度 · 记录仪 · OLED · 时钟",
+      "unit": 81.05,
+      "parts": 27,
+      "pins": 87,
+      "segments": 288,
+      "nets": 14,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7101.16,
+        "regions": 1,
+        "thermalSpokes": 78,
+        "groundPads": 23,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 661,
+        "textSegments": 2973,
+        "minMaskGapMm": 0.23
+      },
+      "sha256": "81ac05157d2437c40ac46df68cee59e6f62a74ca9eed6ce545746a240a183ee5",
+      "name": "WishPCB-v2-31f01b8ce8f4.zip",
+      "changes": [
+        "保留 27 个器件位置和 68 条原有铜线",
+        "Modbus RTU 站号 11、12、13、19 · 19200 bps · 8E1"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "station-four",
+      "origin": "workbench-0.10.0",
+      "browserDownloadSha256": "81ac05157d2437c40ac46df68cee59e6f62a74ca9eed6ce545746a240a183ee5",
+      "intent": {
+        "instrument": true,
+        "stations": [
+          11,
+          12,
+          13,
+          19
+        ],
+        "quantity": 4,
+        "baud": 19200,
+        "lockRoutes": true
+      },
+      "stations": [
+        11,
+        12,
+        13,
+        19
+      ],
+      "baud": 19200,
+      "batch": 324.2,
+      "poller": "ea0caa4480eb267d6c4ca756ff516fa057e6024ef3f68e6c5191d7587dadadb4",
+      "stationMap": "07d11aa4e62e8e986e6357a3244cdaebce268449f3b5e57abdef977ed1f13103",
+      "sensor": "DHT20",
+      "routes": 68,
+      "checkedAt": "2026-12-27T03:37:34.529Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "c2c00dbef5a9e5c0f77359530ae6230125857ea31381d8b207bd1f13da555605",
+      "firmware": "3574a8ffa1d6fda8fd302e08aeccf5ef87af8ea8c4b228c8d95f6681dcdcd6be"
+    }
+  ]
+}

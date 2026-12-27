@@ -5,6 +5,7 @@ export function instrumentSheet(board,tools){
   const get=ref=>board.components.find(c=>c.ref===ref)
   const cpu=get('U1'),sensor=get('U2'),logging=get('U3'),fan=get('U4'),externalAdc=!!get('U5')
   const ports=board.components.filter(c=>c.kind==='header')
+  const wired=!!get('U6')
   const humidity=sensor?.kind==='humidity'
   const inputs=board.components.filter(c=>/^J1[1-4]$/.test(c.ref)).length
   const scales=Array.from({length:inputs},(_,i)=>get('J1'+(i+1)))
@@ -18,7 +19,7 @@ export function instrumentSheet(board,tools){
     join('U1.2',[['U1.2',[375,40],[375,65],'C1.2']],[412,65])
     join('U1.3',[['U1.3',[415,20],[415,-15],'C1.1']],[360,20])
   })
-  if(sensor)add(humidity?'板载温湿度':'单总线测温',humidity?'I²C   /   0x38':'1-Wire   /   '+(inputs===4&&!externalAdc?'D6':'D3'),
+  if(sensor)add(humidity?'板载温湿度':'单总线测温',humidity?'I²C   /   0x38':'1-Wire   /   '+(inputs===4&&!externalAdc?wired?'D9':'D6':'D3'),
     humidity?'U2 网格面朝板图下方。R1、R2 为总线唯一一组上拉。':'平面朝板图下方，中脚向平面侧预弯。使用三线供电。',({place,join,p,ground})=>{
       place('U2',480,0);place('C2',85,0)
       const high=humidity?'U2.1':'U2.3',low=humidity?'U2.3':'U2.1'
@@ -111,6 +112,47 @@ export function instrumentSheet(board,tools){
         ground(235,-55);tag('J5.2',85)
       })
   }
+  if(wired){
+    add('半双工收发与方向控制','RS-485    /    UART0    /    3V3',
+      'D6 发，D7 收，D8 控制方向。R8 使上电默认接收。R9 在发送时保持 RX 高电平。',({place,join,ground})=>{
+        place('U6',335,0);place('C7',535,0);place('R9',120,65);place('R8',120,5)
+        join('U6.1',[['R9.2','U6.1']],[210,65])
+        join('U6.2',[['U6.2',[230,25],[230,5],[230,-15],'U6.3'],['R8.1',[230,5]]],[195,5])
+        tag('R9.1',55);tag('U6.4',95)
+        join('R8.2',[['R8.2',[40,5],[40,-55]]],[60,5])
+        ground(40,-55)
+        join('U6.8',[['U6.8',[535,65],'C7.1']],[465,65])
+        join('U6.5',[['U6.5',[475,-65],[535,-65],'C7.2']],[445,-65])
+        ground(475,-65);tag('U6.6',85);tag('U6.7',85)
+      })
+    const term=!!get('R50'),bridge=!!get('J7')
+    add('总线端口与端接',bridge?'J7    /    120 Ω':term?'120 Ω    /    END':'NO TERM',
+      'J6 从 1 脚起为 B 反相、A 同相、信号地。'+(bridge?'只在物理末端短接 J7。':term?'固定端接，仅装在总线物理末端。':'无端接，仅作中间节点。'),
+      ({place,join,ground,write})=>{
+        place('J6',80,0)
+        join('J6.3',[['J6.3',[180,-65]]],[160,-65]);ground(180,-65)
+        if(!term){
+          tag('J6.1',95);tag('J6.2',95)
+          write(285,55,'1    B−     反相     /     D0',13,ink,true)
+          write(285,15,'2    A+     同相     /     D1',13,ink,true)
+          write(285,-25,'3    0V     信号地   /     GND',13,ink,true)
+          write(285,-65,'非隔离端口，禁止接入电源。',12,accent,true)
+          return
+        }
+        place('R50',380,0);place('R51',510,0)
+        join('J6.1',[['J6.1',[380,65],[510,65],'R51.2'],[[380,65],'R50.2']],[185,65])
+        const low=[['R50.1',[380,-65],[510,-65],'R51.1']]
+        if(bridge){
+          place('J7',285,-30)
+          join('J6.2',[['J6.2','J7.1']],[180,0])
+          low.push(['J7.2',[210,-60],[210,-90],[380,-90],[380,-65]])
+          join('R50.1',low,[300,-90])
+        }else{
+          low.push(['J6.2',[240,0],[240,-65],[380,-65]])
+          join('R50.1',low,[190,0])
+        }
+      })
+  }
   if(ports.length){
     const pull=!humidity&&!logging
     add('外接模块接口','I²C   /   100 kHz','按网名接 3.3 V 模块。检查针序，拆除各模块自带的上拉电阻。',({place,join,write})=>{
@@ -135,8 +177,9 @@ export function instrumentSheet(board,tools){
         write(x,76,'脚号',11,muted);write(x+56,76,'引脚',11,muted);write(x+170,76,'网络',11,muted)
         line([[x,61],[x+248,61]])
       }
+      const count=Math.max(5,Math.ceil(pins.length/2))
       pins.forEach((p,i)=>{
-        const x=32+Math.floor(i/5)*294,y=40-27*(i%5)
+        const x=32+Math.floor(i/count)*294,y=40-(count>5?20:27)*(i%count)
         write(x,y,p.number,12,muted);write(x+56,y,p.name,12,ink,true);write(x+170,y,p.net,12,accent,true)
       })
     })
@@ -145,7 +188,7 @@ export function instrumentSheet(board,tools){
   frame(0,H,W,0,true)
   pen([[22,H-22],[22,H-54]],accent,5)
   const quantities=[scales.some(p=>p.currentMa)?'电流':'',scales.some(p=>!p.currentMa)?'电压':'']
-  const kind=[sensor?(humidity?'温湿度':'温度'):'',...quantities,get('J3')?'照度':'',logging?'记录':'',fan?'温控':''].filter(Boolean)
+  const kind=[sensor?(humidity?'温湿度':'温度'):'',...quantities,wired?'RS-485':'',get('J3')?'照度':'',logging?'记录':'',fan?'温控':''].filter(Boolean)
   text(40,H-37,'愿板   /   '+kind.join(' · ')+' 采集系统',21,ink,true)
   text(W-22,H-27,'WISHPCB     /     '+cpu.value.toUpperCase(),13,accent,true,'RIGHT_MIDDLE')
   text(W-22,H-48,board.widthMm+' × '+board.heightMm+' mm     ·     2 层     ·     '+board.components.length+' 个器件',11,muted,false,'RIGHT_MIDDLE')

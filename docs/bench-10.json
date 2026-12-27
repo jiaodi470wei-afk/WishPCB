@@ -1,0 +1,128 @@
+{
+  "source": "local",
+  "cases": [
+    {
+      "id": "v1-733c4336495a",
+      "parent": null,
+      "prompt": "给材料实验台做一台无线三路记录仪，第一路 4–20 mA，第二路 0–7.5 V，第三路 0–20 mA。用 DS18B20 测温，外接 OLED 和实时时钟，每三分钟记录一次保留三天，板框 115 × 80 mm，单板预算 120 元。",
+      "title": "无线 · 测温 · 3 路电压电流采集 · 记录仪 · OLED · 时钟",
+      "unit": 113.77,
+      "parts": 27,
+      "pins": 89,
+      "segments": 239,
+      "nets": 15,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8224.58,
+        "regions": 1,
+        "thermalSpokes": 89,
+        "groundPads": 24,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 691,
+        "textSegments": 2518,
+        "minMaskGapMm": 0.205
+      },
+      "sha256": "9f1d762479f7fbd30ff7bb3b4961317e92d61d31cd29b8eefa26af6704f137d5",
+      "name": "WishPCB-v1-733c4336495a.zip",
+      "changes": [
+        "生成 115 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "rack-sense",
+      "origin": "workbench-0.9.0",
+      "browserDownloadSha256": "9f1d762479f7fbd30ff7bb3b4961317e92d61d31cd29b8eefa26af6704f137d5",
+      "intent": {
+        "instrument": true,
+        "temperatureOnly": true,
+        "sensor": "DS18B20",
+        "wifi": true,
+        "display": true,
+        "clock": true,
+        "logging": true,
+        "intervalS": 180,
+        "historyHours": 72,
+        "inputs": 3,
+        "signals": [
+          "4-20mA",
+          7.5,
+          "0-20mA"
+        ],
+        "widthMm": 115,
+        "heightMm": 80,
+        "budgetCny": 120
+      },
+      "sensor": "DS18B20",
+      "routes": 66,
+      "checkedAt": "2026-12-26T09:50:32.839Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "f0d937a385a6dfd55c5862ad9b6e54b596b2b12d1e5dd9a3981254d75f0a3a25",
+      "firmware": "54b0059476d0fd010bd9105f26eb00a554f1fccfb9a1b8af33278dc5e2687f8e"
+    },
+    {
+      "id": "v2-43ab085a0bdb",
+      "parent": "v1-733c4336495a",
+      "prompt": "锁定第一路量程，把第二路改为 0–9 V，增加第四路 0–2.048 V 直流输入，加光照采集，原有走线、板框和孔位不动。",
+      "title": "无线 · 测温 · 4 路电压电流采集 · 照度 · 记录仪 · OLED · 时钟",
+      "unit": 119.21,
+      "parts": 32,
+      "pins": 101,
+      "segments": 276,
+      "nets": 17,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8152.88,
+        "regions": 3,
+        "thermalSpokes": 103,
+        "groundPads": 28,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 731,
+        "textSegments": 2957,
+        "minMaskGapMm": 0.205
+      },
+      "sha256": "306491aab97a20715a6bdb4a64c8132db0be6237e54896cdd7d51f4f0bd1d389",
+      "name": "WishPCB-v2-43ab085a0bdb.zip",
+      "changes": [
+        "新增 J3 BH1750、J14 VIN4、R41 1K、R42 39K、C14 100nF",
+        "R21 从 12K 改为 18K，保留原封装与铜线",
+        "R22 从 6K8 改为 8K2，保留原封装与铜线",
+        "锁定第 1 路量程及采样电阻",
+        "第 2 路量程设为 0–9 V",
+        "第 4 路量程设为 0–2.048 V",
+        "日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。",
+        "保留 27 个器件位置和 66 条原有铜线"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "label": "rack-light",
+      "origin": "workbench-0.9.0",
+      "browserDownloadSha256": "306491aab97a20715a6bdb4a64c8132db0be6237e54896cdd7d51f4f0bd1d389",
+      "intent": {
+        "instrument": true,
+        "lockInputs": [
+          1
+        ],
+        "light": true,
+        "inputs": 4,
+        "signals": [
+          "4-20mA",
+          9,
+          "0-20mA",
+          2.048
+        ]
+      },
+      "sensor": "DS18B20",
+      "routes": 77,
+      "checkedAt": "2026-12-26T09:51:29.044Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "2fd50b4332f3a796c241d1ffbfcc5f982aa805772ff223b2b5aa3f11fa40b187",
+      "firmware": "f8668c727295deff5b52e9c1770e5267b3f9ec5b766d4eb75a9601b7f7558652"
+    }
+  ]
+}

@@ -2,7 +2,21 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 从温室采集板到多台组网
+
+> 给温室试验台做 Modbus RTU 采集从站，要求总线空闲保护，站号 21，四路输入 4–20 mA、0–10 V、0–20 mA、0–3.3 V，板载温湿度，外接光照、OLED 和时钟，每五分钟记录一次，保留一周，35 ℃ 开风扇、30 ℃ 关，外供 5 V，含启动电流 80 mA，预算 230 元。
+
+在工作台点「新建设计 → 有线温室 → 本地试排」。要求空闲保护时，U6 选 MAX3072EEPA+。主控用普通版 XIAO RP2040，四路信号接片内 ADC。DHT20 测温湿度，24LC512 能存 2,048 条记录，一周需要 2,016 条。整板 110 × 85 mm，41 个器件、129 个焊盘、21 个网络，物料估算 ¥180.20。嘉立创专业版回读 ERC 0、DRC 0，底层 40 个地焊盘接入同一片铜。
+
+[放大原理图](docs/sheet-10.svg) · [放大 PCB](docs/board-10.svg) · [选型、端接、调试与复验](docs/engineering-10.md) · [本轮宿主答复与原生结果](docs/wired-10.json)
+
+![有线温室采集板，左侧为四路输入，右上为通信，右下为风扇电路](docs/board-10.svg)
+
+再选「三站采集」，生成后输入「再加一台，站号 19，改为 19200 bps，锁定所有走线。」工作台会重算四套采购量，并生成每台各自的 `station.py`、接线清单和电脑轮询程序。也可以输入「移除 19 号站。」恢复原来三台的接线顺序。点「读取指令与响应解码」，选择站号，试用合成示例或粘贴实测回包。[三站及四站下载校验记录](docs/stations-10.json)
+
+仅用于短线、共地、非隔离低压实验台。RS-485 接口只传信号，电流输入仅支持有源限流信号。禁止接电源到 J6、24 V 现场线或两线制变送器回路。上述验证未覆盖实物打样、烧录、通信时序、精度或板厂 DFM。
 
 ## 同一台仪表怎样接两种电流和两种电压
 

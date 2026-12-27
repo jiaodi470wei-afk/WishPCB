@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {accessories,cpus,adcCeiling,needsBus} from './instrument-parts.mjs'
 import {adcPort,frameSize,fullScales,isCurrent,scaleLabel,taggedFrame} from './input-channels.mjs'
+import {attachRtu,poller,wireTips,wireNotes,stationEntry,stationFiles} from './rs485-kit.mjs'
 import {instrumentFacts} from './instrument.mjs'
 
 const source=readFileSync(new URL('../firmware/instrument.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
@@ -58,6 +59,7 @@ function program(s){
     if(!py.includes('cfg["range_mv"] * 1.05'))throw new Error('缺少逐路量程检查。')
     py=py.replace('cfg["range_mv"] * 1.05','cfg["range_mv"][channel] * 1.05')
   }
+  if(s.rs485)py=attachRtu(py)
   return py.replaceAll('len(EMPTY)',String(frameSize(s)))
 }
 // 在新工程报告与程序说明中使用同一张实测表。分压比和采样电阻取自实际电路。
@@ -97,14 +99,15 @@ const readme=(s,f)=>[s.cpu==='c3'?'在 Seeed XIAO ESP32C3 上安装对应的 Mic
   '本板每 '+s.intervalS+' 秒输出一行 CSV。缺失模块、传感器无效、时钟停振或 ADC 超量程时会报错并跳过该帧。'+
     (s.fan?'正常时温控每 2–4 秒读取一次，与历史留存周期分开。控制逻辑异常或按 Ctrl+C 后关闭输出。':''),
   'CSV 字段依次为序号、时基、时间、摄氏温度、相对湿度百分数、'+(taggedFrame(s)?'第一至第四路（_mv 为毫伏，_ua 为微安）':(s.inputs>2?'第一至第四路':'第一和第二路')+'毫伏')+'、照度 lx。未安装的通道留空。时间戳由 '+(s.clock?'DS3231 提供，按设置的本地时间显示。':'本次采集起点的秒数给出，复位后归零。'),
+  ...(s.rs485?wireNotes(s,f):[]),
   ...(s.clock?['## 设置时钟','','首次使用或 OSF 提示停振时，在串口按 Ctrl+C，输入以下形式的命令。把六个数换成当前的年、月、日、时、分、秒，再按 Ctrl+D 软复位。','',
     '    set_clock(2026, 12, 20, 12, 0, 0)','','支持 2000–2099 年、24 小时制，不自动校时。使用无充电电路的 3.3 V DS3231 模块。']:[]),
   ...(s.logging?['## 导出历史记录','','断电前尽量让程序结束当前写入。在串口按 Ctrl+C，输入 dump()。把列名和后续行保存为 UTF-8 CSV，按 Ctrl+D 恢复运行。记录按写入顺序导出，序号在 65535 后回零。',
     '首次使用全 FF 的新 EEPROM，按板上 U3 料号核实容量。每条 '+frameSize(s)+' 字节，页内写入，等待 7 ms 后回读，写满循环覆盖最早一条。复位时扫描有效帧。出现 CRC 错误、地址错位或陌生数据即停写，先备份原器件再排查。不会自动格式化。突然断电可能损坏正在写入的一条。换型号不会自动迁移历史数据。',
     '容量按均匀采样且采集成功计算，数据量不代表连续运行保证。还需评估写入寿命、时钟偏差和供电中断。']:[]),
   ...(s.externalAdc?[
-    'U5 为 MCP3204-CI/P。3.3 V 同时作为基准，先实测并修正 VREF_MV。软件 SPI 模式 0，目标时钟 100 kHz，D1 片选、D2 时钟、D6 发送、D7 接收。上电期间由 R6 保持片选无效。'+
-      (s.cpu==='c3'?'使用 USB Serial/JTAG 控制台的 ESP32_GENERIC_C3 固件，D6 仅接输出，不可再启用 UART0 或外接串口。上电复核 D6 引导消息期间的片选。':'不要同时使用 D6 和 D7 上的 UART。'),
+    'U5 为 MCP3204-CI/P。3.3 V 同时作为基准，先实测并修正 VREF_MV。软件 SPI 模式 0，目标时钟 100 kHz，D1 片选、D2 时钟、'+(s.rs485?'D0 发送、D9 接收。':'D6 发送、D7 接收。')+'上电期间由 R6 保持片选无效。'+
+      (s.rs485?'D6、D7 留给 UART0。':s.cpu==='c3'?'使用 USB Serial/JTAG 控制台的 ESP32_GENERIC_C3 固件，D6 仅接输出，不可再启用 UART0 或外接串口。上电复核 D6 引导消息期间的片选。':'不要同时使用 D6 和 D7 上的 UART。'),
     '输入按 CH0 至 CH'+(s.inputs-1)+' 依次读取。每次检查 MISO 的空闲电平、空位和传输时长。不能检测模拟端子悬空，读数精度需实测。'
   ]:[]),
   ...(!taggedFrame(s)&&s.inputs>2&&!s.externalAdc?['三至四路使用普通版 XIAO RP2040，禁止换用 Plus。各输入依次采样，不能同时采样。与一至两路的 EEPROM 格式不同。改板时先用原程序导出历史，再安装匹配容量的全 FF 芯片。']:[]),
@@ -170,20 +173,25 @@ export function instrumentFiles(board,s,common){
         range_mv:s.inputs>2||s.rangesV?fullScales(s).map(v=>Math.round(v*1000)):Math.round((s.rangeV??0)*1000)}),
     ceiling_mv:adcCeiling(s)*1000,oled:s.display,
     rtc:s.clock,light:s.light,wifi:s.wifi,onC:s.fanOnC??null,offC:s.fanOffC??null,onStrict:!!s.onStrict,offStrict:!!s.offStrict}
+  if(s.rs485)Object.assign(cfg,{station:s.station,baud:s.baud,framing:s.framing,profile:codes(s)})
+  if(s.stations)Object.assign(cfg,{station:null,stations:s.stations})
   if(s.externalAdc)cfg.adc='MCP3204'
   const oled=s.display?common.slice(common.indexOf('class OLED:'),common.indexOf('def run(')):''
-  const main=program(s)+'\n\n\n'+oled+'import json\nCONFIG = json.loads('+JSON.stringify(JSON.stringify(cfg))+')\n\nif __name__ == "__main__":\n    run(CONFIG)\n'
+  const main=program(s)+'\n\n\n'+oled+'import json\nCONFIG = json.loads('+JSON.stringify(JSON.stringify(cfg))+')\n\nif __name__ == "__main__":\n'+stationEntry(s)
   return {'firmware/main.py':main,'firmware/README.md':'# 愿板采集程序\n\n'+readme(s,f),
+    ...stationFiles(s),
+    ...(s.rs485?{'firmware/poll.py':poller(s)}:{}),
     ...(s.wifi?{'firmware/receive.py':pcReceiver(s)}:{})}
 }
 
 export function instrumentTips(board,s){
   const f=instrumentFacts(board,s)
   const rows=[['U1 · '+cpus[s.cpu].model,'用两条 1×7 母座，排距 15.24 mm，USB-C 朝上。5V 脚悬空。'+(s.cpu==='c3'?'接原配外置天线并实测壳体净空。':'')]]
+  if(s.rs485)rows.push(...wireTips(s))
   if(s.externalAdc)rows.push(['U5 · MCP3204-CI/P','PDIP-14 凹口朝上。CH0 至 CH'+(s.inputs-1)+' 对应 J11 至 J1'+s.inputs+
-    '。C6 为 1 µF，R6、R7 为 10 kΩ。SPI 使用 D1、D2、D6、D7，D6、D7 不再用作外部串口。'])
+    '。C6 为 1 µF，R6、R7 为 10 kΩ。SPI 使用 D1、D2、'+(s.rs485?'D0、D9。':'D6、D7，D6、D7 不再用作外部串口。')])
   else if(s.inputs>2)rows.push(['多路模拟输入','仅使用普通版 XIAO RP2040，禁止换用 Plus。输入依次连接到 '+(s.inputs===3?'D1、D2、D0':'D1、D2、D0、D3')+'，按序读取。'+
-    (s.sensor==='DS18B20'&&s.inputs===4?'单总线改用 D6。':'')+'板上 3V3、1V8 等输入标识代表量程，不向外供电。'])
+    (s.sensor==='DS18B20'&&s.inputs===4?(s.rs485?'单总线改用 D9。':'单总线改用 D6。'):'')+'板上 3V3、1V8 等输入标识代表量程，不向外供电。'])
   if(s.sensor)rows.push(['U2 · '+s.sensor,s.sensor==='DHT20'?'网格面朝板图下方，从左到右为 3V3、SDA、GND、SCL。不得反插。':
     'TO-92 平面朝板图下方，从左到右为 GND、DQ、3V3。中脚往平面侧预弯 1.27 mm，R3 上拉 4.7 kΩ。'])
   if(s.logging)rows.push(['U3 · '+s.memory,'凹口朝上，WP 接地，地址 0x50。每条 '+frameSize(s)+' 字节。按 '+s.intervalS+' 秒/条保存 '+s.historyHours+' 小时需 '+f.count+' 条，容量 '+f.capacity+' 条。使用全 FF 的新芯片。'])

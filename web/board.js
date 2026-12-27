@@ -305,7 +305,9 @@ export function thresholdState(trigger,trip,release,input,previous=false){
 export function channelRegion(design,net,sheet,cpu=false){
   const match=/^(?:ADC|IN)([1-4])$/.exec(net)
   const spi=design?.spec.externalAdc&&/^SPI_(?:CS|CLK|MOSI|MISO)$/.test(net)
-  if(!design?.spec.instrument||!spi&&(!match||Number(match[1])>design.spec.inputs))return null
+  const rtu=design?.spec.rs485&&/^RS_(?:A|B|TX|RX|EN)$/.test(net)
+  const cable=rtu&&/^RS_[AB]$/.test(net)
+  if(!design?.spec.instrument||!rtu&&!spi&&(!match||Number(match[1])>design.spec.inputs))return null
   const n=match?.[1]
   const bounds=(points,pad=0)=>{
     const [x,u]=extent(points,p=>p[0]),[y,v]=extent(points,p=>p[1])
@@ -314,7 +316,7 @@ export function channelRegion(design,net,sheet,cpu=false){
   if(sheet){
     const groups=design.view?.sheet?.groups
     const port=design.spec.externalAdc?'U5':'U1'
-    const target=spi?(cpu?'U1':'U5'):(cpu?port:'J1'+n)
+    const target=rtu?(cable?(cpu?'U6':'J6'):(cpu?'U1':'U6')):spi?(cpu?'U1':'U5'):(cpu?port:'J1'+n)
     const box=groups?.find(g=>g.ref===target)?.bounds
     if(!box)return null
     return groups.filter(g=>!g.net&&!g.ref).flatMap(g=>g.paths)
@@ -323,7 +325,7 @@ export function channelRegion(design,net,sheet,cpu=false){
       .filter(([x,y,w,h])=>x<=box[0]&&y<=box[1]&&x+w>=box[2]&&y+h>=box[3])
       .sort((a,b)=>a[2]*a[3]-b[2]*b[3])[0]??null
   }
-  const refs=spi?['U1','U5','R6','R7','C6']:['J1'+n,'R'+n+'1','R'+n+'2','C1'+n]
+  const refs=rtu?(cable?['U6','C7','J6','J7','R50','R51']:['U1','U6','R8','R9']):spi?['U1','U5','R6','R7','C6']:['J1'+n,'R'+n+'1','R'+n+'2','C1'+n]
   const points=design.board.components.filter(c=>refs.includes(c.ref)).flatMap(({body:b})=>
     [[b.x,b.y],[b.x+b.width,b.y+b.height]])
   for(const t of design.board.traces)if(t.net===net)points.push(...t.points)

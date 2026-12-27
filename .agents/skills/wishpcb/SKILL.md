@@ -1,6 +1,6 @@
 ---
 name: wishpcb
-description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于板载温湿度与温度记录、一至四路独立量程直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
+description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 RS-485 多站采集、Modbus RTU 只读从站、板载温湿度与温度记录、一至四路独立量程直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
 ---
 
 # 愿板 WishPCB
@@ -16,6 +16,13 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 5. 成功生成后，若用户需要完整工程或复验，且 `lceda-pro doctor` 显示本机专业版已连接、版本匹配，执行 `node scripts/export.mjs <新ID> --native`。仅在独立会话检查副本。已具备匹配的完整复验记录可用 `--checked`。无法原生复验时，无参数模式 `node scripts/export.mjs <新ID>` 可导出可编辑工程和预览，要说明尚缺的检查。不要切换用户客户端模式、覆盖手改工程或关闭用户窗口。
 6. 提供版本、选型理由、价格假设、改动与复验结果，给出工程、报告和 ZIP 链接。工作台运行时可用 `http://127.0.0.1:4173/#<新ID>`。分别说明文件格式、ERC / DRC、制造文件比对和实物测试。外接模块用线束连接，ADC 阈值需校准，固件是自检样例。
 7. 用户要求在嘉立创里看图或编辑时，执行 `node src/cli.mjs open <ID>`，打开带原理图和 PCB 的独立副本。按输出说明图页状态。若副本已创建而图页未就绪，提示从工程树打开，避免重复创建。此次操作不产生原生检查记录。
+
+## RS-485 采集从站
+
+- `instrument:true` 和 `rs485:true` 表示普通版 XIAO RP2040 的两线半双工 Modbus RTU 从站。只读 FC04，非隔离短线低压共地。拒绝主站、写入、隔离、长线、24 V 现场应用或同时要求 Wi-Fi。
+- 按原文填 `station`（1–247）、`baud`（9600 或 19200）、`framing`（8E1 或 8N2）、`termination`（jumper、end、none）。要求总线空闲保护用 `idleSafe:true`，点名收发器时才给 `rsPart`（MAX3485EBN 或 MAX3072EEPA+）。不要把地址当成板数、数据位或量程。
+- 明确多个站号使用有序数组 `stations`，不同时传 `station`。给出台数时也填 `quantity`。只说台数时不编造站号。明确从父版增减站时，按照原接线顺序提供修改后的完整名单和总台数。普通参数改版只给变更字段。多站共用 `main.py`，逐台配 `station.py`。
+- 复验有线场景用 `node scripts/board-lab.mjs --wired --tasks` 取原文。从本轮实际回答生成按标签索引的对象，再交给 `node scripts/board-lab.mjs --wired --stdin --host-model=实际宿主名称和版本`。仅回放用 `node --test test/instrument-replay.test.mjs`。参见[接线与验收](../../../docs/engineering-10.md)。
 
 ## 采集仪和温控板
 

@@ -1,3 +1,4 @@
+import {readCommand,parseReply,exampleReply} from './rtu.js'
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
 import { signalReading, channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
@@ -36,7 +37,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -306,7 +307,7 @@ function inspect(){
   const nets=netsOf(board)
   const power=s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
-  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row('通信总线','I²C · 100 kHz'):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
+  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线','I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
     ${hasBus&&!s.instrument?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
     ${hasBus?row('I²C 上拉',s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
@@ -328,6 +329,11 @@ function inspect(){
 function suggestions(d){
   const samples=data.examples
   if(!d)return [
+    ['有线温室','给温室试验台做 Modbus RTU 采集从站，要求总线空闲保护，站号 21，四路输入 4–20 mA、0–10 V、0–20 mA、0–3.3 V，板载温湿度，外接光照、OLED 和时钟，每五分钟记录一次，保留一周，35 ℃ 开风扇、30 ℃ 关，外供 5 V，含启动电流 80 mA，预算 230 元。'],
+    ['三站采集','做 3 台 RS-485 从站，站号 11 到 13，9600 bps，8E1，跳线端接。每台测温湿度和照度，采集一路 4–20 mA 和一路 0–10 V，接 OLED 和实时时钟，每五分钟记录一次，保留一周，单板预算 110 元。'],
+    ['总线巡检','用 RS-485 读取两路 0–10 V 电压，外置 ADC，带 OLED，每分钟记录一次，保存一天，站号 35，板框 120×85 mm。'],
+    ['多站测温','做一块 RS-485 温湿度采集从站，站号 7，9600 bps，8E1，终端用跳线，预算 60 元。'],
+    ['中间节点','做个两线半双工 RS485 采集板，一路 4–20 mA、一路 0–10 V，站号 12，作为中间节点，不装终端电阻。'],
     ['混合采集','做个无线四路采集仪，第一路 4–20 mA，第二路 0 到 10 V，第三路 0–20 mA，第四路 0 到 5 V，接 OLED 和实时时钟，每五分钟记录一次，保留一周，单板预算 100 元。'],
     ['电流与温控','给温室做一台 Wi-Fi 温湿度记录仪，两路 4–20 mA 和两路 0–10 V，外接 OLED、光照和时钟，每五分钟记录一次，保留一周，35 ℃ 开、30 ℃ 关，风扇外供 5 V，含启动电流 80 mA，预算 120 元。'],
     ['电压巡检','做一块两路0-10V的电压记录仪，带 OLED 和外置ADC，每分钟一次存一天，板框 115×80mm。'],
@@ -347,6 +353,19 @@ function suggestions(d){
   if(!d.copper?.filled)chips.push(['优化图纸与铺铜','优化原理图和PCB'])
   if(d.spec.instrument){
     const s=d.spec
+    if(s.rs485){
+      const station=s.station===247?1:s.station+1
+      if(s.stations){
+        const used=new Set(s.stations)
+        const free=Array.from({length:247},(_,i)=>(s.stations.at(-1)+i)%247+1).find(n=>!used.has(n))
+        if(free&&s.termination!=='end')chips.push(['增加 '+free+' 号站','数量改为 '+(s.stations.length+1)+' 台，站号分别为 '+[...s.stations,free].join('、')+'，保留全部走线。'])
+      }else{
+        chips.push(['改为 '+station+' 号站','把站号改为 '+station+'，锁定所有走线。'])
+        if(s.termination!=='end'&&s.station<=245)chips.push(['扩成三站','按 3 台生产，站号 '+s.station+' 到 '+(s.station+2)+'，锁定所有走线。'])
+      }
+      chips.push(['切换串口格式','波特率改为 '+(s.baud===9600?19200:9600)+'，'+(s.framing==='8N2'?'8E1':'8N2')+'，保留全部走线。'])
+    }else if(s.cpu==='rp2040'&&!s.externalAdc&&!(s.sensor==='DS18B20'&&s.inputs===4)&&s.widthMm>=75&&s.heightMm>=55)
+      chips.push(['加 RS-485','增加 RS-485 采集从站，站号 19，波特率 9600，跳线选择 120 欧终端。'])
     if(s.fan)chips.push(['调整回差',s.fanOnC===38?'改成 35 ℃ 开、30 ℃ 关。':'开启温度改为 38 ℃，停止温度改为 32 ℃。'])
     if(s.inputs){
       const open=Array.from({length:s.inputs},(_,i)=>i+1).filter(n=>!s.lockedRanges?.includes(n))
@@ -803,6 +822,7 @@ function instrumentPanel(d){
     ${s.fan?row('两线风扇',(s.onStrict?'&gt;':'≥')+s.fanOnC+' ℃ 开 · '+(s.offStrict?'&lt;':'≤')+s.fanOffC+' ℃ 关')+
       row('含启动电流','≤ '+s.fanMa+' mA'):''}
     ${row('输出周期',s.intervalS+' 秒')}
+    ${s.rs485?wireTable(d):''}
     ${s.inputs?channelTable(d):''}
     ${s.logging?row('板载记录',unit('U3'))+row('保存目标',s.historyHours+' 小时')+
       (meta.capacity?`<div class="usage"><div class="meter"><div style="width:${100*meta.logRecords/meta.capacity}%"></div></div>
@@ -813,8 +833,77 @@ function instrumentPanel(d){
     ${s.fan?'<p>J4 接外部限流 5 V，J5 接风扇。共地，风扇负极只接 J5.2。</p>':''}
     ${d.id&&!d.invalid?`${d.firmwareUpdated&&s.fan?'<p class="firmware-note">旧版程序在采集失败时可能短暂启动风扇。请下载新版程序，核对标定值后再测试。</p>':''}
       <a class="firmware-link" download href="/api/firmware/${d.id}">${d.firmwareUpdated?'下载新版采集程序':'单独下载采集程序'} ↓</a>
-      <small>${d.firmwareUpdated?'按本版引脚与量程重新生成，原工程包保持不变。':'含接线和标定说明。'}需实物验证。</small>`:
+      <small>${d.firmwareUpdated?'按本版引脚与量程重新生成，原工程包保持不变。':s.rs485?'含设备程序、电脑轮询脚本和寄存器表。':'含接线和标定说明。'}需实物验证。</small>`:
       '<small>导出包含固件、接线说明和标定步骤。需实物验证。</small>'}</section>`
+}
+
+function wireTable({id,spec:s}){
+  const current=id?$('net').value:''
+  const button=(net,label)=>`<button data-net="RS_${net}" aria-pressed="${'RS_'+net===current}">${label}</button>`
+  const cable=/^RS_[AB]$/.test(current)
+  const other=cable?(traceCPU?'返回 J6 接线端':'查看 U6 收发器'):(traceCPU?'返回 U6 收发器':'查看 U1 主控')
+  const end=s.termination==='end'?'固定 120 Ω，仅接总线末端。':s.termination==='none'?'中间节点，不装端接电阻。':'J7 默认断开，仅在总线两端各接 120 Ω。'
+  return `<div class="channels wire-card">
+    <h4>RS-485 <span>Modbus RTU · 只读</span></h4>
+    <div class="wire-station"><b>${s.stations?s.stations.length+' 台从站':s.station+' 号站'}</b><span>${s.baud} bps　${s.framing}</span></div>
+    ${s.stations?`<small>${s.stations.length<=10?'站号 '+s.stations.join('、')+'。':''}按 stations.csv 分配 station.py。每台都需写入专属站号与公用 main.py。</small>`:''}
+    ${!s.stations&&s.quantity>1?'<p class="signal-caution">多块板共用一个站号。请分开使用或指定不同站号。</p>':''}
+    ${row('U6 收发器',esc(s.rsPart))}
+    <div class="wire-pins">
+      ${button('B','1　B−')}${button('A','2　A+')}<span>3　GND</span>
+      ${button('TX','D6 发')}${button('RX','D7 收')}${button('EN','D8 方向')}
+    </div>
+    ${id&&current.startsWith('RS_')&&mode==='sch'&&!original?'<button class="follow" data-follow>'+other+' ↗</button>':''}
+    <small>J6 从 1 脚起为反相、同相、信号地。${end}${s.rsPart==='MAX3485EBN'?'主站需提供空闲偏置。':'本机有空闲保护，核对其他节点偏置。'}</small>
+    <p class="signal-caution">只接低压共地短线，无隔离。J6 禁止接供电。</p>
+    <details class="rtu-tools">
+      <summary>读取指令与响应解码</summary>
+      <small>FC04　从地址 0 读取 17 个寄存器</small>
+      ${s.stations?`<label class="station-pick">目标站号<select data-station>${s.stations.map(n=>`<option value="${n}">${n} 号站</option>`).join('')}</select></label><small data-station-file>${stationHint(s)}</small>`:''}
+      <code>${readCommand(s)}</code>
+      <small>按十六进制发送，已含 CRC。也可运行 python poll.py COM6 --hex，按实际端口替换 COM6。此处仅离线解析。</small>
+      <textarea maxlength="500" rows="4" data-response aria-label="Modbus 响应" placeholder="粘贴一帧响应，例如 01 04 22 …"></textarea>
+      <div><button data-example>填入示例帧</button><button data-clear>清空</button></div>
+      <div data-decoded aria-live="polite"></div>
+    </details>
+  </div>`
+}
+
+function stationHint(s){
+  const hint=s.termination==='jumper'?(s.station===s.stations.at(-1)?'末站短接 J7':'J7 断开'):
+    s.termination==='end'?'固定端接，物理末端':'外部端接'
+  return 'stations/'+String(s.station).padStart(3,'0')+'/station.py · '+hint
+}
+function refreshReply(root,source){
+  const input=root.querySelector('[data-response]')
+  const output=root.querySelector('[data-decoded]')
+  const spec=(root.closest('#trialInfo')?trial:design).spec
+  const s=spec.stations?{...spec,station:Number(root.querySelector('[data-station]').value)}:spec
+  if(source==='switch'){
+    root.querySelector('code').textContent=readCommand(s)
+    root.querySelector('[data-station-file]').textContent=stationHint(s)
+    input.value=''
+  }
+  if(source==='example')input.value=exampleReply(s)
+  if(source==='clear')input.value=''
+  if(!input.value.trim()){output.replaceChildren();return}
+  try{
+    const table=parseReply(s,input.value)
+    output.innerHTML='<small>'+(source==='example'?'示例帧 · 合成数据':'粘贴帧 · CRC 与工程配置通过')+'</small>'+
+      table.map(([key,value])=>row(esc(key),esc(value))).join('')
+  }catch(e){output.innerHTML='<p class="signal-caution">'+esc(e.message)+'</p>'}
+}
+for(const name of ['content','trialInfo']){
+  $(name).addEventListener('change',e=>{
+    if(e.target.matches('[data-station]'))refreshReply(e.target.closest('.rtu-tools'),'switch')
+  })
+  $(name).addEventListener('input',e=>{
+    if(e.target.matches('[data-response]'))refreshReply(e.target.closest('.rtu-tools'))
+  })
+  $(name).addEventListener('click',e=>{
+    if(e.target.matches('[data-example],[data-clear]'))
+      refreshReply(e.target.closest('.rtu-tools'),e.target.matches('[data-example]')?'example':'clear')
+  })
 }
 
 function channelTable({id,board,spec:s}){
@@ -839,7 +928,7 @@ function channelTable({id,board,spec:s}){
     <h4>U5 → U1 <span>SPI · 100 kHz</span></h4>
     <div>${links.map(name=>button('SPI_'+name,name+' · '+spiPin('SPI_'+name))).join('')}</div>
     ${id&&current.startsWith('SPI_')&&mode==='sch'&&!original?'<button class="follow" data-follow>'+(traceCPU?'返回 U5 · MCP3204':'查看 U1 · '+spiPin(current))+' ↗</button>':''}
-    <small>R6 保持片选空闲，R7 上拉 MISO。D6、D7 请勿外接串口。</small></div>`:''
+    <small>R6 保持片选空闲，R7 上拉 MISO。${s.rs485?'SPI 数据线用 D0、D9。':'D6、D7 请勿外接串口。'}</small></div>`:''
   return `<div class="channels"><h4>直流采集 <span>点选追踪网络</span></h4>
     ${Array.from({length:s.inputs},(_,i)=>channel(i+1)).join('')}
     ${s.signals?'<p class="signal-caution">电流口仅接低压有源限流信号。禁止接电压源和 24 V 回路。</p>':''}

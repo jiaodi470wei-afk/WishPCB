@@ -456,6 +456,7 @@ function route(board,mode) {
   }
   // 跨网按器件间的共享网络数、距离排序，先布成组的平行总线。
   const converter=board.components.some(c=>c.kind==='converter')
+  const bus=board.components.some(c=>c.kind==='transceiver')
   const edges=[],bundles=new Map()
   for(const group of groups.values()){
     for(const trace of board.traces.filter(t=>t.net===group[0].net))
@@ -488,6 +489,16 @@ function route(board,mode) {
         'U5.8-R6.2','U1.10-U5.11','U1.9-U5.8']
       // 片选和时钟先向左出线，给中间两个 I²C 引脚留出向右的连接，再接收发数据。
       if(converter)direct.push('U1.12-R1.2','U1.13-R2.2','U1.11-R3.2','U2.2-R3.2','U1.7-U5.10','U1.14-U5.9','U1.2-C6.2')
+      if(bus)direct.unshift('U6.7-J6.1','U6.6-J6.2','U6.8-C7.1','U6.5-C7.2','U6.2-U6.3',
+        'U6.1-R9.2','U6.3-R8.1','U1.8-U5.9','U1.5-U5.10','U1.5-R3.2')
+      if(bus){
+        const serial=['U1.6-R8.1','U1.7-R9.2','U1.14-U6.4']
+        // UART 和 SPI 分处两侧时，先从两者中间穿出 I²C，避免跨越整个数字区。
+        if(converter)direct.splice(7,0,'U1.13-R2.2','U1.12-R1.2')
+        if(mode==='short')direct.splice(converter?11:7,0,...serial)
+        if(mode==='signal')direct.splice(converter?11:7,0,...serial.slice(0,2))
+        if(mode==='bus')direct.push(...serial)
+      }
       const priority=direct.indexOf(edge.a.id+'-'+edge.b.id)
       if(priority>=0)edge.cost=-11000+priority
       else if(edge.a.net==='FAN_5V')edge.cost-=4500
@@ -503,10 +514,24 @@ function route(board,mode) {
       if(priority>=0)edge.cost=-10000+priority
     }
   }
-  for(const {a,b} of edges.sort((x,y)=>x.cost-y.cost)){
+  const deferred=[]
+  for(const {a,b,cost} of edges.sort((x,y)=>x.cost-y.cost)){
     if(roots.get(a)===roots.get(b))continue
     const trace=branch(board,pads,a,b)
+    // 两点间电源线若绕行过远，先尝试同网的其他焊盘，最后再处理仍孤立的分支。
+    if(trace&&bus&&converter&&cost>=0&&power(trace.net)){
+      const length=trace.points.reduce((n,v,i,r)=>n+(i?Math.hypot(v[0]-r[i-1][0],v[1]-r[i-1][1]):0),0)
+      if(length>Math.hypot(a.x-b.x,a.y-b.y)*1.6+6){
+        deferred.push({a,b})
+        continue
+      }
+    }
     if(trace){ board.traces.push(trace);unite(a,b) }
+  }
+  for(const {a,b} of deferred){
+    if(roots.get(a)===roots.get(b))continue
+    const trace=branch(board,pads,a,b)
+    if(trace){board.traces.push(trace);unite(a,b)}
   }
   for(const group of groups.values()){
     if(group.some(p=>roots.get(p)!==roots.get(group[0])))throw new Error('网络 '+group[0].net+' 无可用走线通道，请增大板框或减少模块。')

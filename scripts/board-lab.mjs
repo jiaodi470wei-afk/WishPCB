@@ -129,16 +129,32 @@ const signalCases=[
   ['mix-ten','把第一路量程改到 0–10 V，保留原有走线。','mix-volts'],
   ['mix-small','做 4–20 mA 电流表，带 OLED 显示和 DS18B20 测温，单板预算 70 元。']
 ]
+const wiredCases=[
+  ['wire-air','做一块 RS-485 温湿度采集从站，站号 7，9600 bps，8E1，终端用跳线，预算 60 元。'],
+  ['wire-id','把站号改成 23，波特率改为 19200，用 8N2，锁定全部走线。','wire-air'],
+  ['wire-line','做个两线半双工 RS485 采集板，一路 4–20 mA、一路 0–10 V，站号 12，作为中间节点，不装终端电阻。'],
+  ['wire-end','在总线末端做 Modbus RTU 照度记录仪，站号 5，固定 120 Ω 终端，外接实时时钟和 OLED，每五分钟一次，保留一周。'],
+  ['wire-desk','给实验台做一个台式温湿度记录仪，每分钟一次，保留一天，板框 100×75 mm。'],
+  ['wire-add','增加 RS-485，从站地址 19，波特率 9600，跳线选择 120 欧终端，原器件和走线都保留。','wire-desk'],
+  ['wire-rack','用 RS-485 读取两路 0–10 V 电压，外置 ADC，带 OLED，每分钟记录一次，保存一天，站号 35，板框 120×85 mm。'],
+  ['wire-grow','再加两路 4–20 mA 电流输入。','wire-rack'],
+  ['wire-trim','锁定第三路量程，把第二路改到 0–5 V，第四路改成 0–20 mA，站号改为 36。','wire-grow'],
+  ['conflict','把第三路改成 0–20 mA。','wire-trim'],
+  ['wire-probe','做一块 RS485 采集板，四路 0–10 V，DS18B20 测温，OLED、实时时钟和风扇，每分钟记录一次，保留一天，站号 8。'],
+  ['wire-spi','做个 RS-485 从站，站号 31，固定 120 欧终端，三路采集 4–20 mA、0–10 V、0–20 mA，加外置 ADC、温湿度、OLED 和时钟，记录一天，预算 165 元。'],
+  ['wire-climate','给温室试验台做 Modbus RTU 采集从站，要求总线空闲保护，站号 21，四路输入 4–20 mA、0–10 V、0–20 mA、0–3.3 V，板载温湿度，外接光照、OLED 和时钟，每五分钟记录一次，保留一周，35 ℃ 开风扇、30 ℃ 关，外供 5 V，含启动电流 80 mA，预算 230 元。']
+]
+const wired=args.includes('--wired')
 const mixed=args.includes('--signals')
 const spi=args.includes('--spi')
 const channels=args.includes('--channels')
 const compareFit=args.includes('--fit')
-const instrument=args.includes('--instrument')||compareFit||channels||spi||mixed
+const instrument=args.includes('--instrument')||compareFit||channels||spi||mixed||wired
 const panel=args.includes('--panel'),analog=args.includes('--analog')
-if([onlyBus,onlySizing,analog,panel,args.includes('--instrument'),compareFit,channels,spi,mixed].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel、--instrument、--fit、--channels、--spi 和 --signals。')
-const suite=mixed?signalCases:spi?spiCases:channels?channelCases:compareFit?fitCases:instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
+if([onlyBus,onlySizing,analog,panel,args.includes('--instrument'),compareFit,channels,spi,mixed,wired].filter(Boolean).length>1)throw new Error('请分开运行 --bus、--sizing、--analog、--panel、--instrument、--fit、--channels、--spi 、--signals 和 --wired。')
+const suite=wired?wiredCases:mixed?signalCases:spi?spiCases:channels?channelCases:compareFit?fitCases:instrument?instruments:panel?panels:analog?analogCases:onlyBus?busCases:onlySizing?sizingCases:cases
 const model=args.find(a=>/^--host-model=(?!sk-|gh[pousr]_)[a-z0-9][a-z0-9._/-]{0,79}$/i.test(a))
-const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--fit','--channels','--spi','--signals','--stdin',model].includes(a))
+const arg=args.filter(a=>!['--bus','--sizing','--analog','--panel','--instrument','--fit','--channels','--spi','--signals','--wired','--stdin',model].includes(a))
 if(args.includes('--tasks')){
   console.log(json(suite.map(([label,prompt,from])=>({label,prompt,from}))))
   process.exit(0)
@@ -161,13 +177,13 @@ if(model){
     const intent=validateReply(responses[key],prompt,!!from,parent?.spec)
     if(instrument){
       assert.deepEqual(intent,responses[key],key+' 宿主回答与明确约束不一致')
-      if(key==='conflict')assert.throws(()=>plan(intent,parent),channels||spi||mixed?/第 3 路量程已锁定/:/U3 已锁定/)
+      if(key==='conflict')assert.throws(()=>plan(intent,parent),channels||spi||mixed||wired?/第 3 路量程已锁定/:/U3 已锁定/)
       else planned.set(key,plan(intent,parent))
     }
   }
 }
 if(arg.length>1||arg.length&&!/^--resume=board-lab-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z$/.test(arg[0]))
-  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument 或 --fit 或 --channels 或 --spi 或 --signals] [--resume=board-lab-时间戳]')
+  throw new Error('用法 node scripts/board-lab.mjs [--bus 或 --sizing 或 --analog 或 --panel 或 --instrument 或 --fit 或 --channels 或 --spi 或 --signals 或 --wired] [--resume=board-lab-时间戳]')
 const name=arg.length?arg[0].slice(9):'board-lab-'+new Date().toISOString().replaceAll(':','-')
 const folder=resolve('artifacts',name)
 const dir=join(folder,'workspace')
@@ -198,7 +214,7 @@ for(const [label,prompt,from] of suite){
   if(label==='conflict'){
     const before=await readFiles(parent,dir)
     const list=(await readdir(dir)).sort()
-    await assert.rejects(generate(request,{dir}),channels||spi||mixed?/第 3 路量程已锁定/:instrument?/U3 已锁定/:panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
+    await assert.rejects(generate(request,{dir}),channels||spi||mixed||wired?/第 3 路量程已锁定/:instrument?/U3 已锁定/:panel?/D4 的型号已锁定/:analog?/锁定条件/:/锁定的定时元件/)
     assert.deepEqual((await readdir(dir)).sort(),list)
     assert.deepEqual(await readFiles(parent,dir),before)
     rows.push({label,prompt,parent:parent.id,rejected:true,unchanged:true})
@@ -243,6 +259,34 @@ for(const [label,prompt,from] of suite){
       }
       if(label==='second')assert.equal(v.board.components.length-parent.board.components.length,4)
       if(label==='range')assert.ok(changed.length>=2&&changed.every(ref=>/^R[12][12]$/.test(ref)))
+    }
+    if(wired){
+      const {spec:s,board:b}=v
+      const port=ref=>b.components.find(c=>c.ref===ref)?.pads.map(p=>p.net)
+      assert.equal(!!s.rs485,label!=='wire-desk')
+      assert.equal(!!files['firmware/poll.py'],!!s.rs485)
+      if(s.rs485){
+        const cfg=JSON.parse(JSON.parse(files['firmware/main.py'].toString().match(/^CONFIG = json\.loads\((.+)\)$/m)[1]))
+        assert.equal(s.cpu,'rp2040')
+        assert.equal(s.rsPart,s.idleSafe?'MAX3072EEPA+':'MAX3485EBN')
+        assert.deepEqual(port('U6'),['RS_RX','RS_EN','RS_EN','RS_TX','GND','RS_A','RS_B','3V3'])
+        assert.deepEqual(port('J6'),['RS_B','RS_A','GND'])
+        assert.deepEqual(port('J7'),s.termination==='jumper'?['RS_A','TERM_A']:undefined)
+        assert.equal(!!port('R50'),s.termination!=='none')
+        assert.deepEqual([cfg.pins.RS_TX,cfg.pins.RS_RX,cfg.pins.RS_EN],[0,1,2])
+        assert.deepEqual([cfg.station,cfg.baud,cfg.framing],[s.station,s.baud,s.framing])
+        assert.ok(metrics.rsDelta.value<=5&&metrics.rsA.value<=24&&metrics.rsB.value<=24)
+        if(s.externalAdc)assert.deepEqual([cfg.pins.SPI_MOSI,cfg.pins.SPI_MISO],[26,4])
+        if(label==='wire-probe')assert.equal(cfg.pins.DQ,4)
+      }
+      if(label==='wire-id'){
+        assert.deepEqual(v.board,parent.board)
+        for(const f of Object.keys(v.files).filter(n=>n.startsWith('WishPCB/')||n==='BOM.csv'))assert.equal(v.files[f],parent.files[f])
+        for(const f of ['firmware/main.py','firmware/poll.py'])assert.notEqual(v.files[f],parent.files[f])
+      }
+      if(label==='wire-add')assert.equal(v.board.components.length,parent.board.components.length+8)
+      if(label==='wire-grow')assert.equal(v.board.components.length,parent.board.components.length+8)
+      if(label==='wire-trim')assert.deepEqual(s.lockedRanges,[3])
     }
     if(mixed){
       const s=v.spec,get=ref=>v.board.components.find(c=>c.ref===ref)
@@ -436,10 +480,13 @@ for(const [label,prompt,from] of suite){
   rows.push({label,prompt,id:v.id,parent:v.parent,title:v.title,unit:v.bom.unit,parts:v.board.components.length,nets,
     pins:proof.pinCount,segments:proof.traceSegments,erc:proof.ercCount,drc:proof.drcCount,plane,legend,
     ...(spi?{cpu:v.spec.cpu,externalAdc:!!v.spec.externalAdc,spiClockMm:metrics.clockTrace?.value??null}:{}),
-    ...(mixed?{cpu:v.spec.cpu,externalAdc:!!v.spec.externalAdc,signals:v.spec.signals??null}:{}),
-    ...(channels||spi||mixed?{inputs:v.spec.inputs,rangesV:v.spec.rangesV??null,rangeV:v.spec.rangeV??null,routes:v.board.traces.length}:{}),
+    ...(wired?{rsPart:v.spec.rsPart??null,station:v.spec.station??null,baud:v.spec.baud??null,
+      framing:v.spec.framing??null,termination:v.spec.termination??null,line:[metrics.rsA?.value,metrics.rsB?.value],
+      branch:metrics.rsTerm?.value??null,rail:metrics.rail.value}:{}),
+    ...(mixed||wired?{cpu:v.spec.cpu,externalAdc:!!v.spec.externalAdc,signals:v.spec.signals??null}:{}),
+    ...(channels||spi||mixed||wired?{inputs:v.spec.inputs,rangesV:v.spec.rangesV??null,rangeV:v.spec.rangeV??null,routes:v.board.traces.length}:{}),
     ...(compareFit?{sensor:v.spec.sensor,cpu:v.spec.cpu,layouts:v.selection.sizing.attempts?.length??1}:{}),
-    ...(onlySizing||compareFit||channels||spi||mixed?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
+    ...(onlySizing||compareFit||channels||spi||mixed||wired?{widthMm:v.spec.widthMm,heightMm:v.spec.heightMm,trials:v.selection.sizing.trials.length}:{}),
     version:proof.version,checkedAt:proof.checkedAt,sha256:sha(zipped),zip})
   console.log(label,v.id,'ERC',proof.ercCount,'DRC',proof.drcCount,'GND',plane.groundPads,'热焊',plane.thermalSpokes,'最小丝印间距',legend.minMaskGapMm)
   complete.set(label,v)

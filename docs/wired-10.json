@@ -1,0 +1,1857 @@
+{
+  "source": "host",
+  "hostModelDeclared": "OpenAI-Codex-GPT-6",
+  "responses": {
+    "wire-air": {
+      "instrument": true,
+      "rs485": true,
+      "air": true,
+      "station": 7,
+      "baud": 9600,
+      "framing": "8E1",
+      "termination": "jumper",
+      "budgetCny": 60
+    },
+    "wire-id": {
+      "instrument": true,
+      "station": 23,
+      "baud": 19200,
+      "framing": "8N2",
+      "lockRoutes": true
+    },
+    "wire-line": {
+      "instrument": true,
+      "rs485": true,
+      "inputs": 2,
+      "signals": [
+        "4-20mA",
+        10
+      ],
+      "station": 12,
+      "termination": "none"
+    },
+    "wire-end": {
+      "instrument": true,
+      "rs485": true,
+      "light": true,
+      "logging": true,
+      "station": 5,
+      "termination": "end",
+      "clock": true,
+      "display": true,
+      "intervalS": 300,
+      "historyHours": 168
+    },
+    "wire-desk": {
+      "instrument": true,
+      "air": true,
+      "logging": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "widthMm": 100,
+      "heightMm": 75
+    },
+    "wire-add": {
+      "instrument": true,
+      "rs485": true,
+      "station": 19,
+      "baud": 9600,
+      "termination": "jumper"
+    },
+    "wire-rack": {
+      "instrument": true,
+      "rs485": true,
+      "inputs": 2,
+      "rangeV": 10,
+      "externalAdc": true,
+      "display": true,
+      "logging": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "station": 35,
+      "widthMm": 120,
+      "heightMm": 85
+    },
+    "wire-grow": {
+      "instrument": true,
+      "inputs": 4,
+      "signals": [
+        10,
+        10,
+        "4-20mA",
+        "4-20mA"
+      ]
+    },
+    "wire-trim": {
+      "instrument": true,
+      "lockInputs": [
+        3
+      ],
+      "inputs": 4,
+      "signals": [
+        10,
+        5,
+        "4-20mA",
+        "0-20mA"
+      ],
+      "station": 36
+    },
+    "conflict": {
+      "instrument": true,
+      "inputs": 4,
+      "signals": [
+        10,
+        5,
+        "0-20mA",
+        "0-20mA"
+      ]
+    },
+    "wire-probe": {
+      "instrument": true,
+      "rs485": true,
+      "inputs": 4,
+      "rangeV": 10,
+      "sensor": "DS18B20",
+      "display": true,
+      "clock": true,
+      "fan": true,
+      "logging": true,
+      "intervalS": 60,
+      "historyHours": 24,
+      "station": 8
+    },
+    "wire-spi": {
+      "instrument": true,
+      "rs485": true,
+      "station": 31,
+      "termination": "end",
+      "inputs": 3,
+      "signals": [
+        "4-20mA",
+        10,
+        "0-20mA"
+      ],
+      "externalAdc": true,
+      "air": true,
+      "clock": true,
+      "display": true,
+      "logging": true,
+      "historyHours": 24,
+      "budgetCny": 165
+    },
+    "wire-climate": {
+      "instrument": true,
+      "rs485": true,
+      "idleSafe": true,
+      "station": 21,
+      "inputs": 4,
+      "signals": [
+        "4-20mA",
+        10,
+        "0-20mA",
+        3.3
+      ],
+      "air": true,
+      "light": true,
+      "display": true,
+      "clock": true,
+      "intervalS": 300,
+      "logging": true,
+      "historyHours": 168,
+      "fan": true,
+      "fanOnC": 35,
+      "fanOffC": 30,
+      "fanMa": 80,
+      "budgetCny": 230
+    }
+  },
+  "cases": [
+    {
+      "label": "wire-air",
+      "prompt": "做一块 RS-485 温湿度采集从站，站号 7，9600 bps，8E1，终端用跳线，预算 60 元。",
+      "id": "v1-930e1e01ad26",
+      "parent": null,
+      "title": "RS-485 · 温湿度",
+      "unit": 46.27,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "RS_EN",
+        "RS_RX",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 49,
+      "segments": 112,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3525.52,
+        "regions": 1,
+        "thermalSpokes": 30,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 501,
+        "textSegments": 1645,
+        "minMaskGapMm": 0.23
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 7,
+      "baud": 9600,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 82,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 0,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 32,
+      "widthMm": 75,
+      "heightMm": 55,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:25:31.256Z",
+      "sha256": "c3c37f6322cd11edc673ed6347ebd4d2133e7640c67eb5da0d125ee1b0343d11",
+      "zip": "wire-air.zip",
+      "designSha256": "213082b2afa853fba18ec850643dbd84a268a810adbe6b3392d1827fbe6417b1",
+      "netsChecked": 10,
+      "materialKinds": 9,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DHT20",
+        "MAX3485EBN"
+      ],
+      "logging": null,
+      "frontEnds": [],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 39.29,
+        "rx": 46.346,
+        "de": 24.996,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "808e598f37c4b2c7a858f5de5dc7c156f1e2202add9dc30857c28dd2d67bea8f",
+      "changes": [
+        "生成 75 × 55 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "b7df25ca51b5d5585ff2b36287eb04690c9b934272163d228232fdd4745c001f"
+    },
+    {
+      "label": "wire-id",
+      "prompt": "把站号改成 23，波特率改为 19200，用 8N2，锁定全部走线。",
+      "id": "v2-42aa1f5f09c1",
+      "parent": "v1-930e1e01ad26",
+      "title": "RS-485 · 温湿度",
+      "unit": 46.27,
+      "parts": 14,
+      "nets": [
+        "GND",
+        "3V3",
+        "RS_EN",
+        "RS_RX",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 49,
+      "segments": 112,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 3525.52,
+        "regions": 1,
+        "thermalSpokes": 30,
+        "groundPads": 8,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 501,
+        "textSegments": 1645,
+        "minMaskGapMm": 0.23
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 23,
+      "baud": 19200,
+      "framing": "8N2",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 82,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 0,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 32,
+      "widthMm": 75,
+      "heightMm": 55,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:25:56.347Z",
+      "sha256": "2f608631d9f4afa7f23aef8dc2baba04c33a6fdbba521b02a4e6fd287db2e4a1",
+      "zip": "wire-id.zip",
+      "designSha256": "213082b2afa853fba18ec850643dbd84a268a810adbe6b3392d1827fbe6417b1",
+      "netsChecked": 10,
+      "materialKinds": 9,
+      "copperSource": "identical-geometry",
+      "models": [
+        "102010428",
+        "DHT20",
+        "MAX3485EBN"
+      ],
+      "logging": null,
+      "frontEnds": [],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 39.29,
+        "rx": 46.346,
+        "de": 24.996,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "ebfcd8b3a8c2848ab506919702b32541f6b77aa42cb673e39b734d13104f2765",
+      "changes": [
+        "保留 14 个器件位置和 32 条原有铜线",
+        "Modbus RTU 站号 23 · 19200 bps · 8N2"
+      ],
+      "firmware": "31412f1c222e40880ebb85de5b77b97cf04ed76d44463a9927d0c7eaedc4ff18"
+    },
+    {
+      "label": "wire-line",
+      "prompt": "做个两线半双工 RS485 采集板，一路 4–20 mA、一路 0–10 V，站号 12，作为中间节点，不装终端电阻。",
+      "id": "v1-16ef97645419",
+      "parent": null,
+      "title": "RS-485 · 2 路电压电流采集",
+      "unit": 39.55,
+      "parts": 15,
+      "nets": [
+        "GND",
+        "3V3",
+        "RS_EN",
+        "RS_RX",
+        "ADC1",
+        "ADC2",
+        "RS_TX",
+        "IN1",
+        "IN2",
+        "RS_A",
+        "RS_B"
+      ],
+      "pins": 49,
+      "segments": 114,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 4637.05,
+        "regions": 1,
+        "thermalSpokes": 46,
+        "groundPads": 12,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 497,
+        "textSegments": 1741,
+        "minMaskGapMm": 0.23
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 12,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "none",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": null,
+      "rail": 75,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": [
+        "4-20mA",
+        10
+      ],
+      "inputs": 2,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 31,
+      "widthMm": 95,
+      "heightMm": 55,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:26:40.166Z",
+      "sha256": "44d8193e145903bbb048fd4dd02e332bc5a1af12851f4e88db0c4e0547c5d5c9",
+      "zip": "wire-line.zip",
+      "designSha256": "321fa998411a04db7faf20d7fbf362a6e24673038a477b0ca104ed8cc6f1b853",
+      "netsChecked": 11,
+      "materialKinds": 10,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "MAX3485EBN"
+      ],
+      "logging": null,
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 7.456
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 20.1
+        }
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 39.29,
+        "rx": 46.346,
+        "de": 24.996,
+        "enable": 2.54
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "da4b6c107c9dd7083aa0d151805faccd6d520f0f56d49be73585b467f24b2655",
+      "changes": [
+        "生成 95 × 55 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "37295213a86186ae8c384bf0f567f0220d37090a6d116acd9ae9d0d9e99304cb"
+    },
+    {
+      "label": "wire-end",
+      "prompt": "在总线末端做 Modbus RTU 照度记录仪，站号 5，固定 120 Ω 终端，外接实时时钟和 OLED，每五分钟一次，保留一周。",
+      "id": "v1-3a8c63a51042",
+      "parent": null,
+      "title": "RS-485 · 照度 · 记录仪 · OLED · 时钟",
+      "unit": 67.29,
+      "parts": 16,
+      "nets": [
+        "GND",
+        "3V3",
+        "RS_EN",
+        "RS_RX",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "RS_A",
+        "RS_B"
+      ],
+      "pins": 63,
+      "segments": 194,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 5623.4,
+        "regions": 1,
+        "thermalSpokes": 49,
+        "groundPads": 15,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 553,
+        "textSegments": 2386,
+        "minMaskGapMm": 0.23
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 5,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "end",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 30.97,
+      "rail": 137,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 0,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 47,
+      "widthMm": 75,
+      "heightMm": 85,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:27:34.429Z",
+      "sha256": "84b3c12daf9f78b044180c7d8bf906aa9ffcfdb2fdad89c7bd9420c1ea35f182",
+      "zip": "wire-end.zip",
+      "designSha256": "2f41925180dfabb3fe4271402a96e076df4a0b2d7f82e3f7f7663924d79c2adf",
+      "netsChecked": 9,
+      "materialKinds": 9,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "24LC256-I/P",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 16,
+        "intervalS": 300,
+        "hours": 168,
+        "count": 2016,
+        "capacity": 2048
+      },
+      "frontEnds": [],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 39.29,
+        "rx": 46.346,
+        "de": 24.996,
+        "enable": 2.54,
+        "termA": 30.975,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "42a2abc9a87aeba0a2f457f7a356d2d25c04c625605d3260efa79d3127e5fe82",
+      "changes": [
+        "生成 75 × 85 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "ee804025267ba65e713dde552c92241e8cd369878d9b7b430af7457dd209bf57"
+    },
+    {
+      "label": "wire-desk",
+      "prompt": "给实验台做一个台式温湿度记录仪，每分钟一次，保留一天，板框 100×75 mm。",
+      "id": "v1-97dcc40df020",
+      "parent": null,
+      "title": "温湿度 · 记录仪",
+      "unit": 46.12,
+      "parts": 8,
+      "nets": [
+        "GND",
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "pins": 36,
+      "segments": 65,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7011.56,
+        "regions": 1,
+        "thermalSpokes": 40,
+        "groundPads": 10,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 457,
+        "textSegments": 1152,
+        "minMaskGapMm": 0.238
+      },
+      "rsPart": null,
+      "station": null,
+      "baud": null,
+      "framing": null,
+      "termination": null,
+      "line": [
+        null,
+        null
+      ],
+      "branch": null,
+      "rail": 12,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 0,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 22,
+      "widthMm": 100,
+      "heightMm": 75,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:28:22.215Z",
+      "sha256": "f1093212ee18015b104e8ff401abab00979a19e6214193cf86bad05ce6a76a36",
+      "zip": "wire-desk.zip",
+      "designSha256": "911b4023f4c5dd0861932526e5d67f0d6a220cc49a2a70f29ac160cd82ed35aa",
+      "netsChecked": 4,
+      "materialKinds": 5,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC256-I/P"
+      ],
+      "logging": {
+        "bytes": 16,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [],
+      "changes": [
+        "生成 100 × 75 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "1fb5ef3ffe49eaa76667518359e7b26fbd26fcd5febbc9d3e6920e72c9915c69"
+    },
+    {
+      "label": "wire-add",
+      "prompt": "增加 RS-485，从站地址 19，波特率 9600，跳线选择 120 欧终端，原器件和走线都保留。",
+      "id": "v2-660b65c05c58",
+      "parent": "v1-97dcc40df020",
+      "title": "RS-485 · 温湿度 · 记录仪",
+      "unit": 52.05,
+      "parts": 16,
+      "nets": [
+        "GND",
+        "3V3",
+        "RS_EN",
+        "RS_RX",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 59,
+      "segments": 136,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 6834.03,
+        "regions": 1,
+        "thermalSpokes": 55,
+        "groundPads": 14,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 575,
+        "textSegments": 1822,
+        "minMaskGapMm": 0.23
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 19,
+      "baud": 9600,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 87,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 0,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 42,
+      "widthMm": 100,
+      "heightMm": 75,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:29:06.508Z",
+      "sha256": "1a92caed63485a137b133ff44313d779f9d1ccb6f717576aa6b765e854ca10cf",
+      "zip": "wire-add.zip",
+      "designSha256": "5aa91cf60497de562d99af9d044043f87fc988a261e596e0b3db6b974e5ded54",
+      "netsChecked": 10,
+      "materialKinds": 10,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC256-I/P",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 16,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 78.881,
+        "rx": 71.444,
+        "de": 49.996,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "a3e1afd5b8876aa511e34681d365254366be754d63b23faa545c3841378d0e60",
+      "changes": [
+        "新增 U6 MAX3485EBN、C7 100nF、R8 10K、R9 10K、J6 RS485、R50 240R、R51 240R、J7 TERM",
+        "保留 8 个器件位置和 22 条原有铜线",
+        "启用 UART0 与 RS-485 采集从站，J7 默认断开，仅在总线物理末端短接以接入 120 Ω",
+        "Modbus RTU 站号 19 · 9600 bps · 8E1"
+      ],
+      "firmware": "14a32dc5ca5997fb163f5aac07912df3249dd684740e66f23a62d3bfd8e479ba"
+    },
+    {
+      "label": "wire-rack",
+      "prompt": "用 RS-485 读取两路 0–10 V 电压，外置 ADC，带 OLED，每分钟记录一次，保存一天，站号 35，板框 120×85 mm。",
+      "id": "v1-855da5ba6b94",
+      "parent": null,
+      "title": "RS-485 · 2 路直流采集 · 记录仪 · OLED",
+      "unit": 92.65,
+      "parts": 27,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "RS_EN",
+        "RS_RX",
+        "SPI_MOSI",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "ADC1",
+        "ADC2",
+        "IN1",
+        "IN2",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 93,
+      "segments": 210,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 9166.14,
+        "regions": 1,
+        "thermalSpokes": 82,
+        "groundPads": 22,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 705,
+        "textSegments": 2699,
+        "minMaskGapMm": 0.205
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 35,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 119,
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": null,
+      "inputs": 2,
+      "rangesV": null,
+      "rangeV": 10,
+      "routes": 68,
+      "widthMm": 120,
+      "heightMm": 85,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:29:56.069Z",
+      "sha256": "7ebd32f37548e78e3112ee810cd0f9a5874e843b2c61f57c1659b9bf8e371ed5",
+      "zip": "wire-rack.zip",
+      "designSha256": "f32bd029da32f13756d9d48ff3ed1de8fac12ca89c917affe6bce15e27059738",
+      "netsChecked": 18,
+      "materialKinds": 14,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "24LC512-I/P",
+        "MCP3204-CI/P",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.761
+        }
+      ],
+      "spiMm": {
+        "clk": 23.919,
+        "mosi": 31.031,
+        "miso": 33.495,
+        "cs": 31.031
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 54.881,
+        "rx": 46.675,
+        "de": 26.452,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "19fea198176db080c84117908c45a2201360acd9053e56c624dd348e5c846cbe",
+      "changes": [
+        "生成 120 × 85 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "e1459bfef6249942e48e0c0fd3ad3a24bc8e9162547e5695bebf667ed4ba2229"
+    },
+    {
+      "label": "wire-grow",
+      "prompt": "再加两路 4–20 mA 电流输入。",
+      "id": "v2-31ed24e358aa",
+      "parent": "v1-855da5ba6b94",
+      "title": "RS-485 · 4 路电压电流采集 · 记录仪 · OLED",
+      "unit": 93.33,
+      "parts": 35,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "RS_EN",
+        "RS_RX",
+        "SPI_MOSI",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 109,
+      "segments": 245,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 9108.33,
+        "regions": 1,
+        "thermalSpokes": 106,
+        "groundPads": 28,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 773,
+        "textSegments": 3158,
+        "minMaskGapMm": 0.205
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 35,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 119,
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": [
+        10,
+        10,
+        "4-20mA",
+        "4-20mA"
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 82,
+      "widthMm": 120,
+      "heightMm": 85,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:30:48.070Z",
+      "sha256": "56960126184e637b4a01a4079f8e1909d41c1711f3bb3680482aeeb95b336604",
+      "zip": "wire-grow.zip",
+      "designSha256": "ff3d2ef9a1c5762d9065883d3e7969be158d5c2053f415a3718812f09f1aacb3",
+      "netsChecked": 22,
+      "materialKinds": 16,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "24LC512-I/P",
+        "MCP3204-CI/P",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.059
+        },
+        {
+          "channel": 4,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 11.408
+        }
+      ],
+      "spiMm": {
+        "clk": 23.919,
+        "mosi": 31.031,
+        "miso": 33.495,
+        "cs": 31.031
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 54.881,
+        "rx": 46.675,
+        "de": 26.452,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "19fea198176db080c84117908c45a2201360acd9053e56c624dd348e5c846cbe",
+      "changes": [
+        "新增 J13 IIN3、R31 1K、R32 120R、C13 100nF、J14 IIN4、R41 1K、R42 120R、C14 100nF",
+        "第 3 路量程设为 4–20 mA",
+        "第 4 路量程设为 4–20 mA",
+        "日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。",
+        "保留 27 个器件位置和 68 条原有铜线"
+      ],
+      "firmware": "4d69824363b234e48b2351684b7c3a52bdb9cb92e382c33f6d5d3a6389973f67"
+    },
+    {
+      "label": "wire-trim",
+      "prompt": "锁定第三路量程，把第二路改到 0–5 V，第四路改成 0–20 mA，站号改为 36。",
+      "id": "v3-65c8a1811252",
+      "parent": "v2-31ed24e358aa",
+      "title": "RS-485 · 4 路电压电流采集 · 记录仪 · OLED",
+      "unit": 93.33,
+      "parts": 35,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "RS_EN",
+        "RS_RX",
+        "SPI_MOSI",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "ADC4",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 109,
+      "segments": 245,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 9108.33,
+        "regions": 1,
+        "thermalSpokes": 106,
+        "groundPads": 28,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 773,
+        "textSegments": 3148,
+        "minMaskGapMm": 0.205
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 36,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 119,
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": [
+        10,
+        5,
+        "4-20mA",
+        "0-20mA"
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 82,
+      "widthMm": 120,
+      "heightMm": 85,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:31:20.264Z",
+      "sha256": "76c536db858d8e66b3e6f29f5f27fb2448b32370f7a26de69500a235077f75a3",
+      "zip": "wire-trim.zip",
+      "designSha256": "c792fdca8d29a978d156834026ff7d3de5bece160851bb0fdddc668c66950e8f",
+      "netsChecked": 22,
+      "materialKinds": 17,
+      "copperSource": "identical-geometry",
+      "models": [
+        "102010428",
+        "24LC512-I/P",
+        "MCP3204-CI/P",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 5,
+          "topK": 12,
+          "bottomK": 15,
+          "highV": 2.9426,
+          "tauUs": 666.667,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.059
+        },
+        {
+          "channel": 4,
+          "scale": "0-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 11.408
+        }
+      ],
+      "spiMm": {
+        "clk": 23.919,
+        "mosi": 31.031,
+        "miso": 33.495,
+        "cs": 31.031
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 54.881,
+        "rx": 46.675,
+        "de": 26.452,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "a325502e8e031fcd8e3d49398afb175d89d6933087e82ee2073c302324221246",
+      "changes": [
+        "R21 从 39K 改为 12K，保留原封装与铜线",
+        "锁定第 3 路量程及采样电阻",
+        "第 2 路量程设为 0–5 V",
+        "第 4 路量程设为 0–20 mA",
+        "日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。",
+        "保留 35 个器件位置和 82 条原有铜线",
+        "Modbus RTU 站号 36 · 19200 bps · 8E1"
+      ],
+      "firmware": "7869aef3ee91d88b381ae6197ac8f648cbf3c97c84b37f8f501a38461beecd58"
+    },
+    {
+      "label": "conflict",
+      "prompt": "把第三路改成 0–20 mA。",
+      "parent": "v3-65c8a1811252",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "label": "wire-probe",
+      "prompt": "做一块 RS485 采集板，四路 0–10 V，DS18B20 测温，OLED、实时时钟和风扇，每分钟记录一次，保留一天，站号 8。",
+      "id": "v1-207b6efdba2a",
+      "parent": null,
+      "title": "RS-485 · 测温 · 4 路直流采集 · 温控风扇 · 记录仪 · OLED · 时钟",
+      "unit": 99.44,
+      "parts": 41,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "DQ",
+        "RS_EN",
+        "RS_RX",
+        "ADC3",
+        "ADC1",
+        "ADC2",
+        "ADC4",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "FAN_5V",
+        "FAN_NEG",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 126,
+      "segments": 307,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7441.44,
+        "regions": 1,
+        "thermalSpokes": 148,
+        "groundPads": 39,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 938,
+        "textSegments": 3635,
+        "minMaskGapMm": 0.225
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 8,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 135,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": null,
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": 10,
+      "routes": 97,
+      "widthMm": 110,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:32:17.565Z",
+      "sha256": "c818f6dd4b385b9b727c3b98c29d7d7f7239e1d99580593f4057d4509abfdd57",
+      "zip": "wire-probe.zip",
+      "designSha256": "f0742f8b1c6985edde1113765a58d5875bfcb0125401dbc638d805dfabc66eb7",
+      "netsChecked": 22,
+      "materialKinds": 15,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DS18B20+",
+        "24LC512-I/P",
+        "TBD62003APG",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 7.329
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 9.593
+        },
+        {
+          "channel": 3,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.978
+        },
+        {
+          "channel": 4,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 12.853
+        }
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 39.79,
+        "rx": 46.846,
+        "de": 25.496,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "c069d844321aee8e8b980e51166d6e4f6585c8569a4779e7f01494a8092ca14e",
+      "changes": [
+        "生成 110 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "def6ea821b583ef55946d7ba20d3ef94ba26c089fe0ceb8a897624dee1376202"
+    },
+    {
+      "label": "wire-spi",
+      "prompt": "做个 RS-485 从站，站号 31，固定 120 欧终端，三路采集 4–20 mA、0–10 V、0–20 mA，加外置 ADC、温湿度、OLED 和时钟，记录一天，预算 165 元。",
+      "id": "v1-1756a957eda8",
+      "parent": null,
+      "title": "RS-485 · 温湿度 · 3 路电压电流采集 · 记录仪 · OLED · 时钟",
+      "unit": 107.02,
+      "parts": 33,
+      "nets": [
+        "GND",
+        "3V3",
+        "SPI_MISO",
+        "RS_EN",
+        "RS_RX",
+        "SPI_MOSI",
+        "SPI_CS",
+        "SPI_CLK",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "ADC1",
+        "ADC2",
+        "ADC3",
+        "IN1",
+        "IN2",
+        "IN3",
+        "RS_A",
+        "RS_B"
+      ],
+      "pins": 109,
+      "segments": 263,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 8496.68,
+        "regions": 1,
+        "thermalSpokes": 105,
+        "groundPads": 28,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 773,
+        "textSegments": 3239,
+        "minMaskGapMm": 0.205
+      },
+      "rsPart": "MAX3485EBN",
+      "station": 31,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "end",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 30.97,
+      "rail": 134,
+      "cpu": "rp2040",
+      "externalAdc": true,
+      "signals": [
+        "4-20mA",
+        10,
+        "0-20mA"
+      ],
+      "inputs": 3,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 84,
+      "widthMm": 120,
+      "heightMm": 80,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:33:15.871Z",
+      "sha256": "2581f8d2887cba999d63baed59203d4ee77673f98ed791978dc7fbf23e53df4e",
+      "zip": "wire-spi.zip",
+      "designSha256": "e4c0d8403b29e69cc33d13e7a75c584503f38e77e1b8e7e7edb0a73b7a79d066",
+      "netsChecked": 19,
+      "materialKinds": 17,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC512-I/P",
+        "MCP3204-CI/P",
+        "MAX3485EBN"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 60,
+        "hours": 24,
+        "count": 1440,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 6.987
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 5.761
+        },
+        {
+          "channel": 3,
+          "scale": "0-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.645
+        }
+      ],
+      "spiMm": {
+        "clk": 23.919,
+        "mosi": 31.031,
+        "miso": 33.495,
+        "cs": 31.031
+      },
+      "bypass": [
+        [
+          "U5.14",
+          "C6.1",
+          5.69
+        ],
+        [
+          "U5.13",
+          "C6.1",
+          8.23
+        ],
+        [
+          "U5.12",
+          "C6.2",
+          5.69
+        ]
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 54.881,
+        "rx": 46.675,
+        "de": 26.452,
+        "enable": 2.54,
+        "termA": 30.975,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "34ddc31fa2941c1ebd5db32aaaff02c154476a1fa552d03a8ed7745d58226fd6",
+      "changes": [
+        "生成 120 × 80 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "9357b6929091211ace04b20a60a9d984e56ac35d5f12faec6d0c91a023c82b37"
+    },
+    {
+      "label": "wire-climate",
+      "prompt": "给温室试验台做 Modbus RTU 采集从站，要求总线空闲保护，站号 21，四路输入 4–20 mA、0–10 V、0–20 mA、0–3.3 V，板载温湿度，外接光照、OLED 和时钟，每五分钟记录一次，保留一周，35 ℃ 开风扇、30 ℃ 关，外供 5 V，含启动电流 80 mA，预算 230 元。",
+      "id": "v1-11ae988a9ec1",
+      "parent": null,
+      "title": "RS-485 · 温湿度 · 4 路电压电流采集 · 照度 · 温控风扇 · 记录仪 · OLED · 时钟",
+      "unit": 180.2,
+      "parts": 41,
+      "nets": [
+        "GND",
+        "3V3",
+        "FAN_EN",
+        "RS_EN",
+        "RS_RX",
+        "ADC3",
+        "ADC1",
+        "ADC2",
+        "ADC4",
+        "SDA",
+        "SCL",
+        "RS_TX",
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "FAN_5V",
+        "FAN_NEG",
+        "RS_A",
+        "RS_B",
+        "TERM_A"
+      ],
+      "pins": 129,
+      "segments": 329,
+      "erc": 0,
+      "drc": 0,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 7980.74,
+        "regions": 1,
+        "thermalSpokes": 146,
+        "groundPads": 40,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 914,
+        "textSegments": 3874,
+        "minMaskGapMm": 0.225
+      },
+      "rsPart": "MAX3072EEPA+",
+      "station": 21,
+      "baud": 19200,
+      "framing": "8E1",
+      "termination": "jumper",
+      "line": [
+        16.8,
+        16.8
+      ],
+      "branch": 33.22,
+      "rail": 144,
+      "cpu": "rp2040",
+      "externalAdc": false,
+      "signals": [
+        "4-20mA",
+        10,
+        "0-20mA",
+        3.3
+      ],
+      "inputs": 4,
+      "rangesV": null,
+      "rangeV": null,
+      "routes": 100,
+      "widthMm": 110,
+      "heightMm": 85,
+      "trials": 1,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T03:34:21.246Z",
+      "sha256": "4dbe5f1bf2279a8cfe0a9b91e51cc480927cfba93fdc8b92c2b326e7acb0167d",
+      "zip": "wire-climate.zip",
+      "designSha256": "a0831ce3144840ae9ce5c1d7713d677956bb46d750c76cdaab728e01e9ea64e9",
+      "netsChecked": 21,
+      "materialKinds": 19,
+      "copperSource": "lceda-pro",
+      "models": [
+        "102010428",
+        "DHT20",
+        "24LC512-I/P",
+        "TBD62003APG",
+        "MAX3072EEPA+"
+      ],
+      "logging": {
+        "bytes": 32,
+        "intervalS": 300,
+        "hours": 168,
+        "count": 2016,
+        "capacity": 2048
+      },
+      "frontEnds": [
+        {
+          "channel": 1,
+          "scale": "4-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 7.329
+        },
+        {
+          "channel": 2,
+          "limitV": 10,
+          "topK": 39,
+          "bottomK": 15,
+          "highV": 2.959,
+          "tauUs": 1083.333,
+          "filterMm": 9.593
+        },
+        {
+          "channel": 3,
+          "scale": "0-20mA",
+          "shuntOhm": 120,
+          "seriesK": 1,
+          "powerMw": 58.6608,
+          "shuntMm": 8.259,
+          "highV": 2.6664,
+          "tauUs": 112,
+          "filterMm": 5.978
+        },
+        {
+          "channel": 4,
+          "limitV": 3.3,
+          "topK": 5.6,
+          "bottomK": 33,
+          "highV": 2.9708,
+          "tauUs": 478.756,
+          "filterMm": 12.853
+        }
+      ],
+      "busMm": {
+        "a": 16.8,
+        "b": 16.8,
+        "tx": 39.79,
+        "rx": 46.846,
+        "de": 25.496,
+        "enable": 2.54,
+        "termA": 33.222,
+        "termB": 21.873
+      },
+      "decouplingMm": [
+        [
+          "U6.8",
+          "C7.1",
+          5.733
+        ],
+        [
+          "U6.5",
+          "C7.2",
+          5.733
+        ]
+      ],
+      "poller": "030f5b515c1b94e7d40ac9ef96f9b55524e9489c61f713f0048b0a6a8f3de585",
+      "changes": [
+        "生成 110 × 85 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "firmware": "ebab41e0af61991f7dd3ea62591dfe15e603b7c67a5dc9dfc04bfd742fd06fe3"
+    }
+  ]
+}

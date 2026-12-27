@@ -83,6 +83,10 @@ export function topLegend(board) {
       for(let delta=.95;delta<h/2-.55;delta+=.95)for(const sign of [1,-1]){
         candidates.push([x+w+dx+.5,y+h/2+delta*sign],[x-dx-.5,y+h/2+delta*sign]);
       }
+      // 滤波电容之间留给位号的净空很窄。末次尝试居中放置，仍须通过完整避让检查。
+      if(c.kind==='capacitor'&&/^C1[1-4]$/.test(c.ref)&&board.components.some(p=>p.kind==='transceiver')){
+        for(const n of [-1,1])candidates.push([x+w/2,y+h/2+2.75*n])
+      }
       if(c.kind==='controller')candidates.push([c.x,c.y+4.28,bodies.get(c.ref)]);
     }
     for (const [cx, cy, ownBody] of candidates) {

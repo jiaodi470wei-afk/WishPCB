@@ -7,7 +7,7 @@ import {instrumentFacts} from './instrument.mjs'
 import { modules } from './catalog.mjs'
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const types={converter:'模数转换器',humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',timer:'定时器',polar:'极性电容',
+const types={converter:'模数转换器',humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',transceiver:'RS-485 收发器',timer:'定时器',polar:'极性电容',
   led:'指示灯',button:'常开按键',header:'外接端口',thermometer:'温度计',resistor:'电阻',capacitor:'电容',photoresistor:'光敏电阻'}
 
 function connections(board){

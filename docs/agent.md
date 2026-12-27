@@ -1,5 +1,19 @@
 # 用 Codex 宿主生成愿板工程
 
+## 从多台采集到原板增减站点
+
+```json
+{"prompt":"做三个 485 从站，采温湿度。站号 11 到 13，9600 bps，8E1，跳线端接。","intent":{"instrument":true,"rs485":true,"stations":[11,12,13],"quantity":3,"baud":9600,"framing":"8E1","termination":"jumper","air":true}}
+```
+
+第二次请求带父版 ID。宿主结合父版保留原站号次序，将 19 追加到末尾。
+
+```json
+{"prompt":"再加一台，站号19，改为19200，锁定所有走线。","intent":{"instrument":true,"stations":[11,12,13,19],"quantity":4,"baud":19200,"lockRoutes":true}}
+```
+
+单站用 `station`，多站用 `stations`。只说台数时给 `quantity`，由规划器按顺序编号。要求空闲保护给 `idleSafe:true`。跳线、固定 120 Ω 和无端接分别用 `termination` 的 `jumper`、`end`、`none`。开发板仅支持共地低压、短线非隔离，仅读 FC04。结果中核对 `firmware/stations.csv`、每机的 `station.py`、总套数与端接位置。详见[设计约束和真实记录](engineering-10.md)。
+
 ## 从电流与电压生成两套不同的输入电路
 
 > 做一个无线四路采集仪，前两路 4–20 mA，后两路 0–10 V。

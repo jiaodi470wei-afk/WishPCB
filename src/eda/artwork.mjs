@@ -53,8 +53,8 @@ export function partGraphics(c,legend,board,refs) {
     for(const p of c.pads)text(p.x-x,-1.90,p.number,.94,.14)
     for(let i=-4;i<=4;i++)line([[i*1.03,1.50],[i*1.03,2.34]],.22)
     line([[-5.05,1.45],[-5.05,2.36],[5.05,2.36],[5.05,1.45]])
-  }else if(kind==='memory'||kind==='sink'||kind==='converter'){
-    const edge=kind==='memory'?5.06:kind==='converter'?8.89:10.16
+  }else if(kind==='memory'||kind==='sink'||kind==='converter'||kind==='transceiver'){
+    const edge=kind==='memory'||kind==='transceiver'?5.06:kind==='converter'?8.89:10.16
     line([[-1.3,-edge],[-4.56,-edge],[-5.14,-edge+.58],[-5.14,edge],[5.14,edge],[5.14,-edge],[1.3,-edge]],.18)
     line(Array.from({length:25},(_,i)=>[1.3*Math.cos(i*Math.PI/24),-edge+1.3*Math.sin(i*Math.PI/24)]),.18)
     circle(-2.11,1.27-edge,.33,.21)
@@ -62,8 +62,8 @@ export function partGraphics(c,legend,board,refs) {
     text(-1.98,edge-1.27,String(c.pads.length/2),.91,.14)
     text(1.98,edge-1.27,String(c.pads.length/2+1),.91,.14)
     line([[-2.26,-1.87],[2.26,-1.87]])
-    text(0,-.8,kind==='memory'?'24LC':kind==='converter'?'MCP':'TBD',1,.15)
-    text(0,.84,kind==='memory'?'LOG':kind==='converter'?'3204':'62003',1,.15)
+    text(0,-.8,kind==='transceiver'?'RS':kind==='memory'?'24LC':kind==='converter'?'MCP':'TBD',1,.15)
+    text(0,.84,kind==='transceiver'?'485':kind==='memory'?'LOG':kind==='converter'?'3204':'62003',1,.15)
     line([[-2.26,1.87],[2.26,1.87]])
   }else if(kind==='thermometer'){
     const outline=Array.from({length:41},(_,i)=>{
@@ -198,6 +198,7 @@ export function boardGraphics(board,legend=new Map()) {
   const clear=(x,y,dx,dy)=>x-dx>=.5&&x+dx<=w-.5&&y-dy>=.5&&y+dy<=h-.5&&
     board.holes.every(p=>Math.hypot(Math.max(0,Math.abs(p.x-x)-dx),Math.max(0,Math.abs(p.y-y)-dy))>=2.5)&&
     marks.every(b=>Math.abs(x-b.x)>dx+b.dx+.18||Math.abs(y-b.y)>dy+b.dy+.18)
+  const wired=board.components.some(c=>c.kind==='transceiver')
   for(const c of ports){
     if(c.kind==='power'){
       text(c.x,c.y-3.96,'+5V',1.13,.16)
@@ -213,32 +214,45 @@ export function boardGraphics(board,legend=new Map()) {
       break
     }
     const caption=c.kind==='upstream'?'HOST':c.kind==='power'?'DC IN':c.value
-    for(const dy of [1.38,3.22,-1.38,-3.22]){
-      const y=c.y+Math.sign(dy)*c.body.height/2+dy
-      const width=caption.length*.45
-      if(!clear(c.x,y,width,.66))continue
-      text(c.x,y,caption,1.06,.16)
-      protect(c.x,y,width,.66)
+    const width=caption.length*.45
+    const cx=wired?Math.max(width+.7,Math.min(c.x,w-.7-width)):c.x
+    const locations=[1.38,3.22,-1.38,-3.22].map(dy=>[cx,c.y+Math.sign(dy)*c.body.height/2+dy])
+    const label=legend.get(c.ref)?.label
+    if(wired&&label){
+      // 窄边缘常有多个相邻的四针排针。优先让模块名与位号同行，以免认错端口。
+      for(const sign of [1,-1])locations.unshift([label.x+sign*(width+c.ref.length*.5+.85),label.y])
+      for(const dy of [-2.8,2.8])locations.push([cx,c.y+Math.sign(dy)*c.body.height/2+dy])
+    }
+    for(const [x,y] of locations){
+      if(!clear(x,y,width,.66))continue
+      text(x,y,caption,1.06,.16)
+      protect(x,y,width,.66)
       break
     }
   }
   if(board.components[0].feature==='instrument'){
     for(const c of board.components.filter(c=>c.kind==='terminal')){
       const adc=c.ref.startsWith('J1'),out=c.ref==='J5'
-      const tags=adc?[(c.currentMa?'I':'V')+c.ref.at(-1),'0V']:out?['F+','F-']:['5V','0V']
+      const jack=c.ref==='J6',switcher=c.ref==='J7'
+      const tags=jack?['B-','A+','0V']:switcher?[]:adc?[(c.currentMa?'I':'V')+c.ref.at(-1),'0V']:out?['F+','F-']:['5V','0V']
       const x=c.x+(adc?3.33:-2.91)
-      for(const [i,p] of c.pads.entries())text(x,p.y,tags[i],.94,.145)
-      protect(x,c.y,.93,2.1)
+      if(!switcher){
+        for(const [i,p] of c.pads.entries())text(x,p.y,tags[i],.94,.145)
+        protect(x,c.y,.93,jack?3.3:2.1)
+      }
       const scale=c.rangeV&&(Number.isInteger(c.rangeV)?c.rangeV+'V':String(c.rangeV).replace('.','V'))
-      const name=c.currentMa?c.currentMa[0]+'-20mA':adc?(scale?(scale.length<=3?scale+'MAX':scale):'ADC'+c.ref.at(-1)):out?'FAN':'5V IN'
-      for(const dy of [5.8,-5.8,3.87,-3.87]){
-        if(!clear(c.x,c.y+dy,name.length*.46,.66))continue
-        text(c.x,c.y+dy,name,1.04,.16);protect(c.x,c.y+dy,name.length*.46,.66)
+      const name=jack?'RS485':switcher?'120R':c.currentMa?c.currentMa[0]+'-20mA':adc?(scale?(scale.length<=3?scale+'MAX':scale):'ADC'+c.ref.at(-1)):out?'FAN':'5V IN'
+      const places=(jack?[-6.6,6.6,-8.4,8.4]:[5.8,-5.8,3.87,-3.87]).map(dy=>[0,dy])
+      if(switcher)for(const dx of [-4.3,-5,-5.7,4.3,5,5.7,-6.5,-7.2])
+        for(const dy of [0,1.3,-1.3,2.6,-2.6,3.9,-3.9])places.push([dx,dy])
+      for(const [dx,dy] of places){
+        if(!clear(c.x+dx,c.y+dy,name.length*.46,.66))continue
+        text(c.x+dx,c.y+dy,name,1.04,.16);protect(c.x+dx,c.y+dy,name.length*.46,.66)
         break
       }
     }
     const has=ref=>board.components.some(c=>c.ref===ref)
-    const caption=board.components.some(p=>p.currentMa)?(board.components.some(p=>p.rangeV)?'V + mA':'mA INPUT'):has('U4')?'FAN CTRL':has('J11')?'DC INPUT':has('U3')?'DATA LOG':has('U2')?'SENSOR':'I2C'
+    const caption=has('U6')?'RS-485':board.components.some(p=>p.currentMa)?(board.components.some(p=>p.rangeV)?'V + mA':'mA INPUT'):has('U4')?'FAN CTRL':has('J11')?'DC INPUT':has('U3')?'DATA LOG':has('U2')?'SENSOR':'I2C'
     // 按可用空白放置板名和采样折线标志，先给所有端口和极性标识留出空间。
     const candidates=[]
     for(let x=10;x<=w-10;x+=1)for(let y=8;y<=h-7;y+=1)if(clear(x,y,8.5,5.65))

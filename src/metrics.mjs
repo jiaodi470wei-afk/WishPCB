@@ -27,6 +27,16 @@ export function measures(v) {
     const f=instrumentFacts(board,spec)
     add('intervalS','串口与记录周期','秒',spec.intervalS)
     add('rail','3.3 V 外设预留','mA',f.railMa)
+    if(spec.rs485){
+      if(spec.stations)add('stationCount','独立从站地址','个',spec.stations.length)
+      else add('station','Modbus 从站地址','',spec.station)
+      add('baud','UART0 波特率','bps',spec.baud)
+      add('stopBits','串口停止位','位',spec.framing==='8N2'?2:1)
+      add('rsA','A 同相线至 J6','mm',f.line.a,2)
+      add('rsB','B 反相线至 J6','mm',f.line.b,2)
+      add('rsDelta','A 与 B 走线长度差','mm',Math.abs(f.line.a-f.line.b),2)
+      if(spec.termination!=='none')add('rsTerm','端接最长铜线','mm',Math.max(f.line.termA,f.line.termB),2)
+    }
     if(f.busPf){
       add('busCap','总线电容估计','pF',f.busPf)
       add('rise','I²C 上升时间','ns',f.riseNs,1)

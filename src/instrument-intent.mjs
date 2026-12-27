@@ -1,5 +1,6 @@
 // 从用途、动作、物理量和单位提取约束。不把未明确提出的芯片、容量或阈值写入用户意图。
 import {isDeepStrictEqual as same} from 'node:util'
+import {wireRequest,readWire} from './rs485-intent.mjs'
 import {fullScales,isCurrent} from './input-channels.mjs'
 
 const observes=/温湿度|温度|室温|气温|湿度|测温|温控|采温|冷热|电压|模拟(?:量|输入|信号)|直流采集|照度|光照|dht20|ds18b20|bh1750|adc/i
@@ -29,7 +30,7 @@ const outOfScope=new RegExp([
 ].map(p=>p.source).join('|'),'i')
 
 export function instrumentRequest(text,prior){
-  if(prior?.instrument)return true
+  if(prior?.instrument||wireRequest(text))return true
   if(/(?:NTC|LM393|热敏电阻)/i.test(text))return false
   // 既有高温亮灯和闪灯功能有自己的采样约束，不把它们误判成温控风扇。
   if(/灯|(?<!o)led/i.test(text)&&!activeCurrent.test(text)&&!airflow.test(text)&&!analog.test(text)&&!storage.test(text)&&
@@ -253,6 +254,7 @@ function thresholds(text,add,issues,fan){
 }
 
 const knownFields={
+  rs485:'RS-485',station:'站号',stations:'多台站号',baud:'波特率',framing:'串口格式',rsPart:'收发器',termination:'端接方式',idleSafe:'总线空闲保护',
   instrument:'采集仪',cpu:'主控',sensor:'传感器',memory:'存储型号',intervalS:'采样周期',historyHours:'历史时长',fan:'风扇',
   fanOnC:'启动阈值',fanOffC:'关闭阈值',onStrict:'开启比较',offStrict:'停机比较',fanMa:'风扇电流',
   air:'温湿度',temperatureOnly:'温度',display:'显示',clock:'实时时钟',light:'照度',wifi:'Wi-Fi',logging:'记录',
@@ -266,6 +268,7 @@ export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevis
     return ''
   }
   add('instrument',true)
+  raw=readWire(raw,add,issues,prior)
   const refs=new Set(),locks=new Set()
   // 型号以数字结尾时，先隔开后面的路数，防止 ESP32-C3 四路被读成 34 路。
   const setMethod=external=>{add('externalAdc',external);return '模拟采集'}

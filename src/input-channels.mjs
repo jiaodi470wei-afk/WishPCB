@@ -9,7 +9,7 @@ export const rangeFor=(s,channel)=>s.signals?.[channel-1]??s.rangesV?.[channel-1
 export const taggedFrame=s=>!!s.signals||s.rangeV>5||!!s.rangesV?.some(v=>v>5)
 export const frameSize=s=>s.inputs>2||taggedFrame(s)?32:16
 export const fullScales=s=>Array.from({length:s.inputs},(_,i)=>rangeFor(s,i+1))
-export const oneWirePin=s=>s.inputs===4&&!s.externalAdc?6:3
+export const oneWirePin=s=>s.inputs===4&&!s.externalAdc?(s.rs485?9:6):3
 export const adcPort=(s,i)=>s.externalAdc?'U5.'+i:'U1.'+pinNumber(i)
 export const adcLabel=(s,i)=>s.externalAdc?'U5 · CH'+(i-1):'D'+analogPins[i-1]
 
