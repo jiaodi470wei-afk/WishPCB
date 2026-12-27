@@ -314,3 +314,15 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 
 .station-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
 .station-pick select{min-width:106px;font-size:13px;height:30px;color:#116753;border-color:#c2dad4;background-color:#eff9f6}
+
+.relief-bar,.relief-key{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.relief-bar{margin:10px 0}
+.relief-bar select{min-width:0;flex:1;font-size:13px;background:white;border:1px solid var(--line);border-radius:6px;color:inherit;padding:6px}
+.relief-bar button{font-size:12px;white-space:nowrap;padding:6px 10px}
+.relief-art{background:#102e39;border-radius:8px 8px 0 0;overflow:hidden}
+.relief-art svg{display:block;width:100%;height:auto}
+.relief-key{font-size:12px;color:#eefbf8;padding:2px 12px 10px;background:#102e39;border-radius:0 0 8px 8px}
+.relief-key span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:#208e7f}
+.relief-key span:nth-child(2):before{background:#c0ffe2}
+.relief-key span:last-child:before{background:#86cffa}
+.relief small{display:block;margin-top:8px;line-height:1.6}

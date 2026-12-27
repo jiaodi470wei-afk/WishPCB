@@ -22,7 +22,7 @@ const run = promisify(execFile)
 const assets = new Map([
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
   ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
-  ['/rtu.js',['rtu.js','text/javascript']],
+  ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],
   ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
 

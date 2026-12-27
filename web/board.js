@@ -178,11 +178,12 @@ function pagePreview(view,selected,net){
     rect(-10,-10,w+20,h+20,3,'#fffefa')+'<g font-family="Arial, Microsoft YaHei, sans-serif">'+page.join('')+'</g></svg>'
 }
 
-export function pcb(board,layer='all',selected='',diff=null,net='',view) {
+export function pcb(board,layer='all',selected='',diff=null,net='',view,focus='') {
+  const bottomGround=layer==='bottom'&&net==='GND'&&view?.plane.length>0
   const {widthMm:w,heightMm:h}=board
   const full=layer==='all', place=view?null:labels(board)
   const plane=!view||layer==='top'||diff?'':view.plane.map(p=>{
-    const color=net==='GND'?'#9df8c1':'#49bcdd'
+    const color=bottomGround?(p.fill?'#137b70':'#c0ffe2'):net==='GND'?'#9df8c1':'#49bcdd'
     return '<path d="'+esc(p.path)+'" fill-rule="evenodd" fill="'+(p.fill?color:'none')+'" stroke="'+color+'" stroke-width="'+Number(p.width)+'" stroke-linejoin="round" stroke-linecap="round"/>'
   }).join('')
   const copper=board.traces.filter(t=>full||t.layer===layer)
@@ -200,6 +201,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view) {
         ${c.pads.map(p=>circle(p.x,p.y,p.diameter/2,'none','#ffb19a',.19)).join('')}
         ${text(c.x,Math.max(1.2,b.y-.6),'− '+c.ref,1.1,'#ffbfaf','middle',labelStyle)}</g>`
       }).join('')}</g>` : ''
+  let marker=''
   const comps=board.components.map(c=>{
     const b=c.body||fallbackBody(c)
     const kind=kindOf(c)
@@ -209,12 +211,20 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view) {
     const pads=c.pads.map(p=>{
       const first=!view&&String(p.number)==='1' && kind!=='controller'
       const prior=diff?.rewired.get(p)
+      const ground=bottomGround&&p.net==='GND'
+      if(ground&&focus===c.ref+'.'+p.number){
+        const r=p.diameter/2+.56
+        marker=`<g pointer-events="none" data-ground-focus="${esc(focus)}">
+          <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="#fff6bd" stroke-width=".08" stroke-dasharray=".29 .15"/>
+          ${rect(p.x-1.36,p.y-r-1.1,2.72,.94,.14,'#fff6bd')}
+          ${text(p.x,p.y-r-.44,focus,.55,'#123737','middle','font-weight="bold"')}</g>`
+      }
       return `<g ${p.net?'data-net="'+esc(p.net)+'"':''}>
         <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')}</title>
         ${prior?circle(p.x,p.y,p.diameter/2+.24,'none','#d7a9ff',.23):''}
-        ${net && net===p.net?circle(p.x,p.y,p.diameter/2+.25,'#fff58c'):''}
+        ${net && net===p.net&&!ground?circle(p.x,p.y,p.diameter/2+.25,'#fff58c'):''}
         ${first?rect(p.x-p.diameter/2-.22,p.y-p.diameter/2-.22,p.diameter+.44,p.diameter+.44,0,'none','#f2f5d1',.084):''}
-        ${circle(p.x,p.y,p.diameter/2,'url(#gold)','#ffdf8c',.08)}
+        ${circle(p.x,p.y,p.diameter/2,ground?'#ffc759':'url(#gold)','#ffdf8c',.08)}
         ${circle(p.x,p.y,p.drill/2,'#0b3030','#966c26',.08)}</g>`
     }).join('')
     return `<g data-ref="${esc(c.ref)}" opacity="${marked ? .4 : 1}">
@@ -228,8 +238,8 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view) {
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".78" stdDeviation=".64" flood-color="#173636" flood-opacity=".23"/></filter></defs>
     ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
     ${board.holes.map(p=>circle(p.x,p.y,p.drill/2+.5,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
-    <g pointer-events="none" opacity="${net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
-    ${copper}${ghosts}${comps}${full&&view?nativeInk(view.legend.board):''}</svg>`
+    <g pointer-events="none" opacity="${bottomGround?1:net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
+    ${copper}${ghosts}${comps}${marker}${full&&view?nativeInk(view.legend.board):''}</svg>`
 }
 
 // A lane per net keeps discrete circuits, fan-outs, and shared rails distinct.

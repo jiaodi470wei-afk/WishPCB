@@ -121,8 +121,14 @@ function planePaths(row,h){
     }
     return result
   }
-  return readGround(row).map(p=>({fill:p.fill,width:mm(p.strokeWidth)||.25,
-    path:p.path.map(line=>convert(line)+(p.fill?'Z':'')).join(' ')}))
+  return readGround(row).map(p=>{
+    const line=p.path[0]
+    // 用原始铺铜线段的两端匹配地焊盘，避免从渲染后的 SVG 反推坐标。
+    const span=!p.fill&&p.path.length===1&&line.length===5&&line[2]==='L'?
+      [mm(line[0]),y(line[1]),mm(line[3]),y(line[4])]:null
+    return {fill:p.fill,width:mm(p.strokeWidth)||.25,...(span?{span}:{}),
+      path:p.path.map(line=>convert(line)+(p.fill?'Z':'')).join(' ')}
+  })
 }
 
 export function projectView(board,files){

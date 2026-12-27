@@ -1,3 +1,4 @@
+import {reliefPanel,reliefList} from './ground.js'
 import {readCommand,parseReply,exampleReply} from './rtu.js'
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
 import { signalReading, channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
@@ -17,7 +18,7 @@ const icon = name => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
 const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
 const money = n => '¥'+n.toFixed(2)
-let tracking=false,traceCPU=false
+let tracking=false,traceCPU=false,groundPin=''
 let original=false,design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
 let connection=null, probing=false
@@ -89,7 +90,7 @@ function draw(){
     return
   }
   const diff=mode==='diff', net=diff?'':$('net').value
-  g.innerHTML=mode==='sch'?schematic(board,selected,net,design.view):pcb(board,diff?'all':$('layer').value,selected,diff?comparison:null,net,design.view)
+  g.innerHTML=mode==='sch'?schematic(board,selected,net,design.view):pcb(board,diff?'all':$('layer').value,selected,diff?comparison:null,net,design.view,groundPin)
   if(!diff)paintKeys(design,mode,g)
   const pins=net?board.components.flatMap(c=>c.pads.filter(p=>p.net===net).map(p=>c.ref+'.'+p.number)):[]
   $('legend').innerHTML=diff?diffLegend():net?esc(net+' · '+pins.join(' ↔ ')):mode==='sch'?(design.view?'工程图页 · 选择网络可联动 PCB':'简化原理图 · 圆点表示连接'):
@@ -113,6 +114,10 @@ function followChannel(cpu=false){
     tracking=false
     return
   }
+  centerDrawing(svg,box)
+}
+
+function centerDrawing(svg,box){
   const [left,top,w,h]=box,b=svg.viewBox.baseVal
   const k=Math.min(svg.clientWidth/b.width,svg.clientHeight/b.height)
   if(!k)return
@@ -285,6 +290,7 @@ function inspect(){
       :'<p>此快照还没有匹配的原生检查记录。</p>'}
       <button id="native" ${checking||probing?'disabled':''}>${checking?'正在回读 EDA…':d.native?'重新检查':'运行原生检查'}</button>
       <small>通过本机 EDA 在独立隐藏窗口检查临时副本。</small></section>
+      ${reliefPanel(d,groundPin)}
       ${d.view?.terminals?`<section><h3>图纸逐针核对</h3>
       ${row('原理图与 PCB',d.view.terminals.pins+' 个引脚一致')}${row('有名网络',d.view.terminals.nets+' 个')}${row('未连接标记',d.view.terminals.nc+' 个')}
       <small>核对图页导线端点、网络名、器件标识及封装焊盘。未使用的引脚须带 NC 标记。</small></section>`:''}
@@ -312,6 +318,7 @@ function inspect(){
     ${hasBus?row('I²C 上拉',s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
+    ${$('net').value==='GND'&&mode==='pcb'&&!original?reliefPanel(d,groundPin):''}
     ${instrumentPanel(d)}
     ${metricPanel(d)}
     ${switchPanel(d)}
@@ -459,6 +466,7 @@ function lockRows({board,spec}){
     row('固定器件',esc(refs.join(' · ')||'无'))+row('固定走线',lines+' 条')
 }
 function render(previous) {
+  groundPin=''
   const d=design
   if(d?.invalid)feedback(d.invalid)
   history.replaceState(null,'',location.pathname+(d?'#'+d.id:''))
@@ -708,6 +716,30 @@ $('provider').onchange=providers
 $('original').onclick=()=>{original=!original;zoom(1);draw();followChannel();inspect()}
 $('layer').onchange=draw
 $('net').onchange=()=>{draw();followChannel();inspect()}
+$('content').addEventListener('change',e=>{
+  if(!e.target.matches('[data-ground-pad]'))return
+  const wasFocused=!!$('graphic').querySelector('[data-ground-focus]')
+  groundPin=e.target.value
+  const section=e.target.closest('.relief')
+  section.outerHTML=reliefPanel(design,groundPin)
+  if(wasFocused)focusGround()
+  $('content').querySelector('[data-ground-pad]')?.focus({preventScroll:true})
+})
+function focusGround(){
+  const id=$('content').querySelector('[data-ground-pad]').value
+  const item=reliefList(design).find(p=>p.id===id)
+  if(!item)return
+  groundPin=id
+  mode='pcb'
+  original=false
+  traceCPU=false
+  selected=''
+  $('layer').value='bottom'
+  $('net').value='GND'
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))
+  draw()
+  centerDrawing($('graphic').querySelector('svg'),[item.p.x-7,item.p.y-6,14,12])
+}
 $('plus').onclick=()=>zoom(scale+.2)
 $('minus').onclick=()=>zoom(scale-.2)
 $('fit').onclick=()=>zoom(1)
@@ -754,6 +786,7 @@ $('graphic').onpointermove=e=>{
 }
 $('graphic').onpointerup=$('graphic').onlostpointercapture=()=>{drag=null}
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-ground-locate]'))return focusGround()
   if(e.target.id==='probe')return detectConnection()
   if($('trialDialog').contains(e.target))return
   if(e.target.id==='native')return verifyNative()

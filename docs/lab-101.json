@@ -1,0 +1,179 @@
+{
+  "source": "local",
+  "before": {
+    "id": "v1-d299e0ae8125",
+    "erc": 0,
+    "drc": 0,
+    "manufacturing": {
+      "ok": false,
+      "detail": "C1.2 缺少接地热焊线"
+    },
+    "c1Spokes": 0,
+    "detected": [
+      "C1.2"
+    ],
+    "boardSha256": "937cdd23192e8ca245ea4f0fa3d7d368a9e9f0fceb7a551d4af4dc2fd29ea8cd",
+    "adjustedTraces": [
+      "U1.14-U6.4-RS_TX",
+      "C6.1-R9.1-3V3"
+    ]
+  },
+  "cases": [
+    {
+      "id": "v1-fe7bb1f3e334",
+      "parent": null,
+      "prompt": "给材料试验架做两个 RS-485 采集从站，地址 41 和 56，9600 bps，8N2，跳线端接。用 DS18B20 测温，三路输入为 4–20 mA、0–7.5 V、0–20 mA，使用外置 ADC，接 OLED 和实时时钟，每三分钟记录一次，保存三天，板框 120×85 mm，单板预算 130 元。",
+      "title": "RS-485 · 测温 · 3 路电压电流采集 · 记录仪 · OLED · 时钟",
+      "unit": 122.4,
+      "parts": 35,
+      "pins": 112,
+      "segments": 266,
+      "nets": 21,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 9180.12,
+        "regions": 2,
+        "thermalSpokes": 107,
+        "groundPads": 28,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 809,
+        "textSegments": 3326,
+        "minMaskGapMm": 0.205
+      },
+      "sha256": "52314c8ee90dadd6260e5ad6afec61313257ba16742b2427115316cb5c672130",
+      "name": "WishPCB-v1-fe7bb1f3e334.zip",
+      "changes": [
+        "生成 120 × 85 mm 双层通孔采集板，USB-C 朝上"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "c1Spokes": 4,
+      "label": "rig-three",
+      "origin": "workbench-0.10.1-dev",
+      "browserDownloadSha256": "52314c8ee90dadd6260e5ad6afec61313257ba16742b2427115316cb5c672130",
+      "intent": {
+        "instrument": true,
+        "rs485": true,
+        "stations": [
+          41,
+          56
+        ],
+        "quantity": 2,
+        "baud": 9600,
+        "framing": "8N2",
+        "termination": "jumper",
+        "externalAdc": true,
+        "temperatureOnly": true,
+        "sensor": "DS18B20",
+        "display": true,
+        "clock": true,
+        "logging": true,
+        "intervalS": 180,
+        "historyHours": 72,
+        "inputs": 3,
+        "signals": [
+          "4-20mA",
+          7.5,
+          "0-20mA"
+        ],
+        "widthMm": 120,
+        "heightMm": 85,
+        "budgetCny": 130
+      },
+      "stations": [
+        41,
+        56
+      ],
+      "baud": 9600,
+      "batch": 244.8,
+      "poller": "b9b6e1bdd5ce3b48b67928322aa4055bc304f1e608adc1cea5167014b63a8c5e",
+      "stationMap": "1bfd2e3ab380a8e8ad1f4bd189bd68af39f792817c4ecadbe476d74d3d89644a",
+      "sensor": "DS18B20",
+      "routes": 86,
+      "checkedAt": "2026-12-27T03:57:19.109Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "c66f2ac532ee6b7b696bf0e73333e3d99d347ef438c414bab0f3415249b57b24",
+      "firmware": "ed2fbda95d278049945d7731d4a2c9ec4c4562aa7c56f8ca5af3b6a4b88c220d"
+    },
+    {
+      "id": "v2-3bc57b786758",
+      "parent": "v1-fe7bb1f3e334",
+      "prompt": "再加一台，站号 72，改为 19200 bps。锁定第一路量程，增加第四路 0–2.048 V，锁定全部走线、板框和孔位。",
+      "title": "RS-485 · 测温 · 4 路电压电流采集 · 记录仪 · OLED · 时钟",
+      "unit": 122.74,
+      "parts": 39,
+      "pins": 120,
+      "segments": 284,
+      "nets": 23,
+      "plane": {
+        "net": "GND",
+        "layer": 2,
+        "areaMm2": 9139.49,
+        "regions": 2,
+        "thermalSpokes": 119,
+        "groundPads": 31,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 843,
+        "textSegments": 3538,
+        "minMaskGapMm": 0.205
+      },
+      "sha256": "b4f1fbbbaae24d38f63befd3490e9a8f406d491d487b51c84db99cfcecc366e1",
+      "name": "WishPCB-v2-3bc57b786758.zip",
+      "changes": [
+        "新增 J14 VIN4、R41 1K、R42 39K、C14 100nF",
+        "锁定第 1 路量程及采样电阻",
+        "第 4 路量程设为 0–2.048 V",
+        "日志的通道或单位标记已变化。先导出历史，再换全 FF 存储器，旧记录不会按新量程解释。",
+        "保留 35 个器件位置和 86 条原有铜线",
+        "Modbus RTU 站号 41、56、72 · 19200 bps · 8N2"
+      ],
+      "erc": 0,
+      "drc": 0,
+      "c1Spokes": 4,
+      "label": "rig-four",
+      "origin": "workbench-0.10.1-dev",
+      "browserDownloadSha256": "b4f1fbbbaae24d38f63befd3490e9a8f406d491d487b51c84db99cfcecc366e1",
+      "intent": {
+        "instrument": true,
+        "stations": [
+          41,
+          56,
+          72
+        ],
+        "quantity": 3,
+        "baud": 19200,
+        "lockInputs": [
+          1
+        ],
+        "lockRoutes": true,
+        "inputs": 4,
+        "signals": [
+          "4-20mA",
+          7.5,
+          "0-20mA",
+          2.048
+        ]
+      },
+      "stations": [
+        41,
+        56,
+        72
+      ],
+      "baud": 19200,
+      "batch": 368.22,
+      "poller": "b72b5eaa1d4465a8a3975ef4c85657c30c7ac9eeb58734701115e4d4e2fbe957",
+      "stationMap": "373c8eaff9e58759fe2df0a25a07f71dcc4d05fb0d852c2ee43f4fbec318fd8f",
+      "sensor": "DS18B20",
+      "routes": 93,
+      "checkedAt": "2026-12-27T03:58:09.768Z",
+      "version": "4.1.126.e878aa07",
+      "designSha256": "cf92b733bc569a73b0aa0967407ad5a095db16a80fc235ee9fcbda97edeeac8e",
+      "firmware": "a8da22e356fbfd39c33f37dfdfd056cc4bcfc9eca0a17e5bdd0c2077163310cc"
+    }
+  ]
+}

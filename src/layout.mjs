@@ -409,7 +409,31 @@ export function clearConverter(board){
   return !strips(board.traces).some(s=>zones.some(ob=>hits(s.a,s.b,{...ob,radius:ob.radius+s.radius-.3})))
 }
 
-function branch(board,pads,a,b) {
+// 当前专业版的 GND 铺铜采用四向热焊。沿焊盘边缘向外越过隔离带，
+// 再预留半个线宽的落铜空间。这里仅做几何预筛，最终仍以重铺和 Gerber 为准。
+const spokeGap=.254,spokeRadius=.127,reach=spokeGap+spokeRadius
+const directions=[[1,0],[-1,0],[0,1],[0,-1]]
+export function blockedThermals(board){
+  if(!board.ground)return []
+  const pads=terminals(board.components)
+  const zones=board.ground.keepouts
+  const obstacles=[
+    ...pads.filter(p=>p.net!=='GND').map(p=>({a:point(p),b:point(p),radius:p.diameter/2+reach})),
+    ...board.traces.filter(t=>t.layer==='bottom'&&t.net!=='GND').flatMap(t=>t.points.slice(1).map((b,i)=>
+      ({a:t.points[i],b,radius:t.width/2+reach})))
+  ]
+  return pads.filter(p=>p.net==='GND'&&!directions.some(([dx,dy])=>{
+    const len=p.diameter/2+reach
+    const x=p.x+dx*len,y=p.y+dy*len
+    if(Math.min(x,y,board.widthMm-x,board.heightMm-y)<.62+spokeRadius)return false
+    if(zones.some(z=>z.circle?Math.hypot(x-z.x,y-z.y)<z.circle+spokeRadius:
+      x>z.x-spokeRadius&&x<z.x+z.width+spokeRadius&&y>z.y-spokeRadius&&y<z.y+z.height+spokeRadius))return false
+    const a=point(p),b=[x,y]
+    return !obstacles.some(o=>hits(a,b,o))
+  }))
+}
+
+function branch(board,pads,a,b,thermal) {
   const net=a.net
   const loadReturn=board.components[0].feature==='instrument'&&net==='GND'&&
     [a,b].every(p=>['J4.2','C4.2','C5.2','U4.8'].includes(p.id))
@@ -425,7 +449,8 @@ function branch(board,pads,a,b) {
     limits.push({a:[x,0],b:[x,board.heightMm],radius:1})
   }
   const options=layers.map(layer=>{
-    const obstacles=[...exclusions(board),...limits,...padsObs,...tracks.filter(o=>o.layer===layer && o.net!==net)]
+    const relief=layer==='bottom'&&net!=='GND'?thermal:[]
+    const obstacles=[...exclusions(board),...limits,...padsObs,...relief,...tracks.filter(o=>o.layer===layer && o.net!==net)]
       .map(o=>({...o,radius:o.radius+width/2}))
     const sameNet=tracks.filter(o=>o.layer===layer && o.net===net)
     const valid=path=>path?.every((pt,i)=>!i||(
@@ -441,7 +466,22 @@ function branch(board,pads,a,b) {
   }
 }
 
-function route(board,mode) {
+function route(board,mode){
+  // 首次保持原来的布线顺序。只对四向都受阻的地孔扩大底层避让区，
+  // 放弃本次新增的路径后重试。所有父版保留线始终作为固定障碍物。
+  const retained=board.traces.length,thermal=new Map()
+  for(;;){
+    routePass(board,mode,[...thermal.values()])
+    const blocked=blockedThermals(board)
+    if(!blocked.length)return
+    if(blocked.every(p=>thermal.has(p.id)))
+      throw new Error(blocked.map(p=>p.id).join('、')+' 的底层接地热焊空间不足，请调整板框或原有布线。')
+    for(const p of blocked)thermal.set(p.id,{a:point(p),b:point(p),radius:p.diameter/2+2*reach})
+    board.traces.length=retained
+  }
+}
+
+function routePass(board,mode,thermal) {
   const pads=terminals(board.components)
   const groups=new Map()
   for(const p of pads) {
@@ -517,7 +557,7 @@ function route(board,mode) {
   const deferred=[]
   for(const {a,b,cost} of edges.sort((x,y)=>x.cost-y.cost)){
     if(roots.get(a)===roots.get(b))continue
-    const trace=branch(board,pads,a,b)
+    const trace=branch(board,pads,a,b,thermal)
     // 两点间电源线若绕行过远，先尝试同网的其他焊盘，最后再处理仍孤立的分支。
     if(trace&&bus&&converter&&cost>=0&&power(trace.net)){
       const length=trace.points.reduce((n,v,i,r)=>n+(i?Math.hypot(v[0]-r[i-1][0],v[1]-r[i-1][1]):0),0)
@@ -530,7 +570,7 @@ function route(board,mode) {
   }
   for(const {a,b} of deferred){
     if(roots.get(a)===roots.get(b))continue
-    const trace=branch(board,pads,a,b)
+    const trace=branch(board,pads,a,b,thermal)
     if(trace){board.traces.push(trace);unite(a,b)}
   }
   for(const group of groups.values()){
