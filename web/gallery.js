@@ -70,6 +70,7 @@
       ['架构与封装',e.architecture+' · '+e.package],['主频',e.clock+' MHz'],
       ['Flash / SRAM',e.flash+' / '+e.ram+' KB'],['输入 / 逻辑',e.input+' V / '+e.logic+' V'],
       ['器件 / 焊盘',e.count+' / '+e.pins],['铜线 / 过孔',e.traces+' / '+e.vias],
+      ...(e.routing?[['线长 / 转角',e.routing.length+' mm / '+e.routing.bends+' 处'],['接地 / 其他过孔',e.routing.returns+' / '+e.routing.changes]]:[]),
       ...(e.log?[['记录 / 容量',e.log.records+' / '+e.log.slots+' 条'],['保存间隔',e.log.seconds+' 秒']]:[]),
       ...(e.cycle?[['读数间隔',e.cycle+' 秒']]:[]),
       ['单板物料估算',money(e.unit)]
@@ -90,8 +91,13 @@
     }
     const sorted=rows=>rows.sort(([a],[b])=>Object.keys(labels).indexOf(a)-Object.keys(labels).indexOf(b))
     const mcu=sorted(e.candidates.map(p=>[p.state,p.model,p.flashKB+' / '+p.ramKB,money(p.unit),(p.expander?'含 PWM 扩展。':'')+p.reason]))
-    const cpu=tag('section',tag('h2','主控怎么选')+tag('p',esc(e.modelNote))+
+    let cpu=tag('section',tag('h2','主控怎么选')+tag('p',esc(e.modelNote))+
       table(['结果','主控','Flash / RAM · KB','整板估价','判断依据'],mcu)+tag('p','备选通过资源和布局筛选。价格为样例估算，不含制板、贴装及运费。'))
+    if(e.accelerometers){
+      const acc=sorted(e.accelerometers.map(p=>[p.selected?'selected':p.eligible?'eligible':'rejected',p.mpn,p.lcsc,money(p.unit),p.estimate==null?'—':money(p.estimate),p.reason]))
+      cpu+=tag('section',tag('h2','三轴加速度计怎么选')+table(['结果','器件','立创编号','单颗估价','整板估价','判断依据'],acc)+
+        tag('p','两款均为 LGA-14，地址 0x53。限静态或缓慢变化的倾角，测量精度需在实物上标定。'))
+    }
     if(!e.climate)return cpu
     const sensors=sorted(e.climate.map(p=>[p.selected?'selected':p.eligible?'eligible':'rejected',p.model,p.mount==='smd'?'贴片':'直插',
       money(p.unit),p.reason||'典型 ±'+p.rh+' %RH / ±'+p.temp+' °C，读取间隔至少 '+p.period+' 秒']))

@@ -5,6 +5,7 @@ import {assignPins} from './config.mjs'
 import {fabricationZones} from '../layout.mjs'
 import {mm,body,smd,passive,header,button,ldo} from './parts.mjs'
 import {bankHeight,bankLocation,bankParts} from '../auto/pwm.mjs'
+import {matchCodes} from '../auto/ordering.mjs'
 import {sensorParts} from '../auto/sensors.mjs'
 
 function mcu(x,y,d,map){
@@ -29,7 +30,7 @@ export function place(spec){
   const d=byName(spec.mcu),{map,ports}=assignPins(spec)
   const {widthMm:w,heightMm:h}=spec
   const localH=h-bankHeight(spec)
-  const x=spec.application&&(spec.buzzer||spec.accessories||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y=Math.round(localH/2)
+  const x=spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y=Math.round(localH/2)
   const components=[mcu(x,y,d,map)]
   const add=(...parts)=>components.push(...parts)
   const chip=(ref,val,a,b,n1='3V3',n2='GND',v=false)=>add(passive(ref,val,x+a,y+b,n1,n2,v))
@@ -79,6 +80,7 @@ export function place(spec){
     anchors.J6=[w-21.25,h-3]
   }
   for(const p of ports)add(header(p,...anchors[p.ref]))
+  if(spec.tilt)matchCodes(components)
   for(const c of components){
     c.locked=c.ref==='J1'
     c.feature='stm32'
@@ -86,7 +88,8 @@ export function place(spec){
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:spec.cornerRadiusMm,artwork:{version:1},
     stm32:{device:d,pinout:map,ports,clock:spec.clock,inputV:spec.inputV,
-      ...(spec.application?{application:true,rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
+      ...(!spec.application&&spec.tidy?{tidy:true}:{}),
+      ...(spec.application?{application:true,...(spec.tidy?{tidy:true}:{}),...(spec.tilt?{tiltPart:spec.tiltPart,zeroKey:spec.zeroKey,holdMs:spec.holdMs}:{}),rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}
   board.ground=fabricationZones(board)
   return board

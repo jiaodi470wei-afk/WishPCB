@@ -23,6 +23,16 @@ const removable=/(?:用户|板载|电源|运行|状态)?(?:指示灯|LED灯?|红
 const removeList=new RegExp('(?:不要|不需要|不用|无需|取消|去掉|移除|不带|不加)('+removable.source+'(?:(?:、|和|与|及|以及)'+removable.source+')+)','g')
 const numerals={'零':0,'一':1,'两':2,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12,'十六':16}
 
+export function readRoutingStyle(s,put,prior){
+  s=s.replace(/(?:不要|不需要|不用)(?:自动)?优化(?:排版|布局|布线)(?:和布线)?|使用常规布局|标准布局|常规布局/g,()=>put('tidy',false))
+  s=s.replace(/(?:请|帮我)?(?:优化|美化|整理|改进)(?:一下)?(?:元器件|器件|PCB)?(?:排版|布局|布线|走线)(?:(?:和|与|、|及|跟)(?:PCB)?(?:排版|布局|布线|走线))?(?:设计)?/g,()=>{
+    put('tidy',true)
+    if(prior)put('refine',true)
+    return ''
+  })
+  return s
+}
+
 export function parseStm32(raw,{readNumbers,readLocks,isRevision,prior}){
   const intent={stm32:true},issues=new Set(),refs=new Set()
   if(isRevision&&!prior?.stm32)issues.add('请新建 STM32 设计，不能将现有其他平台的板直接换成 LQFP48。')
@@ -31,7 +41,7 @@ export function parseStm32(raw,{readNumbers,readLocks,isRevision,prior}){
     intent[key]=v
     return ''
   }
-  let s=raw.toUpperCase().replace(/STM-32/g,'STM32').replace(/IIC|I²C|I2C总线/g,'I2C')
+  let s=readRoutingStyle(raw.toUpperCase(),put,prior).replace(/STM-32/g,'STM32').replace(/IIC|I²C|I2C总线/g,'I2C')
     .replace(/(STM32|F103(?:C[8B](?:T6)?)?|F030(?:C8(?:T6)?)?)(?=[零一二两三四五六七八九十]+(?:个|路|组|根|颗|处|通道))/g,'$1,')
     .replace(/([一两二三四五六七八九]?十[一二三四五六七八九]?|[零一二两三四五六七八九])(?=个|路|颗|只|组|根|通道|盏|处)/g,a=>{
       if(a in numerals)return numerals[a]

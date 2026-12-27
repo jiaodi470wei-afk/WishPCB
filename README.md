@@ -2,7 +2,17 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 从新需求生成倾角提醒器
+
+> 做一块桌面倾角提醒器，倾斜超过 20° 持续 2 秒就声光报警，回到 15° 以内解除，按键校零，每秒把角度发给电脑，5 V 供电，板框四角 R3。
+
+这句话可直接粘贴到「写我的需求」。规划器比较 6 款主控和 2 款三轴传感器，选出 CH32V003F4P6、ADXL343、3.3 V 稳压及 5 V 蜂鸣器驱动。57 × 40 mm 双层板的接口沿上边排列，复位、报警灯和校零键朝向操作者。电脑通过外接 3.3 V USB 转串口连接。
+
+[查看 PCB](docs/board-14.svg) · [原理图](docs/sheet-14.svg) · [布局对照、接线和复验步骤](docs/engineering-14.md) · [三版复算记录](docs/tilt-14.json)
+
+这次输入没有加入实例库。使用相同物料重新布局后，布线从 579.49 mm 减至 395.78 mm。固定新板的器件和引脚，单独比较两套布线算法，转角从 80 减至 56。该版和两个增量分支均已用嘉立创 EDA 复验，仍需回流装配、实物标定和上电验证。
 
 ## 只说功能，先看方案
 

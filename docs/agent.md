@@ -1,5 +1,25 @@
 # 用 Codex 宿主生成愿板工程
 
+## 从静态倾角需求开始
+
+把这段 UTF-8 JSON 作为标准输入传给 `node scripts/agent.mjs`。使用工作台时只需粘贴 `prompt` 的内容。
+
+```json
+{"prompt":"做一块桌面倾角提醒器，倾斜超过 20° 持续 2 秒就声光报警，回到 15° 以内解除，按键校零，每秒把角度发给电脑，5 V 供电，板框四角 R3。","intent":{"auto":true,"tilt":true,"zeroKey":true,"userKey":true,"holdMs":2000,"uart1":true,"sampleSeconds":1,"buzzer":true,"alarmEnabled":true,"metric":"tilt","direction":"high","trip":20,"strict":true,"release":15,"statusLed":true,"inputV":5,"cornerRadiusMm":3}}
+```
+
+`holdMs` 是触发前需要连续超限的时间。`sampleSeconds` 是串口上报间隔。默认使用板载三轴加速度计，按下并松开 SW2 后请保持静止。下面给出两个从同一原版派生的请求，将 `parent` 换成上一步返回的 `id`，分开执行。
+
+```json
+{"parent":"<原版 ID>","prompt":"倾角超过25°持续3秒报警，回到18°以内解除，锁定全部走线。","intent":{"auto":true,"tilt":true,"holdMs":3000,"alarmEnabled":true,"metric":"tilt","direction":"high","trip":25,"strict":true,"release":18,"lockRoutes":true}}
+```
+
+```json
+{"parent":"<原版 ID>","prompt":"增加两路PWM和两路ADC，锁定全部走线。","intent":{"auto":true,"lockRoutes":true,"adc":2,"pwm":2}}
+```
+
+[选型与装配说明](engineering-14.md)包含原版端子、预算比较和本地验证方法。开发板经软件复核，尚未打样。
+
 ## 只指定功能
 
 各段为独立的 UTF-8 JSON，传给 `node scripts/agent.mjs`。无需填写建议的芯片、封装或引脚。`logicV` 表示信号电平，`inputV` 表示供电。请求中的电脑读数通过逻辑串口提供，连接电脑需要外接转换器。

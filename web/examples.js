@@ -59,14 +59,14 @@ export function cardData(v,proof=v.native){
   const verified=!!(proof?.ok&&m?.ok)
   const a=s.accessories
   const lead=v.selection.candidates.find(c=>c.state==='selected')
-  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory'].includes(c.id))
+  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt'].includes(c.id))
   const serial=[s.uart1,s.uart2,s.uart3].filter(Boolean).length
   const features=[
-    s.humidity?s.humidityPart:a?.thermometer?'板载测温':'',s.light&&'照度',
+    s.tilt&&s.tiltPart,s.humidity?s.humidityPart:a?.thermometer?'板载测温':'',s.light&&'照度',
     s.adc&&s.adc+' 路 '+(s.stm32?12:10)+' 位 ADC · 0～'+s.logicV+' V',
     s.pwm&&s.pwm+' 路 PWM'+(s.expander?' · 约 '+s.expander.actualHz+' Hz':''),
     s.gpio&&s.gpio+' 路 GPIO',s.spi&&'SPI',s.i2c&&'I²C',serial&&serial+' 路串口 · '+s.baud,
-    s.userKey&&s.buzzer&&s.alarm?'按键静音':s.userKey?'用户键':'',s.buzzer&&'蜂鸣器',s.statusLed&&'状态灯',
+    s.zeroKey?'按键校零':s.userKey&&s.buzzer&&s.alarm?'按键静音':s.userKey?'用户键':'',s.buzzer&&'蜂鸣器',s.statusLed&&'状态灯',
     a?.records&&a.records+' 条 / '+a.historyHours+' 小时',s.parameters?.bytes&&s.parameters.bytes+' B 参数'
   ].filter(Boolean)
   return {features,chip:device.model,architecture:lead.architecture,package:s.stm32?'LQFP48':device.package.split('_')[0],
@@ -76,7 +76,8 @@ export function cardData(v,proof=v.native){
     traces:b.traces.length,locked:b.traces.filter(t=>t.locked).length,
     unit:v.bom.unit,delta:v.delta??0,modelNote:v.selection.reason,
     parts:b.components.filter(c=>/^(?:U[2-9]|BZ1|Q1|D3)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
-    candidates:v.selection.candidates,climate:v.selection.humidity,changes:v.parent||v.delta?v.changes:[],
+    candidates:v.selection.candidates,climate:v.selection.humidity,
+    ...(s.tilt?{accelerometers:v.selection.accelerometers}:{}),...(v.selection.routing?{routing:v.selection.routing}:{}),changes:v.parent||v.delta?v.changes:[],
     ports:ports.map(p=>[p.ref,p.label,p.signals]),tips:checks.map(c=>[c.label,c.detail]),
     ...(a?.records?{log:{seconds:a.intervalS,slots:a.slots,records:a.records,capacity:a.capacityKB}}:{}),
     ...(s.sampleSeconds?{cycle:s.sampleSeconds}:{}),

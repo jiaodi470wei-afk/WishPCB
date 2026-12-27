@@ -1,5 +1,8 @@
 import {connectivity,bottomReach} from './return.mjs'
 import {copper,obstacles,distance2,clear} from './geometry.mjs'
+import {routeQuality,routeScore} from '../auto/quality.mjs'
+import {smooth} from './polish.mjs'
+import {checkMixed} from './check.mjs'
 import {edgeDistance} from '../outline.mjs'
 
 // Eight-direction routing at 1/8 mm. Only PTH pins and explicit drilled vias can change layer.
@@ -38,7 +41,8 @@ class Queue{
   }
 }
 
-function navigator(board,variant=0){
+function navigator(board,variant=0,standard=false){
+  const tidy=!standard&&(board.core?.tidy||board.stm32?.tidy)
   const {widthMm:w,heightMm:h}=board
   const cols=grid(w)+1,rows=grid(h)+1,size=cols*rows
   const rim=new Uint8Array(size),blocked=new Uint8Array(size)
@@ -61,6 +65,16 @@ function navigator(board,variant=0){
       const k=cx+i+(cy+j)*cols,n=Math.max(Math.abs(i),Math.abs(j))
       rim[k]|=n<=10?6:4
       if(n<=7&&!(Math.abs(i)===7&&Math.abs(j)===3))rim[k]|=1
+    }
+  }
+  const inertial=board.components.find(c=>c.kind==='accelerometer')
+  if(inertial){
+    // Preserve a solid return plane below the accelerometer. Do not drill
+    // through the package, or allow shortcuts across the inner land edges.
+    const {x,y}=inertial
+    for(let j=grid(y-3.125);j<=grid(y+3.125);j++)for(let i=grid(x-2.125);i<=grid(x+2.125);i++){
+      rim[i+j*cols]|=6
+      if(Math.abs(i/scale-x)<.75&&Math.abs(j/scale-y)<1.75)rim[i+j*cols]|=1
     }
   }
   const mcu=board.components[0]
@@ -185,7 +199,8 @@ function navigator(board,variant=0){
         // Favor straight runs, then 45° bends. Bottom copper is primarily the return plane.
         const bend=turn?(Math.abs(dir%cols)===1&&Math.abs(step%cols)===1&&Math.abs(dir)>1&&Math.abs(step)>1?20:
           (Math.abs(dir)===1||Math.abs(dir)===cols)===(i<4)?22:9):0
-        const g=cost[k]+(change?660:(i<4?10:14)+bend+(bottom?4:0))
+        const corner=tidy&&bend?(bend===9?48:290):bend
+        const g=cost[k]+(change?(tidy?900:660):(i<4?10:14)+corner+(bottom?4:0))
         if((flags[to]&2)&&cost[to]<=g)continue
         cost[to]=g;prev[to]=k;flags[to]|=2
         q.push(to,g+estimate(to))
@@ -339,10 +354,10 @@ function stitch(board,nav){
   return narrow?{narrow,split:separated(bottomReach(board,undefined,.29))}:{narrow:0,split:0}
 }
 
-function build(board,old,nets,mode,priority=[],lockedOnly=false){
+function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   board.traces=[];board.vias=[]
   retain(board,old,nets,lockedOnly)
-  const nav=navigator(board,mode)
+  const nav=navigator(board,mode,standard)
   const todo=new Map()
   for(const [net,pads] of nets)if(net!==ground)todo.set(net,forest(net,pads,nav,board))
   function finish(net){
@@ -382,8 +397,62 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false){
   for(const net of rest)finish(net)
   return stitch(board,nav)
 }
-export function routeBoard(board,old,order=0){
+// Compare actual completed routes. A signal via costs more than a small
+// detour. Ground returns are never removed to make the via count look low.
+function compareRoutes(board,old,nets,report,refine){
+  const local=['ACC_VS','GATE','BZ_N']
+  const serial=['TX1','RX1','SWIO','SWDIO','SWCLK']
+  const bus=['SCL','SDA']
+  const controls=['KEY_N','BEEP','NRST']
+  const groups=[[],[...local,...serial,...controls,...bus],[...local,...bus,...serial,...controls],
+    [...local,...controls,...serial,...bus],['NRST',...controls.slice(0,-1),'3V3',...serial]]
+  const offers=[[0,0],[1,7],[2,3],[0,5],[0,2],[3,7],[4,3],[0,7],[1,3]]
+  // On the 48-pin base board also try lower bend penalties before smoothing.
+  // Dense fanout can otherwise push a long supply branch onto the bottom.
+  if(board.stm32&&!board.stm32.application)offers.push([0,1],[0,4],[0,6],[0,0,true],[0,2,true],[0,3,true],[0,7,true])
+  const seen=new Set()
+  let best
+  report.attempts=0
+  report.complete=0
+  for(const [group,mode,standard=false] of offers){
+    const seed=groups[group].filter(n=>nets.has(n))
+    const lockedOnly=!!(old&&refine&&report.attempts)
+    const key=JSON.stringify([mode,seed,lockedOnly,standard])
+    if(seen.has(key))continue
+    seen.add(key)
+    report.attempts++
+    try{
+      const result=build(board,old,nets,mode,seed,lockedOnly,standard)
+      if(result.narrow)continue
+      const raw=board.traces
+      board.traces=structuredClone(raw)
+      smooth(board,old)
+      // A branch or a change in the return plane vetoes smoothing.
+      if(checkMixed(board).some(t=>!t.ok)||stitchCheck(board))board.traces=raw
+      if(checkMixed(board).some(t=>!t.ok))continue
+      const q=routeQuality(board),score=routeScore(q)
+      report.complete++
+      if(!best||score<best.score)best={score,traces:board.traces,vias:board.vias}
+      // In incremental mode preserve parent routing before changing the score.
+      if(old&&!refine)break
+    }catch(e){
+      if(e.message.includes('锁线'))throw e
+      if(!e.failed&&!/地回流|地平面|地铜|连通性/.test(e.message))throw e
+    }
+  }
+  if(!best)return false
+  board.traces=best.traces
+  board.vias=best.vias
+  return true
+}
+function stitchCheck(board){
+  const plane=bottomReach(board)
+  return [...board.vias,...board.components.flatMap(c=>c.pads)].some(p=>!p.smd&&p.net===ground&&!plane.reached(p.x,p.y))
+}
+export function routeBoard(board,old,order=0,report={},refine=false){
   const nets=terminals(board)
+  const tidy=board.core?.tidy||board.stm32?.tidy
+  if(tidy&&!order&&compareRoutes(board,old,nets,report,refine))return board
   let failure,best,solutions=0
   // A stitched return may pass electrical DRC but divide the bottom pour.
   // Reroute a conflicting bus first in that case and require one continuous pour.
@@ -394,7 +463,10 @@ export function routeBoard(board,old,order=0){
     for(let j=0;j<8;j++){
       try{
         const {narrow,split}=build(board,old,nets,i,priority,lockedOnly)
-        if(!narrow)return board
+        if(!narrow){
+          if(tidy){report.complete=1;report.fallback=true}
+          return board
+        }
         const score=split*10000+narrow*100+board.vias.length
         if(!best||score<best.score)best={score,traces:board.traces,vias:board.vias}
         solutions++
@@ -410,6 +482,7 @@ export function routeBoard(board,old,order=0){
   }
   if(!best)throw failure
   if(continuous)throw new Error('底层地铜可用回流宽度不足，无法让全部地焊盘经过同一连续平面。')
+  if(tidy){report.complete=1;report.fallback=true}
   board.traces=best.traces
   board.vias=best.vias
   return board

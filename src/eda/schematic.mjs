@@ -29,6 +29,15 @@ function pinLayout(component) {
       left.push(...rest.splice(0,n/2-left.length))
       return symbol(100,n*6.25+10,i=>[left.includes(i)?-1:1,Math.round((n/2-1)*2.5)*5-25*(left.includes(i)?left:rest).indexOf(i)])
     }
+    if(component.kind==='accelerometer'){
+      // Supply pins on the left, bus and unused signal pins on the right.
+      // Symbol order is independent of the numbered, top-view LGA land pattern.
+      const supply=[1,7,6,2,4,5,12],signals=[13,14,8,9,3,11,10]
+      return symbol(65,85,i=>{
+        const j=supply.indexOf(i+1)
+        return j<0?[1,60-20*signals.indexOf(i+1)]:[-1,[65,45,5,-15,-35,-55,-75][j]]
+      })
+    }
     if(component.kind==='pwm-bank'){
       const left=[28,27,26,23,25,1,2,3,4,5,24,14]
       const right=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,21,22]
@@ -113,7 +122,7 @@ function pinLayout(component) {
   return { pins, radius, top: 10 * rows + 5 };
 }
 
-function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) {
+function symbolBody(doc, { partId, kind, polarized }, { radius, top, discrete, vertical }) {
   function path(key, points, closed = false) {
     // 专业版导出原理图 PNG 时不一定绘制 closed 的最后一边，显式补上回到起点的线段。
     if(closed)points=[...points,points[0]];
@@ -158,7 +167,7 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) 
     path('plate1', [[-4,12],[-4,-12]]);
     path('terminal2', [[20,0],[4,0]]);
     path('plate2', [[4,12],[4,-12]]);
-    if(kind==='polar'){
+    if(kind==='polar'||polarized){
       path('positive-a',[[-16,-16],[-8,-16]])
       path('positive-b',[[-12,-12],[-12,-20]])
     }

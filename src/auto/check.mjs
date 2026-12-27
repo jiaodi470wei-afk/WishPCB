@@ -1,5 +1,7 @@
 import {isDeepStrictEqual as same} from 'node:util'
 import {describeHumidity,humidityPart,isSht} from './climate.mjs'
+import {describeTilt} from './tilt.mjs'
+import {copper,gap} from '../stm32/geometry.mjs'
 import {climateClear} from './sensors.mjs'
 import {describeBank} from './pwm.mjs'
 import {byMicro,families} from './catalog.mjs'
@@ -20,6 +22,7 @@ export function checkAuto(board,spec,old){
     if(spec.expander)r=bankOption(r,spec.requirements)
     else if(needsBank(r))return [bad('需要扩展 PWM 控制器。')]
     r=parameterOption(d,r)
+    if(r.tiltPart!==spec.tiltPart||!!r.tilt!==!!spec.tilt||r.zeroKey!==spec.zeroKey||r.holdMs!==spec.holdMs)return [bad('倾角器件、校零或触发延时与需求不符。')]
     if(r.humidityPart!==spec.humidityPart)return [bad('温湿度器件与原始要求不符。')]
     if(!same(r.parameters,spec.parameters))return [bad('参数存储与需求不一致。')]
     const rejected=reasons(d,r)
@@ -35,8 +38,10 @@ export function checkAuto(board,spec,old){
       check('resolution','采集分辨率',d.bits>=(r.adcBits??0),d.bits+' 位片内 ADC，通道顺序采样。')
       if(!spec.application&&spec.expander)return [bad('扩展芯片与所选方案不一致。')]
     }else{
-      const calc=coreSpec(byMicro(spec.mcu),r,null,{cornerRadiusMm:spec.cornerRadiusMm})
-      for(const k of ['widthMm','heightMm'])if(!r[k]&&spec[k]>=calc[k])calc[k]=spec[k]
+      // Verify the actual locked outline against the hard fitting limits,
+      // including sizes smaller than the default placement margin.
+      const calc=coreSpec(byMicro(spec.mcu),{...r,widthMm:r.widthMm??spec.widthMm,heightMm:r.heightMm??spec.heightMm},
+        null,{cornerRadiusMm:spec.cornerRadiusMm})
       if(!Object.keys(calc).every(k=>same(calc[k],spec[k])))return [bad('器件配置与原始约束不一致。')]
       expected=populate(spec)
     }
@@ -73,7 +78,7 @@ export function checkAuto(board,spec,old){
       [spec.adc+' 路 '+d.bits+' 位 ADC',spec.pwm+' 路 PWM',spec.gpio+' 个 GPIO',spec.uart1?'UART':'',spec.i2c?'I²C':'',spec.spi?'SPI':''].filter(Boolean).join('、')+'。ADC 轮询，定时器通道可共用周期。')
   }
   if(spec.i2c){
-    const addresses=[['U7','0x40'],['U5','0x10'],['U6',humidityPart(spec)?.address],['U3','0x48'],['U4','0x50']].filter(([id])=>ref(id))
+    const addresses=[['U8','0x53'],['U7','0x40'],['U5','0x10'],['U6',humidityPart(spec)?.address],['U3','0x48'],['U4','0x50']].filter(([id])=>ref(id))
     const busPf=55+addresses.length*12
     const rise=Math.ceil(.8473*4747*busPf/1000)
     check('bus','总线地址与上拉',(addresses.every(([ref])=>ref==='U7')||rail==='3V3')&&linked('R4',rail,'SDA')&&linked('R5',rail,'SCL')&&
@@ -81,6 +86,20 @@ export function checkAuto(board,spec,old){
       (!spec.light||linked('U5','SCL',rail,'GND','SDA')&&linked('C15',rail,'GND'))&&
       (!spec.humidity||(isSht(spec)?linked('U6','SDA','SCL',rail,'GND')&&linked('C16','GND',rail):linked('U6',rail,'SDA','GND','SCL')&&linked('C16',rail,'GND'))),
       (addresses.map(t=>t.join(' ')).join('、')||'外接排针')+'。一组 4.7 kΩ 上拉，按 '+busPf+' pF 估算上升时间 '+rise+' ns，外接后需实测。')
+  }
+  if(spec.tilt){
+    const u=ref('U8'),{x,y}=u??{}
+    const area={rect:true,x:x-1.5,y:y-2.5,u:x+1.5,v:y+2.5,r:0}
+    const quiet=copper(board).every(o=>!(o.layers&2)||gap(area,o)>.15)
+    const separation=Math.min(...['BZ1','SW1','SW2'].map(id=>distance(u,ref(id))))
+    check('tilt','倾角测量与供电',spec.i2c&&rail==='3V3'&&u?.value===spec.tiltPart&&
+      linked('U8',rail,'GND',null,'GND','GND','ACC_VS',rail,null,null,null,null,'GND','SDA','SCL')&&
+      linked('R13',rail,'ACC_VS')&&ref('R13')?.value==='10R'&&
+      linked('C20','ACC_VS','GND')&&ref('C20')?.polarized&&ref('C20').value==='1uF'&&pads('C20')[0].y>pads('C20')[1].y&&
+      linked('C19',rail,'GND')&&linked('C21','GND','ACC_VS')&&['C19','C21'].every(id=>ref(id).value==='100nF')&&
+      distance(pads('U8')[0],pads('C19')[0])<2.15&&distance(pads('U8')[5],pads('C21')[1])<2.15&&
+      (!spec.zeroKey||linked('SW2','KEY_N','GND'))&&quiet&&separation>=14,
+      describeTilt(spec)+'两只 100 nF 分别旁路 VS 与 VDD I/O，C20 正极接 ACC_VS。传感器下方保留地铜，与按键和蜂鸣器相距至少 '+separation.toFixed(1)+' mm。')
   }
   if(spec.humidity){
     const p=humidityPart(spec)

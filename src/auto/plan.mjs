@@ -3,8 +3,10 @@ import {place} from '../stm32/layout.mjs'
 import {stm32Plan} from '../stm32/plan.mjs'
 import {describeInstruments} from '../stm32/peripherals.mjs'
 import {costing,checkMixed} from '../stm32/check.mjs'
+import {routeQuality,routeSummary} from './quality.mjs'
 import {routeBoard} from '../stm32/route.mjs'
 import {describeHumidity,compareSensors} from './climate.mjs'
+import {describeTilt,accelChoices} from './tilt.mjs'
 import {describeBank} from './pwm.mjs'
 import {families} from './catalog.mjs'
 import {populate} from './layout.mjs'
@@ -59,7 +61,7 @@ function* strategies(spec,r,base){
     if(enabled)yield {pinStrategy:start,order:i+1}
 }
 
-function routeCore(candidate,r,base,changes){
+function routeCore(candidate,r,base,changes,refine){
   const old=base?.board,{d}=candidate
   const seen=new Set()
   let failure
@@ -72,14 +74,15 @@ function routeCore(candidate,r,base,changes){
     seen.add(signature)
     if(old)for(const c of board.components)if(old.components.some(p=>p.ref===c.ref&&p.locked))c.locked=true
     try{
-      routeBoard(board,old,order)
+      const routing={}
+      routeBoard(board,old,order,routing,refine)
       const checks=checkAuto(board,spec,old)
       const error=checks.find(c=>!c.ok)
       if(error)throw new Error(error.label+'未通过。'+error.detail)
       const bom=costing(board,spec)
-      const title=d.model+' '+(spec.parameters&&!spec.alarm?'参数存储控制板':spec.alarm?'环境报警板':spec.accessories?.records?'环境记录板':spec.humidity||spec.light||spec.thermometer?
+      const title=d.model+' '+(spec.tilt?(spec.alarm?.metric==='tilt'?'倾角提醒器':'倾角测量板'):spec.parameters&&!spec.alarm?'参数存储控制板':spec.alarm?'环境报警板':spec.accessories?.records?'环境记录板':spec.humidity||spec.light||spec.thermometer?
         '环境采集板':spec.adc?'多通道采集板':spec.pwm?'PWM 控制板':spec.buzzer?'声响提示板':'核心板')
-      const reason=checks.find(c=>c.id==='rails').detail+alarmText(spec.alarm)+
+      const reason=checks.find(c=>c.id==='rails').detail+alarmText(spec.alarm)+describeTilt(spec)+
         (spec.serialRemap?'USART2 占用 PA2、PA3，改用 J13 的 USART3，保留请求的模拟输入。':'')
       const choices=[
         {ref:'U1',model:d.model,reason:(spec.application?'Cortex-'+d.core+'，LQFP48':d.core+'，'+d.package)+'。'+checks[0].detail},
@@ -90,6 +93,9 @@ function routeCore(candidate,r,base,changes){
         ...(spec.parameters?[{ref:spec.parameters.internal?'U1':'U4',model:'校准参数区',reason:checks.find(c=>c.id==='parameters').detail}]:[]),
         ...[['U5','按照度选数字环境光传感器，顶面采光，I²C 地址 0x10。'],
           ['U6',describeHumidity(spec)],
+          ['U8',describeTilt(spec)],
+          ['R13','10 Ω 串联滤波，C19 就近旁路 I/O 电源，C20 和 C21 旁路测量电源。'],
+          ['C20','1 µF / 16 V 钽电容，A 壳，色带为正，焊接时对准 + 号。'],
           ['BZ1','5 V 有源电磁蜂鸣器，可直接通断发声。'],
           ['Q1','逻辑电平 MOS 管分担线圈电流，栅极下拉使复位期间关闭。'],
           ['D3','反向并联在蜂鸣器两端，限制开关瞬态。']]
@@ -98,6 +104,10 @@ function routeCore(candidate,r,base,changes){
         ...core.ports.slice(1).map(p=>({ref:p.ref,model:p.label,reason:'从 1 脚起 '+p.signals.join('、')+'。'}))
       ]
       const summary=changes.slice()
+      if(spec.tidy){
+        const q=routeQuality(board)
+        summary.push(routeSummary(q))
+      }
       if(size.widthMm)summary.push('为保留连续地平面与走线间距，板框自动调整至 '+spec.widthMm+' × '+spec.heightMm+' mm。')
       if(!old)summary.push('按功能选出 '+d.model+'，生成 '+board.components.length+' 个器件和 '+board.vias.length+' 个过孔。')
       else{
@@ -111,14 +121,14 @@ function routeCore(candidate,r,base,changes){
         if(spec.accessories?.records&&!same(base.spec.accessories,spec.accessories))summary.push(checks.find(c=>c.id==='memory').detail)
         summary.push('保留 '+old.traces.filter(t=>board.traces.some(v=>same(v,t))).length+' / '+old.traces.length+' 条父版铜线，复核安装孔和全部锁定对象。')
       }
-      return {spec,board,title,checks,bom,selection:{reason,choices},changes:summary,delta:base?+(bom.unit-base.bom.unit).toFixed(2):0,removed:null}
+      return {spec,board,title,checks,bom,selection:{reason,choices,...(spec.tidy?{routing:{...routing,...routeQuality(board)}}:{})},changes:summary,delta:base?+(bom.unit-base.bom.unit).toFixed(2):0,removed:null}
     }catch(e){failure??=e;if(e.message.includes('锁线'))throw e}
   }
   throw failure
 }
 
-function routeSt(row,r,base,changes,profile){
-  const req={...row.req,...(base?{widthMm:base.spec.widthMm,heightMm:base.spec.heightMm}:{})}
+function routeSt(row,r,base,changes,profile,refine){
+  const req={...row.req,...(refine?{refine:true}:{}),...(base?{widthMm:base.spec.widthMm,heightMm:base.spec.heightMm}:{})}
   const parent=base?{...base,spec:{...base.spec,stm32:true,requested:{}}}:null
   const plan=stm32Plan(req,parent,changes,profile,true)
   plan.spec={...plan.spec,...(r.sampleSeconds?{sampleSeconds:r.sampleSeconds}:{}),auto:true,requirements:r,logicV:3.3,rail:'3V3',baud:9600}
@@ -153,12 +163,13 @@ export function autoPlan(intent,base,changes,profile){
     const key=JSON.stringify([row.board.components[0].footprint,row.board.widthMm,row.board.heightMm,row.board.core?.pinout??row.board.stm32?.pinout])
     if(row.board.core&&failedLayouts.has(key)){row.reason=failedLayouts.get(key);continue}
     try{
-      const design=row.req&&!row.spec.application?routeSt(row,r,base,changes,profile):routeCore(row,r,base,changes)
+      const design=row.req&&!row.spec.application?routeSt(row,r,base,changes,profile,intent.refine):routeCore(row,r,base,changes,intent.refine)
       const {selection}=design
       const why=prefer(row)?'优先保留父版主控':s.compact&&!s.economy?'按可排下的板面积和物料成本排序':'按整板物料估算排序'
       selection.reason='比较 '+rows.length+' 款主控，'+why+'，选用 '+row.d.model+'。'+selection.reason
       selection.alternatives=rows.filter(item=>item!==row).map(item=>({models:item.d.model,unit:item.unit??null,
         reason:item.reason||'通过资源与布局筛选，'+(prefer(row)?'优先沿用父版。':s.compact&&!s.economy?'综合尺寸和估价后备选。':'整板物料估价较高或相同。')}))
+      if(s.tilt)selection.accelerometers=accelChoices(s,design.bom.unit)
       if(s.humidity)selection.humidity=compareSensors(s).map(p=>({...p,selected:p.model===s.humidityPart}))
       selection.candidates=rows.map(item=>({model:item.d.model,architecture:item.d.family==='st'?'Cortex-'+item.d.core:item.d.core,expander:item.spec?.expander?.model??null,flashKB:item.d.flashKB,ramKB:item.d.ramKB,
         nvmBytes:item.d.nvm,adcBits:item.d.bits,unit:item.unit??null,state:item===row?'selected':item.reason?'rejected':'eligible',

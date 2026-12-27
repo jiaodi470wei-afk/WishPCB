@@ -5,6 +5,8 @@ import {mm,body,smd,th,passive,header,button,ldo} from '../stm32/parts.mjs'
 import {mounting} from '../stm32/mechanics.mjs'
 import {fabricationZones} from '../layout.mjs'
 import {byMicro,parts} from './catalog.mjs'
+import {matchCodes} from './ordering.mjs'
+import {rowFit,rowSize,arrangeRow} from './arrange.mjs'
 import {pinPlan} from './pins.mjs'
 
 function mcu(x,y,d,map){
@@ -27,6 +29,14 @@ function isp(p,x,y){
 // rows, while the 5 V output stage gets its own bay below the sensor devices.
 export function sizeFor(s,d,base){
   const avr=d.family==='avr'
+  if(rowFit(s)){
+    const {width,height}=rowSize(s)
+    const w=s.widthMm??base?.board.widthMm??width+(s.compact?0:1)
+    const h=s.heightMm??base?.board.heightMm??height+(s.compact?0:2)
+    if(w<width||h<height||w>110||h>90||mm(w)!==w||mm(h)!==h)
+      throw new Error('单排接口与装配至少需要 '+width+' × '+height+' mm，当前上限 110 × 90 mm。')
+    return {widthMm:w,heightMm:h,bankSize:s.gpio}
+  }
   const rows=sensorRows(s)
   const strip=rows||s.buzzer
   const left=avr?26:24
@@ -79,13 +89,15 @@ export function populate(s){
   }
   if(s.expander)Object.assign(anchors,bankLocation(s))
   for(const p of ports)add(p.ref==='J2'&&avr?isp(p,mm(w-4.25),11.5):header(p,...anchors[p.ref]))
+  if(rowFit(s))arrangeRow(s,components,ports)
+  if(s.tilt||s.tidy&&!s.keepPlacement)matchCodes(components)
   for(const c of components){
     c.locked=c.ref==='J1'
     c.feature='core'
     c.mount=c.pads[0].smd?'SMD':'THT'
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:s.cornerRadiusMm,artwork:{version:1},
-    core:{device:d,pinout:map,ports,clock:s.clock,inputV:s.inputV,rail,...(s.expander?{expander:s.expander}:{}),alarm:s.alarm??null,accessories:s.accessories??null},components,traces:[],vias:[],
+    core:{device:d,pinout:map,...(s.tidy?{tidy:true,...(rowFit(s)?{row:true}:{})}:{}),ports,clock:s.clock,inputV:s.inputV,rail,...(s.tilt?{tiltPart:s.tiltPart,zeroKey:s.zeroKey,holdMs:s.holdMs}:{}),...(s.expander?{expander:s.expander}:{}),alarm:s.alarm??null,accessories:s.accessories??null},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}
   board.ground=fabricationZones(board)
   return board

@@ -241,6 +241,17 @@ export function checkInk(board,text){
   }
   for(const c of board.components){
     const {body:b}=c
+    // Inspect plotted strokes, not just the in-memory silk recipe. Missing
+    // polarity or pin-one markers must stop release of an otherwise routable PCB.
+    if(c.polarized||c.kind==='accelerometer'){
+      const xy=([dx,dy])=>[c.x+dx,board.heightMm-c.y-dy]
+      const stroke=(u,v)=>polygon.some(({a,b})=>distance(xy(u),a)<.002&&distance(xy(v),b)<.002||
+        distance(xy(u),b)<.002&&distance(xy(v),a)<.002)
+      if(c.polarized)assert(c.pads[0].name==='+'&&c.pads[0].y>c.y&&
+        stroke([-.51,3.23],[.51,3.23])&&stroke([0,2.72],[0,3.74]),c.ref+' 正极丝印标记缺失')
+      else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
+        stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
+    }
     if(c.kind==='led'&&c.mount==='SMD'){
       const [k,anode]=c.pads
       const vertical=k.x===anode.x

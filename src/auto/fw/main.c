@@ -6,6 +6,11 @@
 #include "i2c.h"
 #endif
 #include "sensors.h"
+#ifdef HAS_TILT
+#include "tilt.h"
+#include "adxl34x.h"
+static tilt_t tilt={.ref={0,0,256}};
+#endif /* HAS_TILT */
 #if PARAM_BYTES
 #include "parameters.h"
 #endif
@@ -47,6 +52,15 @@ static void values(const sample_t *v) {
         fixed1(v->lx);
     }
 #endif
+#ifdef HAS_TILT
+    PRINT(" TILT=");
+    if(tilt.valid)fixed1(tilt.angle);
+    else PRINT("ERR");
+#if TILT_ZERO_KEY
+    PRINT(" ZERO=");number(tilt.zero);
+#endif
+    PRINT(" WAIT=");number(tilt.waiting);
+#endif /* HAS_TILT */
     PRINT(" VALID=");number(v->valid);
     PRINT(" ALARM=");number(v->alarm);
 }
@@ -70,6 +84,11 @@ static void indicators(const sample_t *v,uint8_t pressed,uint8_t muted,uint32_t 
     drive(P_LED,!lit);
 #endif
 #if HAS_BUZZER
+#ifdef HAS_TILT
+#if ALARM_MASK == 8
+    ms-=tilt.sounded;
+#endif
+#endif /* HAS_TILT */
     uint8_t sounding=ALARM_MASK?(v->alarm && !muted && ms%1500UL<200):pressed;
     drive(P_BEEP,sounding);
 #endif
@@ -161,9 +180,25 @@ int main(void) {
             wait_ms(18);
             if(pressed_input()==down){
                 pressed=down;
+#ifdef HAS_TILT
+#if TILT_ZERO_KEY
+                if(!pressed)tilt_request(&tilt,now_ms());
+#else
                 if(pressed && current.alarm)muted=!muted;
+#endif
+#else /* HAS_TILT */
+                if(pressed && current.alarm)muted=!muted;
+#endif /* HAS_TILT */
             }
         }
+#ifdef HAS_TILT
+        ms=now_ms();
+        tilt_service(&tilt,&current,ms);
+        if(!current.alarm)muted=0;
+        fault=permanent_fault||((current.valid&EXPECTED_MASK)!=EXPECTED_MASK);
+        ms=now_ms();
+        while((uint32_t)(ms-last)>=1000UL){++seconds;last+=1000UL;}
+#endif /* HAS_TILT */
         indicators(&current,pressed,muted,ms,fault);
 #if (SLOT_COUNT || HAS_BANK) && HAS_UART
         int ch=receive();
@@ -189,6 +224,10 @@ int main(void) {
         due+=SAMPLE_MS;
         if((int32_t)(ms-due)>=0)due=ms+SAMPLE_MS;
         measure(&current);
+#ifdef HAS_TILT
+        tilt_service(&tilt,&current,now_ms());
+        tilt_attach(&current,&tilt);
+#endif /* HAS_TILT */
         if(!current.alarm)muted=0;
         fault=permanent_fault||((current.valid & EXPECTED_MASK)!=EXPECTED_MASK);
         indicators(&current,pressed,muted,now_ms(),fault);

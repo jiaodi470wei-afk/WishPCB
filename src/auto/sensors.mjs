@@ -2,6 +2,7 @@ import {copper,gap} from '../stm32/geometry.mjs'
 import {auxiliaryParts} from '../stm32/peripherals.mjs'
 import {mm,body,smd,th,passive} from '../stm32/parts.mjs'
 import {humidityPart,isSht} from './climate.mjs'
+import {tiltParts} from './tilt.mjs'
 import {parts} from './catalog.mjs'
 
 function als(x,y){
@@ -46,7 +47,7 @@ function sounder(x,y){
 }
 
 export function sensorRows(s){
-  return Number(!!s.humidity)+Number(!!s.light)+Number(!!s.accessories?.thermometer)+Number(!!s.accessories?.memory)
+  return Number(!!s.tilt)+Number(!!s.humidity)+Number(!!s.light)+Number(!!s.accessories?.thermometer)+Number(!!s.accessories?.memory)
 }
 
 export function sensorParts(s){
@@ -54,8 +55,13 @@ export function sensorParts(s){
   const add=(...elements)=>items.push(...elements)
   const sx=mm(w-15.75)
   let row=10
-  if(s.humidity){add(...(isSht(s)?sht(s,sx,row):dht(sx,row)));row+=isSht(s)?7.5:10.5}
+  if(s.tilt){add(...tiltParts(s.tiltPart,sx,row));row+=10}
+  // A DFN with left-only escapes cannot sit between two packages that
+  // need both bus lines on their right. Finish this stack at the DFN.
+  const endDfn=s.tidy&&s.humidity&&s.light&&isSht(s)
+  if(s.humidity&&!endDfn){add(...(isSht(s)?sht(s,sx,row):dht(sx,row)));row+=isSht(s)?7.5:10.5}
   if(s.light){add(...als(sx,row));row+=9}
+  if(endDfn){add(...sht(s,sx,row));row+=7.5}
   const aux=auxiliaryParts(s,passive)
   for(const [u,group] of [['U3',['U3','C13','R9']],['U4',['U4','C14']]]){
     const ic=aux.find(c=>c.ref===u)

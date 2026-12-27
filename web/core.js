@@ -2,7 +2,7 @@
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const row=(k,v)=>`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`
 const money=n=>Number.isFinite(n)?'¥'+n.toFixed(2):''
-const qty={light:['照度','lx',0,3500],humidity:['湿度','%RH',0,100],temperature:['温度','°C',-40,80]}
+const qty={tilt:['倾角','°',0,180],light:['照度','lx',0,3500],humidity:['湿度','%RH',0,100],temperature:['温度','°C',-40,80]}
 export const newChips=[
   ['温室监测','温室板载温湿度和光照，湿度超过 85% 声光报警，低于 70% 停止，每 5 分钟记录一次，保存 7 天，串口输出。'],
   ['光暗报警','给仓库做个提醒器，光照低于 100 lx 时蜂鸣，回升到 150 lx 停止，加状态灯、用户按键和串口，5 V 供电，板框 R3。'],
@@ -19,6 +19,8 @@ export const newChips=[
 export function autoChips(s){
   const t=s.alarm?.metric
   return [
+    t==='tilt'&&['改角度和延时','倾角超过 '+(s.alarm.trip===25?20:25)+'° 持续 '+(s.holdMs===3000?2:3)+' 秒报警，回落到 15° 解除，锁定全部走线。'],
+    !s.tidy&&['优化走线','优化布局和布线。'],
     t==='light'&&['调整明暗阈值','光照低于 80 lx 报警，回升到 120 lx 停止，锁定所有走线。'],
     t==='humidity'&&['调整湿度阈值','湿度超过 80% 报警，回落到 65% 停止，锁定全部走线。'],
     t==='temperature'&&['调整温度阈值','温度超过 40 ℃ 报警，回落到 36 ℃ 停止，锁定全部走线。'],
@@ -50,6 +52,16 @@ function humidityPanel(selection,brief){
     '</details><small>单颗估价。精度为室温常湿下的器件典型值，整机需标定。</small></section>'
 }
 
+function accelerationPanel(selection,brief){
+  const sensors=selection.accelerometers
+  if(!sensors?.length)return ''
+  const cards=[...sensors].sort((a,b)=>Number(b.selected)-Number(a.selected)).map(c=>
+    '<article class="cpu-choice '+(c.selected?'picked':'')+'"><div><strong>'+esc(c.mpn)+'</strong><small>'+esc(money(c.unit))+'</small></div>'+
+    '<span>'+esc(c.lcsc)+' · LGA-14 · 0x53'+(c.estimate!=null?' · 整板 '+esc(money(c.estimate)):'')+'</span><p><b>'+(c.selected?'选用':c.eligible?'备选':'排除')+'</b> '+esc(c.reason)+'</p></article>')
+  return '<section class="cpu-compare"><h3>三轴加速度计 <small>单颗估价</small></h3>'+cards[0]+
+    '<details '+(brief?'':'open')+'><summary>比较其他型号</summary>'+cards.slice(1).join('')+
+    '</details><small>用于静态倾角。显示位数不代表测量精度，装配后需标定。</small></section>'
+}
 export function candidatePanel(selection,brief=false){
   if(!selection?.candidates)return ''
   const order={selected:0,eligible:1,rejected:2}
@@ -61,7 +73,7 @@ export function candidatePanel(selection,brief=false){
     <p><b>${({selected:'已布通',eligible:'备选',rejected:'排除'})[c.state]}</b> ${esc(c.reason)}</p></article>`)
   return `<section class="cpu-compare"><h3>主控比较 <small>${list.length} 款 · ${count} 备选</small></h3>${items[0]}
     <details ${brief?'':'open'}><summary>查看其他 ${items.length-1} 款</summary>${items.slice(1).join('')}</details>
-    <small>价格为整板物料估算。备选只检查了资源与摆放空间。</small></section>`+humidityPanel(selection,brief)
+    <small>价格为整板物料估算。备选只检查了资源与摆放空间。</small></section>`+humidityPanel(selection,brief)+accelerationPanel(selection,brief)
 }
 
 export function triggered(a,value,was=false){
@@ -74,21 +86,65 @@ export function triggered(a,value,was=false){
 function alarmBox(a){
   const [label,unit,min,max]=qty[a.metric],low=a.direction==='low'
   const lo=Math.min(a.trip,a.release),hi=Math.max(a.trip,a.release)
-  const left=Math.max(min,lo-(hi-lo)),right=Math.min(max,hi+(hi-lo))
+  const left=a.metric==='tilt'?min:Math.max(min,lo-(hi-lo)),right=a.metric==='tilt'?max:Math.min(max,hi+(hi-lo))
   const value=low?right:left
   return `<div class="auto-alarm" data-alarm="${esc(JSON.stringify(a))}">
     <div><b>${label}报警</b><output>${value} ${unit} · 正常</output></div>
+    ${a.metric==='tilt'?tiltGauge(a,value):''}
     <input type="range" aria-label="试调${label}" min="${left}" max="${right}" step="0.1" value="${value}">
     <div><span>${low?(a.strict?'低于':'不高于'):(a.strict?'高于':'不低于')} ${a.trip} ${unit}</span><span>${a.releaseStrict?(low?'高于':'低于'):'到'} ${a.release} ${unit} 恢复</span></div>
-    <small>拖动试验阈值回差，仅演示逻辑，不写入硬件。</small></div>`
+    <small>${a.holdMs?'连续超限 '+a.holdMs/1000+' 秒才报警。':''}拖动试验阈值回差，仅演示逻辑，不写入硬件。</small></div>`
 }
+function tiltGauge(a,value){
+  const mark=(angle,color)=>'<path transform="rotate(-'+Number(angle)+' 120 104)" d="M193 104h18" stroke="'+color+'" stroke-width="2"/>'
+  return '<svg class="tilt-gauge" viewBox="0 0 240 116" aria-hidden="true">'+
+    '<path d="M36 104a84 84 0 0 1 168 0" stroke="#bdd5cf" fill="none" stroke-width="5"/>'+
+    '<path d="M36 104H204M120 104V18" stroke="#abc8c3" stroke-dasharray="3 3"/>'+
+    mark(a.trip,'#bf5627')+mark(a.release,'#147659')+
+    '<path class="pointer" transform="rotate(-'+value+' 120 104)" d="M120 104h78" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'+
+    '<circle cx="120" cy="104" r="6" fill="currentColor"/><g font-size="10" text-anchor="middle" fill="#476463"><text x="18" y="108">180°</text><text x="120" y="12">90°</text><text x="222" y="108">0°</text></g></svg>'+
+    (a.holdMs?'<progress aria-label="连续超限时间" max="'+a.holdMs+'" value="0"></progress>':'')
+}
+
+const timers=new WeakMap()
 export function tryAlarm(e){
   const root=e.target.closest('.auto-alarm')
   if(!root)return
   const a=JSON.parse(root.dataset.alarm),v=Number(e.target.value)
+  if(a.metric==='tilt'){
+    root.querySelector('.pointer').setAttribute('transform','rotate(-'+v+' 120 104)')
+    if(a.holdMs){
+      const state=timers.get(root)??{since:null}
+      timers.set(root,state)
+      clearTimeout(state.timer)
+      const update=()=>{
+        if(!root.isConnected)return
+        const now=performance.now(),active=root.classList.contains('active')
+        const over=triggered(a,v,active)
+        if(!over)state.since=null
+        else state.since??=now
+        const elapsed=over?Math.min(a.holdMs,now-state.since):0
+        const hit=over&&(active||elapsed>=a.holdMs)
+        root.classList.toggle('active',hit)
+        root.querySelector('progress').value=elapsed
+        root.querySelector('output').textContent=v+'° · '+(hit?'报警':over?'已超限 '+(Math.floor(elapsed/100)/10).toFixed(1)+' 秒':'正常')
+        if(over&&!hit)state.timer=setTimeout(update,Math.min(100,a.holdMs-elapsed))
+      }
+      return update()
+    }
+  }
   const hit=triggered(a,v,root.classList.contains('active'))
   root.classList.toggle('active',hit)
   root.querySelector('output').textContent=v+' '+qty[a.metric][1]+' · '+(hit?'报警':'正常')
+}
+
+export function routingPanel(d){
+  const routing=d.selection?.routing,s=d.spec
+  if(!routing)return ''
+  return `
+    <h3>实际布线</h3>${row('铜线总长',routing.length+' mm')+row('转角',routing.bends+' 处')+row('地 / 其他过孔',routing.returns+' / '+routing.changes)+row('底层走线',routing.bottom+' mm')+(routing.feed?row('主控供电路径',routing.feed+' mm'):'')+(routing.complete>1?'<p>比较了 '+routing.complete+' 组通过检查的方案。优先减少供电绕行、碎弯和非接地过孔。</p>':'')}
+    ${/^v\d+-[a-f0-9]{12}$/.test(d.id??'')&&s.tidy&&!d.parent&&!d.invalid?'<a class="layout-link" href="/api/layout/'+encodeURIComponent(d.id)+'" target="_blank" rel="noopener">对照布局与布线 ↗</a>':''}
+  `
 }
 
 export function corePanel(d,current,replacement){
@@ -101,8 +157,8 @@ export function corePanel(d,current,replacement){
     const detail=expanded?'U7.'+expanded.number+' · '+expanded.name:p?'U1.'+pinout[p].number+' · '+p+' · '+pinout[p].role:n
     return `<button data-net="${esc(n)}" title="${esc(detail)}" aria-pressed="${current===n}"><small>${esc(i)}</small> ${esc(n)}${p&&n!==p?' · '+esc(p):''}</button>`
   }
-  const signal=[['LED_N','状态灯'],['KEY_N','用户键'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>d.board.components.some(c=>c.pads.some(p=>p.net===net)))
-  const used=[['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1','低边驱动',''],['D3','续流','']].map(([ref,label,code])=>{
+  const signal=[['LED_N','状态灯'],['KEY_N',s.zeroKey?'校零键':'用户键'],['ACC_VS','测量电源'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>d.board.components.some(c=>c.pads.some(p=>p.net===net)))
+  const used=[['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1','低边驱动',''],['D3','续流','']].map(([ref,label,code])=>{
     const c=d.board.components.find(p=>p.ref===ref)
     return c?row(ref+' · '+label,c.value+(code?' · '+code:'')):''
   }).join('')
@@ -113,13 +169,15 @@ export function corePanel(d,current,replacement){
     ${row('Flash / SRAM',device.flashKB+' / '+device.ramKB+' KB')}
     ${device.nvm?row('片内 EEPROM',device.nvm+' 字节'):''}
     ${s.parameters?row('参数区',s.parameters.bytes+' B · '+(s.parameters.internal?'片内':'U4')):''}
-    ${s.sampleSeconds?row('采样周期',s.sampleSeconds+' 秒'):''}
+    ${s.sampleSeconds?row(s.tilt?'上报周期':'采样周期',s.sampleSeconds+' 秒'):''}
     ${row('目标主频',clock.sysMHz+' MHz · '+(clock.source==='HSE'?'外部晶体':'片内 RC'))}
     ${row('供电',s.inputV===s.logicV?s.logicV+' V 直供':'5 V → AP2112K → 3.3 V')}
     ${row('下载',s.stm32?'J2 · SWD':device.family==='avr'?'J2 · AVR ISP':'J2 · WCH SWIO')}
     <p>接口电平 ${s.logicV} V，J1 唯一供电。${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
     ${used?'<h3>板载外设</h3>'+used:''}
+    ${s.tilt?'<p>元件面向上为 0°。'+(s.zeroKey?'放稳后短按 SW2 校零，复位后清除。':'')+'仅测静态或缓慢变化的夹角。'+(s.uart1||s.uart2||s.uart3?'电脑端需外接 3.3 V USB 转串口，9600 8N1。':'')+'</p>':''}
     ${s.alarm?alarmBox(s.alarm):''}
+    ${routingPanel(d)}
     ${s.expander?pwmBox(s,current):''}
     ${a?.records?`<h3>环境记录 <small>${a.capacityKB} KB</small></h3>
       ${row('记录间隔',a.intervalS+' 秒')}${row('保留时长',a.historyHours+' 小时')}

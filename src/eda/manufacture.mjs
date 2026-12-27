@@ -11,7 +11,7 @@ const files=['gerber.zip','test.ipc','pick.tsv','bom.tsv']
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const requireMatch=(ok,message)=>{if(!ok)throw new Error(message)}
 const zipError='原生 Gerber 压缩包不完整或格式不受支持'
-function unpack(data){
+function unpack(data,binary=false){
   const result=new Map()
   const end=data.length-22
   requireMatch(end>=0&&data.readUInt32LE(end)===0x06054b50,zipError)
@@ -32,7 +32,7 @@ function unpack(data){
     const content=method===8?inflateRawSync(compressed,{maxOutputLength:Math.max(1,size)}):compressed
     requireMatch(content.length===size&&crc32(content)===checksum,zipError)
     limit-=size
-    result.set(name,content.toString())
+    result.set(name,binary?content:content.toString())
     pos+=46+nameLength+data.readUInt16LE(pos+30)+data.readUInt16LE(pos+32)
   }
   requireMatch(pos===end,zipError)
@@ -240,4 +240,38 @@ export async function readFabrication(dir,id,record){
     raw['native/'+n]=content
   }
   return raw
+}
+
+// Compare two *individually checked* Pro plot archives. Pro can renumber
+// apertures and emit unused definitions on every export. Keep every operation,
+// replace a tool selection with its actual definition, and strip only generated
+// time stamps. This comparison does not confer or reuse a native proof.
+export function comparePlots(a,b){
+  const first=unpack(a,true),second=unpack(b,true)
+  function commands(name,data){
+    const gerber=/^Gerber_[\w-]+\.G[A-Z]{2}$/.test(name)
+    if(!gerber&&!name.endsWith('.DRL'))return hash(data)
+    const defs=new Map(),steps=[]
+    for(const row of data.toString('latin1').split(/\r?\n/)){
+      if(/^(?:G04 EasyEDA Pro|;EasyEDA Pro Client) v[0-9.]+, \d{4}-\d\d-\d\d \d\d:\d\d:\d\d\*?$/.test(row))continue
+      const def=gerber&&row.match(/^%ADD(\d+)(.+)\*%$/)
+      if(def){
+        requireMatch(!defs.has(def[1]),'光圈编号重复，无法比较')
+        defs.set(def[1],def[2])
+        continue
+      }
+      const code=gerber&&row.match(/^(?:G54)?D([1-9]\d+)\*$/)
+      if(code){
+        requireMatch(defs.has(code[1]),'缺少使用的光圈定义')
+        steps.push(['select',defs.get(code[1])])
+      }else{
+        if(gerber)requireMatch(!/D[1-9]\d+\*/.test(row),'无法比较内嵌的光圈切换')
+        steps.push(row)
+      }
+    }
+    return hash(JSON.stringify(steps))
+  }
+  const files=[...new Set([...first.keys(),...second.keys()])].sort()
+  const changed=files.filter(n=>!first.has(n)||!second.has(n)||commands(n,first.get(n))!==commands(n,second.get(n)))
+  return {files:files.length,changed,match:!changed.length}
 }

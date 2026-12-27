@@ -39,13 +39,13 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   }
   const aux=board.stm32.accessories
   const app=board.stm32.application
-  const extra=app?['U5','U6','U3','U4','BZ1'].filter(have):[]
+  const extra=app?['U8','U5','U6','U3','U4','BZ1'].filter(have):[]
   const base=app?-280*Math.ceil(extra.length/2):aux?-265:0
   const footer=base-(bank?550:0)
   frame(0,1090,w,footer,true)
   text(25,1053,'WISHPCB',25,accent,true)
   pen([[165,1070],[165,1038]],ink,1.35)
-  text(187,1054,bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
+  text(187,1054,have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
   text(435,1053,device.model+'    /    Cortex-'+device.core+'    ·    '+device.flashKB+' KB Flash    ·    '+device.ramKB+' KB SRAM',14,muted)
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)

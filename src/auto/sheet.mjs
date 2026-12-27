@@ -11,7 +11,7 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
   const cell=p=>p.signals.length*20+62
   const cols=headers.reduce((n,p)=>n+cell(p),0)>840?2:1
   const w=1040+cols*330
-  const extra=['U5','U6','U3','U4','BZ1'].filter(has)
+  const extra=['U8','U5','U6','U3','U4','BZ1'].filter(has)
   const floor=45-280*Math.ceil(extra.length/2)
   const low=floor-(bank?550:0)
   const note=(x,y,s)=>text(x,y,s,11,muted)
@@ -20,6 +20,8 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
   const key=(ref,n)=>ref+'.'+f.get(ref).pads.find(p=>p.net===n).number
   function block(i,x,y,u,z,title,tail=''){
     frame(x,y,u,z)
+    // Leave the native editor's horizontal origin clear of section headings.
+    if(has('U8')&&i>=8&&y===30)y+=7
     text(x+15,y-23,String(i).padStart(2,'0'),15,accent,true)
     pen([[x+43,y-14],[x+43,y-31]],accent,1.6)
     text(x+55,y-23,title,15,ink,true)
@@ -40,7 +42,7 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
   frame(0,1090,w,low-45,true)
   text(25,1053,'WISHPCB',25,accent,true)
   pen([[165,1070],[165,1038]],ink,1.35)
-  text(187,1054,bank?'多路 PWM 控制':alarm?'环境监测与报警':a?.records?'环境数据记录':has('J7')?'多通道采集与控制':extra.length?'传感与控制':'嵌入式控制器',22,ink,true)
+  text(187,1054,has('U8')?(alarm?.metric==='tilt'?'倾角提醒器':'三轴倾角测量'):bank?'多路 PWM 控制':alarm?'环境监测与报警':a?.records?'环境数据记录':has('J7')?'多通道采集与控制':extra.length?'传感与控制':'嵌入式控制器',22,ink,true)
   text(455,1053,d.model+'    /    '+d.core+'    ·    '+d.flashKB+' KB Flash    ·    '+d.ramKB+' KB SRAM',14,muted)
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)
@@ -110,7 +112,10 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
       note(295,y,'上电默认不选中 SPI 从机。')
     }
   }
-  if(controls.length<3)note(40,90,has('D1')?'LED_N 拉低时点亮状态灯。':'状态信息请检查串口或调试器。')
+  if(board.core.zeroKey&&controls.length<=3){
+    note(40,controls.length===3?82:125,'SW2 校零，放稳后短按。复位或掉电后返回默认基准。')
+  }
+  if(controls.length<3)note(40,90,has('U8')&&has('D1')?'D1 低电平点亮，传感器异常时闪烁。':has('D1')?'LED_N 拉低时点亮状态灯。':'状态信息请检查串口或调试器。')
   if(!controls.length){
     info(45,245,'本版未增加交互器件')
     note(45,205,'复位开关仍保留，见 03。')
@@ -137,6 +142,7 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
     level-=10
   }
   const lines=[alarmText(alarm),a?.records?'每 '+a.intervalS+' 秒记录一条，保留 '+a.historyHours+' 小时。':'',
+    has('U8')?'U8 采集静态重力分量，C20 为钽电容，正极连接 ACC_VS。':'',
     has('J4')?'串口 TX 与 RX 交叉连接，使用 '+v+' 逻辑电平。':'',
     has('J7')?'模拟输入 0 至 '+v+'，不可接入负压或超量程信号。':'',
     has('J8')?'PWM 为逻辑输出，同一定时器共用周期。':'',
@@ -164,6 +170,11 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
   if(cols===2)pen([[1355,957],[1355,65]])
   const col=heads.indexOf(Math.max(...heads))
   const tips=[avr?'AVR ISP    /    2 × 3':'WCH-Link    /    SWIO',avr?'1 脚为 MISO，奇数在左。':'1 脚为目标电压，2 脚为 SWIO。','下载前确认目标电平。','禁止通过 J2 重复供电。','右侧小字对应主控管脚。']
+  if(board.core.row){
+    tips[1]='J2 右侧为 1 脚，顶部标有 3V3。'
+    if(has('J4'))tips.push('J4    /    9600  8N1','转接器使用 3.3 V TTL，电源脚悬空。')
+    if(has('U8'))tips.push('U8    /    '+board.core.tiltPart+'    ·    0x53','基准为元件面向上，静止时约为 0°。')
+  }
   tips.forEach((s,i)=>{if(heads[col]-35-i*30>62)(i?note:info)(1055+col*325,heads[col]-35-i*30,s)})
 
   instrumentSheet({w,low:floor,extra,block,put,connect,tag,earth,key,note,v,alarm,a,has})
@@ -178,7 +189,23 @@ export function instrumentSheet({w,low,extra,block,put,connect,tag,earth,key,not
     const x0=i%2?half+10:20,y0=30-280*Math.floor(i/2)
     const x=x0+310,y=y0-130
     const section=(title,caption)=>block(i+8,x0,y0,x0+half-30,y0-265,title,caption)
-    if(id==='BZ1'){
+    if(id==='U8'){
+      section('三轴倾角与电源滤波','I²C   /   0x53    ·    ±2 g')
+      const p=(dx,dy)=>[x0+dx,y0-dy]
+      put('U8',...p(435,145))
+      put('R13',...p(135,140))
+      put('C19',...p(45,150))
+      put('C20',...p(195,185))
+      put('C21',...p(255,185))
+      connect('U8.1',[[p(30,80),p(45,80),p(95,80),p(330,80),'U8.1'],
+        [p(45,80),'C19.1'],[p(95,80),'R13.1'],[p(330,80),p(330,100),'U8.7']],p(76,80))
+      connect('U8.6',[['R13.2',p(195,140),p(255,140),'U8.6'],
+        [p(195,140),'C20.1'],[p(255,140),'C21.2']],p(259,140))
+      connect('U8.2',[['C19.2',p(45,235),p(195,235),p(255,235),p(330,235),p(330,220),p(330,200),p(330,180),p(330,160),'U8.2'],
+        ['C20.2',p(195,235)],['C21.1',p(255,235)],['U8.4',p(330,180)],['U8.5',p(330,200)],['U8.12',p(330,220)]],p(112,235))
+      earth(...p(330,235))
+      tag('U8.13',95);tag('U8.14',95)
+    }else if(id==='BZ1'){
       section('蜂鸣器与低边开关','5 V   /   ACTIVE')
       const p=(dx,dy)=>[x0+dx,y0-dy]
       put(id,...p(290,70));put('D3',...p(290,125));put('C17',...p(115,110))

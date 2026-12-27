@@ -13,6 +13,7 @@ import {comparison} from './metrics.mjs'
 import { configuredModels,parseWish } from './intent.mjs'
 import { Conflict,plan,designSchema } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
+import {compareLayout,comparisonPage} from './auto/layout-compare.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
 import {examples as publicExamples} from '../web/examples.js'
@@ -22,6 +23,7 @@ const run = promisify(execFile)
 export const {version:workbenchVersion} = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'))
 
 const assets = new Map([
+  ['/favicon.ico',['icon.svg','image/svg+xml']],
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
   ['/example-greenhouse.svg',['../docs/board-13.svg','image/svg+xml']],
   ['/example-eight.svg',['../docs/eight-13.svg','image/svg+xml']],
@@ -71,7 +73,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
@@ -97,6 +99,12 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             const html=await panelPreview([v.id],{dir})
             res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
               'Content-Disposition':'attachment; filename="'+v.id+'-keys.html"'})
+            return res.end(html)
+          }
+          if(match[1]==='layout'){
+            const pair=compareLayout(v,await readFiles(v,dir))
+            const html=comparisonPage(v,pair,await nativeReport(v,dir))
+            res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
             return res.end(html)
           }
           if(match[1]==='guide'){

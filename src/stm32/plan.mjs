@@ -2,10 +2,11 @@ import {isDeepStrictEqual as same} from 'node:util'
 import {describeInstruments} from './peripherals.mjs'
 import {place} from './layout.mjs'
 import {candidates} from './config.mjs'
+import {routeQuality,routeSummary} from '../auto/quality.mjs'
 import {routeBoard} from './route.mjs'
 import {checkStm,costing,sameLocks} from './check.mjs'
 
-function solve(spec,old){
+function solve(spec,old,refine){
   let failure
   const strategies=[...new Set([spec.pinStrategy,undefined,'perimeter','timer'])]
   const tried=new Set()
@@ -24,9 +25,10 @@ function solve(spec,old){
         c.footprint===p.footprint&&p.x===c.x&&p.y===c.y)))throw new Error('本次改版会更换、移动或拆除已锁定器件。')
     }
     try{
-      routeBoard(board,old)
+      const routing={}
+      routeBoard(board,old,0,routing,refine)
       if(old&&!sameLocks(old,board))throw new Error('改版将改变已锁定的位置、器件或铜线。')
-      return {board,bom}
+      return {board,bom,routing}
     }catch(e){
       failure??=e
       if(!spec.gpio&&!spec.pwm||e.message.includes('锁'))break
@@ -50,7 +52,7 @@ export function stm32Plan(intent,base,changes,profile,expanded=false){
     try{
       if(base?.spec.pinStrategy)spec.pinStrategy=base.spec.pinStrategy
       if(old&&!changes.length&&!intent.refine&&same(spec,base.spec))throw new Error('当前 STM32 板已满足本次要求，请说明要改变的接口、资源或供电。')
-      const {board,bom}=solve(spec,old)
+      const {board,bom,routing}=solve(spec,old,intent.refine)
       const checks=checkStm(board,spec,old)
       const problem=checks.find(c=>!c.ok)
       if(problem)throw new Error(problem.label+'未通过。'+problem.detail)
@@ -83,6 +85,10 @@ export function stm32Plan(intent,base,changes,profile,expanded=false){
         })
       }
       const summary=[]
+      if(spec.tidy){
+        selection.routing={...routing,...routeQuality(board)}
+        summary.push(routeSummary(selection.routing))
+      }
       if(old){
         const added=board.components.filter(c=>!old.components.some(p=>p.ref===c.ref))
         const removed=old.components.filter(c=>!board.components.some(p=>p.ref===c.ref))

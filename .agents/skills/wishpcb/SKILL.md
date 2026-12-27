@@ -25,12 +25,14 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 
 ## 按功能选型
 
-- 未点名主控而要求通用采集或控制板、声光报警、板载环境监测及控制、断电参数保存、PWM 扩展时使用 `auto:true`。父版有 `spec.auto` 时优先沿用该路径，哪怕已经选中 STM32。简单 STM32 专用板、外接模块、无线、现场量程与仪表仍按各自规则。只要求改圆角时按上节处理。
+- 未点名主控而要求通用采集或控制板、静态倾角、声光报警、板载环境监测及控制、断电参数保存、PWM 扩展时使用 `auto:true`。父版有 `spec.auto` 时优先沿用该路径，哪怕已经选中 STM32。简单 STM32 专用板、外接模块、无线、现场量程与仪表仍按各自规则。只要求改圆角时按上节处理。
 - 让规划器匹配 CH32V003F4P6、ATmega168PA-AU、ATmega328P-AU、STM32F030C8T6、STM32F103C8T6、STM32F103CBT6。仅用户明确限制时给 `architecture`（wch、avr、st）、`mcu` 或 `avoidSt`。`selection.candidates` 列明选择与排除原因。已选项完成本地布线，备选只做资源和布局筛选。
 - `inputV` 表示外部稳压供电，`logicV` 表示信号电平。0 到 5 V 直连模拟输入用 `logicV:5`。`adc` 最多 10 路，`adcBits` 为标称位数，`gpio` 最多 12 路。串口 1 至 3 用 `uart1`、`uart2`、`uart3`。泛指两路串口时前两项和 `uartAny` 都为真。泛指 SPI 填 `spi:2` 和 `spiAny:true`。串口连电脑需要外接匹配电平的转换器。
 - `pwm` 最多 16 路，`pwmHz` 为公共频率，`pwmBits` 可指定 12 位，`serialPwm` 表示串口调占空比。`nativePwm` 限定片内定时器，`pca9685` 指定扩展。输出只作逻辑信号。断电保存校准参数用 `parameterBytes`，要求片内保存给 `nativeNvm:true`。输入电压、板框、孔径、预算与锁定字段同其他核心板。
 - 板载温度用 `thermometer`，温湿度用 `humidity`，照度用 `light`。`humidityModel` 可取 DHT20、SHT40、SHT45。限高用 `humidityHeight`（mm），`humidityMount` 取 smd、tht。`typicalRh` 为典型相对湿度误差的数值，`typicalTemperature` 单位为 °C。不能由典型值承诺整机精度。
-- 单项声光报警按原文提供 `alarmEnabled`、`metric`（humidity、temperature、light）、`direction`（high、low）、`trip`、`release`、`strict`、`releaseStrict`、`buzzer`、`statusLed`。严格大于或小于在相等时不触发相应动作。允许先明确触发阈值，把恢复点留给规划器。温度以 °C，湿度以 %RH，照度以 lx。`sampleSeconds` 控制轮询周期。`logging`、`intervalS` 和 `historyHours` 控制记录周期和保留时长，一个月预留 31 天。写入默认停用。
+- 静态倾角用 `tilt:true`，仅用户点名才设 `accelerometer` 为 ADXL343 或 ADXL345。校零用 `zeroKey:true` 和 `userKey:true`。角度以度为单位，连续超限时间用 `holdMs`（毫秒，100 的整数倍，100 至 60000，取消延时用 0）。禁止把响铃时长、恢复延时或串口间隔当作触发时间。`sampleSeconds` 在倾角板上控制上报周期。校零和静音不能共用按键。不能推算航向、承诺精度或掉电保存校零值。
+- 明确要求优化布局或走线时设 `tidy:true`，改版同时设 `refine:true`。常规布局用 `tidy:false`，未请求时两者均省略。新倾角板默认比较可行走线。检查 `selection.routing`、`selection.accelerometers` 与 `assembly-check.csv`。可对新建优化版运行 `node scripts/layout-report.mjs <id>`。按 `pinout.csv` 核对连接器编号和方向，先看板上标识，J2 可能从右到左编号。
+- 单项声光报警按原文提供 `alarmEnabled`、`metric`（humidity、temperature、light、tilt）、`direction`（high、low）、`trip`、`release`、`strict`、`releaseStrict`、`buzzer`、`statusLed`。严格大于或小于在相等时不触发相应动作。允许先明确触发阈值，把恢复点留给规划器。温度以 °C，湿度以 %RH，照度以 lx。`sampleSeconds` 控制轮询周期。`logging`、`intervalS` 和 `historyHours` 控制记录周期和保留时长，一个月预留 31 天。写入默认停用。
 - 检查 `pinout.csv`、`mcu-pins.csv`、`firmware/BUILD.md` 与电源。不同架构下载器和排针不同，不能直接复用。用户无须指定芯片，功能冲突时说明原因。参见[自动选型示例](../../../docs/agent.md)。
 
 ## STM32 最小系统和板载温度记录

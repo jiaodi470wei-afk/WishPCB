@@ -1,7 +1,7 @@
 import {reliefPanel,reliefList} from './ground.js'
 import {readCommand,parseReply,exampleReply} from './rtu.js'
 import {localVersions,strictReplacement} from './examples.js'
-import {candidatePanel,corePanel,tryAlarm,tryPwm,autoChips,newChips} from './core.js'
+import {candidatePanel,corePanel,routingPanel,tryAlarm,tryPwm,autoChips,newChips} from './core.js'
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
 import { signalReading, channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
@@ -43,7 +43,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={als:'照度传感器',nmos:'低边开关',schottky:'续流二极管',buzzer:'蜂鸣器',isp:'下载排针',soic:'板载芯片',mcu:'微控制器',crystal:'高速晶体',ldo:'线性稳压器',transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={accelerometer:'三轴加速度计',als:'照度传感器',nmos:'低边开关',schottky:'续流二极管',buzzer:'蜂鸣器',isp:'下载排针',soic:'板载芯片',mcu:'微控制器',crystal:'高速晶体',ldo:'线性稳压器',transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -383,6 +383,7 @@ function suggestions(d){
   if(d.spec.stm32){
     const s=d.spec
     return [
+      !s.tidy&&['优化走线','优化布局和布线。'],
       !s.accessories?.thermometer&&['板载测温','增加板载 TMP75 测温和 I²C。'],
       !s.accessories?.records&&['保存温度','增加板载温度记录，每 5 分钟记录一次，保留 7 天，用 I²C 和 EEPROM。'],
       !!s.accessories?.records&&s.accessories.historyHours<336&&['延长至两周','记录时长改为 14 天。'],
@@ -558,7 +559,7 @@ function stmSummary(s){
   const selected=[s.uart1&&1,s.uart2&&2,s.uart3&&3].filter(Boolean)
   const serial=selected.length===3?'三串口':selected.length===2?'双串口'+(s.uart3?' '+selected.join('/'):''):selected.length?'USART'+selected[0]:''
   return [
-    s.uart3&&serial,s.auto&&s.buzzer&&'声响',s.auto&&s.humidity&&'温湿度',s.auto&&s.light&&'照度',memory&&duration&&duration+'记录',memory&&memory+' KB',s.bare?'极简':s.compact&&'紧凑',
+    s.uart3&&serial,s.auto&&s.tilt&&'倾角',s.auto&&s.buzzer&&'声响',s.auto&&s.humidity&&'温湿度',s.auto&&s.light&&'照度',memory&&duration&&duration+'记录',memory&&memory+' KB',s.bare?'极简':s.compact&&'紧凑',
     s.drillMm&&'Ø'+s.drillMm+' mm',
     s.spi&&'SPI'+s.spi,s.pwm&&!s.spi&&s.pwm+' 路 PWM',
     !memory&&s.adc&&s.adc+' 路 ADC',!memory&&s.gpio&&s.gpio+' GPIO',
@@ -958,6 +959,7 @@ function instrumentPanel(d){
       ${row('目标主频',clock.source+' · '+clock.sysMHz+' MHz')}
       ${row('电源',s.inputV===5?'AP2112K → 3.3 V':'3.3 V 直供')}
       ${row('贴片器件 / 过孔',d.board.components.filter(c=>c.mount==='SMD').length+' / '+d.board.vias.length)}
+      ${routingPanel(d)}
       <p>J2 首脚仅作 VTref。正常启动时 J3 断开。所有信号使用 3.3 V 电平。</p>
       ${a?`<h3>板载扩展 <small>与 J5 共用 I²C</small></h3>
       ${a.thermometer?row('U3 · 测温','TMP75 · 0x48'):''}

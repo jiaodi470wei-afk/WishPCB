@@ -3,7 +3,7 @@ import {mountingDrills,drillMessage} from './mechanics.mjs'
 import {instruments,byEeprom} from './peripherals.mjs'
 import {devices,byName,pinsFor} from './catalog.mjs'
 
-const switches=['economy','compact','bare','uart1','uart2','powerLed','statusLed','userKey','i2c','thermometer','eeprom','logging']
+const switches=['economy','compact','bare','uart1','uart2','powerLed','statusLed','userKey','i2c','thermometer','eeprom','logging','tidy']
 const quantities={adc:4,pwm:4,gpio:12,spi:2}
 const parameters=['mcu','family','clockMHz','clockMinMHz','clockMaxMHz','oscillator','inputV','flashKB','ramKB','widthMm','heightMm','drillMm','budgetCny','quantity',
   'memoryPart','storageKB','intervalS','historyHours',...switches,...Object.keys(quantities)]
@@ -63,6 +63,7 @@ export function candidates(intent,base,profile,expanded=false){
   if(intent.storageKB&&!intent.memoryPart)delete required.memoryPart
   if(intent.memoryPart&&!intent.storageKB)delete required.storageKB
   for(const k of parameters)if(k in intent)required[k]=intent[k]
+  if(intent.refine)required.tidy=true
   const tiny=required.bare,eco=required.economy
   const defaults={inputV:5,uart1:!tiny&&(!required.uart2||base?.spec.uart1===true),uart2:false,userKey:false,statusLed:!tiny,powerLed:false,
     i2c:false,spi:0,adc:0,pwm:0,gpio:tiny?0:(required.adc??0)+(required.pwm??0)+(required.spi?4:0)>6?4:8,budgetCny:60,quantity:1}

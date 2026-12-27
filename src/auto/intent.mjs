@@ -1,4 +1,5 @@
-import {parseStm32,stm32Request} from '../stm32/intent.mjs'
+import {parseStm32,stm32Request,readRoutingStyle} from '../stm32/intent.mjs'
+import {tiltRequest,readTilt} from './tilt-intent.mjs'
 import {functionalWords,functionOnly} from './language.mjs'
 import {climateRequest,readClimate} from './climate.mjs'
 import {readPwm} from './pwm-intent.mjs'
@@ -12,6 +13,9 @@ const legacy=/XIAO|ESP[- ]?32|RP2040|无线|WIFI|WI-?FI|联网|(?:RS-?)?485|MODB
 export function autoRequest(text,prior){
   if(prior)return !!prior.auto
   const s=functionalWords(text.normalize('NFKC').replace(/\s/g,''))
+  // Existing passive/module carriers expose an external IMU header.
+  // A standalone angle instrument instead needs a processor and firmware.
+  if(tiltRequest(s)&&!/(?:无|不带|没有|不要|不需要|不用)(?:主控|单片机)|(?:ESP[- ]?32|XIAO|RP2040).{0,12}(?:扩展板|载板)/i.test(s))return true
   if(climateRequest(s)&&!/XIAO|ESP[- ]?32|RP2040|RS-?485|MODBUS|WIFI|无线/i.test(s))return true
   if(stm32Request(s))return /PCA9685|(?:三|3)(?:路|个|组)?(?:串口|USART|UART)|(?:USART|UART|串口)3(?![\d.])|温湿|湿度|板载光照|VEML|DHT20|照度|(?:声光|蜂鸣|超温|过热)|(?:ADC|PWM).{0,6}\d+位|\d+位(?:ADC|PWM)|(?:[5-9五六七八九十]|1\d)(?:路|个|通道)(?:独立)?(?:PWM|ADC|模拟)|自主选型|自动选型|(?:不用|不要|排除|避免)STM32/i.test(s)
   if(/(?:PCA9685|CH32|ATMEGA|RISC-?V|AVR|VEML)/i.test(s))return true
@@ -28,7 +32,7 @@ export function autoRequest(text,prior){
   return /(?:温湿度|湿度).{0,12}(?:和|与|、|及|\+|同时)?(?:光照|照度)|(?:照度|光照).{0,12}(?:温湿度|湿度)/i.test(s)&&/板载|本地测量|环境采集/.test(s)
 }
 const off=/(?:不要|不需要|无需|不加|取消|移除|去掉|去除|删除|关闭|不带|不装|不接|不用|禁用|无)(?:再|板载|的|额外|外置|任何|所有|安装|加装|增加)*$/
-const unitMetric=unit=>/LX|LUX|勒克斯/.test(unit)?'light':/%|湿度/.test(unit)?'humidity':'temperature'
+const unitMetric=unit=>unit==='DEG'?'tilt':/LX|LUX|勒克斯/.test(unit)?'light':/%|湿度/.test(unit)?'humidity':'temperature'
 const light=/照度|光照|明暗|光线|天黑|太暗|太亮|亮度|环境光|VEML|感光|光感|光强|黑暗|LX|LUX|勒克斯/
 const temp=/测温|温度|室温|气温|高温|低温|超温|过热|TMP75|°C|摄氏/
 const hum=/湿度|温湿|太湿|潮湿|DHT20|%RH/
@@ -38,9 +42,9 @@ function parseAlarms(s,out,put,issues,prior){
   const was=prior?.requirements??{}
   const sound=s.replace(/(?:不要|不需要|不用|不带|无需|不加|移除|取消|去掉|删除|不接|不装|无)(?:板载|有源|电磁)*(?:蜂鸣器?|声音|声光|声响)/g,'')
   let active=!!(sound.match(/(?:报警|警报|预警|告警|超限|超标|提醒|提示|阈值|蜂鸣|鸣叫|响铃|声光|亮灯|灯亮|鸣笛|发声|响一声|亮红灯|红灯亮)/)&&
-    (environment.test(s)||was.metric||was.light||was.humidity||was.thermometer))
+    (out.tilt||was.tilt||environment.test(s)||was.metric||was.light||was.humidity||was.thermometer))
   const thresholds=[]
-  const limits=/(恢复(?:值|点|阈值|亮度|温度)?|解除(?:报警)?|回落|回升|停止(?:报警)?|复位值|阈值|报警点)?(?:设为|设置为|改成|改为|为|至|到|:|=)?(不高于|不低于|不超过|不少于|低于|高于|超过|大于|小于|达到|>=|<=|≥|≤|>|<)?(-?\d+(?:\.\d+)?)(LUX|LX|勒克斯|%RH|%|摄氏度|°C|度(?!电|角|的?板))/g
+  const limits=/(恢复(?:值|点|阈值|亮度|温度)?|解除(?:报警)?|回落|回升|停止(?:报警)?|复位值|阈值|报警点)?(?:设为|设置为|改成|改为|为|至|到|:|=)?(不高于|不低于|不超过|不少于|低于|高于|超过|大于|小于|达到|>=|<=|≥|≤|>|<)?(-?\d+(?:\.\d+)?)(DEG|LUX|LX|勒克斯|%RH|%|摄氏度|°C|度(?!电|角|的?板))/g
   s=s.replace(limits,(m,hint,op,n,unit,at,whole)=>{
     const left=whole.slice(0,at).split(/[,、。!;和]/).at(-1)
     const right=whole.slice(at+m.length).split(/[,、。!;和]/)[0]
@@ -52,7 +56,7 @@ function parseAlarms(s,out,put,issues,prior){
     return ' '
   })
   if(thresholds.length)active=true
-  if(/(?:取消|移除|去掉|关闭|不要|不需要)(?:阈值|温度|湿度|光照|超限)?(?:报警|告警|警报)(?:功能)?(?!阈值)/.test(s)){
+  if(/(?:取消|移除|去掉|关闭|不要|不用|不带|无需|不需要)(?:阈值|温度|湿度|光照|超限|倾角|角度|声光)?(?:报警|告警|警报)(?:功能)?(?!阈值)/.test(s)){
     active=false
     put('alarmEnabled',false)
   }
@@ -62,8 +66,8 @@ function parseAlarms(s,out,put,issues,prior){
     const reset=thresholds.find(t=>t.recover)??thresholds[1]
     if(thresholds.length>2||new Set(thresholds.map(t=>t.metric)).size>1)issues.add('当前支持一项触发量和一个恢复阈值，不会忽略第二项报警。')
     if(thresholds.length===2&&thresholds.every(t=>!t.recover))issues.add('存在两个触发值。请用“恢复”“解除”或“停止”指定其中一个为恢复阈值。')
-    const single=Object.entries({light:out.light,humidity:out.humidity,temperature:out.thermometer}).filter(([,v])=>v)
-    const metric=thresholds[0]?.metric??(/高温|低温|过热|超温/.test(s)?'temperature':/潮湿|太湿|低湿度|高湿度/.test(s)?'humidity':
+    const single=Object.entries({tilt:out.tilt,light:out.light,humidity:out.humidity,temperature:out.thermometer}).filter(([,v])=>v)
+    const metric=thresholds[0]?.metric??(out.tilt&&/倾角|角度|倾斜|倾倒/.test(s)?'tilt':/高温|低温|过热|超温/.test(s)?'temperature':/潮湿|太湿|低湿度|高湿度/.test(s)?'humidity':
       /光线不足|太暗|天黑|太亮|过暗|强光|光照不足/.test(s)?'light':single.length===1?single[0][0]:was.metric)
     if(metric){
       put('metric',metric)
@@ -88,7 +92,7 @@ function parseAlarms(s,out,put,issues,prior){
     if(out.buzzer===undefined&&was.buzzer===undefined&&!/亮灯|灯亮|灯光|指示灯|LED|红灯|无声|禁止发声|不要声音|不能有声音|串口报警/.test(s))put('buzzer',true)
     if(/亮灯|灯亮|指示灯|灯光|LED|红灯|声光/.test(s)&&!/不要(?:指示灯|LED)/.test(s))put('statusLed',true)
   }
-  return s.replace(/(?:取消|移除|去掉|关闭|不要|不需要)?(?:报警|预警|警报|告警|阈值|超限|超标|亮灯|灯光|低温|高温|超温|过热)/g,' ')
+  return s.replace(/(?:取消|移除|去掉|关闭|不要|不用|不带|无需|不需要)?(?:报警|预警|警报|告警|阈值|超限|超标|亮灯|灯光|低温|高温|超温|过热)/g,' ')
 }
 
 export function parseAuto(raw,ctx){
@@ -101,6 +105,7 @@ export function parseAuto(raw,ctx){
   }
   s=s.replace(/(?:AD采集|AD转换|模数采集|A\/D(?:采集|转换)?)/g,'ADC')
     .replace(/(串口|UART|USART)显示(?!屏)/g,'$1输出')
+    .replace(/ADC模拟(?:量|信号)?(?:输入|采集)|模拟(?:量|信号)?(?:输入|采集)ADC/g,'ADC')
   if(/(?:记录|保留|存储|存满|保存|连续|日志|留存)/.test(s)||ctx.prior?.logging){
     // A rolling month must accommodate any calendar month. The logger has
     // no RTC, so expose the conservative duration explicitly in the plan.
@@ -113,8 +118,16 @@ export function parseAuto(raw,ctx){
   }
   if(/便宜|省钱|省成本|成本越低越好/.test(s)&&!/(?:不|无)(?:需|要|需要|用|必|图|追求|选)*(?:便宜|省钱|省成本)/.test(s))put('economy',true)
   if(/(?:[一二两三四五六七八九十\d]+)(?:路|个|通道)(?:模拟量?|模拟信号|ADC|采集板|采集卡|电压)/.test(s)){
-    s=s.replace(/(?:精度|分辨率)(?:要求|至少|达到|为|是|:|=)?(\d+)(?:位|BITS?)/g,(_,n)=>put('adcBits',Number(n)))
-      .replace(/([一二两三四五六七八九十\d]+)(?:路|通道)(?:采集板|采集卡)/g,(m,n)=>out.adcBits?n+'路ADC':m)
+    // A standalone bit count is meaningful for ADC-only acquisition.
+    // With PWM present keep unqualified counts ambiguous for readPwm.
+    if(!/PWM|PCA9685|脉宽调制/.test(s)&&!ctx.prior?.pwm){
+      s=s.replace(/(?:精度|分辨率)(?:要求|至少|达到|为|是|:|=)?(\d+)(?:位|-?BITS?)/g,(_,n)=>put('adcBits',+n))
+        .replace(/(?:^|[,。、;])(?:每路|至少|需要|要求|采用)*(\d+)(?:位|-?BITS?)(?:的?(?:精度|分辨率))?(?=[,。、;!?]|$)/g,(_,n)=>{put('adcBits',+n);return ','})
+    }else{
+      s=s.replace(/(ADC|模拟量?|模拟信号)(?:输入|采集)?(?:的)?(?:精度|分辨率)(?:要求|至少|达到|为|是|:|=)?(\d+)(?:位|-?BITS?)/g,(_,a,n)=>{put('adcBits',+n);return a})
+        .replace(/(ADC|模拟量?|模拟信号)(?:输入|采集)?(?:板|卡)?[,、;]?(\d+)(?:位|-?BITS?)的?(?:精度|分辨率)(?=[,。、;!?]|$)/g,(_,a,n)=>{put('adcBits',+n);return a})
+    }
+    s=s.replace(/([一二两三四五六七八九十\d]+)(?:路|通道)(?:采集板|采集卡)/g,(m,n)=>out.adcBits?n+'路ADC':m)
   }
   // A request for two serial channels does not lock USART2 to PA2/PA3.
   const serialCount=/(?:双路?|[两二2](?:个|组|路))(?:串口|USART|UART)/.test(s)
@@ -129,6 +142,10 @@ export function parseAuto(raw,ctx){
     .replace(/(?:USART|UART|串口)3(?![\d.]|路|组|个|通道)/g,(_,at,whole)=>put('uart3',!off.test(whole.slice(0,at))))
   if(ctx.prior?.uart1&&ctx.prior?.uart2&&!ctx.prior.uart3)
     s=s.replace(/(?:再加|追加|多加|增加|新增)(?:[1一](?:路|个|组))?(?:串口|UART|USART)(?!\d)/g,()=>put('uart3',true))
+  s=readRoutingStyle(s,put,ctx.prior)
+  s=readTilt(s,put,issues,ctx.prior)
+  if(!out.tilt&&!ctx.prior?.tilt&&/(?:持续|延时|保持|延迟|连续)\d+(?:\.\d+)?(?:毫秒|秒钟?|MS|S)(?:才|再|后|就|才会|后再)?(?:声光|报警|蜂鸣|响|亮灯|提醒)/.test(s))
+    issues.add('触发前的连续计时目前只支持倾角报警。')
   s=readClimate(s,put,issues,ctx.prior)
   s=readPwm(s,put,issues,ctx.prior)
   s=s.replace(/(?:在|发给|给|用|接入|连接|通过|传到|传给|使用)?(?:电脑端?|上位机)(?:查看|看|显示|读取|接收)?(?:数值|数据|读数|测量值)?/g,()=>{put('uart1',true);return '串口'})
@@ -137,7 +154,7 @@ export function parseAuto(raw,ctx){
       return '串口'
     })
     .replace(/(?:模拟量?|ADC)(?:电压)?(?:输入|采集|通道)?(?:的)?(?:分辨率|精度|为|达到|至少|是)*(\d+)(?:位|-?BITS?)/g,(_,n)=>{put('adcBits',Number(n));return 'ADC'})
-  if(/(?:串口|UART|USART)/.test(s)||ctx.prior?.auto&&ctx.prior.uart1){
+  if(/(?:串口|UART|USART)/.test(s)||ctx.prior?.auto&&ctx.prior.uart1||out.tilt){
     const logged=/(?:记录|保存|存储|写入|日志)/.test(s)
     const seconds={一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10}
     if(/每秒(?:\d+|多|[二两三四五六七八九十])次|赫兹|\d+HZ|\d+毫秒/.test(s))issues.add('轮询和串口输出目前按正整数秒设置。')
@@ -153,6 +170,7 @@ export function parseAuto(raw,ctx){
   s=s.replace(/(?:无需|不要|不接|不用|不需要|不带|不加|取消)(?:板载)?(?:无线|蓝牙|WIFI|电池|显示屏|屏幕|触摸|USB(?:-?C)?|TYPE-?C)(?:功能|支持|供电|模块|接口|通信)?/g,' ')
     .replace(/(?:不用|不要|排除|避免)(?:使用|采用)?(?:STM32|ARM)(?:系列|架构)?/g,()=>put('avoidSt',true))
     .replace(/(?:UART)?串行通信/g,'串口')
+  if(/硬件片选|自动片选|硬件NSS|NSS输出/.test(s))issues.add('SPI 接口使用 GPIO 片选，暂不支持指定硬件 NSS。')
   if(/按钮触发报警|自动控制|定时启动|门磁|叫一声|只响一声|电池|太阳能|锂电|市电|医疗|救生|消防|安全联锁|气体|烟雾|燃气|水泵|水位|土壤|红外|运动检测|雨滴|雨水|(?<!ADC)精度|误差|防水|差分|保护器|防雷|隔离|继电器|高压|风机|同步采样|同时采样|波形|负压|大电流|电机|马达|驱动负载|舵机|调速|调光|电压表|电流环|电流信号|无源蜂鸣|变调|音乐|播报|语音|(?:无|没有|不要|不用|不带|不需要|无需)(?:板载)?(?:主控|单片机|MCU)|纯硬件|无线联网|上传|上云|蓝牙|显示|液晶|触摸|自动开灯|路灯|灯带|存储卡|实时时间|时间戳|日历|断电计时|抗干扰/.test(s))
     issues.add('含未实现的测量、负载、通信或防护功能，不能只生成主控和排针。')
   if(/(?:[2-9]|[一二两三四五六七八九]十?)(?:颗|只|个|路|组)(?:独立|板载)?(?:光照|照度|湿度|温湿度|光感|蜂鸣器|有源蜂鸣器|温度传感)/.test(s.replace(/一(?=个|路|颗|只|组)/g,'1')))
@@ -165,6 +183,7 @@ export function parseAuto(raw,ctx){
   }).replace(/RISC-?V|WCH|AVR(?:单片机)?|ATMEGA(?!\d)|CH32(?![A-Z\d])/g,code=>put('architecture',/AVR|ATMEGA/.test(code)?'avr':'wch'))
     .replace(/(?:ARM|CORTEX-M)(?![A-Z0-9])/g,()=>put('architecture','st'))
   if(/(?:CH32|ATMEGA)/.test(s))issues.add('该型号或封装尚未校核，不能替换为同系列其他型号。')
+  s=s.replace(/(?<![.0-9]|供电|输入|电源|电压|供电为|供电用)(3\.3|5)V(?:的)?(?=串口|UART|USART)/g,(_,v)=>put('logicV',Number(v)))
   s=s.replace(/(?:逻辑(?:电平)?|信号电平|IO电平|电平|串口电平|接口电平|原生)(?:为|是|要|用|改为|改成)?([\d.]+)V(?:的)?(?:逻辑|电平|信号|TTL)?/g,(_,v)=>put('logicV',Number(v)))
     .replace(/([\d.]+)V(?:的)?(?:逻辑(?:电平)?|电平|信号电平|原生(?:电平|逻辑)?|TTL|IO电平|数字接口)/g,(_,v)=>put('logicV',Number(v)))
     .replace(/(?<![\d.])0V?[-~—–至到]+([\d.]+)V/g,(_,v)=>put('logicV',Number(v)))

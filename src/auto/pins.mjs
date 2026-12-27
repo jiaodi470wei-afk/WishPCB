@@ -1,3 +1,4 @@
+import {rowFit} from './arrange.mjs'
 import {extraPorts} from './pwm.mjs'
 import {byMicro} from './catalog.mjs'
 
@@ -35,25 +36,40 @@ export function pinPlan(s){
   if(d.family==='avr')port('J2','AVR ISP',['MISO',rail,'SCK','MOSI','NRST','GND'])
   else port('J2','WCH SWIO',[rail,'SWIO','GND','NRST'])
   if(s.uart1)port('J4','UART',[bind(d.uart[0],'TX1','USART_TX'),bind(d.uart[1],'RX1','USART_RX'),'GND'])
-  if(s.i2c)port('J5','I2C',[rail,bind(d.bus[0],'SDA','I2C_SDA'),bind(d.bus[1],'SCL','I2C_SCL'),'GND'])
+  if(s.i2c){
+    const signals=[bind(d.bus[0],'SDA','I2C_SDA'),bind(d.bus[1],'SCL','I2C_SCL')]
+    if(rowFit(s))signals.reverse()
+    port('J5','I2C',[rail,...signals,'GND'])
+  }
+  const side=rowFit(s)
+  // The firmware drives CS as a GPIO and keeps it pulled high. SCK, MISO
+  // and MOSI stay on hardware SPI1. Do not evict a routed LED from PC0.
+  const softCs=s.spi&&side&&s.statusLed
   if(s.spi){
     const nets=['CS','SCK','MISO','MOSI']
-    for(const [i,p] of d.spi.entries())if(map[p]?.net!==nets[i])bind(p,nets[i],i?'SPI_'+nets[i]:'GPIO_CS')
+    for(const [i,p] of d.spi.entries())if((i||!softCs)&&map[p]?.net!==nets[i])bind(p,nets[i],i?'SPI_'+nets[i]:'GPIO_CS')
     port('J6','SPI',['GND',...nets,rail])
   }
   const free=p=>!(p in map)
   const optional=(label,options,role,net)=>tasks.push({label,options:options.filter(free),role,net})
   const ordered=(items,strategy)=>s.pinStrategy===strategy?[...items].reverse():items
-  const analog=ordered(d.analog,'adc')
-  const pwm=ordered(Object.keys(d.timers),'pwm')
-  const other=ordered(d.outputs,'io')
+  function prefer(items,pins){
+    return side?[...new Set([...pins.filter(pin=>items.includes(pin)),...items])]:items
+  }
+  const analog=ordered(prefer(d.analog,['PD3','PD2','PC4','PD4']),'adc')
+  const pwm=ordered(prefer(Object.keys(d.timers),['PD3','PD2','PC4','PD4','PA1','PC3']),'pwm')
+  const other=ordered(prefer(d.outputs,['PD3','PD2','PC7','PC6','PC5','PC4']),'io')
   if(s.adc>analog.filter(free).length)throw new Error('当前接口组合还可用 '+analog.filter(free).length+' 路 ADC，要求 '+s.adc+' 路')
   if(!s.expander&&s.pwm>pwm.filter(free).length)throw new Error('当前接口组合还可用 '+pwm.filter(free).length+' 路 PWM，要求 '+s.pwm+' 路')
   for(let i=0;i<s.adc;i++)optional('ADC'+(i+1),analog,p=>'ADC_IN'+d.analog.indexOf(p),'AIN'+i)
   if(s.expander)optional('扩展使能',other,()=>'OE_N','OE_N')
   else for(let i=0;i<s.pwm;i++)optional('PWM'+(i+1),pwm,p=>d.timers[p],'PWM'+(i+1))
   for(const [key,net] of [['statusLed','LED_N'],['userKey','KEY_N'],['buzzer','BEEP']])
-    if(s[key])optional(net,other,()=>net,net)
+    if(s[key]){
+      const pins=rowFit(s)?{BEEP:['PD0','PA2','PA1'],LED_N:['PC0','PA2','PA1'],KEY_N:['PC3','PD0','PC4']}[net]:[]
+      optional(net,[...new Set([...pins,...other])],()=>net,net)
+    }
+  if(softCs)optional('SPI 片选',prefer(other,['PC4','PD3','PD2','PD4']),()=>'GPIO_CS','CS')
   for(let i=0;i<s.gpio;i++)optional('GPIO'+(i+1),other,()=>'GPIO',null)
   const matches=match(tasks)
   for(const [pin,t] of matches)bind(pin,t.net??pin,t.role(pin))
