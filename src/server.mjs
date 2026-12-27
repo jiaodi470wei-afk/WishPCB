@@ -23,6 +23,9 @@ export const {version:workbenchVersion} = JSON.parse(await readFile(new URL('../
 
 const assets = new Map([
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
+  ['/example-greenhouse.svg',['../docs/board-13.svg','image/svg+xml']],
+  ['/example-eight.svg',['../docs/eight-13.svg','image/svg+xml']],
+  ['/example-hybrid.svg',['../docs/hybrid-13.svg','image/svg+xml']],
   ['/auto.html',['auto.html','text/html']],['/gallery.css',['gallery.css','text/css']],['/gallery.js',['gallery.js','text/javascript']],['/examples.js',['examples.js','text/javascript']],
   ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
   ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],

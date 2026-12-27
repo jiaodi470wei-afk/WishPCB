@@ -88,3 +88,22 @@ test('有完全匹配的严格恢复版本才在公开试验旧版给出纠正�
   assert.equal(strictReplacement(old,[{...fix,prompt:'其他需求'},old]),undefined)
   assert.equal(strictReplacement(old,[{...fix,spec:{auto:true,alarm:{...alarm,trip:84,releaseStrict:true}}},old]),undefined)
 })
+
+test('无须历史版本即可读取三幅公开 PCB 预览，不触发生成或外部模型',async t=>{
+  const {start}=await import('../src/server.mjs')
+  const {once}=await import('node:events')
+  const app=start(0,undefined,{probe:async()=>{throw Error('只读预览无需连接编辑器')}})
+  t.after(()=>{app.closeAllConnections();app.close()})
+  await once(app,'listening')
+  const base='http://127.0.0.1:'+app.address().port
+  for(const [name,file] of [['greenhouse','board'],['eight','eight'],['hybrid','hybrid']]){
+    const res=await fetch(base+'/example-'+name+'.svg')
+    assert.equal(res.status,200)
+    assert.match(res.headers.get('content-type'),/^image\/svg\+xml/)
+    const doc=await res.text()
+    assert.equal(doc,await readFile(new URL('../docs/'+file+'-13.svg',import.meta.url),'utf8'))
+    assert.match(doc,/^<svg /)
+    assert.doesNotMatch(doc,/\bNaN\b|undefined|<script|file:\/\//i)
+  }
+  assert.equal((await fetch(base+'/example-private.svg')).status,404)
+})

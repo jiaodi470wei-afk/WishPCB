@@ -104,3 +104,27 @@ button:disabled{cursor:wait;opacity:.6}
 .features:empty{display:none}
 #notice{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:735px){#compose{padding:14px 12px}#compose label{font-size:17px}.wish-title{gap:2px}.submit-line{justify-content:end}.examples{flex:1 1 100%}.examples button{padding:4px 8px}#create{padding:7px 9px;font-size:13px}#work{font-size:12px}#home strong{display:none}#home{font-size:16px}#home img{width:27px;height:27px}}
+
+#start-here{max-width:1430px;margin:0 auto 6px}
+.start-label{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin:30px 0 14px}
+.start-label h2{font-size:19px}
+.start-label small{font-size:13px}
+.start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.start-card{display:flex;flex-direction:column;border-radius:12px;background:var(--tile);border:1px solid var(--rule);overflow:hidden}
+.start-drawing{display:block;background:radial-gradient(#cbded8 .8px,transparent .8px) 0 0/14px 14px,#edf5f2;padding:12px;border-bottom:1px solid var(--rule)}
+.start-card:nth-child(2) .start-drawing{background-color:#f2f6f8}
+.start-card:nth-child(3) .start-drawing{background-color:#f4f4ed}
+.start-drawing img{display:block;width:100%;height:clamp(150px,22vh,260px);object-fit:contain}
+.start-drawing:focus-visible{outline-offset:-3px}
+.start-copy{padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.start-copy .line{flex-wrap:wrap;gap:2px 8px}
+.start-copy h3{font-size:16px}
+.start-copy small{font-size:12px;font-family:Consolas,monospace;color:#46716a}
+.start-copy p{color:#42615b;margin:9px 0 16px;flex:1;text-wrap:pretty}
+.start-copy .line:last-child{font-size:13px;color:var(--brand);border-top:1px solid #e7eeea;padding-top:10px}
+.start-copy button{font-weight:600;background:none;padding:2px 0;border:0;color:var(--brand)}
+.start-copy button:hover{text-decoration:underline}
+.start-note{font-size:13px;color:var(--hint);margin:16px 0}
+@media(max-width:1180px){.start-grid{gap:10px}.start-copy{padding:12px}.start-copy p{font-size:13px}.start-drawing img{height:172px}}
+@media(max-width:940px){.start-grid{grid-template-columns:1fr}.start-card{display:grid;grid-template-columns:min(34%,210px) 1fr}.start-drawing{display:flex;align-items:center;border:0}.start-drawing img{height:140px}}
+@media(max-width:550px){.start-card{display:flex}.start-drawing img{height:166px}.start-label{margin-top:16px}.start-copy{padding:14px}}

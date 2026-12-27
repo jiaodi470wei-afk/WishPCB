@@ -178,11 +178,62 @@ function render(e){
       tag('footer','试排尚未写入工程，生成后可在工作台运行原生检查。')
     displayArt(e)
   }
+  // The three tiles are UI shortcuts. The planner never matches a prompt
+  // against this list. Clean checkouts can show the published board drawings
+  // immediately, without running three routing jobs before the first wish.
+  let loadTiles
+  function startingPoints(){
+    const intro=document.createElement('div')
+    intro.id='start-here'
+    intro.hidden=true
+    const items=[
+      ['greenhouse','温室环境记录','CH32V003F4P6'],
+      ['eight','八路模拟电压','ATmega168PA-AU'],
+      ['hybrid','多路采集和控制','STM32F030C8T6']
+    ]
+    const tiles=items.map(([name,label,chip])=>{
+      const e=sampleFor(name)
+      return '<article class="start-card">'+
+        '<a href="#'+name+'" class="start-drawing"><img id="board-'+name+'" alt="'+esc(label)+'的双层 PCB" decoding="async"></a>'+
+        tag('div',tag('div',tag('h3',esc(label))+tag('small',esc(e.chip||chip)),'line')+
+          tag('p',esc(e.prompt))+
+          tag('div','<button type="button" data-sample="'+name+'">改写这句话</button>'+link('#'+name,'看图纸 ↗'),'line'),'start-copy')+
+        '</article>'
+    }).join('')
+    intro.innerHTML=tag('div',tag('h2','从一句话到一块板')+
+      tag('small','可以只写用途，也可以指定电压、路数或尺寸。'),'start-label')+
+      tag('div',tiles,'start-grid')+
+      tag('p','试排只预览图纸。确认后再生成工程，已保存的版本可以继续改。串口连接电脑需另配匹配电平的转接器。','start-note')
+    $('compose').after(intro)
+    loadTiles=()=>{
+      loadTiles=null
+      items.forEach(([name])=>loadBoard(name))
+    }
+    function loadBoard(name){
+      const e=sampleFor(name),img=$('board-'+name)
+      const fallback=()=>{img.src='/example-'+name+'.svg'}
+      if(!e.id)return fallback()
+      request('/api/design/'+e.id).then(v=>{
+        if(v.invalid||!v.view)return fallback()
+        const svg=draw.pcb(v.board,'all','',null,'',v.view)
+        img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+      }).catch(fallback)
+    }
+  }
   let saving=false
   function compose(){
+    startingPoints()
     $('create').hidden=false
+    $('create').onclick=()=>{
+      if(location.hash==='#new'){
+        active.scrollTop=0
+        $('wish').focus()
+        if(window.innerWidth<=735)window.scrollTo(0,0)
+      }
+    }
     $('wish').oninput=()=>{
       if(saving)return
+      $('start-here').hidden=!!$('wish').value.trim()
       ++sequence
       $('page').hidden=$('notice').hidden=true
     }
@@ -199,6 +250,7 @@ function render(e){
       const prompt=$('wish').value.trim()
       if(!prompt||saving)return $('wish').focus()
       const token=++sequence
+      $('start-here').hidden=true
       $('try').disabled=true
       for(const url of blobs.splice(0))URL.revokeObjectURL(url)
       status('正在本地选型、分配引脚与布线…')
@@ -242,7 +294,9 @@ function render(e){
     for(const url of blobs.splice(0))URL.revokeObjectURL(url)
     const own=!offline&&location.hash==='#new'
     $('compose').hidden=!own
+    if(!offline)$('start-here').hidden=!own||!!$('wish').value.trim()
     if(own){
+      loadTiles?.()
       $('page').hidden=$('notice').hidden=true
       document.title='写我的需求 · 愿板 WishPCB'
       active.scrollTop=0
