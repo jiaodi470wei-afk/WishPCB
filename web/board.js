@@ -210,11 +210,14 @@ export function outlineDrawing(board){
 
 export function pcb(board,layer='all',selected='',diff=null,net='',view,focus='') {
   if(layer==='outline')return outlineDrawing(board)
-  const bottomGround=layer==='bottom'&&net==='GND'&&view?.plane.length>0
+  const sub=board.stackup&&(layer==='ground'||layer==='power')
+  const bottomGround=(board.stackup?layer==='ground'&&(!net||net==='GND'):layer==='bottom'&&net==='GND')&&view?.plane?.length>0
+  const planeNet=layer==='power'?board.stackup?.layers.find(p=>p.id===16)?.net:'GND'
+  const region=sub?(layer==='power'?view?.powerPlane:view?.plane):board.stackup?[]:view?.plane
   const {widthMm:w,heightMm:h}=board
   const full=layer==='all', place=view?null:labels(board)
-  const plane=!view||layer==='top'||diff?'':view.plane.map(p=>{
-    const color=bottomGround?(p.fill?'#137b70':'#c0ffe2'):net==='GND'?'#9df8c1':'#49bcdd'
+  const plane=!region||layer==='top'||diff?'':region.map(p=>{
+    const color=layer==='power'?(p.fill?'#aa5336':'#fff0b0'):bottomGround?(p.fill?'#137b70':'#c0ffe2'):net==='GND'?'#9df8c1':'#49bcdd'
     return '<path d="'+esc(p.path)+'" fill-rule="evenodd" fill="'+(p.fill?color:'none')+'" stroke="'+color+'" stroke-width="'+Number(p.width)+'" stroke-linejoin="round" stroke-linecap="round"/>'
   }).join('')
   const copper=board.traces.filter(t=>full||t.layer===layer)
@@ -259,14 +262,14 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
       const first=!view&&String(p.number)==='1' && kind!=='controller'
       const prior=diff?.rewired.get(p)
       if(p.smd){
-        if(layer==='bottom')return ''
+        if(layer==='bottom'||sub)return ''
         const hit=!!net&&net===p.net
         return `<g data-pad="${esc(c.ref+'.'+p.number)}" ${p.net?'data-net="'+esc(p.net)+'"':''} opacity="${net&&!hit?.45:1}">
           <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')} · ${p.width} × ${p.height} mm</title>
           ${rect(p.x-p.width/2,p.y-p.height/2,p.width,p.height,.018,hit?'#fff68a':'url(#gold)',prior?'#d7a9ff':hit?'#ffffce':'#ffdf8c',prior||hit?.085:.035)}</g>`
       }
-      const ground=bottomGround&&p.net==='GND'
-      if(ground&&focus===c.ref+'.'+p.number){
+      const ground=sub?p.net===planeNet:bottomGround&&p.net==='GND'
+      if(ground&&planeNet==='GND'&&focus===c.ref+'.'+p.number){
         const r=p.diameter/2+.56
         marker=`<g pointer-events="none" data-ground-focus="${esc(focus)}">
           <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="#fff6bd" stroke-width=".08" stroke-dasharray=".29 .15"/>
@@ -292,7 +295,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".78" stdDeviation=".64" flood-color="#173636" flood-opacity=".23"/></filter></defs>
     ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,board.cornerRadiusMm??0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
     ${board.holes.map(p=>circle(p.x,p.y,p.drill/2+.5,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
-    <g pointer-events="none" opacity="${bottomGround?1:net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
+    <g pointer-events="none" data-plane="${sub?esc(planeNet):''}" opacity="${sub?1:bottomGround?1:net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
     ${copper}${vias}${ghosts}${comps}${marker}${full&&view?nativeInk(view.legend.board):''}${cornerMarks}</svg>`
 }
 

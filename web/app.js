@@ -1,7 +1,7 @@
-import {reliefPanel,reliefList} from './ground.js'
+import {copperLayers,planeKey,stackPanel,reliefPanel,reliefList} from './ground.js'
 import {readCommand,parseReply,exampleReply} from './rtu.js'
 import {localVersions,strictReplacement} from './examples.js'
-import {candidatePanel,corePanel,routingPanel,tryAlarm,tryPwm,autoChips,newChips} from './core.js'
+import {candidatePanel,corePanel,routingPanel,tryAlarm,muteAlarm,tryPwm,autoChips,newChips} from './core.js'
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
 import { signalReading, channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
@@ -75,6 +75,7 @@ function diffLegend(){
 }
 function draw(){
   const g=$('graphic'), board=design?.board
+  $('layer').dataset.drawn=$('layer').value
   const outline=mode==='pcb'&&$('layer').value==='outline'
   const drawing=mode==='sch'?'schematic':'pcb'
   const canShow=mode!=='diff'&&design?.native?.ok&&design.native.manufacturing?.ok&&design.native.manufacturing.hashes?.[drawing+'.png']
@@ -104,10 +105,18 @@ function draw(){
     $('legend').textContent=checked?'板框层 11 · Gerber 已核对闭合':'板框层 11 · 工程轮廓'
     return
   }
+  const foil=$('layer').value
+  if(!diff&&mode==='pcb'&&planeKey(design,foil)){
+    const key=planeKey(design,foil),side=foil==='ground'?'L2':'L3'
+    const plots=design.native?.manufacturing
+    const region=plots?.ok&&(side==='L2'?plots.plane:plots.powerPlane)
+    $('legend').textContent=side+' · '+key+(region?' · 实铺 '+region.areaMm2+' mm² · '+region.regions+' 个铜区':design.copper?.filled?' · 专业版实铺':' · 只有铺铜边界，需原生复验')
+    return
+  }
   if(!diff)paintKeys(design,mode,g)
   const pins=net?board.components.flatMap(c=>c.pads.filter(p=>p.net===net).map(p=>c.ref+'.'+p.number)):[]
   $('legend').innerHTML=diff?diffLegend():net?esc(net+' · '+pins.join(' ↔ ')):mode==='sch'?(design.view?'工程图页 · 选择网络可联动 PCB':'简化原理图 · 圆点表示连接'):
-    [['top','顶层铜'],['bottom',design.view?.plane.length?'底层铜与 GND 覆铜':'底层铜']].filter(([v])=>['all',v].includes($('layer').value)).map(([v,t])=>`<span class="${v}">${t}</span>`).join('')
+    [['top',board.stackup?'L1 顶层铜':'顶层铜'],['bottom',board.stackup?'L4 底层铜':design.view?.plane.length?'底层铜与 GND 覆铜':'底层铜']].filter(([v])=>['all',v].includes($('layer').value)).map(([v,t])=>`<span class="${v}">${t}</span>`).join('')
 }
 function zoom(next) {
   scale=Math.min(8, Math.max(.5,next))
@@ -265,7 +274,7 @@ function inspect(){
   const el=$('content'), d=design
   exportLabel()
   if(!d) {
-    el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述功能、供电和板框。愿板在下列电路和器件范围内选型，生成可编辑的嘉立创原理图和 PCB。新板默认四角 R2 mm，也可以写“板框圆角 R3 mm”或“板框直角”。</p></section>
+    el.innerHTML=`<section><h3>一句话设计电路板</h3><p>描述功能、供电和板框。愿板在下列电路和器件范围内选型，生成可编辑的嘉立创原理图和 PCB。自动选型和 STM32 核心板支持双层、四层或自动选层。新板默认四角 R2 mm，也可以写“板框圆角 R3 mm”或“板框直角”。</p></section>
       <section><h3>数据采集与控制</h3><p>描述要测的量、量程、采样间隔和保存时长。可组合板载温湿度、1–4 路独立量程的直流输入、两线风扇、存储和外接显示。</p>
       <p>先用本地试排比较物料、引脚与布线。正式工程附对应的 MicroPython 采集程序。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
@@ -291,12 +300,15 @@ function inspect(){
       row('原理图 ERC',esc(d.native.ercCount)+' 项问题')+row('PCB DRC',esc(d.native.drcCount)+' 项违规')+
       row('原理图与 PCB 网表',d.native.netsMatch?'匹配':'待复核')+
       row('孔位、走线与锁定',d.native.geometryMatch?'匹配':'待复核')+
-      (d.native.groundMatch!=null?row('底层 GND',d.native.groundMatch?'与工程匹配':'待重建'):'')+
+      (d.native.groundMatch!=null?row(board.stackup?'L2 GND':'底层 GND',d.native.groundMatch?'与工程匹配':'待重建'):'')+
+      (board.stackup?row('物理叠层',d.native.stackMatch?'4 层匹配':'待核验')+
+        row('L3 '+board.stackup.layers[4].net,d.native.manufacturing?.powerPlane?.areaMm2?d.native.manufacturing.powerPlane.areaMm2+' mm²':'待核验'):'')+
       row('焊盘 / 走线段',esc(d.native.pinCount)+' / '+esc(d.native.traceSegments))+
       (d.native.manufacturing?.ok?row('原生制造文件','交叉核对通过')+
       (d.native.manufacturing.outline?row('板框 GKO',corners(board)+' · 已闭合'):'')+
-      (d.native.manufacturing.plane?row('覆铜面积约',d.native.manufacturing.plane.areaMm2+' mm²')+
+      (d.native.manufacturing.plane?row(board.stackup?'L2 实铺面积':'覆铜面积约',d.native.manufacturing.plane.areaMm2+' mm²')+
       row('接地焊盘 / 热焊线',d.native.manufacturing.plane.groundPads+' / '+d.native.manufacturing.plane.thermalSpokes)+
+      (d.native.manufacturing.plane.usbReturn?row('USB 参考地','L2 沿双线逐段核对')+'<small>略过插座起点 1.35 mm 通孔避空。只核对铜皮覆盖，阻抗需复核。</small>':'')+
       row('丝印距开窗最小值',d.native.manufacturing.legend.minMaskGapMm+' mm'):'')+
       '<small>Gerber、钻孔、BOM、坐标与 '+esc(d.native.manufacturing.ipcPins)+' 个测试点已核对，随工程包导出。</small>':
       d.native.manufacturing?'<p>原生制造文件待复核。'+esc(d.native.manufacturing.detail)+'</p>':'')+
@@ -325,13 +337,14 @@ function inspect(){
     return
   }
   const nets=netsOf(board)
-  const power=s.stm32||s.auto?'J1 · '+s.inputV+' V 输入':s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
+  const power=s.usbLink?'J1 · USB-B 5 V':s.stm32||s.auto?'J1 · '+s.inputV+' V 输入':s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
-  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('板框层',corners(board))}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线',board.core?'I²C · '+s.logicV+' V':s.stm32?'I²C1 · 3.3 V':'I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':s.stm32||s.auto?'待实铺':'仅有边界与地线'):''}
+  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('板框层',corners(board))}${row('叠层',board.stackup?'四层 · FR-4 · 1.6 mm':'双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线',board.core?'I²C · '+s.logicV+' V':s.stm32?'I²C1 · 3.3 V':'I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row(board.stackup?'内层 GND / '+board.stackup.layers[4].net:'底层 GND',d.copper.filled?'已实铺':s.stm32||s.auto?'待实铺':'仅有边界与地线'):''}
     ${hasBus&&!s.instrument&&!s.stm32&&!s.auto?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
     ${hasBus?row('I²C 上拉',s.stm32||s.auto?'R4、R5 · 4.7 kΩ':s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
+    ${stackPanel(d,mode==='pcb'&&!original?$('layer').value:'')}
     ${$('net').value==='GND'&&mode==='pcb'&&!original?reliefPanel(d,groundPin):''}
     ${instrumentPanel(d)}
     ${metricPanel(d)}
@@ -513,6 +526,9 @@ function render(previous) {
   history.replaceState(null,'',location.pathname+(d?'#'+d.id:''))
   $('editCopy').disabled=!d||checking
   comparison=d?compareBoards(d.board,previous?.board):null
+  const currentLayer=$('layer').value
+  $('layer').replaceChildren(...copperLayers(d).map(([k,name])=>new Option(name,k)))
+  $('layer').value=copperLayers(d).some(([k])=>k===currentLayer)?currentLayer:'all'
   $('net').replaceChildren(new Option('全部网络',''),...(d?netsOf(d.board):[]).map(n=>new Option(n,n)))
   $('title').textContent=d?titleOf(d):'硬件设计工作台'
   $('title').title=$('title').textContent
@@ -705,23 +721,25 @@ $('export').onclick=async e=>{
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
   }catch(err){feedback('导出失败。'+err.message)}
 }
-async function downloadSelfTest(button){
+async function downloadImage(button){
+  const label=button.textContent,record=button.id==='makeRecorder'
+  const kind=record?'recorder':'selftest'
   if(!design||busy||checking||loading||probing||!design.imageBuild)return
   const v=design
   checking=true;pending(true);feedback()
   button.disabled=true;button.textContent='正在本机编译…'
   try{
-    const response=await fetch('/api/selftest/'+v.id,{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:'{}'})
+    const response=await fetch('/api/'+kind+'/'+v.id,{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:'{}'})
     if(!response.ok)throw new Error((await response.json()).error)
     const blob=URL.createObjectURL(await response.blob())
     const a=document.createElement('a')
     a.href=blob
-    a.download='WishPCB-'+v.id+'-'+v.spec.mcu+'-selftest.zip'
+    a.download='WishPCB-'+v.id+'-'+v.spec.mcu+'-'+kind+'.zip'
     a.click()
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
-    feedback('已生成 '+v.spec.mcu+' 默认自检程序，未写入硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
+    feedback('已生成 '+v.spec.mcu+(record?' 环境记录版。烧录后会写入 U4，请先备份。':' 默认自检程序。')+'未操作硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
   }catch(err){feedback(err.message)}
-  finally{checking=false;button.disabled=false;button.textContent='编译并下载自检包 ↓';pending(loading||busy)}
+  finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
 }
 $('editCopy').onclick=async()=>{
   if(!design||checking||busy||loading||probing)return
@@ -791,12 +809,17 @@ $('prompt').oninput=()=>{$('count').textContent=$('prompt').value.length+' / 200
 $('provider').onchange=providers
 $('original').onclick=()=>{original=!original;zoom(1);draw();followChannel();inspect()}
 $('layer').onchange=()=>{
-  if($('layer').value==='outline'){
-    $('net').value='';selected='';tracking=false;zoom(1)
+  const key=planeKey(design,$('layer').value)
+  if(key||$('layer').value==='outline'||planeKey(design,$('layer').dataset.drawn)){
+    $('net').value=key??'';selected='';tracking=false;zoom(1)
   }
   draw();inspect()
 }
-$('net').onchange=()=>{draw();followChannel();inspect()}
+$('net').onchange=()=>{
+  const locked=planeKey(design,$('layer').value)
+  if(locked&&$('net').value!==locked)$('layer').value='all'
+  draw();followChannel();inspect()
+}
 $('content').addEventListener('change',e=>{
   if(!e.target.matches('[data-ground-pad]'))return
   const wasFocused=!!$('graphic').querySelector('[data-ground-focus]')
@@ -815,7 +838,7 @@ function focusGround(){
   original=false
   traceCPU=false
   selected=''
-  $('layer').value='bottom'
+  $('layer').value=design.board.stackup?'ground':'bottom'
   $('net').value='GND'
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))
   draw()
@@ -867,8 +890,24 @@ $('graphic').onpointermove=e=>{
 }
 $('graphic').onpointerup=$('graphic').onlostpointercapture=()=>{drag=null}
 document.addEventListener('click',e=>{
+  const mute=e.target.closest('[data-mute]')
+  if(mute)return muteAlarm(mute)
+  const foil=e.target.closest('[data-foil]')?.dataset.foil
+  if(foil&&design?.board.stackup){
+    const offset=$('content').scrollTop
+    const active=planeKey(design,$('layer').value)
+    original=false;mode='pcb'
+    selected='';tracking=false
+    if(active)$('net').value=''
+    document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))
+    $('layer').value=foil
+    $('layer').onchange()
+    $('content').scrollTop=offset
+    $('content').querySelector('[data-foil="'+foil+'"]')?.focus({preventScroll:true})
+    return
+  }
   if(e.target.closest('[data-ground-locate]'))return focusGround()
-  if(e.target.id==='makeImage')return downloadSelfTest(e.target)
+  if(e.target.id==='makeImage'||e.target.id==='makeRecorder')return downloadImage(e.target)
   if(e.target.id==='probe')return detectConnection()
   if($('trialDialog').contains(e.target))return
   if(e.target.id==='native')return verifyNative()
@@ -893,7 +932,7 @@ document.addEventListener('click',e=>{
     inspect()
     return
   }
-  if((net||ref||hold)&&$('layer').value==='outline')$('layer').value='all'
+  if((net||ref||hold)&&($('layer').value==='outline'||planeKey(design,$('layer').value)))$('layer').value='all'
   if(view==='pcb'&&mode==='sch'&&$('net').value&&$('layer').value==='outline')$('layer').value='all'
   if(net&&mode==='diff')document.querySelector('[data-mode="pcb"]').click()
   if(net){

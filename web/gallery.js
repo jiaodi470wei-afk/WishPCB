@@ -70,7 +70,7 @@
       ['架构与封装',e.architecture+' · '+e.package],['主频',e.clock+' MHz'],
       ['Flash / SRAM',e.flash+' / '+e.ram+' KB'],['输入 / 逻辑',e.input+' V / '+e.logic+' V'],
       ['器件 / 焊盘',e.count+' / '+e.pins],['铜线 / 过孔',e.traces+' / '+e.vias],
-      ...(e.routing?[['线长 / 转角',e.routing.length+' mm / '+e.routing.bends+' 处'],['接地 / 其他过孔',e.routing.returns+' / '+e.routing.changes]]:[]),
+      ...(e.routing?[['线长 / 转角',e.routing.length+' mm / '+e.routing.bends+' 处'],['接地 / 其他过孔',e.routing.returns+' / '+(e.vias-e.routing.returns)]]:[]),
       ...(e.log?[['记录 / 容量',e.log.records+' / '+e.log.slots+' 条'],['保存间隔',e.log.seconds+' 秒']]:[]),
       ...(e.cycle?[['读数间隔',e.cycle+' 秒']]:[]),
       ['单板物料估算',money(e.unit)]
@@ -146,7 +146,7 @@ function render(e){
       (e.tips.length?tag('div',e.tips.map(([k,t])=>tag('div',groupTitle(k)+tag('p',esc(t)))).join(''),'tips'):'')):''
     const guide=tag('section',tag('h2','接口与上电前检查')+
       tag('div',e.ports.map(([k,l,s])=>tag('div',groupTitle(k+' · '+l)+tag('p',esc(s.join('　'))))).join(''),'tips')+
-      tag('p','按 1 脚起列出。J1 接稳压 '+e.input+' V，逻辑电平为 '+e.logic+' V。先核对极性与下载器接线，断开外部负载，再限流上电。')+
+      tag('p','按 1 脚起列出。'+(e.usb?'J1 使用 USB-B 数据线供电，禁止排针反供':'J1 接稳压 '+e.input+' V')+'，逻辑电平为 '+e.logic+' V。先核对极性与下载器接线，断开外部负载，再限流上电。')+
       tag('p',(e.proof?'':'生成并通过原生复验后，')+'解压工程包，在嘉立创 EDA 专业版的本地工程模式打开 WishPCB/WishPCB.eprj3。自检见 firmware/BUILD.md。原生光绘包在 native/gerber.zip。'))
     const footer=tag('footer','本地生成，尚未实物验证。请先复核料号、引脚方向、尺寸与供电。'+
       (e.proof?' 嘉立创 EDA '+esc(e.proof.version)+' · '+esc(e.id):'')+(e.sha256?'<br>ZIP SHA-256 '+esc(e.sha256):''))
@@ -158,7 +158,11 @@ function render(e){
     return {
       PCB:()=>draw.pcb(v.board,'all','',null,'',v.view),
       原理图:()=>draw.schematic(v.board,'','',v.view),
-      底层地铜:()=>draw.pcb(v.board,'bottom','',null,'GND',v.view),
+      ...(v.board.stackup?(v.view?.plane?.length?{
+        'L2 地铜':()=>draw.pcb(v.board,'ground','',null,'GND',v.view),
+        'L3 电源':()=>draw.pcb(v.board,'power','',null,v.board.stackup.layers[4].net,v.view)
+      }:{'L1 顶层':()=>draw.pcb(v.board,'top','',null,'',v.view),'L4 底层':()=>draw.pcb(v.board,'bottom','',null,'',v.view)}):
+        {底层地铜:()=>draw.pcb(v.board,'bottom','',null,'GND',v.view)}),
       圆角板框:()=>draw.pcb(v.board,'outline','',null,'',v.view)
     }
   }
@@ -207,9 +211,9 @@ function render(e){
         '</article>'
     }).join('')
     intro.innerHTML=tag('div',tag('h2','从一句话到一块板')+
-      tag('small','可以只写用途，也可以指定电压、路数或尺寸。'),'start-label')+
+      tag('small','可以只写用途，也可以指定电压、路数、尺寸或让愿板自动选层。'),'start-label')+
       tag('div',tiles,'start-grid')+
-      tag('p','试排只预览图纸。确认后再生成工程，已保存的版本可以继续改。串口连接电脑需另配匹配电平的转接器。','start-note')
+      tag('p','先试排再生成，已保存的版本可以继续改。需要单线供电和传输时，写明“一根线连接电脑供电并读取数据”。只有排针串口的板子需外接电平匹配的转接器。','start-note')
     $('compose').after(intro)
     loadTiles=()=>{
       loadTiles=null

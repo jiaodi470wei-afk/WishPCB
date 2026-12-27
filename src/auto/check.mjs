@@ -1,3 +1,6 @@
+import {busDevices} from './bus.mjs'
+import {usbReport} from './usb.mjs'
+import {stackValid,automaticLayers} from '../stack.mjs'
 import {isDeepStrictEqual as same} from 'node:util'
 import {describeHumidity,humidityPart,isSht} from './climate.mjs'
 import {describeTilt} from './tilt.mjs'
@@ -16,9 +19,11 @@ export function checkAuto(board,spec,old){
   const check=(id,label,ok,detail)=>checks.push({id,label,ok:!!ok,detail})
   const d=families.find(c=>c.model===spec.mcu)
   if(!d)return [bad('主控型号未收录。')]
+  if(!stackValid(board,spec))return [bad('层数或物理叠层与主控电源不匹配。')]
   let expected,r
   try{
     r=defaults(requirements({auto:true,...spec.requirements}))
+    if(automaticLayers(spec.requirements)&&[2,4].includes(spec.layerCount))r.layerCount=spec.layerCount
     if(spec.expander)r=bankOption(r,spec.requirements)
     else if(needsBank(r))return [bad('需要扩展 PWM 控制器。')]
     r=parameterOption(d,r)
@@ -31,7 +36,7 @@ export function checkAuto(board,spec,old){
       if(d.family!=='st')return [bad('主控架构与封装不符。')]
       const from=stSpec(d,{...r,widthMm:r.widthMm??spec.widthMm,heightMm:r.heightMm??spec.heightMm},
         null,{cornerRadiusMm:spec.cornerRadiusMm}).spec
-      const equal=Object.keys(from).every(k=>k==='requested'||same(from[k],spec[k]))
+      const equal=from.layerCount===spec.layerCount&&from.usbLink===spec.usbLink&&Object.keys(from).every(k=>k==='requested'||same(from[k],spec[k]))
       if(spec.baud!==9600||spec.logicV!==3.3||spec.rail!=='3V3'||!equal||!!from.application!==!!spec.application||!same(from.accessories,spec.accessories))
         return [bad('时钟、资源、接口、外围、尺寸或预算与原始要求不符。')]
       checks.push(...checkStm(board,spec,old))
@@ -78,7 +83,7 @@ export function checkAuto(board,spec,old){
       [spec.adc+' 路 '+d.bits+' 位 ADC',spec.pwm+' 路 PWM',spec.gpio+' 个 GPIO',spec.uart1?'UART':'',spec.i2c?'I²C':'',spec.spi?'SPI':''].filter(Boolean).join('、')+'。ADC 轮询，定时器通道可共用周期。')
   }
   if(spec.i2c){
-    const addresses=[['U8','0x53'],['U7','0x40'],['U5','0x10'],['U6',humidityPart(spec)?.address],['U3','0x48'],['U4','0x50']].filter(([id])=>ref(id))
+    const addresses=busDevices(board,spec)
     const busPf=55+addresses.length*12
     const rise=Math.ceil(.8473*4747*busPf/1000)
     check('bus','总线地址与上拉',(addresses.every(([ref])=>ref==='U7')||rail==='3V3')&&linked('R4',rail,'SDA')&&linked('R5',rail,'SCL')&&
@@ -105,7 +110,7 @@ export function checkAuto(board,spec,old){
     const p=humidityPart(spec)
     check('humidity','温湿度传感器',p&&ref('U6')?.source.mpn===p.source.mpn&&ref('C16')?.value==='100nF'&&
       (!isSht(spec)||climateClear(board)&&distance(pads('U6')[2],pads('C16')[1])<1.9),
-      describeHumidity(spec)+(isSht(spec)?'复核 4 个引脚、旁路电容、双面走线与底层禁铺区。':''))
+      describeHumidity(spec)+(isSht(spec)?(board.stackup?'复核 4 个引脚、旁路电容、外层走线和两个内层的禁铺区。':'复核 4 个引脚、旁路电容、双面走线与底层禁铺区。'):''))
   }
   if(spec.parameters){
     const {internal,bytes,implicit}=spec.parameters
@@ -136,10 +141,19 @@ export function checkAuto(board,spec,old){
   const a=spec.accessories
   if(a?.memory)check('memory','存储余量',a.records<=a.slots&&ref('U4')?.source.mpn===a.memory&&linked('U4','GND','GND','GND','GND','SDA','SCL','GND',rail),
     a.memory+'，'+a.capacityKB+' KB。'+(a.records?'需要 '+a.records+' 条，最多 '+a.slots+' 条。':'WP 接地，可读写。'))
-  if(spec.alarm)check('alarm','报警与回差',spec.alarm.direction==='low'?spec.alarm.release>spec.alarm.trip:spec.alarm.release<spec.alarm.trip,alarmText(spec.alarm))
+  if(spec.alarm)check('alarm','报警与回差',[spec.alarm,...(spec.alarm.others??[])].every(rule=>rule.direction==='low'?rule.release>rule.trip:rule.release<rule.trip),alarmText(spec.alarm))
   if(spec.stm32){
     const count=Number(r.uart1)+Number(r.uart2)+Number(!!r.uart3)
-    const nUart=board.stm32.ports.filter(p=>p.label.startsWith('USART')).length
+    if(spec.usbLink){
+      const pair=usbReport(board)
+      check('usb','USB 数据与供电',pair.good&&spec.uart1&&spec.inputV===5&&spec.rail==='3V3',
+        'D+ '+pair.p+' mm，D− '+pair.n+' mm，顶层贯穿 D4，两线无过孔。3.3 V 串口与 U9 交叉连接。阻抗、枚举和浪涌需要实测。')
+      if(spec.adc)check('filters','模拟通道滤波',Array.from({length:spec.adc},(_,i)=>i).every(i=>
+        pads('J7')[i+1]?.net==='IN'+i&&linked('R'+(20+i),'IN'+i,'AIN'+i)&&linked('C'+(30+i),'AIN'+i,'GND')&&
+        ref('R'+(20+i))?.value==='1K'&&ref('C'+(30+i))?.value==='100nF'),
+        '每路 1 kΩ / 100 nF，理想低阻源下截止频率约 1.59 kHz。只接板内量程内慢变信号，不作过压保护。')
+    }
+    const nUart=Number(!!spec.usbLink)+board.stm32.ports.filter(p=>p.label.startsWith('USART')).length
     const mux=Object.values(board.stm32.pinout)
     check('pinmux','接口分配与复用',count===nUart&&
       mux.filter(p=>p.role.startsWith('ADC_IN')).length===r.adc&&mux.filter(p=>p.role.startsWith('TIM')).length===(r.expander?0:r.pwm)&&

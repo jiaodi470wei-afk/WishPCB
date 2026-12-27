@@ -31,6 +31,7 @@ export const diode=part('Lite-On','LTST-C190KRKT','0603 红色，1 脚为阴极 
   'https://optoelectronics.liteon.com/upload/download/DS22-2000-023/LTST-C190KRKT.pdf')
 const yageo='https://www.yageogroup.com/download/specsheet/'
 const caps={
+  '1nF':['CC0603KRX7R9BB102','0603 / X7R / 50 V / ±10%'],
   '100nF':['CC0603KRX7R9BB104','0603 / X7R / 50 V / ±10%'],
   '10nF':['CC0603KRX7R9BB103','0603 / X7R / 50 V / ±10%'],
   '1uF':['CC0603KRX7R7BB105','0603 / X7R / 16 V / ±10%'],

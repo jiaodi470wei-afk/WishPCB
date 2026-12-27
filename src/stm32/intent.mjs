@@ -1,4 +1,5 @@
 import {isDeepStrictEqual as same} from 'node:util'
+import {readLayers} from '../stack.mjs'
 import {readMounting} from './mechanics.mjs'
 import {readInstruments} from './accessory-intent.mjs'
 import {devices} from './catalog.mjs'
@@ -41,7 +42,7 @@ export function parseStm32(raw,{readNumbers,readLocks,isRevision,prior}){
     intent[key]=v
     return ''
   }
-  let s=readRoutingStyle(raw.toUpperCase(),put,prior).replace(/STM-32/g,'STM32').replace(/IIC|I²C|I2C总线/g,'I2C')
+  let s=readLayers(readRoutingStyle(raw.toUpperCase(),put,prior),put,issues).replace(/STM-32/g,'STM32').replace(/IIC|I²C|I2C总线/g,'I2C')
     .replace(/(STM32|F103(?:C[8B](?:T6)?)?|F030(?:C8(?:T6)?)?)(?=[零一二两三四五六七八九十]+(?:个|路|组|根|颗|处|通道))/g,'$1,')
     .replace(/([一两二三四五六七八九]?十[一二三四五六七八九]?|[零一二两三四五六七八九])(?=个|路|颗|只|组|根|通道|盏|处)/g,a=>{
       if(a in numerals)return numerals[a]
@@ -83,7 +84,7 @@ export function parseStm32(raw,{readNumbers,readLocks,isRevision,prior}){
     issues.add('当前只支持单路稳压输入，不能保证特殊保护、功耗或负载指标。')
   s=s.replace(/(?:不要|不带|不用|不接|无需|不需要|不加)(?:板载|外接)?(?:USB(?:-?C)?|TYPE-?C|蓝牙|WIFI|电池|蜂鸣器|传感器|CAN|RS-?485)(?:供电|接口|口|通讯|通信)?/g,'')
   s=readInstruments(s,prior,put,issues,negative)
-  const unknown=s.match(/(?:TYPE-?C|USB|RS[-‐]?(?:232|485)|CAN(?:FD)?|以太网|网口|LAN[0-9]|WIFI|WI-FI|蓝牙|ZIGBEE|无线|加速度|485|232接口|风扇|音频|喇叭|红外|摄像|麦克风|天线|按键矩阵|旋钮|编码器|电压采集|电流采集|蜂鸣器|数码管|陀螺|压力|气压|测温|摇杆|电机|舵机驱动|大功率|马达|电池|升压|充电|防反|隔离|继电器|蜂鸣|运放|温湿度|温度|湿度|测距|电压检测|电流检测|光照|屏幕|显示屏|OLED|LCD|SHT\d+|BMP\d+|MPU\d+|传感器(?!接口|排针)|实时(?:钟|时钟)|RTC|LSE|32\.?768|EEPROM|TF卡|SD卡|外[部置扩接](?:的)?(?:FLASH|存储|RAM)|DAC|JTAG|ST[-]?LINK板载|板载ST[-]?LINK|下载器芯片|开关电源|降压模块|锂电|晶振模块|电平转换|ESP32|四层|4层|单层|无铅焊接|开关稳压|数模转换|液晶|彩屏|放大器|光耦|驱动芯片|驱动模块|自恢复|保险丝|静电保护|过压保护|防静电|反向保护|过流保护)/i)
+  const unknown=s.match(/(?:TYPE-?C|USB|RS[-‐]?(?:232|485)|CAN(?:FD)?|以太网|网口|LAN[0-9]|WIFI|WI-FI|蓝牙|ZIGBEE|无线|加速度|485|232接口|风扇|音频|喇叭|红外|摄像|麦克风|天线|按键矩阵|旋钮|编码器|电压采集|电流采集|蜂鸣器|数码管|陀螺|压力|气压|测温|摇杆|电机|舵机驱动|大功率|马达|电池|升压|充电|防反|隔离|继电器|蜂鸣|运放|温湿度|温度|湿度|测距|电压检测|电流检测|光照|屏幕|显示屏|OLED|LCD|SHT\d+|BMP\d+|MPU\d+|传感器(?!接口|排针)|实时(?:钟|时钟)|RTC|LSE|32\.?768|EEPROM|TF卡|SD卡|外[部置扩接](?:的)?(?:FLASH|存储|RAM)|DAC|JTAG|ST[-]?LINK板载|板载ST[-]?LINK|下载器芯片|开关电源|降压模块|锂电|晶振模块|电平转换|ESP32|无铅焊接|开关稳压|数模转换|液晶|彩屏|放大器|光耦|驱动芯片|驱动模块|自恢复|保险丝|静电保护|过压保护|防静电|反向保护|过流保护)/i)
   if(unknown)issues.add('STM32 方案目前未集成“'+unknown[0]+'”，不能按普通排针代替。')
   if(/(?:不要|不用|取消|去掉|移除|不带|删除|无需)(?:板载|外部|独立)?(?:复位|SWD|下载|启动|BOOT|去耦|安装孔|螺丝孔|上拉)/.test(s))
     issues.add('需保留复位、SWD、启动电路、去耦、安装孔，以及 I2C 总线的上拉。')

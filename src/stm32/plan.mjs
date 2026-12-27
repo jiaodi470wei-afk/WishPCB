@@ -1,3 +1,4 @@
+import {stackSelection} from '../stack.mjs'
 import {isDeepStrictEqual as same} from 'node:util'
 import {describeInstruments} from './peripherals.mjs'
 import {place} from './layout.mjs'
@@ -85,6 +86,10 @@ export function stm32Plan(intent,base,changes,profile,expanded=false){
         })
       }
       const summary=[]
+      if(spec.layerCount&&!expanded){
+        selection.stack=stackSelection(spec,spec.requested.layerCount)
+        selection.reason+=selection.stack.reason
+      }
       if(spec.tidy){
         selection.routing={...routing,...routeQuality(board)}
         summary.push(routeSummary(selection.routing))

@@ -129,7 +129,7 @@ ${sel} .pins-${i}{display:block}`
   </div>
   <div class="net"><label><input type="radio" name="network" id="all" checked>全部</label>${buttons}</div>
   <div class="art"><div class="board">${pcb(board,'all','',null,'',view)}</div><div class="sheet">${schematic(board,'','',view)}</div></div>
-  <div class="trace"><span class="none">选择网络查看对应引脚，切换图纸保留选择。${view.plane.length?'底层地铜已填充。':'当前未包含实铺铜。'}</span>${trace}</div>
+  <div class="trace"><span class="none">选择网络查看对应引脚，切换图纸保留选择。${view.plane.length?(board.stackup?'L2 地铜与 L3 电源已实铺，布局图仅显示外层。':'底层地铜已填充。'):'当前未包含实铺铜。'}</span>${trace}</div>
   </div><aside><h2>接线与方向</h2>${tips(v)}</aside></div>
   ${testSheet(v,nets)}
   <section><h2>逐件核对 <small>按板上位号和信号对线，NC 表示不接。勾选仅用于本次核对。</small></h2>

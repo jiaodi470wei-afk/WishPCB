@@ -59,9 +59,10 @@ export function cardData(v,proof=v.native){
   const verified=!!(proof?.ok&&m?.ok)
   const a=s.accessories
   const lead=v.selection.candidates.find(c=>c.state==='selected')
-  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt'].includes(c.id))
+  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters'].includes(c.id))
   const serial=[s.uart1,s.uart2,s.uart3].filter(Boolean).length
   const features=[
+    b.stackup&&'四层 · L2 GND / L3 '+s.rail,s.usbLink&&'USB-B 供电与通信',
     s.tilt&&s.tiltPart,s.humidity?s.humidityPart:a?.thermometer?'板载测温':'',s.light&&'照度',
     s.adc&&s.adc+' 路 '+(s.stm32?12:10)+' 位 ADC · 0～'+s.logicV+' V',
     s.pwm&&s.pwm+' 路 PWM'+(s.expander?' · 约 '+s.expander.actualHz+' Hz':''),
@@ -75,7 +76,8 @@ export function cardData(v,proof=v.native){
     count:b.components.length,pins:b.components.reduce((n,c)=>n+c.pads.length,0),vias:b.vias.length,
     traces:b.traces.length,locked:b.traces.filter(t=>t.locked).length,
     unit:v.bom.unit,delta:v.delta??0,modelNote:v.selection.reason,
-    parts:b.components.filter(c=>/^(?:U[2-9]|BZ1|Q1|D3)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
+    ...(s.layerCount?{layers:s.layerCount,usb:!!s.usbLink}:{}),
+    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
     candidates:v.selection.candidates,climate:v.selection.humidity,
     ...(s.tilt?{accelerometers:v.selection.accelerometers}:{}),...(v.selection.routing?{routing:v.selection.routing}:{}),changes:v.parent||v.delta?v.changes:[],
     ports:ports.map(p=>[p.ref,p.label,p.signals]),tips:checks.map(c=>[c.label,c.detail]),

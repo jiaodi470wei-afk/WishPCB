@@ -1,3 +1,4 @@
+import {readRules} from './multi-alarm.mjs'
 import {parseStm32,stm32Request,readRoutingStyle} from '../stm32/intent.mjs'
 import {tiltRequest,readTilt} from './tilt-intent.mjs'
 import {functionalWords,functionOnly} from './language.mjs'
@@ -10,6 +11,18 @@ import {micros} from './catalog.mjs'
 const dedicated=/CH32|ATMEGA|ATMEG[A]?|AVR|RISC-?V|VEML|PCA9685|脉宽调制|跨架构|(?:断电|掉电).{0,9}(?:校准|标定|参数|设置|配置)|(?:校准|标定).{0,6}KB|KB(?:的)?(?:校准|标定|参数)|自动选型|自主选型|自选主控|自己选(?:择)?(?:芯片|主控)|主控自选|不指定(?:芯片|主控)|(?:片内|内部|内置|原生)(?:非易失|EEPROM)|(?:字节|BYTES?).{0,6}(?:校准|标定|参数|EEPROM)|(?:校准|标定|参数).{0,10}(?:字节|BYTES?)|最小系统|开发板|核心板|单片机板/i
 const environment=/光照|照度|太亮|太暗|亮度|天黑|光线|环境光|温湿|湿度|温度|高温|低温|超温|过热|测温|冷库|LUX|LX|DHT20|TMP75|黑暗|光感/i
 const legacy=/XIAO|ESP[- ]?32|RP2040|无线|WIFI|WI-?FI|联网|(?:RS-?)?485|MODBUS|风扇|风机|OLED|屏幕|显示屏|显示器|显示(?:温度|湿度|光照)|光敏小夜灯|小夜灯|实时时钟|RTC|DS3231|24LC|DS18B|BH1750|SHT|AHT|MPU|BMP|GL5528|NTC|热敏|光敏电阻|LM393|(?:TLC)?555|纯硬件|(?:不(?:用|需要)|没有|无需|无)(?:主控|单片机)|按键灯板|按键灯面板|电流环|毫安|电流采集|电流信号|电压采集|电压记录|电压测量|测电压|直流采集|直流电压|外置ADC|ADC外置|MCP32|ADS1|4.{1,2}20MA/i
+// A power-only USB request is not sufficient evidence for a serial bridge.
+function usbData(text){
+  if(/(?:只用|共用|只需|用)?[一1](?:根|条)(?:数据)?线|单线|一线/.test(text)&&
+    /电脑|PC(?:机|端)|上位机/i.test(text)&&/供电|取电/.test(text)&&/读取|读数|查看|传(?:送|回|输)|数据|上报|上传|发(?:给|到)/.test(text)&&
+    !/网线|以太网|POE|P[DS]2|ONEWIRE|RS-?232|CAN|RS-?485|单总线|485|网口/i.test(text))return true
+  if(!/USB/i.test(text))return false
+  return /USB(?:-?[BC])?(?:接口|口)?(?:数据线|线|转串口|串口|连(?:接)?电脑|通信|通讯|读(?:数|取)|传(?:输|回|到)|发(?:给|送)|上报)/i.test(text)||
+    /USB(?:-?[BC])?(?:接口|口)?供电.{0,24}(?:电脑|读数|读取|传输|读数据|数据线|传数据|通信|通讯)/i.test(text)||
+    /(?:数据|供电|电源|读数).{0,12}(?:同一|同一个|共用|走一|使用一|只用一)(?:根|个|条)?USB/i.test(text)||
+    /USB(?:-?[BC])?(?:接口|口)?.{0,12}(?:供电.{0,6}数据|数据.{0,6}供电)/i.test(text)
+}
+
 export function autoRequest(text,prior){
   if(prior)return !!prior.auto
   const s=functionalWords(text.normalize('NFKC').replace(/\s/g,''))
@@ -17,6 +30,10 @@ export function autoRequest(text,prior){
   // A standalone angle instrument instead needs a processor and firmware.
   if(tiltRequest(s)&&!/(?:无|不带|没有|不要|不需要|不用)(?:主控|单片机)|(?:ESP[- ]?32|XIAO|RP2040).{0,12}(?:扩展板|载板)/i.test(s))return true
   if(climateRequest(s)&&!/XIAO|ESP[- ]?32|RP2040|RS-?485|MODBUS|WIFI|无线/i.test(s))return true
+  if(usbData(s)&&
+    !/ESP[- ]?32|XIAO|RP2040|OLED|显示屏|风扇|无线|RS-?485|MODBUS/i.test(s))return true
+  if(environment.test(s)&&/(?:\d|[单双两一二三四五六七八九十多])(?:铜)?层|层数|自动选层/.test(s)&&
+    !/ESP[- ]?32|XIAO|RP2040|OLED|显示屏|风扇|无线|RS-?485|MODBUS|纯硬件|无主控|不需要主控|扩展板|载板|USB-?C|TYPE-?C|光敏电阻|热敏电阻|小夜灯/i.test(s))return true
   if(stm32Request(s))return /PCA9685|(?:三|3)(?:路|个|组)?(?:串口|USART|UART)|(?:USART|UART|串口)3(?![\d.])|温湿|湿度|板载光照|VEML|DHT20|照度|(?:声光|蜂鸣|超温|过热)|(?:ADC|PWM).{0,6}\d+位|\d+位(?:ADC|PWM)|(?:[5-9五六七八九十]|1\d)(?:路|个|通道)(?:独立)?(?:PWM|ADC|模拟)|自主选型|自动选型|(?:不用|不要|排除|避免)STM32/i.test(s)
   if(/(?:PCA9685|CH32|ATMEGA|RISC-?V|AVR|VEML)/i.test(s))return true
   if(/XIAO|ESP[- ]?32|RP2040|MCP32|RS-?485|MODBUS|485从|用485|WI-?FI|无线/i.test(s))return false
@@ -62,32 +79,34 @@ function parseAlarms(s,out,put,issues,prior){
   }
   if(active){
     put('alarmEnabled',true)
-    const trigger=thresholds.find(t=>!t.recover)
-    const reset=thresholds.find(t=>t.recover)??thresholds[1]
-    if(thresholds.length>2||new Set(thresholds.map(t=>t.metric)).size>1)issues.add('当前支持一项触发量和一个恢复阈值，不会忽略第二项报警。')
-    if(thresholds.length===2&&thresholds.every(t=>!t.recover))issues.add('存在两个触发值。请用“恢复”“解除”或“停止”指定其中一个为恢复阈值。')
-    const single=Object.entries({tilt:out.tilt,light:out.light,humidity:out.humidity,temperature:out.thermometer}).filter(([,v])=>v)
-    const metric=thresholds[0]?.metric??(out.tilt&&/倾角|角度|倾斜|倾倒/.test(s)?'tilt':/高温|低温|过热|超温/.test(s)?'temperature':/潮湿|太湿|低湿度|高湿度/.test(s)?'humidity':
-      /光线不足|太暗|天黑|太亮|过暗|强光|光照不足/.test(s)?'light':single.length===1?single[0][0]:was.metric)
-    if(metric){
-      put('metric',metric)
-      put(metric==='temperature'?'thermometer':metric,true)
-    }
-    const sense=trigger?.op??(reset&&!trigger&&was.direction?'':s)
-    if(/不高于|不超过/.test(sense)||low.test(sense)&&!/不低于/.test(sense))put('direction','low')
-    else if(high.test(sense))put('direction','high')
-    if(trigger){
-      put('trip',trigger.n)
-      if(trigger.op)put('strict',!/≥|≤|=|达到|不/.test(trigger.op))
-    }
-    if(reset){
-      const op=reset.op??''
-      const direction=out.direction??was.direction??(metric==='light'?'low':'high')
-      if((/^(低于|小于|<|<=|≤|不高于|不超过)$/.test(op)&&direction==='low')||
-        (/^(高于|超过|大于|>|>=|≥|不低于|不少于)$/.test(op)&&direction==='high'))
-        issues.add('恢复条件的比较方向与触发条件冲突。')
-      put('release',reset.n)
-      if(/^(低于|小于|<|高于|超过|大于|>)$/.test(op))put('releaseStrict',true)
+    if(!readRules(s,thresholds,put,issues)){
+      const trigger=thresholds.find(t=>!t.recover)
+      const reset=thresholds.find(t=>t.recover)??thresholds[1]
+      if(thresholds.length>2||new Set(thresholds.map(t=>t.metric)).size>1)issues.add('当前支持一项触发量和一个恢复阈值，不会忽略第二项报警。')
+      if(thresholds.length===2&&thresholds.every(t=>!t.recover))issues.add('存在两个触发值。请用“恢复”“解除”或“停止”指定其中一个为恢复阈值。')
+      const single=Object.entries({tilt:out.tilt,light:out.light,humidity:out.humidity,temperature:out.thermometer}).filter(([,v])=>v)
+      const metric=thresholds[0]?.metric??(out.tilt&&/倾角|角度|倾斜|倾倒/.test(s)?'tilt':/高温|低温|过热|超温/.test(s)?'temperature':/潮湿|太湿|低湿度|高湿度/.test(s)?'humidity':
+        /光线不足|太暗|天黑|太亮|过暗|强光|光照不足/.test(s)?'light':single.length===1?single[0][0]:was.metric)
+      if(metric){
+        put('metric',metric)
+        put(metric==='temperature'?'thermometer':metric,true)
+      }
+      const sense=trigger?.op??(reset&&!trigger&&was.direction?'':s)
+      if(/不高于|不超过/.test(sense)||low.test(sense)&&!/不低于/.test(sense))put('direction','low')
+      else if(high.test(sense))put('direction','high')
+      if(trigger){
+        put('trip',trigger.n)
+        if(trigger.op)put('strict',!/≥|≤|=|达到|不/.test(trigger.op))
+      }
+      if(reset){
+        const op=reset.op??''
+        const direction=out.direction??was.direction??(metric==='light'?'low':'high')
+        if((/^(低于|小于|<|<=|≤|不高于|不超过)$/.test(op)&&direction==='low')||
+          (/^(高于|超过|大于|>|>=|≥|不低于|不少于)$/.test(op)&&direction==='high'))
+          issues.add('恢复条件的比较方向与触发条件冲突。')
+        put('release',reset.n)
+        if(/^(低于|小于|<|高于|超过|大于|>)$/.test(op))put('releaseStrict',true)
+      }
     }
     if(out.buzzer===undefined&&was.buzzer===undefined&&!/亮灯|灯亮|灯光|指示灯|LED|红灯|无声|禁止发声|不要声音|不能有声音|串口报警/.test(s))put('buzzer',true)
     if(/亮灯|灯亮|指示灯|灯光|LED|红灯|声光/.test(s)&&!/不要(?:指示灯|LED)/.test(s))put('statusLed',true)
@@ -106,6 +125,14 @@ export function parseAuto(raw,ctx){
   s=s.replace(/(?:AD采集|AD转换|模数采集|A\/D(?:采集|转换)?)/g,'ADC')
     .replace(/(串口|UART|USART)显示(?!屏)/g,'$1输出')
     .replace(/ADC模拟(?:量|信号)?(?:输入|采集)|模拟(?:量|信号)?(?:输入|采集)ADC/g,'ADC')
+  if(usbData(s)&&
+     !/(?:不接|不带|取消|不要|不用|无需|不需要)(?:板载)?USB/.test(s)){
+    if(/USB(?:-?C|3|高速|下载|主机|转TTL模块)|TYPE-?C|USBPD|原生USB|CDC|HID|U盘|免驱|直接烧录|USB烧录|虚拟键盘/.test(s))
+      issues.add('板载 USB 采用全速 USB-B 转异步串口，不能替代指定类型、下载或主机协议。')
+    put('usbLink',true)
+    put('uart1',true)
+    s=s.replace(/USB(?:-?B)?(?:接口|口)?(?:数据线|线|转串口|串口|连接电脑|连电脑|通信|通讯|供电)?/g,'串口')
+  }
   if(/(?:记录|保留|存储|存满|保存|连续|日志|留存)/.test(s)||ctx.prior?.logging){
     // A rolling month must accommodate any calendar month. The logger has
     // no RTC, so expose the conservative duration explicitly in the plan.
@@ -154,7 +181,7 @@ export function parseAuto(raw,ctx){
       return '串口'
     })
     .replace(/(?:模拟量?|ADC)(?:电压)?(?:输入|采集|通道)?(?:的)?(?:分辨率|精度|为|达到|至少|是)*(\d+)(?:位|-?BITS?)/g,(_,n)=>{put('adcBits',Number(n));return 'ADC'})
-  if(/(?:串口|UART|USART)/.test(s)||ctx.prior?.auto&&ctx.prior.uart1||out.tilt){
+  if(/(?:串口|UART|USART|每(?:隔?\d+)?秒上报)/.test(s)||ctx.prior?.auto&&ctx.prior.uart1||out.tilt){
     const logged=/(?:记录|保存|存储|写入|日志)/.test(s)
     const seconds={一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10}
     if(/每秒(?:\d+|多|[二两三四五六七八九十])次|赫兹|\d+HZ|\d+毫秒/.test(s))issues.add('轮询和串口输出目前按正整数秒设置。')
@@ -222,6 +249,7 @@ export function parseAuto(raw,ctx){
     .replace(/(?:测量|采集|检测|读取|监控|监测)(?:一次)?(?:环境)?(?:的)?(?=每|记录|每隔|保存)/g,'')
     .replace(/(?:SPI|I2C)(?:总线)?(?:接口|排针)/g,m=>m.slice(0,3))
     .replace(/(?:数字|普通|通用)?(?:输入输出|数字IO)(?:口|引脚|接口)?/g,'GPIO')
+    .replace(/ADC(?:读数|采样值|数据)?输出(?:到|至|给)(?=串口|UART)/g,'ADC,')
     .replace(/(?:原始|原生|普通|直接|片内)?(?:模拟量?|模拟信号)?电压(?:采集|输入|通道|检测|读取|测量)?/g,(q,at,whole)=>
       out.logicV&&/(?:ADC|[一二两三四五六七八九十\d]路|串口|UART)/.test(whole)&&!/(?:电源|供电|输出|工作|输入)$/.test(whole.slice(0,at))?'ADC':q)
     .replace(/(?:原始|原生|普通|直接)?模拟(?:量|信号)?(?:采集|输入|通道|接口)/g,'ADC')

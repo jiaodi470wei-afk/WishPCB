@@ -1,5 +1,19 @@
 # 用 Codex 宿主生成愿板工程
 
+## 用全新的功能描述试排两种层数
+
+> 做一块展柜环境记录器，只用一根线连电脑供电并读取数据。每秒上报温湿度、照度和 4 路 12 位模拟输入。温湿度和照度每 5 分钟记录一次，断电保留至少 14 天。湿度超过 65% 或照度超过 150 lx 就声光报警，湿度回落到 60%、照度回落到 120 lx 分别解除，按键静音。板框四角 R3，物料预算 120 元，自动选层并优化布局和布线。
+
+在本地工作台使用原话。宿主调用 `node scripts/agent.mjs` 时按[规则](../.agents/skills/wishpcb/SKILL.md)提交 `prompt` 和 `intent`，不要给自动选择的料号。新的主控板支持 `layerCount` 为 2、4 或 `"auto"`。一根线给电脑供电和读数的歧义应先澄清，明确由电脑给板供电并接收读数时使用 `usbLink:true`、`uart1:true`。板载桥的接口是 USB-B。指定 USB-C 的模块载板沿用原有路径。
+
+此例的 `intent` 可在[原始输入和复算数据](multi-15.json)第一条 `computed.intent` 中核对。`rules` 描述湿度和照度分别触发的上限与恢复条件。改版使用下列形状，将 `parent` 换为本机首版 ID。
+
+```json
+{"parent":"v1-a367cd98db27","prompt":"照度改为超过 180 lx 报警，回落到 130 lx 解除，其他不变，锁定全部走线。","intent":{"auto":true,"light":true,"alarmEnabled":true,"metric":"light","direction":"high","trip":180,"strict":true,"release":130,"lockRoutes":true}}
+```
+
+复验时确认 `stackMatch`、两组实铺和制板资料都通过，再比较父子两个版本。执行 `node scripts/auto-image.mjs <id>` 得到只读自检包。要记录环境量，单独执行 `node scripts/record-image.mjs <id>`。后者输出会在样板运行时写入 U4 的程序，导出本身不接触设备。[工程与固件说明](engineering-15.md)列出接线、记录字段和实物限制。
+
 ## 从静态倾角需求开始
 
 把这段 UTF-8 JSON 作为标准输入传给 `node scripts/agent.mjs`。使用工作台时只需粘贴 `prompt` 的内容。

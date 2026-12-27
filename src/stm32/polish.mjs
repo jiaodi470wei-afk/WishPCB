@@ -73,7 +73,7 @@ export function smooth(board,parent){
   const path=t=>t.points.slice(1).map((p,i)=>segment(...t.points[i],...p,t.width/2,t.net,t.layer==='top'?1:2,'track',t.id))
   const shapes=new Map(board.traces.map(t=>[t,path(t)]))
   for(const t of board.traces){
-    if(t.locked||kept.has(t.id)||t.points.length<3||t.net.startsWith('OSC'))continue
+    if(t.net.startsWith('USB_')||t.locked||kept.has(t.id)||t.points.length<3||t.net.startsWith('OSC'))continue
     if(redundant(t,fixed,contacts,false))t.points.shift()
     if(redundant(t,fixed,contacts,true))t.points.pop()
     shapes.set(t,path(t))

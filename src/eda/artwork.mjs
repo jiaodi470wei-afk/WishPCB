@@ -1,3 +1,4 @@
+import {planeSources} from './planes.mjs'
 // 顶视毫米坐标。器件图形和引脚名称写入封装，位号仍由可编辑的 Designator 属性管理。
 import {makeSilk} from '../stm32/silk.mjs'
 import { boxDistance } from '../outline.mjs'
@@ -389,14 +390,16 @@ export function addGround(doc,board){
   const {widthMm:w,heightMm:h,ground}=board
   const y=n=>mil(h-n)
   const outline=['R',mil(.62),y(.62),mil(w-1.24),mil(h-1.24),0,mil(Math.max(.65,(board.cornerRadiusMm??0)-.62))]
-  const pid=id('ground','bottom')
-  doc.add('POUR',pid,{...base,layerId:2,netName:'GND',width:mil(.25),name:'GND-B',order:1,
-    path:[outline],pourType:{pourType:'SOLID',fineness:mil(.25)},keepIsland:false})
-  for(const [i,region] of ground.keepouts.entries()){
-    const path=region.circle?['CIRCLE',mil(region.x),y(region.y),mil(region.circle)]:
-      ['R',mil(region.x),y(region.y),mil(region.width),mil(region.height),0,mil(.48)]
-    doc.add('REGION',id('ground','avoid',i),{...base,layerId:2,regionType:'PROHIBIT',
-      width:mil(.1),prohibitType:['COPPER'],path:[path],name:region.name})
+  for(const {layer:layerId,pid,net,name} of planeSources(board)){
+    doc.add('POUR',pid,{...base,layerId,netName:net,width:mil(.25),name,order:1,
+      path:[outline],pourType:{pourType:'SOLID',fineness:mil(.25)},keepIsland:false})
+    for(const [i,region] of ground.keepouts.entries()){
+      const path=region.circle?['CIRCLE',mil(region.x),y(region.y),mil(region.circle)]:
+        ['R',mil(region.x),y(region.y),mil(region.width),mil(region.height),0,mil(.48)]
+      doc.add('REGION',board.stackup?id('avoid',pid,i):id('ground','avoid',i),{...base,layerId,regionType:'PROHIBIT',
+        width:mil(.1),prohibitType:['COPPER'],path:[path],name:region.name})
+    }
+    const fill=board.stackup?ground.fills?.[layerId]:ground.fill
+    if(fill)doc.add('POURED',[pid],{pourFill:fill})
   }
-  if(ground.fill)doc.add('POURED',[pid],{pourFill:ground.fill})
 }

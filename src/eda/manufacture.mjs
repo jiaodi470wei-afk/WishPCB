@@ -1,3 +1,4 @@
+import {planeNet} from '../stack.mjs'
 import {outlinePath,radiusOf} from '../outline.mjs'
 import { inflateRawSync, crc32 } from 'node:zlib'
 import { createHash } from 'node:crypto'
@@ -6,12 +7,12 @@ import { join } from 'node:path'
 import { segments } from './records.mjs'
 import { checkInk,checkPlane } from './plot-check.mjs'
 
-// 仅解析本机专业版的双层板导出格式，不将压缩包中的路径用作磁盘路径。
+// 仅解析本机专业版的双层与四层板导出格式，不将压缩包中的路径用作磁盘路径。
 const files=['gerber.zip','test.ipc','pick.tsv','bom.tsv']
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const requireMatch=(ok,message)=>{if(!ok)throw new Error(message)}
 const zipError='原生 Gerber 压缩包不完整或格式不受支持'
-function unpack(data,binary=false){
+export function unpackPlots(data,binary=false){
   const result=new Map()
   const end=data.length-22
   requireMatch(end>=0&&data.readUInt32LE(end)===0x06054b50,zipError)
@@ -118,7 +119,7 @@ function rows(file){
 }
 
 export function inspectFabrication(board,raw){
-  const z=unpack(raw['gerber.zip'])
+  const z=unpackPlots(raw['gerber.zip'])
   const available=ext=>{
     const entries=[...z].filter(([name])=>name.endsWith(ext))
     requireMatch(entries.length===1&&entries[0][1].length>0,'原生制版文件缺层 '+ext)
@@ -144,10 +145,26 @@ export function inspectFabrication(board,raw){
     requireMatch(![...z.keys()].some(n=>n.endsWith('.GBP')),'本版无底层贴片，不应有底层锡膏')
   }
   const outline=inspectOutline(board,available('.GKO'))
-  let total=0,plane,legend
+  let total=0,plane,powerPlane,legend
+  const inner=[...z.keys()].filter(n=>/\.G\d+$/i.test(n))
+  requireMatch(inner.length===(board.stackup?2:0),'制板文件内层数量与工程叠层不符')
+  if(board.stackup){
+    const lands=[...through,...vias].map(expected)
+    for(const [layer,net] of [[15,'GND'],[16,planeNet(board)]]){
+      const n=layer-14
+      const file=available('.G'+n)
+      requireMatch(file.includes('G04 Layer: InnerLayer'+n+'*')&&file.includes('G04 Layer Configs: 1,15,16,2,'),'内层编号或层序错误')
+      const split=checkPlane(board,file,layer,net)
+      const {flashes,lines}=copper(split.plain)
+      requireMatch(!lines.length&&(sameRows(flashes,[...lands,...board.holes.map(expected)])||sameRows(flashes,lands)),
+        '内层 '+net+' 有额外走线、孤立焊盘或缺失孔环')
+      if(layer===15)plane=split.plane
+      else powerPlane=split.plane
+    }
+  }
   for(const [layer,ext,mask] of [['top','.GTL','.GTS'],['bottom','.GBL','.GBS']]){
     const rawCopper=available(ext)
-    const split=board.ground&&layer==='bottom'?checkPlane(board,rawCopper):null
+    const split=board.ground&&!board.stackup&&layer==='bottom'?checkPlane(board,rawCopper):null
     if(split)plane=split.plane
     const {flashes,lines}=copper(split?.plain??rawCopper)
     // 专业版的铜层在非金属化孔位置会额外闪画与钻径同大的圆。
@@ -205,7 +222,7 @@ export function inspectFabrication(board,raw){
   }
   return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length+ipcSmd.length,components:refs.length,
     ...(smd.length?{smd:smd.length,paste:smd.length,vias:vias.length,ipcVias:ipcVias.length}:{}),
-    ...(board.cornerRadiusMm!==undefined?{outline}:{}),...(plane?{plane}:{}),...(legend?{legend}:{})}
+    ...(board.cornerRadiusMm!==undefined?{outline}:{}),...(plane?{plane}:{}),...(powerPlane?{powerPlane}:{}),...(legend?{legend}:{})}
 }
 
 export async function storeFabrication(dir,id,board,outputs){
@@ -247,9 +264,9 @@ export async function readFabrication(dir,id,record){
 // replace a tool selection with its actual definition, and strip only generated
 // time stamps. This comparison does not confer or reuse a native proof.
 export function comparePlots(a,b){
-  const first=unpack(a,true),second=unpack(b,true)
+  const first=unpackPlots(a,true),second=unpackPlots(b,true)
   function commands(name,data){
-    const gerber=/^Gerber_[\w-]+\.G[A-Z]{2}$/.test(name)
+    const gerber=/^Gerber_[\w-]+\.G(?:[A-Z]{2}|\d+)$/.test(name)
     if(!gerber&&!name.endsWith('.DRL'))return hash(data)
     const defs=new Map(),steps=[]
     for(const row of data.toString('latin1').split(/\r?\n/)){

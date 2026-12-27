@@ -2,6 +2,10 @@
 
 愿板导出的是专业版文件夹工程。解压后将完整的 `WishPCB/` 放到客户端的本地工程目录，打开其中的 `WishPCB.eprj3`。请保留同级 `sch/`、`pcb/` 及其子目录。编辑导出副本，保留工作台的原始快照，以便后续改版和比对。
 
+## 四层板的实铺与层序
+
+自动选层的记录在 `selection.stack.trials`。对照方案通过本地几何检查后可在工作台查看。原生复验只用于当前快照，换板或改版需重新运行。对于四层板，专业版返回的层 ID 依次为 1、15、16、2，厚度先按报告单位换算，再逐层验证。两组内层铺铜都要有实际填充。`native-check.json` 的 `stackMatch`、`manufacturing.plane` 与 `manufacturing.powerPlane` 对应层序、接地和逻辑供电。USB 四层板还检查 `plane.usbReturn`。详见[分层查看和改版示范](engineering-15.md)。
+
 ## 三种检查
 
 | 检查 | 使用方式 | 能确定的内容 |

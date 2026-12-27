@@ -6,6 +6,9 @@
 #include "i2c.h"
 #endif
 #include "sensors.h"
+#ifdef ENV_RULES
+#include "conditions.h"
+#endif /* ENV_RULES */
 #ifdef HAS_TILT
 #include "tilt.h"
 #include "adxl34x.h"
@@ -170,6 +173,9 @@ int main(void) {
 #endif
 #endif
     sample_t current={0};
+#ifdef ENV_RULES
+    uint8_t causes=0;
+#endif /* ENV_RULES */
     uint32_t due=now_ms(),last=due,seconds=0;
     uint8_t pressed=0,muted=0,fault=permanent_fault;
     for(;;){
@@ -224,6 +230,10 @@ int main(void) {
         due+=SAMPLE_MS;
         if((int32_t)(ms-due)>=0)due=ms+SAMPLE_MS;
         measure(&current);
+#ifdef ENV_RULES
+        causes=conditions_update(&current,causes,&muted);
+        current.alarm=!!causes;
+#endif /* ENV_RULES */
 #ifdef HAS_TILT
         tilt_service(&tilt,&current,now_ms());
         tilt_attach(&current,&tilt);
@@ -232,6 +242,10 @@ int main(void) {
         fault=permanent_fault||((current.valid & EXPECTED_MASK)!=EXPECTED_MASK);
         indicators(&current,pressed,muted,now_ms(),fault);
         PRINT("S=");number(seconds);values(&current);
+#ifdef ENV_RULES
+        PRINT(" CAUSE=");number(causes);
+        PRINT(" MUTE=");number(muted);
+#endif /* ENV_RULES */
 #if HAS_KEY
         PRINT(" KEY=");number(pressed);
 #endif

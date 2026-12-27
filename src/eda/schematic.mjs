@@ -29,6 +29,10 @@ function pinLayout(component) {
       left.push(...rest.splice(0,n/2-left.length))
       return symbol(100,n*6.25+10,i=>[left.includes(i)?-1:1,Math.round((n/2-1)*2.5)*5-25*(left.includes(i)?left:rest).indexOf(i)])
     }
+    if(component.kind==='usb-b')return symbol(40,100,i=>[1,[60,25,-5,-35,-60,-85][i]])
+    if(component.kind==='usb-esd')return symbol(55,75,i=>[[1,25],[1,-35],[1,-5],[-1,-5],[-1,60],[-1,25]][i])
+    if(component.kind==='usb-uart')return symbol(60,75,i=>[[-1,-5],[-1,25],[-1,-35],[1,-35],[1,60],[1,-5],[1,25],[-1,60]][i])
+    if(component.kind==='load-switch')return symbol(55,58,i=>[[-1,40],[-1,-40],[-1,0],[1,-40],[1,0],[1,40]][i])
     if(component.kind==='accelerometer'){
       // Supply pins on the left, bus and unused signal pins on the right.
       // Symbol order is independent of the numbered, top-view LGA land pattern.

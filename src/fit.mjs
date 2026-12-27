@@ -98,7 +98,10 @@ function drawing(board){
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
-  if(board.core){
+  if(board.stm32?.usbLink){
+    text(15,270,'J1 USB-B faces right, pin 1 = VBUS, 2 = D-, 3 = D+, 4 = GND. SWD pin 1 = VTref only. J3 open for Flash boot.',2.85,dark,true,
+      'J1 USB-B 右出，1 脚 VBUS、2 脚 D-、3 脚 D+、4 脚地。J2 首脚仅供电压参考，正常启动时 J3 断开。')
+  }else if(board.core){
     text(15,270,'U1 pin 1 at upper left. J1 pin 1 = '+board.core.inputV+' V. Check polarity and the J2 pinout.',2.85,dark,true,
       'U1 左上为 1 脚。J1 首脚接稳压 '+board.core.inputV+' V。按接口表核对 J2 引脚与极性。')
   }else if(board.stm32){

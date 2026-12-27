@@ -1,3 +1,4 @@
+import {innerStack} from '../stack.mjs'
 import {bankHeight,bankParts,bankLocation,bankWidth} from './pwm.mjs'
 import {part} from '../stm32/catalog.mjs'
 import {sensorRows,sensorParts} from './sensors.mjs'
@@ -99,6 +100,7 @@ export function populate(s){
   const board={widthMm:w,heightMm:h,cornerRadiusMm:s.cornerRadiusMm,artwork:{version:1},
     core:{device:d,pinout:map,...(s.tidy?{tidy:true,...(rowFit(s)?{row:true}:{})}:{}),ports,clock:s.clock,inputV:s.inputV,rail,...(s.tilt?{tiltPart:s.tiltPart,zeroKey:s.zeroKey,holdMs:s.holdMs}:{}),...(s.expander?{expander:s.expander}:{}),alarm:s.alarm??null,accessories:s.accessories??null},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}
+  if(s.layerCount===4)board.stackup=innerStack(rail)
   board.ground=fabricationZones(board)
   return board
 }

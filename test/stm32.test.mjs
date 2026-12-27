@@ -160,7 +160,7 @@ test('不静默换芯片、忽略指标或用排针代替未支持的硬件',asy
     'STM32 11路ADC','STM32 17个PWM','STM32 十三个GPIO','STM32 引出所有GPIO',
     'STM32 只用PA9做PWM','STM32，要两颗用户LED','STM32 低功耗小于1uA','STM32 土壤湿度监测',
     'STM32带RS485','STM32板载ST-Link','STM32 USB下载','STM32 继电器','STM32 还要WiFi',
-    'STM32 3.3V和5V双供电','STM32 4层板','STM32 主控尺寸20×10 mm','STM32预算1元']){
+    'STM32 3.3V和5V双供电','STM32 6层板','STM32 主控尺寸20×10 mm','STM32预算1元']){
     await assert.rejects(wish(text),Error,text)
   }
   const {intent}=await parseWish(prompts[0])

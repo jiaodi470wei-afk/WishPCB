@@ -1,3 +1,4 @@
+import {linkSheet} from '../auto/link-sheet.mjs'
 import {instrumentSheet,bankSheet} from '../auto/sheet.mjs'
 // All wires are actual EDA LINEs with one NET attribute per connected branch. Units are
 // 10 mil. The page grows by one column when the requested connectors outgrow the first.
@@ -9,7 +10,8 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   const right=ports.filter(p=>!['J1','J3'].includes(p.ref)&&!(bank&&['J8','J12'].includes(p.ref)))
   const cellHeight=p=>p.signals.length*20+65+(p.ref==='J5'?125:0)
   const cols=right.reduce((n,p)=>n+cellHeight(p),0)>850?2:1
-  const w=1040+cols*320
+  const usb=board.stm32.usbLink
+  const main=1040+cols*320,w=main+(usb?795:0)
   const note=(x,y,s)=>text(x,y,s,11,muted)
   const info=(x,y,s)=>text(x,y,s,12,ink,true)
   function block(n,x,y,u,v,title,caption=''){
@@ -41,24 +43,31 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   const app=board.stm32.application
   const extra=app?['U8','U5','U6','U3','U4','BZ1'].filter(have):[]
   const base=app?-280*Math.ceil(extra.length/2):aux?-265:0
-  const footer=base-(bank?550:0)
+  const cells=Math.ceil(((ports.find(p=>p.ref==='J7')?.signals.length??1)-1)/2)
+  const footer=Math.min(base-(bank?550:0),usb?Math.min(0,170-145*cells):0)
   frame(0,1090,w,footer,true)
   text(25,1053,'WISHPCB',25,accent,true)
   pen([[165,1070],[165,1038]],ink,1.35)
-  text(187,1054,have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
+  text(187,1054,usb?(aux?.records?'USB 环境记录器':'USB 采集与控制'):have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
   text(435,1053,device.model+'    /    Cortex-'+device.core+'    ·    '+device.flashKB+' KB Flash    ·    '+device.ramKB+' KB SRAM',14,muted)
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)
 
   block('01',20,1010,510,765,'输入与稳压',inputV+' V IN    /    3.3 V LOGIC')
-  put('J1',75,915)
+  if(!usb)put('J1',75,915)
   if(have('U2')){
     put('U2',300,890)
     put('C9',170,850)
     put('C10',420,850)
-    connect('J1.1',[['J1.1',[170,925],[215,925],'U2.1'],[[215,925],[215,890],'U2.3'],[[170,925],'C9.1']],[165,925])
+    if(usb)connect('U2.1',[[[65,925],[170,925],[215,925],'U2.1'],[[215,925],[215,890],'U2.3'],[[170,925],'C9.1']],[100,925])
+    else connect('J1.1',[['J1.1',[170,925],[215,925],'U2.1'],[[215,925],[215,890],'U2.3'],[[170,925],'C9.1']],[165,925])
     connect('U2.5',[['U2.5',[420,925],[475,925]],[[420,925],'C10.1']],[465,925])
-    connect('J1.2',[['J1.2',[145,905],[145,790],[170,790],[235,790],[420,790],[470,790]],
+    if(usb){
+      connect('U2.2',[[[65,790],[170,790],[235,790],[420,790],[470,790]],
+        ['C9.2',[170,790]],['U2.2',[235,790]],['C10.2',[420,790]]],[335,790])
+      info(50,870,'来自 U10')
+      note(50,842,'缓启动输出')
+    }else connect('J1.2',[['J1.2',[145,905],[145,790],[170,790],[235,790],[420,790],[470,790]],
       ['C9.2',[170,790]],['U2.2',[235,790]],['C10.2',[420,790]]],[335,790])
     earth(470,790)
   }else{
@@ -126,7 +135,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     }
   }
   if(rows.length<4)note(545,73,have('D1')?'PC13 输出低电平时 D1 点亮。':'默认 BOOT0 为低，下载时可保持跳帽断开。')
-  block('07',1030,1010,w-20,45,'下载与信号引出','3.3 V')
+  block('07',1030,1010,main-20,45,'下载与信号引出','3.3 V')
   const heads=Array(cols).fill(955)
   for(const p of right){
     const col=heads.indexOf(Math.max(...heads))
@@ -156,7 +165,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     ;(i?note:info)(1055+310*col,heads[col]-30-i*28,s)
   }
   if(app){
-    instrumentSheet({w,low:base+45,extra,block,put,connect,tag,earth,key:ends,note,v:'3.3 V',alarm:board.stm32.alarm,a:aux,has:have})
+    instrumentSheet({current:usb||!!board.stackup,w:main,low:base+45,extra,block,put,connect,tag,earth,key:ends,note,v:'3.3 V',alarm:board.stm32.alarm,a:aux,has:have})
   }else if(aux){
     const y=-95,low=y-85
     let n=8
@@ -194,7 +203,9 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
         note(half+42,-52-i*46,s)
     }
   }
-  if(bank)bankSheet(bank,{w,floor:base+45,extra,block,put,connect,tag,earth,pin,note,info,pen,v:'3.3 V'})
-  note(25,footer+22,'WISHPCB     /     '+board.widthMm+' × '+board.heightMm+' mm     /     2 LAYERS')
-  text(w-25,footer+22,'逻辑地共用     ·     外接接口限 3.3 V     ·     投板前复核封装及引脚方向',11,muted,false,'RIGHT_MIDDLE')
+  if(usb)linkSheet(board,{left:main-5,width:w,low:footer+45,first:8+2*Math.ceil(extra.length/2)+Number(!!bank)},
+    {block,put,tag,connect,earth,note,info,pen})
+  if(bank)bankSheet(bank,{w:main,floor:base+45,extra,block,put,connect,tag,earth,pin,note,info,pen,v:'3.3 V'})
+  note(25,footer+22,'WISHPCB     /     '+board.widthMm+' × '+board.heightMm+' mm     /     '+(board.stackup?4:2)+' LAYERS')
+  text(w-25,footer+22,usb?'J1 为 USB 5 V 入口     ·     信号排针仅限 3.3 V 逻辑     ·     投板前复核封装及引脚方向':'逻辑地共用     ·     外接接口限 3.3 V     ·     投板前复核封装及引脚方向',11,muted,false,'RIGHT_MIDDLE')
 }

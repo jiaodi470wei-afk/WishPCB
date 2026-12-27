@@ -21,6 +21,7 @@ export function autoChips(s){
   return [
     t==='tilt'&&['改角度和延时','倾角超过 '+(s.alarm.trip===25?20:25)+'° 持续 '+(s.holdMs===3000?2:3)+' 秒报警，回落到 15° 解除，锁定全部走线。'],
     !s.tidy&&['优化走线','优化布局和布线。'],
+    s.alarm?.others?.some(a=>a.metric==='light')&&['调整照度阈值','照度改为超过 180 lx 报警，回落到 130 lx 解除，其他不变，锁定全部走线。'],
     t==='light'&&['调整明暗阈值','光照低于 80 lx 报警，回升到 120 lx 停止，锁定所有走线。'],
     t==='humidity'&&['调整湿度阈值','湿度超过 80% 报警，回落到 65% 停止，锁定全部走线。'],
     t==='temperature'&&['调整温度阈值','温度超过 40 ℃ 报警，回落到 36 ℃ 停止，锁定全部走线。'],
@@ -83,7 +84,16 @@ export function triggered(a,value,was=false){
   if(was)return low?value<a.release:value>a.release
   return low?(a.strict?value<a.trip:value<=a.trip):(a.strict?value>a.trip:value>=a.trip)
 }
-function alarmBox(a){
+function alarmBox(a,s){
+  if(a.others){
+    const {others,...first}=a
+    return '<div class="alarm-group" data-buzzer="'+(s.buzzer?'on':'off')+'"><h3>报警逻辑试验</h3>'+
+      '<small>拖动读数逐项试验回差。任一项超限即报警，全部恢复才解除。</small>'+
+      [first,...others].map(t=>alarmBox(t,s)).join('')+
+      '<div class="alarm-state"><output aria-live="polite">全部正常</output>'+
+      (s.buzzer&&s.userKey?'<button type="button" data-mute disabled>按键静音</button>':'')+
+      '</div><small>仅演示状态变化，不播放声音或写入硬件。</small></div>'
+  }
   const [label,unit,min,max]=qty[a.metric],low=a.direction==='low'
   const lo=Math.min(a.trip,a.release),hi=Math.max(a.trip,a.release)
   const left=a.metric==='tilt'?min:Math.max(min,lo-(hi-lo)),right=a.metric==='tilt'?max:Math.min(max,hi+(hi-lo))
@@ -104,6 +114,28 @@ function tiltGauge(a,value){
     '<path class="pointer" transform="rotate(-'+value+' 120 104)" d="M120 104h78" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'+
     '<circle cx="120" cy="104" r="6" fill="currentColor"/><g font-size="10" text-anchor="middle" fill="#476463"><text x="18" y="108">180°</text><text x="120" y="12">90°</text><text x="222" y="108">0°</text></g></svg>'+
     (a.holdMs?'<progress aria-label="连续超限时间" max="'+a.holdMs+'" value="0"></progress>':'')
+}
+
+function refreshAlarms(group){
+  const active=[...group.querySelectorAll('.auto-alarm.active')]
+  const canBuzz=group.dataset.buzzer==='on'
+  const btn=group.querySelector('[data-mute]')
+  const muted=group.dataset.muted==='1'&&active.length>0
+  const names=active.map(t=>qty[JSON.parse(t.dataset.alarm).metric][0])
+  group.dataset.muted=muted?'1':'0'
+  group.querySelector('.alarm-state output').textContent=active.length?
+    names.join('、')+'报警'+(canBuzz?(muted?' · 已静音':' · 蜂鸣中'):''):'全部正常'
+  if(btn){
+    btn.disabled=!active.length
+    btn.textContent=muted?'恢复蜂鸣':'按键静音'
+    btn.setAttribute('aria-pressed',String(muted))
+  }
+}
+export function muteAlarm(button){
+  const group=button.closest('.alarm-group')
+  if(!group||button.disabled)return
+  group.dataset.muted=group.dataset.muted==='1'?'0':'1'
+  refreshAlarms(group)
 }
 
 const timers=new WeakMap()
@@ -133,8 +165,14 @@ export function tryAlarm(e){
       return update()
     }
   }
-  const hit=triggered(a,v,root.classList.contains('active'))
+  const prior=root.classList.contains('active')
+  const hit=triggered(a,v,prior)
   root.classList.toggle('active',hit)
+  const group=root.closest('.alarm-group')
+  if(group){
+    if(hit&&!prior)group.dataset.muted='0'
+    refreshAlarms(group)
+  }
   root.querySelector('output').textContent=v+' '+qty[a.metric][1]+' · '+(hit?'报警':'正常')
 }
 
@@ -142,7 +180,9 @@ export function routingPanel(d){
   const routing=d.selection?.routing,s=d.spec
   if(!routing)return ''
   return `
-    <h3>实际布线</h3>${row('铜线总长',routing.length+' mm')+row('转角',routing.bends+' 处')+row('地 / 其他过孔',routing.returns+' / '+routing.changes)+row('底层走线',routing.bottom+' mm')+(routing.feed?row('主控供电路径',routing.feed+' mm'):'')+(routing.complete>1?'<p>比较了 '+routing.complete+' 组通过检查的方案。优先减少供电绕行、碎弯和非接地过孔。</p>':'')}
+    <h3>实际布线</h3>${row('铜线总长',routing.length+' mm')+row('转角',routing.bends+' 处')+(routing.power!==undefined||routing.supply!==undefined?
+      row('信号换层孔',routing.changes+' 个')+row('接地 / 供电过孔',routing.returns+' / '+((routing.power??0)+(routing.supply??0)))+
+      (routing.entry?row('主控至供电平面',routing.entry+' mm 内'):''):row('地 / 其他过孔',routing.returns+' / '+routing.changes))+row('底层走线',routing.bottom+' mm')+(routing.feed?row('主控供电路径',routing.feed+' mm'):'')+(routing.complete>1?'<p>'+(routing.placements?'试排 '+routing.placements+' 组布局。':'')+'比较了 '+routing.complete+' 组可连通的布线。优先减少绕行、碎弯和信号换层。</p>':'')}
     ${/^v\d+-[a-f0-9]{12}$/.test(d.id??'')&&s.tidy&&!d.parent&&!d.invalid?'<a class="layout-link" href="/api/layout/'+encodeURIComponent(d.id)+'" target="_blank" rel="noopener">对照布局与布线 ↗</a>':''}
   `
 }
@@ -157,8 +197,8 @@ export function corePanel(d,current,replacement){
     const detail=expanded?'U7.'+expanded.number+' · '+expanded.name:p?'U1.'+pinout[p].number+' · '+p+' · '+pinout[p].role:n
     return `<button data-net="${esc(n)}" title="${esc(detail)}" aria-pressed="${current===n}"><small>${esc(i)}</small> ${esc(n)}${p&&n!==p?' · '+esc(p):''}</button>`
   }
-  const signal=[['LED_N','状态灯'],['KEY_N',s.zeroKey?'校零键':'用户键'],['ACC_VS','测量电源'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>d.board.components.some(c=>c.pads.some(p=>p.net===net)))
-  const used=[['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1','低边驱动',''],['D3','续流','']].map(([ref,label,code])=>{
+  const signal=[['TX1','TX1'],['RX1','RX1'],...Array.from({length:s.usbLink?s.adc:0},(_,i)=>['AIN'+i,'滤波后']),['LED_N','状态灯'],['KEY_N',s.zeroKey?'校零键':'用户键'],['ACC_VS','测量电源'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>(s.usbLink||!['TX1','RX1'].includes(net))&&d.board.components.some(c=>c.pads.some(p=>p.net===net)))
+  const used=[['U9','USB 串口','9600 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1','低边驱动',''],['D3','续流','']].map(([ref,label,code])=>{
     const c=d.board.components.find(p=>p.ref===ref)
     return c?row(ref+' · '+label,c.value+(code?' · '+code:'')):''
   }).join('')
@@ -175,8 +215,9 @@ export function corePanel(d,current,replacement){
     ${row('下载',s.stm32?'J2 · SWD':device.family==='avr'?'J2 · AVR ISP':'J2 · WCH SWIO')}
     <p>接口电平 ${s.logicV} V，J1 唯一供电。${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
     ${used?'<h3>板载外设</h3>'+used:''}
-    ${s.tilt?'<p>元件面向上为 0°。'+(s.zeroKey?'放稳后短按 SW2 校零，复位后清除。':'')+'仅测静态或缓慢变化的夹角。'+(s.uart1||s.uart2||s.uart3?'电脑端需外接 3.3 V USB 转串口，9600 8N1。':'')+'</p>':''}
-    ${s.alarm?alarmBox(s.alarm):''}
+    ${s.tilt?'<p>元件面向上为 0°。'+(s.zeroKey?'放稳后短按 SW2 校零，复位后清除。':'')+'仅测静态或缓慢变化的夹角。'+(s.usbLink?'J1 已有 USB 串口。':s.uart1||s.uart2||s.uart3?'电脑端需外接 3.3 V USB 转串口，9600 8N1。':'')+'</p>':''}
+    ${s.usbLink?'<p>J1 用 USB-B 数据线连接电脑。烧录走 J2，排针禁止反供。'+(s.adc?'J7 仅接共地 0 至 3.3 V 慢变信号，每路 1 kΩ 与 100 nF 低通滤波。':'')+'</p>':''}
+    ${s.alarm?alarmBox(s.alarm,s):''}
     ${routingPanel(d)}
     ${s.expander?pwmBox(s,current):''}
     ${a?.records?`<h3>环境记录 <small>${a.capacityKB} KB</small></h3>
@@ -189,8 +230,9 @@ export function corePanel(d,current,replacement){
     ${ports.map(p=>`<div class="stm-port"><strong>${esc(p.ref)} · ${esc(p.label)}</strong><div>${p.signals.map((net,i)=>button(net,i+1)).join('')}</div></div>`).join('')}
     ${d.firmwareUpdated?'<p class="firmware-note">此历史工程包内的程序已有更新。下方可按原参数下载新版源码。如需重新解释需求和报警边界，请从「按功能选型」新建。</p>':''}
     ${/^v\d+-[a-f0-9]{12}$/.test(d.id??'')?`<a class="firmware-link" download href="/api/firmware/${d.id}">下载引脚表与固件源码 ↓</a>`:'<p>生成工程后可下载引脚表与固件。</p>'}
-    ${!replacement&&d.imageBuild&&d.native?.ok&&d.native.manufacturing?.ok&&!d.invalid?'<button type="button" class="firmware-link" id="makeImage">编译并下载自检包 ↓</button>':''}
-    <small>ADC 为无保护的原始输入。${s.expander?'扩展输出复位为低电平。':'PWM 默认为高阻。'}启用测试前先断开负载。尚未实物验证。</small>
+    ${!replacement&&d.imageBuild&&d.native?.ok&&d.native.manufacturing?.ok&&!d.invalid?'<button type="button" class="firmware-link" id="makeImage">编译并下载自检包 ↓</button>'+
+        (a?.records&&!s.parameters&&!s.expander?'<button type="button" class="firmware-link" id="makeRecorder">编译并下载记录版 ↓</button><small>记录版烧录后会循环写入 U4，满片覆盖最早记录。请用专用空片或先备份。下载不会操作硬件。</small>':''):''}
+    <small>${s.adc?'ADC 输入无过压保护。':''}${s.expander?'扩展输出复位为低电平。':s.pwm?'PWM 默认为高阻。':''}启用测试前先断开负载。尚未实物验证。</small>
     </section>`
 }
 

@@ -1,5 +1,5 @@
 import {id} from './records.mjs'
-import {readGround,pcbName} from './ground.mjs'
+import {readGround,readPlanes,pcbName} from './ground.mjs'
 import {records,auditTerminals} from './terminals.mjs'
 
 function sheetView(board,docs){
@@ -121,7 +121,7 @@ function planePaths(row,h){
     }
     return result
   }
-  return readGround(row).map(p=>{
+  return (Array.isArray(row)?row:readGround(row)).map(p=>{
     const line=p.path[0]
     // 用原始铺铜线段的两端匹配地焊盘，避免从渲染后的 SVG 反推坐标。
     const span=!p.fill&&p.path.length===1&&line.length===5&&line[2]==='L'?
@@ -134,12 +134,14 @@ function planePaths(row,h){
 export function projectView(board,files){
   if(!board.artwork)return
   const pcb=files[pcbName]
-  const row=pcb.toString().split('\n').find(s=>s.startsWith('{"type":"POURED"'))
+  const rows=pcb.toString().split('\n').filter(s=>s.startsWith('{"type":"POURED"'))
+  const inner=board.stackup&&rows.length?readPlanes(board,rows):{}
   const sch=records(files['WishPCB/sch/Schematic1/P1.esch2']),layout=records(pcb)
   return {
     terminals:auditTerminals(board,sch,layout),
     sheet:sheetView(board,sch),
     legend:legend(layout,board),
-    plane:planePaths(row,board.heightMm)
+    plane:planePaths(board.stackup?inner[15]:rows[0],board.heightMm),
+    ...(board.stackup?{powerPlane:planePaths(inner[16],board.heightMm)}:{})
   }
 }

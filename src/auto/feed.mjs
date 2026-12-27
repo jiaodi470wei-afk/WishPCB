@@ -47,7 +47,10 @@ export function coreFeed(b){
       }
     }
   }
-  const seen=new Map([[source,0]]),queue=[[source,0]]
+  // With a supply plane measure only the real copper from each load
+  // to an L3 entry. A distance across a filled plane has no unique path.
+  const roots=b.stackup?contacts.filter(p=>!p.smd):[source]
+  const seen=new Map(roots.map(p=>[p,0])),queue=[...seen]
   while(queue.length){
     queue.sort((a,b)=>b[1]-a[1])
     const [k,dist]=queue.pop()
@@ -62,6 +65,7 @@ export function coreFeed(b){
   if(loads.some(p=>!seen.has(p)))return {}
   const direct=p=>Math.hypot(p.x-source.x,p.y-source.y)
   const mm=x=>Math.round(x*100)/100
+  if(b.stackup)return {entry:mm(Math.max(...loads.map(p=>seen.get(p))))}
   return {feed:mm(Math.max(...loads.map(p=>seen.get(p)))),
     detour:mm(Math.max(0,...loads.map(p=>seen.get(p)-direct(p))))}
 }

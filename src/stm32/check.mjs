@@ -1,3 +1,5 @@
+import {busSummary} from '../auto/bus.mjs'
+import {stackValid} from '../stack.mjs'
 import {isDeepStrictEqual as same} from 'node:util'
 import {edgeDistance,boxDistance} from '../outline.mjs'
 import {obstacles,clear,gap} from './geometry.mjs'
@@ -37,7 +39,9 @@ export function checkMixed(board,placementOnly=false){
   const nearEdge=(x,y)=>edgeDistance(board,x,y)
   for(const [i,c] of board.components.entries()){
     const a=c.body
-    expect(boxDistance(board,a.x,a.y,a.x+a.width,a.y+a.height)>=.3,c.ref+' 的本体过于靠近板边')
+    const nose=c.kind==='usb-b'&&c.ref==='J1'&&c.footprint==='USB-B01_SOF-G006_E'
+    if(nose)expect(Math.abs(a.x+a.width-board.widthMm-2.81)<.001,'J1 插拔面必须在右板边外 2.81 mm')
+    expect(boxDistance(board,a.x,a.y,nose?board.widthMm-.5:a.x+a.width,a.y+a.height)>=.3,c.ref+' 的本体过于靠近板边')
     for(const q of board.components.slice(i+1)){
       const b=q.body
       const dx=Math.max(a.x-b.x-b.width,b.x-a.x-a.width,0)
@@ -69,13 +73,15 @@ export function checkMixed(board,placementOnly=false){
   expect(web>=.1-1e-7,'阻焊桥不足 0.10 mm')
   if(failures.length)return [bad('mixed-clearance','混装几何检查',failures.join('，'))]
   if(placementOnly)return []
-  const {broken,isolated,plane}=connectivity(board,all)
+  const {broken,isolated,plane,power}=connectivity(board,all)
   const links=broken.concat(isolated.map(group=>group[0].ref))
   return [
     good('mixed-clearance','板边、线距与阻焊桥','最小异网铜间距 '+mm(smallest)+' mm，最小阻焊桥 '+mm(web)+' mm。'),
     good('mixed-holes','焊盘和钻孔',smd.length+' 个顶层贴片焊盘，'+(pads.length-smd.length)+' 个通孔焊盘，'+v.length+' 个 0.30 mm 过孔。'),
+    ...(power?[result('planes','内层供电和回流',links.length===0&&power.area>0&&plane.area>0,
+      'L2 地铜估算 '+Math.floor(plane.area)+' mm²，L3 电源铜估算 '+Math.floor(power.area)+' mm²。检查所有过孔和通孔是否接入对应平面。')]:[]),
     result('mixed-nets','逐层物理连通性',links.length===0,links.length?'断开的网络或地端 '+links.join('、'):
-      actual.size+' 个网络逐层核对。底层可达地铜估算 '+Math.floor(plane.area)+' mm²，需用专业版实铺复验。')
+      actual.size+' 个网络逐层核对。'+(power?'两个内层':'底层可达地铜估算 '+Math.floor(plane.area)+' mm²，')+'需用专业版实铺复验。')
   ]
 }
 
@@ -105,6 +111,7 @@ export function checkStm(board,spec,old){
   if(!d||!board.stm32||!ref('U1'))return [bad('mcu','主控型号','缺少可核验的 STM32 芯片。')]
   const pins=ref('U1').pads
   const on=(n,net)=>pins.find(p=>+p.number===n)?.net===net
+  if(!stackValid(board,spec))return [bad('stack','铜层与物理叠层','与原始电源要求不符。')]
   const wish=spec.requested
   const model=place(spec)
   const {unit}=costing(board,spec)
@@ -120,7 +127,7 @@ export function checkStm(board,spec,old){
   check('rails','供电与去耦',common&&family&&bypass.every(([n,id])=>{
     const c=ref(id),p=c?.pads.find(q=>q.net==='3V3')
     return p&&pair(pins[n-1],p)<2.4&&c.pads.some(q=>q.net==='GND')
-  })&&!!ref('U2')===(spec.inputV===5),spec.inputV===5?'J1 输入稳压 5 V，经 AP2112K 输出 3.3 V。':'J1 直接输入稳压 3.3 V，禁止接 5 V。')
+  })&&!!ref('U2')===(spec.inputV===5),spec.usbLink?'J1 USB 供电，U10 限制上电斜率，U2 稳压为 3.3 V。':spec.inputV===5?'J1 输入稳压 5 V，经 AP2112K 输出 3.3 V。':'J1 直接输入稳压 3.3 V，禁止接 5 V。')
   check('boot','下载、启动和复位',on(34,'SWDIO')&&on(37,'SWCLK')&&on(44,'BOOT0')&&on(7,'NRST')&&
     ref('R1')?.value==='10K'&&ref('R2')?.value==='10K'&&ref('C8')?.value==='100nF','SWD 保留 PA13 和 PA14，BOOT0 下拉，SW1 按下复位。')
   const crystal=spec.clock.source==='HSE'
@@ -140,7 +147,7 @@ export function checkStm(board,spec,old){
         wired('R9',['3V3','ALERT_N'])&&coupled('U3','C13'))&&
       (!a.memory||wired('U4',['GND','GND','GND','GND','SDA','SCL','GND','3V3'])&&coupled('U4','C14')&&
         ref('U4').source.mpn===a.memory&&a.slots>=a.records),
-      '板载占用 '+[a?.thermometer?'0x48':null,a?.memory?'0x50':null].filter(Boolean).join('、')+
+      '板载占用 '+busSummary(board,spec)+
       '，与 J5 共用上拉。'+(a?.records?'预计 '+a.records+' 条，芯片可保存 '+a.slots+' 条。':''))
   }
   check('budget','物料预算',unit<=spec.budgetCny,'单板物料估算 ¥'+unit.toFixed(2)+'，不含 PCB、贴装、运输和下载器。')

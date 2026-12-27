@@ -1,3 +1,6 @@
+import {routeLink} from '../auto/local-routes.mjs'
+import {usbTraces,isPair} from '../auto/usb.mjs'
+import {planeNet} from '../stack.mjs'
 import {connectivity,bottomReach} from './return.mjs'
 import {copper,obstacles,distance2,clear} from './geometry.mjs'
 import {routeQuality,routeScore} from '../auto/quality.mjs'
@@ -8,7 +11,7 @@ import {edgeDistance} from '../outline.mjs'
 // Eight-direction routing at 1/8 mm. Only PTH pins and explicit drilled vias can change layer.
 // A clearance halo accounts for the worst deviation between diagonal samples on the grid.
 const scale=8,grid=mm=>Math.round(mm*scale),viaRadius=.325
-const widths={'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2}
+const widths={VBUS:.34,'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2}
 const widthOf=net=>widths[net]??.18
 const layerName=['top','bottom']
 const ground='GND'
@@ -243,7 +246,7 @@ function navigator(board,variant=0,standard=false){
     }
     return set
   }
-  return {centers,path,store,along}
+  return {centers,path,store,along,size}
 }
 
 function terminals(b){
@@ -266,6 +269,10 @@ function retain(board,old,nets,lockedOnly){
   for(const [net,prior] of terminals(old)){
     const locked=old.traces.some(t=>t.net===net&&t.locked)||old.vias.some(v=>v.net===net&&v.locked)
     if(!locked&&lockedOnly)continue
+    if(planeNet(board)!==planeNet(old)&&[planeNet(board),planeNet(old)].includes(net)){
+      if(locked)throw new Error('改层会改变已锁线的供电路径。请在锁线前另建分支。')
+      continue
+    }
     const present=nets.get(net)
     if(!present||prior.some(p=>!present.some(q=>q.key===p.key&&p.x===q.x&&p.y===q.y))||
         copper.some(a=>a.net===net&&current.some(b=>!clear(a,b,.16)))){
@@ -312,16 +319,27 @@ function forest(net,pads,nav,board){
     if(max===Infinity&&(!count&&!old.length||new Set(group.values()).size!==1))throw new Error('网络没有形成有效连接 '+net)
   }
 }
-function groundTaps(pads,nav,board){
+function groundTaps(pads,nav,board,ground='GND'){
   const attached=new Set()
   const taps=board.traces.filter(t=>t.net===ground)
   for(const p of pads)if(!p.smd)attached.add(nav.centers(p)[0])
   for(const t of taps)for(const n of nav.along(t))attached.add(n)
+  const local=board.stackup&&board.stm32?.tidy&&ground==='3V3'
+  const bypass={'U1.1':'C1','U1.9':'C5','U1.24':'C2','U1.36':'C3','U1.48':'C4'}
+  if(local&&board.stm32.usbLink)Object.assign(bypass,{'U2.5':'C10','U3.8':'C13','U4.8':'C14',
+    'U5.2':'C15','U6.3':'C16','U9.5':'C22','U9.8':'C23'})
+  const rank=p=>p.key.startsWith('U1.')?2:local&&bypass[p.key]?1:0
   // Start from each local bypass capacitor; nearby ground pins can share its short return.
-  for(const p of pads.filter(p=>p.smd).sort((a,b)=>Number(a.key.startsWith('U1.'))-Number(b.key.startsWith('U1.')))){
+  for(const p of pads.filter(p=>p.smd).sort((a,b)=>rank(a)-rank(b))){
     const edge=ground+'|'+p.key
     if(taps.some(t=>t.edge===edge))continue
-    const route=nav.path(ground,nav.centers(p),attached,true)
+    // On LQFP-48 boards join each supply pin to its actual local bypass
+    // before dropping into L3. Its capacitor has already reached the plane.
+    const closest=local&&bypass[p.key]
+    const cap=closest&&pads.find(v=>v.key.startsWith(closest+'.'))
+    const direct=cap&&nav.path(ground,nav.centers(p),nav.centers(cap))
+    const route=direct&&direct.nodes.length<=21&&direct.nodes.every((n,i)=>!i||Math.abs(n-direct.nodes[i-1])<nav.size)
+      ?direct:nav.path(ground,nav.centers(p),attached,true)
     if(!route)throw new Error('缺少地回流路径 '+p.key)
     for(const n of nav.store(route,ground,edge))attached.add(n)
   }
@@ -330,6 +348,10 @@ function groundTaps(pads,nav,board){
 function stitch(board,nav){
   const {broken,isolated,plane}=connectivity(board)
   if(broken.length)throw new Error('布线连通性异常 '+broken.join('、'))
+  if(board.stackup){
+    if(isolated.length)throw new Error('地平面或电源平面未连接 '+isolated[0][0].ref)
+    return {narrow:0,split:0}
+  }
   const main=board.vias.filter(v=>v.net===ground&&plane.reached(v.x,v.y))
   const destinations=new Set(main.map(v=>nav.centers(v)[0]))
   for(const group of isolated){
@@ -357,9 +379,12 @@ function stitch(board,nav){
 function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   board.traces=[];board.vias=[]
   retain(board,old,nets,lockedOnly)
+  if(board.stm32?.usbLink)for(const t of usbTraces(board))if(!board.traces.some(c=>c.net===t.net))board.traces.push(t)
+  if(board.stm32?.usbLink)routeLink(board)
   const nav=navigator(board,mode,standard)
   const todo=new Map()
-  for(const [net,pads] of nets)if(net!==ground)todo.set(net,forest(net,pads,nav,board))
+  const power=planeNet(board)
+  for(const [net,pads] of nets)if(net!==ground&&net!==power&&!isPair(net))todo.set(net,forest(net,pads,nav,board))
   function finish(net){
     if(!todo.has(net))return
     todo.get(net)()
@@ -368,13 +393,16 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   groundTaps(nets.get(ground).filter(p=>p.key==='Y1.2'),nav,board)
   finish('OSC_IN');finish('OSC_OUT')
   const rail=board.core?.rail??'3V3'
-  todo.get(rail)(3.2)
+  if(!power)todo.get(rail)(3.2)
+  finish('VBUS');finish('RISE')
   if(rail!=='5V')finish('5V')
+  if(power&&mode%2)groundTaps(nets.get(power),nav,board,power)
   groundTaps(nets.get(ground),nav,board)
+  if(power&&!(mode%2))groundTaps(nets.get(power),nav,board,power)
   for(const net of ['LED_A','PWR_A','BOOT1','BOOT0'])finish(net)
   if(mode===0&&!nets.has('AIN1')){
     for(const n of ['AIN0','PA0'])finish(n)
-    todo.get(rail)(8.8)
+    if(!power)todo.get(rail)(8.8)
   }
   for(const net of priority)finish(net)
   if(mode>=2){

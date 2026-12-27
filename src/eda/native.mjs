@@ -1,3 +1,5 @@
+import {editorStackMatches,totalMm} from '../stack.mjs'
+import {matchPours} from './planes.mjs'
 import { matchesOutline } from '../outline.mjs'
 import { componentLocked, id, segments, traceLocked } from './records.mjs'
 
@@ -99,14 +101,15 @@ export async function inspectEditor(eda, args) {
     if(!args.sessionPathVerified||!await eda.dmt_EditorControl.activateDocument(tab)||
       (await project.getCurrentProjectInfo())?.uuid!==projectId)throw new Error('未确认铺铜副本')
     const state=await copper()
-    if(state.pours.length!==1||state.pours[0][1]!=='GND'||state.pours[0][2]!==2||state.pours[0][3])
-      throw new Error('底层地平面设置不符')
+    const expected=args.planes??[['GND',2]]
+    if(state.pours.length!==expected.length||expected.some(([net,layer])=>!state.pours.some(r=>r[1]===net&&r[2]===layer&&r[3]===false)))
+      throw new Error('铺铜网络、层别或孤岛设置不符')
     await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
     await sleep(450)
     const source=await eda.sys_FileManager.getDocumentSource()
     const rows=source.split('\n').filter(s=>s.startsWith('{"type":"POURED"'))
-    if(rows.length!==1)throw new Error('本地编辑器未生成单独的底层覆铜')
-    return {...await copper(),record:rows[0]}
+    if(rows.length!==expected.length)throw new Error('专业版未能重建全部铜区')
+    return {...await copper(),...(args.planes?{records:rows,stack:await eda.pcb_Layer.getStackup()}:{record:rows[0]})}
   }
   const outputs={}
   async function capture(name,produce){
@@ -132,6 +135,7 @@ export async function inspectEditor(eda, args) {
     if(!await eda.dmt_EditorControl.activateDocument(tab))throw new Error('未能激活 PCB')
   }
   const ground=args.ground?await copper():undefined
+  const stack=args.multilayer?await eda.pcb_Layer.getStackup():undefined
   // 从编辑器当前打开的 PCB 回读实际板框，不能只验证本地源文件。
   const outlines=[],vias=[]
   if(args.ground||args.manufacturing){
@@ -156,7 +160,7 @@ export async function inspectEditor(eda, args) {
     p.getState_PrimitiveId(), p.getState_Net(), p.getState_PadNumber(), p.getState_X(), p.getState_Y(),
     p.getState_Metallization(), p.getState_Hole(), p.getState_PrimitiveLock(), p.getState_Layer(), p.getState_Pad(), p.getState_Rotation(),
   ])
-  const lines = (await eda.pcb_PrimitiveLine.getAll()).filter(l => [1, 2].includes(l.getState_Layer())).map(l => [
+  const lines = (await eda.pcb_PrimitiveLine.getAll()).filter(l => [1, 2].includes(l.getState_Layer())||l.getState_Layer()>=15&&l.getState_Layer()<=46).map(l => [
     l.getState_PrimitiveId(), l.getState_Net(), l.getState_Layer(), l.getState_StartX(),
     l.getState_StartY(), l.getState_EndX(), l.getState_EndY(), l.getState_LineWidth(), l.getState_PrimitiveLock(),
   ])
@@ -170,7 +174,7 @@ export async function inspectEditor(eda, args) {
     await sleep(400)
     return await editor.getCurrentRenderedAreaImage()
   })
-  return { outputs, sch, pcb, erc, drc, components, pads, lines, outlines, vias, ground, runtime: env.getEditorCurrentVersion() }
+  return { outputs, sch, pcb, erc, drc, components, pads, lines, outlines, vias, ground, stack, runtime: env.getEditorCurrentVersion() }
 }
 
 function matchesBoard(board, netlist) {
@@ -235,15 +239,18 @@ export function evaluateNative(board, raw) {
   const netsMatch = matchesBoard(board, raw.sch) && matchesBoard(board, raw.pcb)
   const outlineMatch=board.cornerRadiusMm===undefined||matchesOutline(board,raw.outlines)
   const geometryMatch = outlineMatch && geometry(board, raw)
-  const {pours=[],fills=[]}=raw.ground??{}
-  const groundMatch=!board.ground||(pours.length===1&&fills.length===1&&pours[0][0]===id('ground','bottom')
-    &&pours[0][1]==='GND'&&pours[0][2]===2&&pours[0][3]===false&&fills[0][0]===pours[0][0]&&fills[0][1]===2&&fills[0][2]>0)
-  const ok = netsMatch && geometryMatch && groundMatch && ercCount === 0 && drcCount === 0 && drc.failedItems === 0
+  const {fills=[]}=raw.ground??{}
+  const groundMatch=!board.ground||matchPours(board,raw.ground)
+  const stackMatch=editorStackMatches(board,raw.stack)
+  const ok = stackMatch && netsMatch && geometryMatch && groundMatch && ercCount === 0 && drcCount === 0 && drc.failedItems === 0
     && drc.state === 'passed' && Array.isArray(drc.violations) && drc.violations.length === 0
   return {
     ok, ercCount, drcCount, netsMatch, geometryMatch,
     ...(board.cornerRadiusMm!==undefined?{outlineMatch}:{}),
-    ...(board.ground?{groundMatch,groundFills:fills[0]?.[2]??0}:{}),
+    ...(board.ground?{groundMatch,groundFills:fills.find(f=>f[1]===(board.stackup?15:2))?.[2]??0}:{}),
+    ...(board.stackup?{stackMatch,stack:stackMatch?{copperLayers:board.stackup.count,thicknessMm:totalMm(board.stackup),
+      layers:raw.stack.layers.filter(l=>['copper','dielectric'].includes(l.kind)).map(l=>[l.layerId,l.layerName,+((raw.stack.unit==='mil'?.0254:1)*l.thickness).toFixed(4)]),
+      powerFills:fills.find(f=>f[1]===16)?.[2]??0}:null}:{}),
     componentCount: raw.components.length, pinCount: raw.pads.filter(p => p[5] || p[8]===1).length,
     ...(board.vias?{viaCount:raw.vias?.length??0,smdCount:raw.pads.filter(p=>p[8]===1).length}:{}),
     traceSegments: raw.lines.length, drcState: drc?.state, failedItems: drc?.failedItems,

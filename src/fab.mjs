@@ -287,7 +287,7 @@ export function buildFab(board) {
     const surface=smd.map(p=>({...p,width:fixed(p.width+.08),height:fixed(p.height+.08)}))
     return {
       'WishPCB.GTL':gerber(board,'Copper,L1,Top',[...through,...smd],traces.filter(t=>t.layer==='top')),
-      'WishPCB.GBL':gerber(board,'Copper,L2,Bot',through,traces.filter(t=>t.layer==='bottom')),
+      'WishPCB.GBL':gerber(board,board.stackup?'Copper,L4,Bot':'Copper,L2,Bot',through,traces.filter(t=>t.layer==='bottom')),
       'WishPCB.GTS':gerber(board,'Soldermask,Top',[...mask,...surface],[],'Negative'),
       'WishPCB.GBS':gerber(board,'Soldermask,Bot',mask,[],'Negative'),
       'WishPCB.GTP':gerber(board,'Paste,Top',smd,[]),
@@ -295,7 +295,7 @@ export function buildFab(board) {
       'WishPCB-PTH.drl':drillFile(board,through,'PTH'),
       'WishPCB-NPTH.drl':drillFile(board,holes,'NPTH'),
       'assembly.svg':assembly(board,null),
-      'README.txt':(board.core?board.core.device.model:'STM32')+' 混装板几何预览，禁止用于生产。此目录不含底层地铜实铺和生产丝印，阻焊预览按矩形外包络绘制。\n'+
+      'README.txt':board.stackup?'四层板外层几何预览，禁止投产。此处仅有外层显式布线，缺少 L2 地铜、L3 电源铜及生产丝印。核对原生复验报告后，请独立使用 native/gerber.zip，严禁合并两套文件。\n':(board.core?board.core.device.model:'STM32')+' 混装板几何预览，禁止用于生产。此目录不含底层地铜实铺和生产丝印，阻焊预览按矩形外包络绘制。\n'+
         '请用嘉立创专业版重铺 GND，通过 ERC、DRC 和文件回读后复核 native/gerber.zip。不要合并两套文件。\n'
     }
   }

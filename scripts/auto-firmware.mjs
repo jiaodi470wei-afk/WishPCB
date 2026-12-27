@@ -91,8 +91,9 @@ export function checkAvrHex(data,bin){
   assert.ok(eof&&pos===bin.length,'HEX 缺少尾记录或数据')
 }
 
-export async function compile(v,provided,{image=false}={}){
+export async function compile(v,provided,{image=false,record=false}={}){
   const {spec,board}=v
+  if(record)assert.ok(image&&spec.accessories?.records&&!spec.parameters&&!spec.expander,'记录版仅支持独立环境日志存储，无参数区或输出扩展。')
   assert.ok(spec.auto&&v.checks.every(c=>c.ok))
   const chip=families.find(d=>d.model===spec.mcu)
   assert.ok(chip,'未知器件')
@@ -112,7 +113,8 @@ export async function compile(v,provided,{image=false}={}){
     const tools=selectTools(chip.family,prefix,cwd,flags)
     const builds=[]
     let artifact
-    for(const extra of image?[[]]:[[],switches]){
+    // The record image must never inherit factory-test PWM or parameter-write flags.
+    for(const extra of image?[record?['-DENABLE_LOG=1']:[]]:[[],switches]){
       tools.run('gcc',[...tools.flags,...extra,...flags,'-o','app.elf'])
       tools.run('objcopy',['-O','binary',...(chip.family==='avr'?['-R','.eeprom']:[]),'app.elf','image.bin'])
       const bin=await readFile(join(cwd,'image.bin'))
@@ -126,7 +128,7 @@ export async function compile(v,provided,{image=false}={}){
         }
         artifact={file:toolchain(spec).file,payload}
       }
-      builds.push({mode:extra.length?'test':'default',...stats})
+      builds.push({mode:record?'record':extra.length?'test':'default',...stats})
     }
     return {mcu:chip.model,compiler:prefix+'gcc '+tools.version,sourceSha256:digest(JSON.stringify(hashes)),builds,...(image?{artifact}:{})}
   }catch(e){

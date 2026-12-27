@@ -1,3 +1,5 @@
+import {usbPort} from '../auto/usb.mjs'
+import {chooseLayers} from '../stack.mjs'
 import {extraPorts} from '../auto/pwm.mjs'
 import {mountingDrills,drillMessage} from './mechanics.mjs'
 import {instruments,byEeprom} from './peripherals.mjs'
@@ -5,7 +7,7 @@ import {devices,byName,pinsFor} from './catalog.mjs'
 
 const switches=['economy','compact','bare','uart1','uart2','powerLed','statusLed','userKey','i2c','thermometer','eeprom','logging','tidy']
 const quantities={adc:4,pwm:4,gpio:12,spi:2}
-const parameters=['mcu','family','clockMHz','clockMinMHz','clockMaxMHz','oscillator','inputV','flashKB','ramKB','widthMm','heightMm','drillMm','budgetCny','quantity',
+const parameters=['layerCount','mcu','family','clockMHz','clockMinMHz','clockMaxMHz','oscillator','inputV','flashKB','ramKB','widthMm','heightMm','drillMm','budgetCny','quantity',
   'memoryPart','storageKB','intervalS','historyHours',...switches,...Object.keys(quantities)]
 function validate(intent,expanded){
   const limits=expanded?{...quantities,adc:10}:quantities
@@ -17,6 +19,7 @@ function validate(intent,expanded){
       throw new Error(k.toUpperCase()+' 目前支持 0 至 '+limits[k]+'，不能只做其中一部分。')
     if(['widthMm','heightMm','budgetCny','quantity','flashKB','ramKB','clockMHz','clockMinMHz','clockMaxMHz','storageKB','intervalS','historyHours'].includes(k)&&
        (!Number.isFinite(v)||v<=0||v>1000000||!['budgetCny','widthMm','heightMm'].includes(k)&&!Number.isInteger(v)))throw new Error('请检查 '+k+' 数值。')
+    if(k==='layerCount'&&![2,4,'auto'].includes(v))throw new Error('仅支持双层或四层。')
     if(k==='mcu'&&!byName(v)||k==='family'&&!['F030','F103'].includes(v))throw new Error('仅有 F030C8、F103C8 和 F103CB 三款 LQFP48 器件。')
     if(k==='memoryPart'&&!byEeprom(v))throw new Error('EEPROM 料号不在已校核的 SOIC-8 库中。')
     if(k==='inputV'&&![3.3,5].includes(v))throw new Error('J1 只能接稳压 3.3 V 或稳压 5 V，不能接其他电源。')
@@ -68,6 +71,7 @@ export function candidates(intent,base,profile,expanded=false){
   const defaults={inputV:5,uart1:!tiny&&(!required.uart2||base?.spec.uart1===true),uart2:false,userKey:false,statusLed:!tiny,powerLed:false,
     i2c:false,spi:0,adc:0,pwm:0,gpio:tiny?0:(required.adc??0)+(required.pwm??0)+(required.spi?4:0)>6?4:8,budgetCny:60,quantity:1}
   const req={...defaults,...required}
+  if(required.layerCount){req.layerCount=chooseLayers(req);req.tidy??=true}
   const accessories=instruments(required)
   if(accessories){req.accessories=accessories;req.i2c=true}
   const cx=req.compact||tiny||eco
@@ -114,10 +118,14 @@ export function assignPins(spec){
     bind(names[5],'OSC_OUT')
   }
   const port=(ref,label,signals)=>ports.push({ref,label,signals})
-  port('J1','POWER',[spec.inputV===5?'5V':'3V3','GND'])
+  if(spec.usbLink)ports.push(structuredClone(usbPort))
+  else port('J1','POWER',[spec.inputV===5?'5V':'3V3','GND'])
   port('J2','SWD',['3V3',bind('PA13','SWDIO'),bind('PA14','SWCLK'),'GND','NRST'])
   port('J3','BOOT',['3V3','BOOT0'])
-  if(spec.uart1)port('J4','USART1',['GND',bind('PA10','RX1','USART1_RX'),bind('PA9','TX1','USART1_TX')])
+  if(spec.usbLink){
+    bind('PA10','RX1','USART1_RX')
+    bind('PA9','TX1','USART1_TX')
+  }else if(spec.uart1)port('J4','USART1',['GND',bind('PA10','RX1','USART1_RX'),bind('PA9','TX1','USART1_TX')])
   if(spec.uart2)port('J9','USART2',[bind('PA2','TX2','USART2_TX'),bind('PA3','RX2','USART2_RX'),'GND'])
   if(spec.uart3){
     if(d.series!=='F103')throw new Error('USART3 需要 F103。')
@@ -139,7 +147,10 @@ export function assignPins(spec){
   }
   // Independent ADC channels share one ADC. Prefer channels on the left and lower edge.
   if(spec.adc)port('J7','ADC',['GND',...allocate(spec.adc,['PA0','PA1','PA2','PA3','PA4','PA5','PB0','PB1','PA6','PA7'],'ADC',
-    (p,i)=>bind(p,'AIN'+i,'ADC_IN'+(+p.slice(2)+(p[1]==='B'?8:0))))])
+    (p,i)=>{
+      const net=bind(p,'AIN'+i,'ADC_IN'+(+p.slice(2)+(p[1]==='B'?8:0)))
+      return spec.usbLink?'IN'+i:net
+    })])
   if(spec.expander)extraPorts(spec,port)
   else if(spec.pwm){
     const timers={PA8:'TIM1_CH1',PA6:'TIM3_CH1',PA7:'TIM3_CH2',PB0:'TIM3_CH3',PB1:'TIM3_CH4',PA9:'TIM1_CH2',PA10:'TIM1_CH3',

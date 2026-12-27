@@ -71,7 +71,7 @@ function decode(text,body){
   return {lines,regions}
 }
 
-function grid(board){
+function grid(board,net,zone){
   // 正片区域按奇偶扫描线填充。独立地以 25 μm 网格复核铜皮，显式导线仍逐段精确核对。
   const pitch=.025,w=Math.ceil(board.widthMm/pitch),h=Math.ceil(board.heightMm/pitch)
   const occupied=new Uint8Array(w*h)
@@ -81,14 +81,14 @@ function grid(board){
     const rows=Array.from({length:h},()=>[])
     for(const path of paths)for(let i=1;i<path.length;i++){
       const [a,b]=path[i-1],[c,d]=path[i]
-      assert(edgeDistance(board,a,b)>=.3-1e-8,'地铜超出板边安全距离')
+      assert(edgeDistance(board,a,b)>=.3-1e-8,zone+'超出板边安全距离')
       if(b===d)continue
       for(let y=idx(Math.min(b,d));y<idx(Math.max(b,d));y++)
         rows[y].push(a+(unit(y)-b)*(c-a)/(d-b))
     }
     for(const [y,list] of rows.entries()){
       list.sort((a,b)=>a-b)
-      assert(list.length%2===0,'地铜轮廓不闭合')
+      assert(list.length%2===0,zone+'轮廓不闭合')
       for(let i=0;i<list.length;i+=2)occupied.fill(1,y*w+idx(list[i]),y*w+idx(list[i+1]))
     }
   }
@@ -120,7 +120,7 @@ function grid(board){
     for(let j=y1;j<y2;j++)for(let i=x1;i<x2;i++){
       const dx=Math.max(0,x+.48-unit(i),unit(i)-x-width+.48)
       const dy=Math.max(0,board.heightMm-y-height+.48-unit(j),unit(j)-board.heightMm+y+.48)
-      if(dx*dx+dy*dy<.45**2)assert(!occupied[j*w+i],name==='U6'?'地铜侵入温湿度传感器禁铜区':'地铜侵入天线净空区')
+      if(dx*dx+dy*dy<.45**2)assert(!occupied[j*w+i],zone+(name==='U6'?'侵入温湿度传感器禁铜区':'侵入天线净空区'))
     }
   }
   function verifyConnected(pads){
@@ -133,24 +133,56 @@ function grid(board){
       const k=queue[i]
       add(k-1);add(k+1);add(k-w);add(k+w)
     }
-    assert(!occupied.includes(1),'发现不与 GND 焊盘连通的孤立覆铜')
+    assert(!occupied.includes(1),'发现不与 '+net+' 焊盘连通的孤立覆铜')
+  }
+  // Evaluate the shadow of the actual L1 conductors against the real L2
+  // positive image, before adding drilled annuli. A connected ground plane
+  // can still contain a split directly beneath the USB pair.
+  function usbReturn(){
+    const traces=board.traces.filter(t=>['USB_N','USB_P'].includes(t.net))
+    assert(traces.length===2&&traces.every(t=>t.layer==='top')&&traces[0].net!==traces[1].net,'USB 走线不是一对顶层连续铜线')
+    const launchMm=1.35
+    const checks=[]
+    for(const t of traces){
+      let length=0,stations=0,missing=0,first
+      const side=Math.ceil(t.width/(2*pitch))
+      for(let i=1;i<t.points.length;i++){
+        const [x,y]=t.points[i-1],dx=t.points[i][0]-x,dy=t.points[i][1]-y
+        const len=Math.hypot(dx,dy),steps=Math.ceil(len/pitch)
+        for(let j=1;j<=steps;j++){
+          if(length+j*len/steps<launchMm)continue // PTH clearance at J1
+          const a=x+dx*j/steps,b=y+dy*j/steps
+          stations++
+          for(let k=-side;k<=side;k++){
+            const q=t.width*.5*k/(side*len)
+            const u=Math.floor((a-dy*q)/pitch),v=Math.floor((board.heightMm-b-dx*q)/pitch)
+            if(!occupied[v*w+u]){first??=[a.toFixed(3),b.toFixed(3)];missing++;break}
+          }
+        }
+        length+=len
+      }
+      assert(stations>0&&missing===0,t.net+' 下方 L2 缺少参考铜，位置 '+first+'，共 '+missing+' 处采样点')
+      checks.push({net:t.net,stations,coveredMm:+(length-launchMm).toFixed(3),widthMm:t.width})
+    }
+    return {launchMm,checks}
   }
   const area=()=>occupied.reduce((n,p)=>n+(p>0),0)*pitch*pitch
-  return {stroke,region,area,clearRect,verifyConnected,touches}
+  return {stroke,region,area,clearRect,verifyConnected,touches,usbReturn}
 }
 
 const xy=(board,p)=>[p.x,board.heightMm-p.y]
 
-export function checkPlane(board,text){
+export function checkPlane(board,text,layer=2,net='GND'){
+  const zone=net==='GND'?'地铜':'电源铜'
   const sections=[...text.matchAll(/G04 Copper Start\*\r?\n([\s\S]*?)G04 Copper End\*/g)]
   const count=Number(text.match(/G04 Copper Areas: (\d+)\*/)?.[1])
-  assert(count>0&&sections.length===1,'底层缺少原生实铺地铜')
-  const {regions,lines}=decode(text,sections[0][1]),g=grid(board)
+  assert(count>0&&sections.length===1,'缺少原生实铺铜区')
+  const {regions,lines}=decode(text,sections[0][1]),g=grid(board,net,zone)
   const pads=board.components.flatMap(c=>c.pads.map(p=>({...p,key:c.ref+'.'+p.number})))
-  const grounded=pads.filter(p=>!p.smd&&p.net==='GND')
+  const grounded=pads.filter(p=>!p.smd&&p.net===net)
   const vias=board.vias??[]
-  const taps=vias.filter(p=>p.net==='GND')
-  assert(regions.length&&grounded.length+taps.length>1,'缺少连接至 GND 的实心区域')
+  const taps=vias.filter(p=>p.net===net)
+  assert(regions.length&&grounded.length+taps.length>1,'缺少连接至 '+net+' 的实心区域')
   for(const paths of regions)g.region(paths)
   const bridges=[]
   for(const {a,b,width} of lines){
@@ -163,20 +195,21 @@ export function checkPlane(board,text){
   // 先验证每根热焊线的外端确实搭在铜区上，再加入焊盘、地线和热焊线。
   // 否则从全部地孔做连通性搜索时，悬在避空区里的短线也可能被算作有效的热焊。
   for(const {a,b,width,pad,end} of bridges)
-    assert(width>=.2&&distance(a,b)>pad.diameter/2+.05&&g.touches(end,width/2),pad.key+' 热焊线没有接入地铜')
+    assert(width>=.2&&distance(a,b)>pad.diameter/2+.05&&g.touches(end,width/2),pad.key+' 热焊线没有接入'+zone)
   for(const {a,b,width} of bridges)g.stroke(a,b,width/2)
+  const usb=layer===15&&board.stm32?.usbLink?{usbReturn:g.usbReturn()}:{}
   const area=g.area()
-  assert(area>board.widthMm*board.heightMm*.08,'覆铜面积异常，未形成可用的地平面')
+  assert(area>board.widthMm*board.heightMm*.08,'覆铜面积异常，未形成可用的 '+net+' 平面')
   for(const p of [...pads.filter(p=>!p.smd),...vias.map(v=>({...v,key:v.id}))]){
     const at=xy(board,p)
-    if(p.net!=='GND')g.stroke(at,at,p.diameter/2+.12,'地铜过于接近非地焊盘 '+p.key)
+    if(p.net!==net)g.stroke(at,at,p.diameter/2+.12,zone+'过于接近'+(net==='GND'?'非地':'异网')+'焊盘 '+p.key)
   }
   for(const z of board.ground.keepouts){
     const at=xy(board,z)
-    if(z.circle)g.stroke(at,at,z.circle-.025,'地铜侵入安装孔 '+z.name)
+    if(z.circle)g.stroke(at,at,z.circle-.025,zone+'侵入安装孔 '+z.name)
     else g.clearRect(z)
   }
-  const bottom=board.traces.filter(t=>t.layer==='bottom')
+  const bottom=layer===2?board.traces.filter(t=>t.layer==='bottom'):[]
   for(const t of bottom)for(let i=1;i<t.points.length;i++){
     const [a,b]=t.points.slice(i-1,i+1).map(([x,y])=>[x,board.heightMm-y])
     const ground=t.net==='GND'
@@ -187,22 +220,24 @@ export function checkPlane(board,text){
   for(const p of grounded){
     const at=xy(board,p)
     const count=bridges.filter(l=>l.pad===p).length
-    assert(count>=1,p.key+' 缺少接地热焊线')
+    assert(count>=1,p.key+' 缺少连接至 '+net+' 的热焊线')
     spokes+=count
     g.stroke(at,at,p.diameter/2)
     seeds.push(at)
   }
   for(const v of taps){
     const at=xy(board,v)
-    assert(g.touches(at,v.diameter/2-.04),v.id+' 没有接入底层地平面')
+    assert(g.touches(at,v.diameter/2-.04),v.id+' 没有接入 '+net+' 平面')
     g.stroke(at,at,v.diameter/2)
     seeds.push(at)
   }
-  assert(count===regions.length+spokes,'地铜图元数与实际区域及热焊线不符')
-  // 混装板的贴片地端以过孔接入底层，必须从同一个种子抵达全部孔环。
+  assert(count===regions.length+spokes,zone+'图元数与实际区域及热焊线不符')
+  // 混装板的贴片焊端以过孔接入平面，必须从同一个种子抵达全部孔环。
   g.verifyConnected(board.stm32||board.core?seeds.slice(0,1):seeds)
-  return {plain:text.replace(sections[0][0],''),plane:{net:'GND',layer:2,areaMm2:+area.toFixed(2),
-    regions:regions.length,thermalSpokes:spokes,groundPads:grounded.length,...(board.stm32||board.core?{groundVias:taps.length}:{}),gridMm:.025}}
+  const anchors=net==='GND'?{groundPads:grounded.length,...(board.stm32||board.core?{groundVias:taps.length}:{})}:
+    {powerPads:grounded.length,powerVias:taps.length}
+  return {plain:text.replace(sections[0][0],''),plane:{net,layer,areaMm2:+area.toFixed(2),
+    regions:regions.length,thermalSpokes:spokes,...anchors,...usb,gridMm:.025}}
 }
 
 // 丝印线与开窗互不重叠仍可能把 LED 装反，直接按光绘中的平边和十字方向核对实物焊盘。
@@ -252,10 +287,21 @@ export function checkInk(board,text){
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
+    if(['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)){
+      const [sx,sy,from,to]={
+        'usb-b':[-1,-1,[-7.55,-2.6],[-7.15,-2.2]],'usb-uart':[1,-1,[2.64,-3.17],[3.18,-2.82]],
+        'usb-esd':[-1,1,[-1.68,1.75],[-1.68,2.1]],'load-switch':[1,1,[1.94,1.57],[1.94,1.96]]
+      }[c.kind]
+      const [one]=c.pads
+      const pos=([x,y])=>[c.x+x,board.heightMm-c.y-y]
+      assert(one.number==='1'&&(one.x-c.x)*sx>0&&(one.y-c.y)*sy>0&&polygon.some(({a,b})=>
+        distance(pos(from),a)<.002&&distance(pos(to),b)<.002||distance(pos(from),b)<.002&&distance(pos(to),a)<.002),
+        c.ref+' 的 1 脚丝印方向有误')
+    }
     if(c.kind==='led'&&c.mount==='SMD'){
       const [k,anode]=c.pads
       const vertical=k.x===anode.x
-      const v=vertical?board.heightMm-k.y+(k.height/2+.30):k.x-(k.width/2+.30)
+      const v=vertical?board.heightMm-k.y+Math.sign(anode.y-k.y)*(k.height/2+.30):k.x+Math.sign(k.x-anode.x)*(k.width/2+.30)
       assert(k.name==='K'&&anode.name==='A'&&polygon.some(({a,b})=>[a,b].every(p=>Math.abs(p[vertical?1:0]-v)<.001)
         &&Math.abs((a[vertical?0:1]+b[vertical?0:1])/2-(vertical?k.x:board.heightMm-k.y))<.001
         &&distance(a,b)>1.3),c.ref+' 阴极丝印标记缺失')

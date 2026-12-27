@@ -17,26 +17,28 @@ const layers = [
   [11, 'OUTLINE', '#ff55ef'], [12, 'MULTI', '#ced1d5'],
 ];
 
-function canvas(doc, board = false, enhanced = false) {
+function canvas(doc, board = false, enhanced = false, profile) {
   doc.add('CANVAS', 'CANVAS', {
     originX: 0, originY: 0, unit: 'mm', gridXSize: 5, gridYSize: 5, snapXSize: 5, snapYSize: 5,
     gridType: 'GRID', multiGridType: 'NONE', highlightValue: 0.5, layerBrightness: 'NORMAL',
   });
-  const stack = board ? [...layers, [361, 'SUBSTRATE', '#927d59']] : layers;
+  const stack = profile ? [...layers,...profile.layers.filter(l=>l.id>2).map(l=>[l.id,l.net?'SIGNAL':'SUBSTRATE',
+    l.id===15?'#198c6d':l.id===16?'#a161ca':'#927d59'])] : board ? [...layers, [361, 'SUBSTRATE', '#927d59']] : layers;
   for (const [layerId, layerType, color] of stack) {
     const ink = enhanced && ({1:'#F26549',2:'#22587E',3:'#FFE399',11:'#D256A7',12:'#FFE1A4'})[layerId] || color;
     doc.add('LAYER', [layerId], {
-      layerId, layerType, layerName: layerType.replaceAll('_', ' '),
-      use: true, show: layerId !== 361, locked: false,
+      layerId, layerType, layerName: profile?.layers.find(l=>l.id===layerId)?.name??layerType.replaceAll('_', ' '),
+      use: true, show: layerId<15, locked: false,
       activeColor: ink, activateTransparency: 1, inactiveColor: ink, inactiveTransparency: enhanced ? .9 : .5,
     });
   }
   if (board) {
-    for (const [layer, zIndex, material, mm, permittivity] of [
+    const physical=profile?profile.layers.map(l=>[l.id,l.zIndex,l.id>=361?'FR4':'Copper',l.mm,l.id>=361?4.5:1]):[
       [1, 1000, 'Copper', 0.035, 1], [361, 1001, 'FR4', 1.53, 4.5], [2, 9000, 'Copper', 0.035, 1],
-    ]) {
+    ];
+    for (const [layer,zIndex,material,mm,permittivity] of physical) {
       doc.add('LAYER_PHYS', [layer], {
-        material, thickness: mil(mm), permittivity, lossTangent: layer === 361 ? 0.02 : 0,
+        material, thickness: mil(mm), permittivity, lossTangent: layer >= 361 ? 0.02 : 0,
         isKeepIsland: true, zIndex,
       });
     }
@@ -131,7 +133,7 @@ export function pcb(board, components, ids) {
     title: 'PCB1', source: '', board: ids.board, parent: '', zIndex: 1,
   });
   const yUp = y => mil(board.heightMm - y);
-  canvas(doc, true, !!board.artwork);
+  canvas(doc, true, !!board.artwork,board.stackup);
   const names = new Set(components.flatMap(c => c.pads.map(p => p.net)).filter(Boolean));
   for (const name of names) doc.add('NET', [name], net);
   doc.add('POLY', id('outline'), {

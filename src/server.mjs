@@ -140,18 +140,18 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
         if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
           return send({error:'需要本地工作台请求'},403)
         if(path==='/api/eda-status')return send(await connection())
-        const image=path.match(/^\/api\/selftest\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
+        const image=path.match(/^\/api\/(selftest|recorder)\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
         if(image&&dir===root){
           if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
           checking=true
           try{
-            const v=await loadDesign(image[1],dir)
+            const v=await loadDesign(image[2],dir)
             if(!imageBuild(v.spec))return send({error:'此平台尚未配置本机交叉编译器。'},422)
-            const {selfTest}=await import('../scripts/auto-image.mjs')
-            const {packed,filename}=await selfTest(v)
+            const {selfTest,recorder}=await import('../scripts/auto-image.mjs')
+            const {packed,filename}=await (image[1]==='recorder'?recorder:selfTest)(v)
             res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+filename+'"'})
             return res.end(packed)
-          }catch{return send({error:'未能生成自检包。请核对原生复验状态、工程和当前源码是否匹配，以及本机编译工具链。'},422)}
+          }catch{return send({error:'未能生成固件包。请核对记录功能、原生复验状态、工程和当前源码是否匹配，以及本机编译工具链。'},422)}
           finally{checking=false}
         }
         const edit = path.match(/^\/api\/open\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)

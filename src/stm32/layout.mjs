@@ -1,3 +1,5 @@
+import {linkOrigin,arrangeLink} from '../auto/link-layout.mjs'
+import {innerStack} from '../stack.mjs'
 import {part,byName,pinsFor,crystal} from './catalog.mjs'
 import {auxiliaryParts} from './peripherals.mjs'
 import {mounting} from './mechanics.mjs'
@@ -30,7 +32,7 @@ export function place(spec){
   const d=byName(spec.mcu),{map,ports}=assignPins(spec)
   const {widthMm:w,heightMm:h}=spec
   const localH=h-bankHeight(spec)
-  const x=spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y=Math.round(localH/2)
+  const {x,y}=spec.usbLink?linkOrigin(spec,localH):{x:spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y:Math.round(localH/2)}
   const components=[mcu(x,y,d,map)]
   const add=(...parts)=>components.push(...parts)
   const chip=(ref,val,a,b,n1='3V3',n2='GND',v=false)=>add(passive(ref,val,x+a,y+b,n1,n2,v))
@@ -79,18 +81,20 @@ export function place(spec){
     anchors.J10=[low,h-3]
     anchors.J6=[w-21.25,h-3]
   }
-  for(const p of ports)add(header(p,...anchors[p.ref]))
-  if(spec.tilt)matchCodes(components)
+  if(spec.usbLink)arrangeLink(spec,localH,components,ports)
+  else for(const p of ports)add(header(p,...anchors[p.ref]))
+  if(spec.usbLink||spec.tilt)matchCodes(components)
   for(const c of components){
     c.locked=c.ref==='J1'
     c.feature='stm32'
     c.mount=c.pads[0].smd?'SMD':'THT'
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:spec.cornerRadiusMm,artwork:{version:1},
-    stm32:{device:d,pinout:map,ports,clock:spec.clock,inputV:spec.inputV,
+    stm32:{device:d,pinout:map,ports,clock:spec.clock,inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
       ...(!spec.application&&spec.tidy?{tidy:true}:{}),
       ...(spec.application?{application:true,...(spec.tidy?{tidy:true}:{}),...(spec.tilt?{tiltPart:spec.tiltPart,zeroKey:spec.zeroKey,holdMs:spec.holdMs}:{}),rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}
+  if(spec.layerCount===4)board.stackup=innerStack()
   board.ground=fabricationZones(board)
   return board
 }

@@ -1,3 +1,6 @@
+import {linkSize} from './link-layout.mjs'
+import {updateRules} from './multi-alarm.mjs'
+import {chooseLayers} from '../stack.mjs'
 import {mountingDrills,drillMessage} from '../stm32/mechanics.mjs'
 import {byEeprom,instruments} from '../stm32/peripherals.mjs'
 import {families} from './catalog.mjs'
@@ -8,22 +11,23 @@ import {selectHumidity,humidityParts,humidityPart} from './climate.mjs'
 import {accelerometers,tiltConfig} from './tilt.mjs'
 import {sensorRows} from './sensors.mjs'
 
-const flags=['tidy','keepPlacement','economy','compact','bare','uart1','uart2','uart3','uartAny','powerLed','statusLed','userKey','i2c','thermometer','eeprom','logging',
+const flags=['usbLink','tidy','keepPlacement','economy','compact','bare','uart1','uart2','uart3','uartAny','powerLed','statusLed','userKey','i2c','thermometer','eeprom','logging',
   'light','humidity','tilt','zeroKey','buzzer','nativeNvm','keepParameters','strict','releaseStrict','tmp75','spiAny','alarmEnabled','avoidSt','precise','nativePwm','serialPwm','pca9685']
 const numbers=['humidityHeight','typicalRh','typicalTemperature','clockMHz','clockMinMHz','clockMaxMHz','flashKB','ramKB','widthMm','heightMm','budgetCny','quantity',
   'storageKB','intervalS','historyHours','sampleSeconds','parameterBytes','nvmBytes','adcBits','pwmBits','pwmHz']
 const counts={gpio:12,adc:10,pwm:16,spi:2}
-const options={humidityModel:humidityParts.map(p=>p.model),humidityMount:['tht','smd'],family:['F030','F103'],architecture:['wch','avr','st'],oscillator:['hsi','hse'],inputV:[3.3,5],logicV:[3.3,5],
+const options={layerCount:[2,4,'auto'],humidityModel:humidityParts.map(p=>p.model),humidityMount:['tht','smd'],family:['F030','F103'],architecture:['wch','avr','st'],oscillator:['hsi','hse'],inputV:[3.3,5],logicV:[3.3,5],
   accelerometer:accelerometers.map(p=>p.model),metric:['light','humidity','temperature','tilt'],direction:['low','high']}
 const fromParent=['lockRefs','lockRoutes','refine','auto','unsupported']
 const decimal=['humidityHeight','typicalRh','typicalTemperature','budgetCny','widthMm','heightMm']
-const fields=['mcu','memoryPart','drillMm','trip','release','holdMs',...Object.keys(options),...Object.keys(counts),...flags,...numbers]
+const fields=['rules','mcu','memoryPart','drillMm','trip','release','holdMs',...Object.keys(options),...Object.keys(counts),...flags,...numbers]
 const fail=s=>{throw new Error(s)}
 export function requirements(intent,base){
   if(intent.unsupported?.length)fail(intent.unsupported.join(' '))
   if(intent.auto!==true&&!base?.spec.auto)fail('自动选型需要功能需求。')
   if(base&&!base.spec.auto)fail('请新建自动选型设计，原工程保留其器件约束。')
   const r={...base?.spec.requirements}
+  intent=updateRules(r,intent)
   if(intent.clockMinMHz||intent.clockMaxMHz)delete r.clockMHz
   if(intent.clockMHz){delete r.clockMinMHz;delete r.clockMaxMHz}
   if(intent.mcu){delete r.architecture;delete r.family}
@@ -57,6 +61,8 @@ export function requirements(intent,base){
     if((k==='trip'||k==='release')&&(!Number.isFinite(v)||Math.abs(v*10-Math.round(v*10))>1e-6))fail('报警阈值请保留一位小数以内。')
     r[k]=v
   }
+  if(r.rules&&(r.tilt||r.alarmEnabled===false))fail('多条件报警仅用于环境测量。')
+  if(r.usbLink&&(r.inputV===3.3||r.logicV===5||r.uart1===false))fail('板载 USB 需要使用 5 V 总线供电、3.3 V 逻辑和第一路串口。')
   if(intent.refine)r.tidy=true
   if(base&&r.tidy&&!base.board.core?.row)r.keepPlacement=true
   if(base&&r.drillMm!==undefined&&r.drillMm!==base.board.holes[0].drill)fail('安装孔已锁定，请新建工程更改孔径。')
@@ -96,11 +102,17 @@ export const quantities={
 }
 export function alarmText(a){
   if(!a)return ''
+  if(a.others){const {others,...first}=a;return [first,...others].map(alarmText).join('')+'任一项触发，全部恢复后消警。'}
   const q=quantities[a.metric],low=a.direction==='low'
   return q.label+(low?(a.strict?'低于':'不高于'):(a.strict?'高于':'不低于'))+' '+a.trip+' '+q.unit+
     (a.holdMs?' 持续 '+a.holdMs/1000+' 秒':'')+' 报警，'+(a.releaseStrict?(low?'高于':'低于'):(low?'回升到':'回落到'))+' '+a.release+' '+q.unit+' 复位。'
 }
 export function alarmFor(r){
+  if(r.rules){
+    const {rules,...rest}=r
+    const [first,...others]=rules.map(rule=>alarmFor({...rest,...rule,alarmEnabled:true}))
+    return {...first,others}
+  }
   if(r.alarmEnabled===false)return null
   const metrics=[r.tilt&&'tilt',r.light&&'light',r.humidity&&'humidity',r.thermometer&&'temperature'].filter(Boolean)
   if(!r.alarmEnabled&&!r.metric&&!(r.buzzer&&metrics.length))return null
@@ -127,12 +139,13 @@ export function defaults(r){
   const userKey=r.userKey??!!(r.zeroKey||r.buzzer&&!measured)
   if(r.buzzer&&!userKey&&(!measured||r.alarmEnabled===false))fail('蜂鸣器需要测量报警条件或用户键触发。')
   return {...(r.i2c===false?{busForbidden:true}:{}),inputV:5,logicV:3.3,baud:9600,adc:0,gpio:0,pwm:0,spi:0,uart2:false,userKey,powerLed:false,
-    i2c:false,light:false,humidity:false,buzzer:false,quantity:1,budgetCny:r.tilt?100:60,...r,...(r.tilt?{tidy:r.tidy??true}:{}),...tiltConfig(r),...selectHumidity(r),uart1,statusLed}
+    i2c:false,light:false,humidity:false,buzzer:false,quantity:1,budgetCny:r.tilt?100:60,...r,...(r.layerCount||r.usbLink?{layerCount:chooseLayers(r),tidy:r.tidy??true}:r.tilt?{tidy:r.tidy??true}:{}),...tiltConfig(r),...selectHumidity(r),uart1,statusLed}
 }
 export function reasons(d,s){
   const out=[]
   if(s.mcu&&s.mcu!==d.model||s.architecture&&d.family!==s.architecture||s.avoidSt&&d.family==='st'||s.family&&d.series!==s.family)out.push('指定型号或架构不符')
   if(s.ramKB>d.ramKB||s.flashKB>d.flashKB)out.push('片内资源仅 '+d.flashKB+' KB Flash / '+d.ramKB+' KB SRAM')
+  if(s.usbLink&&d.family!=='st')out.push('当前板载 USB 串口布线已适配 LQFP48')
   if(s.adcBits>d.bits)out.push('ADC 仅 '+d.bits+' 位')
   if((s.nvmBytes||s.nativeNvm)&&d.nvm<(s.nvmBytes??1))out.push('原生 EEPROM '+d.nvm+' 字节')
   if(s.logicV===5&&d.family!=='avr')out.push('当前方案只提供 3.3 V 逻辑和调试接口')
@@ -179,7 +192,8 @@ export function stSpec(d,s,base,profile){
   const substitute=d.series==='F103'&&s.uartAny&&s.uart2&&!s.uart3&&s.adc+(s.spi===1?4:0)>8
   if(substitute)s={...s,uart2:false,uart3:true}
   const req=stIntent(d,s)
-  const app=!!(s.tilt||s.parameters||s.uart3||s.expander||s.light||s.humidity||s.buzzer||s.alarmEnabled)
+  const app=!!(s.usbLink||s.tilt||s.parameters||s.uart3||s.expander||s.light||s.humidity||s.buzzer||s.alarmEnabled)
+  if(s.layerCount){req.layerCount=s.layerCount;req.tidy=s.tidy}
   if(!app&&s.tidy)req.tidy=true
   let extra={}
   if(app){
@@ -187,8 +201,8 @@ export function stSpec(d,s,base,profile){
     // The STM32 base circuit supplies power, clock and SWD. The application
     // supplies its own sensor population, including the combined DHT20 device.
     const rows=sensorRows({...s,accessories})
-    const minW=Math.max(s.buzzer?65:62,s.expander?bankWidth(s):0)
-    const minH=bankHeight({...s,accessories})+Math.max(s.uart3?Math.ceil(26+s.adc*2.54):0,46,6+10*rows+(s.buzzer?20:7),!s.expander&&s.uart1&&s.pwm?Math.ceil(37.05+s.pwm*2.54):0)
+    const minW=Math.max(s.buzzer?65:62,s.expander?bankWidth(s):0,s.usbLink?linkSize(s).width:0)
+    const minH=bankHeight({...s,accessories})+Math.max(s.usbLink?linkSize(s).height:0,s.uart3?Math.ceil(26+s.adc*2.54):0,46,s.usbLink?0:6+10*rows+(s.buzzer?20:7),!s.expander&&s.uart1&&s.pwm?Math.ceil(37.05+s.pwm*2.54):0)
     const w=s.widthMm??base?.spec.widthMm??Math.max(s.compact?0:66,minW)
     const h=s.heightMm??base?.spec.heightMm??Math.max(s.compact?0:50,minH)
     if(w<minW||h<minH)fail('板载器件和排针需要至少 '+minW+' × '+minH+' mm。')
@@ -196,7 +210,7 @@ export function stSpec(d,s,base,profile){
     for(const k of ['logging','thermometer','storageKB','memoryPart','eeprom','intervalS','historyHours'])delete req[k]
     if(rows||s.expander)req.i2c=true
     if(s.expander)req.pwm=0
-    extra={application:true,...(s.tidy?{tidy:true}:{}),...tiltConfig(s),...(s.parameters?{parameters:s.parameters}:{}),...(s.uart3?{uart3:true,serialRemap:!!substitute}:{}),...(s.expander?{pwm:s.pwm,expander:s.expander,serialPwm:!!s.serialPwm}:{}),logicV:3.3,rail:'3V3',light:s.light,humidity:s.humidity,...(s.humidity?{humidityPart:s.humidityPart}:{}),thermometer:!!s.thermometer,
+    extra={application:true,...(s.usbLink?{usbLink:true}:{}),...(s.tidy?{tidy:true}:{}),...tiltConfig(s),...(s.parameters?{parameters:s.parameters}:{}),...(s.uart3?{uart3:true,serialRemap:!!substitute}:{}),...(s.expander?{pwm:s.pwm,expander:s.expander,serialPwm:!!s.serialPwm}:{}),logicV:3.3,rail:'3V3',light:s.light,humidity:s.humidity,...(s.humidity?{humidityPart:s.humidityPart}:{}),thermometer:!!s.thermometer,
       buzzer:s.buzzer,alarm:alarmFor(s),accessories,baud:9600}
   }
   if(base)Object.assign(req,{widthMm:base.spec.widthMm,heightMm:base.spec.heightMm})

@@ -1,0 +1,1115 @@
+[
+  {
+    "id": "v1-a367cd98db27",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一块展柜环境记录器，只用一根线连电脑供电并读取数据。每秒上报温湿度、照度和 4 路 12 位模拟输入。温湿度和照度每 5 分钟记录一次，断电保留至少 14 天。湿度超过 65% 或照度超过 150 lx 就声光报警，湿度回落到 60%、照度回落到 120 lx 分别解除，按键静音。板框四角 R3，物料预算 120 元，自动选层并优化布局和布线。",
+      "intent": {
+        "auto": true,
+        "usbLink": true,
+        "uart1": true,
+        "tidy": true,
+        "sampleSeconds": 1,
+        "adcBits": 12,
+        "buzzer": true,
+        "light": true,
+        "humidity": true,
+        "alarmEnabled": true,
+        "rules": [
+          {
+            "metric": "humidity",
+            "direction": "high",
+            "trip": 65,
+            "strict": true,
+            "release": 60
+          },
+          {
+            "metric": "light",
+            "direction": "high",
+            "trip": 150,
+            "strict": true,
+            "release": 120
+          }
+        ],
+        "statusLed": true,
+        "layerCount": "auto",
+        "budgetCny": 120,
+        "eeprom": true,
+        "intervalS": 300,
+        "historyHours": 336,
+        "logging": true,
+        "adc": 4,
+        "userKey": true,
+        "cornerRadiusMm": 3
+      },
+      "mcu": "STM32F030C8T6",
+      "logicV": 3.3,
+      "layerCount": 4,
+      "components": 53,
+      "estimatedCny": 48.94,
+      "lcsc": [
+        "C100040",
+        "C100042",
+        "C105881",
+        "C106248",
+        "C114662",
+        "C131941",
+        "C14663",
+        "C14675",
+        "C20917",
+        "C22548",
+        "C23922",
+        "C2733617",
+        "C2909890",
+        "C2977777",
+        "C3335156",
+        "C354262",
+        "C3811713",
+        "C498173",
+        "C504893",
+        "C51118",
+        "C54668",
+        "C5993812",
+        "C70462",
+        "C7402729",
+        "C7519",
+        "C82544",
+        "C94869",
+        "C98220",
+        "C99782"
+      ],
+      "boardMm": [
+        74,
+        52,
+        3
+      ],
+      "terminals": {
+        "pins": 192,
+        "nc": 29,
+        "nets": 29
+      },
+      "via": {
+        "entry": 3.29,
+        "length": 618.77,
+        "bottom": 56.75,
+        "bends": 82,
+        "short": 7,
+        "sharp": 0,
+        "vias": 54,
+        "returns": 33,
+        "power": 17,
+        "supply": 3,
+        "changes": 1
+      },
+      "traces": 125,
+      "usb": {
+        "good": true,
+        "n": 12.969,
+        "p": 12.969,
+        "skew": 0
+      },
+      "stackTrials": [
+        {
+          "count": 2,
+          "mcu": "STM32F030C8T6",
+          "width": 74,
+          "height": 52,
+          "unit": 48.94,
+          "q": {
+            "feed": 40.2,
+            "detour": 17.98,
+            "length": 766.25,
+            "bottom": 48.31,
+            "bends": 117,
+            "short": 4,
+            "sharp": 0,
+            "vias": 46,
+            "returns": 34,
+            "power": 8,
+            "supply": 3,
+            "changes": 1
+          }
+        },
+        {
+          "count": 4,
+          "mcu": "STM32F030C8T6",
+          "width": 74,
+          "height": 52,
+          "unit": 48.94,
+          "q": {
+            "entry": 3.29,
+            "length": 618.77,
+            "bottom": 56.75,
+            "bends": 82,
+            "short": 7,
+            "sharp": 0,
+            "vias": 54,
+            "returns": 33,
+            "power": 17,
+            "supply": 3,
+            "changes": 1
+          }
+        }
+      ],
+      "comparison": {
+        "layout": {
+          "width": 74,
+          "height": 52,
+          "radius": 3,
+          "pins": 192,
+          "nc": 29,
+          "nets": 29,
+          "layers": 4,
+          "entry": 1.46,
+          "length": 639.5,
+          "bottom": 71.9,
+          "bends": 115,
+          "short": 11,
+          "sharp": 0,
+          "vias": 71,
+          "returns": 34,
+          "power": 24,
+          "supply": 2,
+          "changes": 11
+        },
+        "routing": {
+          "width": 74,
+          "height": 52,
+          "radius": 3,
+          "pins": 192,
+          "nc": 29,
+          "nets": 29,
+          "layers": 4,
+          "entry": 1.46,
+          "length": 642.56,
+          "bottom": 5.29,
+          "bends": 115,
+          "short": 10,
+          "sharp": 0,
+          "vias": 62,
+          "returns": 34,
+          "power": 24,
+          "supply": 2,
+          "changes": 2
+        },
+        "stack": {
+          "width": 74,
+          "height": 52,
+          "radius": 3,
+          "pins": 192,
+          "nc": 29,
+          "nets": 29,
+          "layers": 2,
+          "feed": 40.2,
+          "detour": 17.98,
+          "length": 766.25,
+          "bottom": 48.31,
+          "bends": 117,
+          "short": 4,
+          "sharp": 0,
+          "vias": 46,
+          "returns": 34,
+          "power": 8,
+          "supply": 3,
+          "changes": 1
+        },
+        "actual": {
+          "width": 74,
+          "height": 52,
+          "radius": 3,
+          "pins": 192,
+          "nc": 29,
+          "nets": 29,
+          "layers": 4,
+          "entry": 3.29,
+          "length": 618.77,
+          "bottom": 56.75,
+          "bends": 82,
+          "short": 7,
+          "sharp": 0,
+          "vias": 54,
+          "returns": 33,
+          "power": 17,
+          "supply": 3,
+          "changes": 1
+        }
+      },
+      "netlistAndLayout": "44c7e486adbabefc95ec3e91c43308529a4ff34c8866984b8a449f72306cae34",
+      "pinout": "c64838b5934c26db291b6fb66304da6bb61a23085420f65a2dcd544d64b99ab5",
+      "firmware": "324c633aef85960a705bcd773ce605dbfa6179b545a1aa267778b3cc8630b333"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T13:33:18.763Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 13
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 82,
+        "nonPlated": 4,
+        "segments": 207,
+        "ipcPins": 192,
+        "components": 53,
+        "smd": 164,
+        "paste": 164,
+        "vias": 54,
+        "ipcVias": 54,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 3480.95,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 33,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 3457.76,
+          "regions": 1,
+          "thermalSpokes": 12,
+          "powerPads": 3,
+          "powerVias": 17,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 923,
+          "textSegments": 2421,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "8522530ca36fd8c57554cdf8f218f790dcedb81e135d240ff19d0bd616c1a356",
+      "ipcDataSha256": "13296263b30a6b1c898c5e2d5da41ef689250c20bf9f824cb3fd921f96d72f76",
+      "rejected": [
+        "missing-layer",
+        "extra-layer",
+        "swapped-planes",
+        "usb-return-cut"
+      ]
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "fabce26cf19d35bf5e6b3df423d9f2f2d5000c85f4d97a3b6a7d5e0c56063419",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 4812,
+        "staticRamBytes": 36,
+        "imageSha256": "9a089ff150a9382edf23fee9eb38dbf4a49a1d6d14fbb54428148150072fda04"
+      },
+      {
+        "mode": "record",
+        "flashBytes": 5128,
+        "staticRamBytes": 36,
+        "imageSha256": "f0f8b95e2f88ef60fd85ec7f16c027c9ab1a9ab30725d6ef008ea7a1012b3736"
+      }
+    ]
+  },
+  {
+    "id": "v2-99dd655d47e7",
+    "parent": "v1-a367cd98db27",
+    "source": "host",
+    "computed": {
+      "prompt": "照度改为超过 180 lx 报警，回落到 130 lx 解除，其他不变，锁定全部走线。",
+      "intent": {
+        "auto": true,
+        "light": true,
+        "alarmEnabled": true,
+        "metric": "light",
+        "direction": "high",
+        "trip": 180,
+        "strict": true,
+        "release": 130,
+        "lockRoutes": true
+      },
+      "mcu": "STM32F030C8T6",
+      "logicV": 3.3,
+      "layerCount": 4,
+      "components": 53,
+      "estimatedCny": 48.94,
+      "lcsc": [
+        "C100040",
+        "C100042",
+        "C105881",
+        "C106248",
+        "C114662",
+        "C131941",
+        "C14663",
+        "C14675",
+        "C20917",
+        "C22548",
+        "C23922",
+        "C2733617",
+        "C2909890",
+        "C2977777",
+        "C3335156",
+        "C354262",
+        "C3811713",
+        "C498173",
+        "C504893",
+        "C51118",
+        "C54668",
+        "C5993812",
+        "C70462",
+        "C7402729",
+        "C7519",
+        "C82544",
+        "C94869",
+        "C98220",
+        "C99782"
+      ],
+      "boardMm": [
+        74,
+        52,
+        3
+      ],
+      "terminals": {
+        "pins": 192,
+        "nc": 29,
+        "nets": 29
+      },
+      "via": {
+        "entry": 3.29,
+        "length": 618.77,
+        "bottom": 56.75,
+        "bends": 82,
+        "short": 7,
+        "sharp": 0,
+        "vias": 54,
+        "returns": 33,
+        "power": 17,
+        "supply": 3,
+        "changes": 1
+      },
+      "traces": 125,
+      "lockedTraces": 125,
+      "lockedVias": 54,
+      "usb": {
+        "good": true,
+        "n": 12.969,
+        "p": 12.969,
+        "skew": 0
+      },
+      "netlistAndLayout": "ea13a69b05af1b3e174f6b62b87361ec189fbffdddc16f4fa53a77cfdd8a8f00",
+      "pinout": "c64838b5934c26db291b6fb66304da6bb61a23085420f65a2dcd544d64b99ab5",
+      "firmware": "938d58feb6f8a114388a1f6257c2dea1a79a4a7c3d517df4a84ba3241b4124b1"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T13:33:36.175Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 13
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 82,
+        "nonPlated": 4,
+        "segments": 207,
+        "ipcPins": 192,
+        "components": 53,
+        "smd": 164,
+        "paste": 164,
+        "vias": 54,
+        "ipcVias": 54,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 3480.95,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 33,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 3457.76,
+          "regions": 1,
+          "thermalSpokes": 12,
+          "powerPads": 3,
+          "powerVias": 17,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 923,
+          "textSegments": 2421,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "9e602c313c32181a3e1cd79ac7ad1155016e4d5d9aac43a67952be90bb0745a5",
+      "ipcDataSha256": "13296263b30a6b1c898c5e2d5da41ef689250c20bf9f824cb3fd921f96d72f76",
+      "comparison": {
+        "files": 16,
+        "changed": [],
+        "match": true
+      }
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "ef90ca89b4973ba151dce079ed15b29eab8454ee27cdfd6f726124ad9b79dccf",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 4812,
+        "staticRamBytes": 36,
+        "imageSha256": "42eb1e968bb86b6433cafbc579f7ceacc6a500d0d307547c6483f992ade4dfd5"
+      },
+      {
+        "mode": "record",
+        "flashBytes": 5128,
+        "staticRamBytes": 36,
+        "imageSha256": "6ce6e5eb7ab4c06f59ea94864fb9278da22b74faedccad3a0849093aea40d1a4"
+      }
+    ]
+  },
+  {
+    "id": "v1-fda8750bc599",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一块展柜环境记录器，只用一根线连电脑供电并读取数据。每秒上报温湿度、照度和 4 路 12 位模拟输入。温湿度和照度每 5 分钟记录一次，断电保留至少 14 天。湿度超过 65% 或照度超过 150 lx 就声光报警，湿度回落到 60%、照度回落到 120 lx 分别解除，按键静音。板框四角 R3，物料预算 120 元，双层板并优化布局和布线。",
+      "intent": {
+        "auto": true,
+        "usbLink": true,
+        "uart1": true,
+        "tidy": true,
+        "sampleSeconds": 1,
+        "adcBits": 12,
+        "buzzer": true,
+        "light": true,
+        "humidity": true,
+        "alarmEnabled": true,
+        "rules": [
+          {
+            "metric": "humidity",
+            "direction": "high",
+            "trip": 65,
+            "strict": true,
+            "release": 60
+          },
+          {
+            "metric": "light",
+            "direction": "high",
+            "trip": 150,
+            "strict": true,
+            "release": 120
+          }
+        ],
+        "statusLed": true,
+        "layerCount": 2,
+        "budgetCny": 120,
+        "eeprom": true,
+        "intervalS": 300,
+        "historyHours": 336,
+        "logging": true,
+        "adc": 4,
+        "userKey": true,
+        "cornerRadiusMm": 3
+      },
+      "mcu": "STM32F030C8T6",
+      "logicV": 3.3,
+      "layerCount": 2,
+      "components": 53,
+      "estimatedCny": 48.94,
+      "lcsc": [
+        "C100040",
+        "C100042",
+        "C105881",
+        "C106248",
+        "C114662",
+        "C131941",
+        "C14663",
+        "C14675",
+        "C20917",
+        "C22548",
+        "C23922",
+        "C2733617",
+        "C2909890",
+        "C2977777",
+        "C3335156",
+        "C354262",
+        "C3811713",
+        "C498173",
+        "C504893",
+        "C51118",
+        "C54668",
+        "C5993812",
+        "C70462",
+        "C7402729",
+        "C7519",
+        "C82544",
+        "C94869",
+        "C98220",
+        "C99782"
+      ],
+      "boardMm": [
+        74,
+        52,
+        3
+      ],
+      "terminals": {
+        "pins": 192,
+        "nc": 29,
+        "nets": 29
+      },
+      "via": {
+        "feed": 40.2,
+        "detour": 17.98,
+        "length": 766.25,
+        "bottom": 48.31,
+        "bends": 117,
+        "short": 4,
+        "sharp": 0,
+        "vias": 46,
+        "returns": 34,
+        "power": 8,
+        "supply": 3,
+        "changes": 1
+      },
+      "traces": 135,
+      "usb": {
+        "good": true,
+        "n": 12.969,
+        "p": 12.969,
+        "skew": 0
+      },
+      "netlistAndLayout": "73900ec436f303378b8c208423297bbf8a4c4e20cf984d1eb1519bcc21b0fdb3",
+      "pinout": "c64838b5934c26db291b6fb66304da6bb61a23085420f65a2dcd544d64b99ab5",
+      "firmware": "324c633aef85960a705bcd773ce605dbfa6179b545a1aa267778b3cc8630b333"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T13:38:27.691Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 74,
+        "nonPlated": 4,
+        "segments": 252,
+        "ipcPins": 192,
+        "components": 53,
+        "smd": 164,
+        "paste": 164,
+        "vias": 46,
+        "ipcVias": 46,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 2,
+          "areaMm2": 3460.76,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 34,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 923,
+          "textSegments": 2427,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "77fa5a71ca8ae84f6e573746ec3573224bff7d855e735d2a0b987901affa07c1",
+      "ipcDataSha256": "d8241918dcf757fc11d57533d5958791e0afb9f8ed572a820ef8fbe53b0c1c35"
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "fabce26cf19d35bf5e6b3df423d9f2f2d5000c85f4d97a3b6a7d5e0c56063419",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 4812,
+        "staticRamBytes": 36,
+        "imageSha256": "9a089ff150a9382edf23fee9eb38dbf4a49a1d6d14fbb54428148150072fda04"
+      },
+      {
+        "mode": "record",
+        "flashBytes": 5128,
+        "staticRamBytes": 36,
+        "imageSha256": "f0f8b95e2f88ef60fd85ec7f16c027c9ab1a9ab30725d6ef008ea7a1012b3736"
+      }
+    ]
+  },
+  {
+    "id": "v1-5b3f61e2eab9",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做块四层板，5 V 逻辑，6 路模拟输入，串口输出，布局布线优化。",
+      "intent": {
+        "auto": true,
+        "logicV": 5,
+        "layerCount": 4,
+        "uart1": true,
+        "adc": 6
+      },
+      "mcu": "ATmega168PA-AU",
+      "logicV": 5,
+      "layerCount": 4,
+      "components": 14,
+      "estimatedCny": 17.93,
+      "lcsc": [
+        "",
+        "C114662",
+        "C14663",
+        "C2733617",
+        "C3335811",
+        "C70462",
+        "C7402729",
+        "C94869",
+        "C98220"
+      ],
+      "boardMm": [
+        54,
+        44,
+        2
+      ],
+      "terminals": {
+        "pins": 68,
+        "nc": 12,
+        "nets": 17
+      },
+      "via": {
+        "entry": 4.43,
+        "length": 499.54,
+        "bottom": 116.2,
+        "bends": 69,
+        "short": 4,
+        "sharp": 0,
+        "vias": 20,
+        "returns": 8,
+        "power": 5,
+        "supply": 0,
+        "changes": 7
+      },
+      "traces": 40,
+      "netlistAndLayout": "0310043f2caea6e0256dfa5219936ec8892b3ab53e62b63fe35e2268bd9b0400",
+      "pinout": "1f364339780789bad1f4192986843dbe1f190ed2a8dc06d86909eaf20c0dd7eb",
+      "firmware": "3e27745a6a81f713a4eea8ad1b1191d209391ce991309159bc6237b9d87b422e"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T13:04:14.499Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 5V",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 40,
+        "nonPlated": 4,
+        "segments": 109,
+        "ipcPins": 68,
+        "components": 14,
+        "smd": 48,
+        "paste": 48,
+        "vias": 20,
+        "ipcVias": 20,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 2096.91,
+          "regions": 1,
+          "thermalSpokes": 20,
+          "groundPads": 5,
+          "groundVias": 8,
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "5V",
+          "layer": 16,
+          "areaMm2": 2090.39,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 5,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 439,
+          "textSegments": 677,
+          "minMaskGapMm": 0.162
+        }
+      },
+      "gerberSha256": "1f69a14a0fb37370ecafcc4a7f4d187dfcc805252c19972783d16914ea01f117",
+      "ipcDataSha256": "6d3c9afbfdc778c4941e3bd6226305da9caf316786e1472789dedd2508f4c5e6"
+    },
+    "compiler": "avr-gcc 7.3.0",
+    "sourceSha256": "73b40353c7246fb933ff34ac34436985ac6aebb693659a2f405a0ada8531ee79",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 1370,
+        "staticRamBytes": 23,
+        "imageSha256": "114ff8536d6f12577509fe75737985e7c5b3a137e9fa574818626e3b065b508c"
+      }
+    ]
+  },
+  {
+    "id": "v1-e9ed5d64f553",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一块温湿度采集板，串口输出，四层板，物料预算 60 元。",
+      "intent": {
+        "auto": true,
+        "humidity": true,
+        "layerCount": 4,
+        "budgetCny": 60,
+        "uart1": true
+      },
+      "mcu": "CH32V003F4P6",
+      "logicV": 3.3,
+      "layerCount": 4,
+      "components": 19,
+      "estimatedCny": 14.49,
+      "lcsc": [
+        "",
+        "C114662",
+        "C14663",
+        "C2733617",
+        "C3335156",
+        "C3335811",
+        "C354262",
+        "C51118",
+        "C5187096",
+        "C70462",
+        "C7402729",
+        "C94869",
+        "C98220",
+        "C99782"
+      ],
+      "boardMm": [
+        57,
+        38,
+        2
+      ],
+      "terminals": {
+        "pins": 66,
+        "nc": 12,
+        "nets": 11
+      },
+      "via": {
+        "entry": 1.33,
+        "length": 210.77,
+        "bottom": 0,
+        "bends": 25,
+        "short": 1,
+        "sharp": 0,
+        "vias": 17,
+        "returns": 7,
+        "power": 10,
+        "supply": 0,
+        "changes": 0
+      },
+      "traces": 36,
+      "netlistAndLayout": "a22b66b9b55f7ee1ca140541f50ba6c02439ff24ae101229f0cac1eb81cb8ee2",
+      "pinout": "a4ecc87ee506382ff5c0737ef3af517d6db8b4bd45fc2100c1bf9f50a7850413",
+      "firmware": "8e99787389e2e41be5f8fa4db92bd0fed43af110cfa489829bfaeb743686f40c"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T13:05:02.975Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 13
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 36,
+        "nonPlated": 4,
+        "segments": 61,
+        "ipcPins": 66,
+        "components": 19,
+        "smd": 47,
+        "paste": 47,
+        "vias": 17,
+        "ipcVias": 17,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 1898.39,
+          "regions": 1,
+          "thermalSpokes": 24,
+          "groundPads": 6,
+          "groundVias": 7,
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 1898.38,
+          "regions": 1,
+          "thermalSpokes": 12,
+          "powerPads": 3,
+          "powerVias": 10,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 471,
+          "textSegments": 1237,
+          "minMaskGapMm": 0.125
+        }
+      },
+      "gerberSha256": "da21da6a2ce75a3e6fe3eda255d039ca93e1ef8bfc1c1778116deeee73d82708",
+      "ipcDataSha256": "c7fc3484eb1fd1fb13c5150df261c36e47df1c8a221e76d980c7187e6e039783"
+    },
+    "compiler": "riscv32-wch-elf-gcc 15.2.0",
+    "sourceSha256": "954918040b83a2bfb0c69c75bcdca85a56d47d1efdabe89ceefa6ebcd5ea5861",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 1896,
+        "staticRamBytes": 8,
+        "imageSha256": "655da0a0b333e70f055ebd74d938e57e7fd4d4340fc9fd1e1cbe7c7edaf43627"
+      }
+    ]
+  }
+]

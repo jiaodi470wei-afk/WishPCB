@@ -40,7 +40,12 @@ export function makeSilk(board){
       line([[-a+k,-d],[a,-d],[a,d],[-a,d],[-a,-d+k],[-a+k,-d]].map(([u,v])=>[side*u,v]))
       if(kind==='button'){
         paths.push({circle:[x,y,1.28],width:.15})
-        if(row){
+        if(info.usbLink){
+          const label=c.ref==='SW1'?'RESET':info.zeroKey?'ZERO':info.alarm?'MUTE':'KEY'
+          const places=c.ref==='SW1'?[[0,-4.36],[0,4.36]]:[[-.48,4.4],[0,-4.4],[0,4.4]]
+          for(const [u,v] of places)if(free(glyph(x+u,y+v,label,.95))){text(g,x+u,y+v,label,.95,.15);break}
+          g.label={x,y}
+        }else if(row){
           const label=c.ref==='SW1'?'RESET':info.zeroKey?'ZERO':'KEY'
           text(g,x,h-2.18,label,1.04,.17)
         }else text(g,x,y,c.ref==='SW1'?'RST':info.zeroKey?'ZERO':'KEY',.74,.13)
@@ -54,15 +59,44 @@ export function makeSilk(board){
             text(g,x+1.24,5.75,title,.85,.14)
           }
         }
+        const local=info.usbLink&&c.ref==='J3'&&y>6
+        if(info.usbLink&&!vertical&&['J2','J5'].includes(c.ref)&&y<6){
+          const caption=c.ref==='J2'?'SWD':'I2C'
+          g.label={x:x-1.92,y:y+2.65}
+          reserved.push(glyph(g.label.x,g.label.y,c.ref,.82))
+          text(g,x+1.21,y+2.65,caption,.86,.145)
+        }
         if(vertical)line([[-a,first.y-y+1.27],[a,first.y-y+1.27]])
         else line([[first.x-x+side*1.27,-d],[first.x-x+side*1.27,d]])
         for(const p of c.pads){
           const u=vertical?(x<w/2?1.04:w-6.25):p.x
-          const v=vertical?p.y:(y<h/2?1.02:h-1.02)
-          const pin=row?({TX1:'TX',RX1:'RX',SWIO:'IO',GND:'GND'}[p.net]??short(p.net)):short(p.net)
-          text(g,u,v,pin,vertical?.83:row?.76:.79,.13)
+          const v=vertical?p.y:local?y-2.32:(y<h/2?1.02:h-1.02)
+          const pin=info.usbLink&&/^IN\d+$/.test(p.net)?'A'+p.net.slice(2):row?({TX1:'TX',RX1:'RX',SWIO:'IO',GND:'GND'}[p.net]??short(p.net)):short(p.net)
+          text(g,u,v,pin,vertical?.83:row?.76:info.usbLink?.74:.79,.13)
         }
       }
+    }else if(kind==='usb-b'){
+      const edge=w-x-.5
+      for(const sign of [-1,1]){
+        line([[-8.37,sign*4],[-8.37,sign*6.24],[-4.25,sign*6.24]],.17)
+        line([[-.25,sign*6.24],[edge,sign*6.24]],.17)
+      }
+      line([[-8.37,-4],[-8.37,4]],.17)
+      line([[-7.55,-2.6],[-7.15,-2.2],[-6.75,-2.6],[-7.55,-2.6]],.16)
+      line([[.1,0],[edge-.7,0]],.25)
+      line([[edge-1.9,-1.2],[edge-.7,0],[edge-1.9,1.2]],.25)
+      g.label={x:x+2.25,y:y-2.1}
+      text(g,x+1.65,y+2.15,'USB B',.86,.145)
+    }else if(kind==='usb-uart'){
+      line([[1.8,-1.62],[2.35,-1.07],[2.35,1.62],[-2.35,1.62],[-2.35,-1.62],[1.8,-1.62]])
+      line([[2.64,-3.17],[3.18,-2.82],[2.64,-2.47],[2.64,-3.17]],.15)
+      g.label={x,y}
+    }else if(kind==='usb-esd'){
+      for(const sign of [-1,1])line([[sign*1.68,-1.75],[sign*1.68,0],[sign*1.68,1.75]])
+      line([[-1.68,1.75],[-1.68,2.1],[-1.35,2.1]],.16)
+    }else if(kind==='load-switch'){
+      for(const sign of [-1,1])line([[-1.94,sign*1.57],[0,sign*1.57],[1.94,sign*1.57]])
+      line([[1.94,1.57],[1.94,1.96],[1.55,1.57]],.17)
     }else if(kind==='accelerometer'){
       const u=2,v=2.95
       line([[-u,1.55],[-u,-2.2],[-1.25,-v],[-.63,-v]],.155)
@@ -123,7 +157,8 @@ export function makeSilk(board){
       g.label={x,y}
     }else if(kind==='ldo'){
       for(const sign of [1,-1])line([[-1.55,sign*1.55],[0,sign*1.55],[1.55,sign*1.55]])
-      line([[-1.55,-1.55],[-1.55,-1.84],[-1.2,-1.55]],.14)
+      const side=c.footprint.endsWith('_R180')?-1:1
+      line([[-1.55,-1.55],[-1.55,-1.84],[-1.2,-1.55]].map(q=>q.map(a=>side*a)),.14)
     }else if(kind==='crystal'){
       for(const sign of [1,-1])line([[-1.82,sign*1.75],[0,sign*1.75],[1.82,sign*1.75]])
       for(const sign of [1,-1])line([[sign*2.08,-1.35],[sign*2.08,1.35]])
@@ -135,13 +170,66 @@ export function makeSilk(board){
       const stroke=points=>line(points.map(([s,t])=>vertical?[t,s]:[s,t]),.135)
       for(const sign of [-1,1])stroke([[-a,d*sign],[0,d*sign],[a,d*sign]])
       if(row&&c.ref==='D1')text(g,x+1.625,h-2.18,info.alarm?'ALARM':'LED',1.04,.17)
-      if(kind==='led'||kind==='schottky')stroke([[-a-.3,-d],[-a-.3,d]])
+      if(kind==='led'||kind==='schottky'){
+        const bar=(a+.3)*(c.footprint.endsWith('_R180')?1:-1)
+        stroke([[bar,-d],[bar,d]])
+      }
     }
   }
   // On an assembled board these labels remain visible outside the switches.
   // Reserve a clean patch of laminate, not a position across bus traces.
   const traces=copper(board).filter(p=>p.kind==='via'||p.kind==='track')
   let branded=false
+  if(info.usbLink){
+    for(const g of result.values())for(const p of g.paths)if(p.circle){
+      const [x,y,r]=p.circle
+      reserved.push(segment(x,y,x,y,r+p.width/2))
+    }
+    const part=name=>board.components.find(c=>c.ref===name)
+    function mark(name,label,spots,size=.86){
+      const c=part(name)
+      if(!c)return
+      const place=spots.map(([u,v])=>[c.x+u,c.y+v]).find(([x,y])=>{
+        const g=glyph(x,y,label,size)
+        return free(g,.15)&&traces.every(p=>gap(p,g)>=-.03)
+      })
+      if(place)text(base,...place,label,size,.148)
+    }
+    mark('J1','USB   /   5V',[[-4.15,-9.1],[-4.15,-9.7],[0,-8.6]],.96)
+    mark('D1',info.alarm?'ALERT':'LED',[[0,2.8],[0,-4.5],[-.4,-4.7]])
+    mark('U6','RH',[[0,2.65],[-.25,3.15],[0,-2.45]])
+    mark('U5','LX',[[0,-2.67],[0,5.2],[-1,-2.66]])
+    for(const c of board.components){
+      const g=result.get(c.ref)
+      const spots=/^R2\d$/.test(c.ref)?[[-3.1,1.08],[0,-1.61],[.3,-1.61]]:/^C3\d$/.test(c.ref)?[[3.12,.44],[3.42,.36]]:
+        /^R1[01]$/.test(c.ref)?[[-2.98,0]]:c.ref==='J3'&&c.y>6?[[0,2.56],[-3.92,0]]:[]
+      for(const [u,v] of spots){
+        const x=c.x+u,y=c.y+v,r=glyph(x,y,c.ref,.82)
+        if(!free(r,.12))continue
+        g.label={x,y}
+        reserved.push(r)
+        break
+      }
+    }
+    const u=part('U1')
+    const badge=board.stackup?'4L':'2L'
+    const model=info.accessories?.records?'ENV LOG':info.alarm?'ALERT':info.device.series
+    for(const y of [h-5.4,h-4.8,h-6.6,h-7.25,h-8.5])for(const x of [u.x-4,u.x-2,u.x-6,u.x+2,w-12]){
+      const patch=box(x,y,17.5,6.9)
+      if(branded||!free(patch,.18)||traces.some(p=>gap(p,patch)<.14))continue
+      const draw=(points,width)=>base.paths.push({points:points.map(([a,b])=>[x+a,y+b]),width})
+      for(const [i,d] of [-6.92,-5.73,-4.54].entries()){
+        const top=1-i*1.26
+        draw([[d,1.92],[d,top]],.31)
+        base.paths.push({circle:[x+d,y+top-.36,.32],width:.17})
+      }
+      text(base,x+2,y-1.16,'WISHPCB',1.49,.237)
+      draw([[-2.68,.19],[6.68,.19]],.15)
+      text(base,x+2,y+1.54,model+' / '+badge,.82,.14)
+      reserved.push(patch)
+      branded=true
+    }
+  }
   if(row&&info.tiltPart){
     for(const y of [h*.36,h*.39,h*.42,h*.31])for(const x of [w-6.875,w-6.25,w-7.5]){
       const patch=box(x,y,10.25,9)

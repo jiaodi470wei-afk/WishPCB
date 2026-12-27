@@ -29,7 +29,7 @@ async function verify({ board, files, id, hash }, parent, version) {
     const { profile } = JSON.parse(files['WishPCB/WishPCB.eprj3'])
     const result = await inspect({
       path: slash(join(folder, 'WishPCB/WishPCB.eprj3')),
-      manufacturing: !!hash, ground:!!board.ground,
+      manufacturing: !!hash, ground:!!board.ground,multilayer:!!board.stackup,
       sheet: Object.keys(profile.sheets)[0], pcb: Object.keys(profile.pcbs)[0],
     })
     const report={ id, hash, version, ...evaluateNative(board, result) }

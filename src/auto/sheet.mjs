@@ -81,7 +81,7 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
   }else{
     info(310,670,'C1 紧靠 U1.9')
     note(310,638,'C7 作局部储能。')
-    note(310,606,'底层为公共地平面。')
+    note(310,606,board.stackup?'L2 为公共地平面。':'底层为公共地平面。')
   }
   block(3,20,530,510,350,'复位与启动',avr?'PC6   /   RESET':'PD7   /   NRST')
   put('R1',150,440);put('SW1',365,440)
@@ -177,13 +177,13 @@ export function coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mu
   }
   tips.forEach((s,i)=>{if(heads[col]-35-i*30>62)(i?note:info)(1055+col*325,heads[col]-35-i*30,s)})
 
-  instrumentSheet({w,low:floor,extra,block,put,connect,tag,earth,key,note,v,alarm,a,has})
+  instrumentSheet({current:!!board.stackup,w,low:floor,extra,block,put,connect,tag,earth,key,note,v,alarm,a,has})
   if(bank)bankSheet(bank,{w,floor,extra,block,put,connect,tag,earth,pin,note,info,pen,v})
-  note(25,low-23,'WISHPCB     /     '+board.widthMm+' × '+board.heightMm+' mm     /     2 LAYERS')
+  note(25,low-23,'WISHPCB     /     '+board.widthMm+' × '+board.heightMm+' mm     /     '+(board.stackup?4:2)+' LAYERS')
   text(w-25,low-23,'外部信号限 '+v+'     ·     接口共地     ·     下载和供电请核对方向',11,muted,false,'RIGHT_MIDDLE')
 }
 
-export function instrumentSheet({w,low,extra,block,put,connect,tag,earth,key,note,v,alarm,a,has}){
+export function instrumentSheet({current,w,low,extra,block,put,connect,tag,earth,key,note,v,alarm,a,has}){
   const half=w/2
   for(const [i,id] of extra.entries()){
     const x0=i%2?half+10:20,y0=30-280*Math.floor(i/2)
@@ -228,7 +228,7 @@ export function instrumentSheet({w,low,extra,block,put,connect,tag,earth,key,not
         connect(k,[[k,key(cap,n),[x+230,y+dy]]],[x+200,y+dy])
       }
       earth(x+230,y-40)
-      note(x0+25,y0-229,light?'感光面向上，预留透光孔并避开 D1、D2 的反射光。':sht?'1 脚在左上角，芯片中央不布铜，避免堵塞感湿孔。':'网格面朝板图下方，外壳留通风口，避开热源与冷凝。')
+      note(x0+25,y0-229,light?(!current||has('D2')&&has('D1')?'感光面向上，预留透光孔并避开 D1、D2 的反射光。':'感光面向上，预留透光孔，避免指示灯反射光干扰。'):sht?'1 脚在左上角，芯片中央不布铜，避免堵塞感湿孔。':'网格面朝板图下方，外壳留通风口，避开热源与冷凝。')
     }else{
       const temp=id==='U3',cap=temp?'C13':'C14',bottom=y-85
       section(temp?'板载测温':'非易失存储',temp?'I²C   /   0x48':'I²C   /   0x50   /   '+a.capacityKB+' KB')

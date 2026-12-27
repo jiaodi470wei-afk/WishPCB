@@ -1,3 +1,4 @@
+import {readLayers} from './stack.mjs'
 import {stm32Request,normalizeStm32,parseStm32,verifyStm32Reply} from './stm32/intent.mjs'
 import {autoRequest,parseAuto} from './auto/intent.mjs'
 import {outlineRequest} from './outline-intent.mjs'
@@ -209,6 +210,14 @@ function circuitIntent(text, isRevision, guardOnly, prior) {
   text=text.replace(/(?<![\d.A-Z])(\d+)v(\d+)(?![\da-z]|[颗个套张件块路盏支粒只键枚片])/gi,'$1.$2V')
   if(autoRequest(text,prior))return parseAuto(text,{readNumbers,readLocks,isRevision,prior})
   if(stm32Request(text,prior))return parseStm32(text,{readNumbers,readLocks,isRevision,prior})
+  // Fixed carrier, instrument and legacy panel generators have no inner
+  // copper model. Do not drop a layer constraint on their fast paths.
+  const layerIssues=new Set()
+  readLayers(text.toUpperCase(),(_,n)=>{
+    if(n!==2&&n!=='auto')layerIssues.add('当前板型只支持双层板。按功能自主选型的主控板可以生成双层或四层。')
+    return ''
+  },layerIssues)
+  if(layerIssues.size)return {unsupported:[...layerIssues]}
   const intent = {};
   const issues = new Set();
   if(compactCue.test(text)&&!/(?:不要|不用|无需|不必|不需要|不追求|不要求)(?:做成|太|很|特别|这么)?(?:紧凑|袖珍|超小型|小尺寸|迷你|尽量小|最小面积)/.test(text))

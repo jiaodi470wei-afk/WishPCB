@@ -19,10 +19,18 @@ const numbers=new Map([
   ['Samtec','TSW-104-07-G-S','C3335156']
 ].map(([maker,mpn,lcsc])=>[maker+'|'+mpn,lcsc]))
 
+const linkCodes=new Map([
+  ['Samtec|TSW-105-07-G-S','C5993812'],['Vishay|VEML7700-TR','C504893'],
+  ['Sensirion|SHT40-AD1B-R2','C2909890'],['YAGEO|CC0603KRX7R9BB102','C100040'],
+  ['YAGEO|CC0603KRX7R9BB103','C100042'],['YAGEO|CC0603KRX7R7BB105','C106248'],
+  ['YAGEO|RC0603FR-071KL','C22548']
+])
+
 export function matchCodes(parts){
+  const usb=parts.some(c=>c.kind==='usb-b')
   for(const c of parts){
     const p=c.source
-    const lcsc=p&&!p.lcsc&&numbers.get(p.maker+'|'+p.mpn)
+    const lcsc=p&&!p.lcsc&&(numbers.get(p.maker+'|'+p.mpn)??(usb&&linkCodes.get(p.maker+'|'+p.mpn)))
     if(lcsc)c.source={...p,lcsc}
   }
 }

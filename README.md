@@ -2,7 +2,19 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 让愿板选主控、外围和层数
+
+> 做一块展柜环境记录器，只用一根线连电脑供电并读取数据。每秒上报温湿度、照度和 4 路 12 位模拟输入。温湿度和照度每 5 分钟记录一次，断电保留至少 14 天。湿度超过 65% 或照度超过 150 lx 就声光报警，湿度回落到 60%、照度回落到 120 lx 分别解除，按键静音。板框四角 R3，物料预算 120 元，自动选层并优化布局和布线。
+
+在「按功能选型 → 写我的需求」粘贴上面的话，点击「选型并试排」。愿板比较 6 款主控和 3 款温湿度器件，计算存储容量，分别布通双层和四层。生成后用「对照布局与布线」切换常规布局、固定位置重新布线、双层与四层对比。点「检查」在本机嘉立创 EDA 专业版执行原生复验。
+
+[原理图](docs/sheet-15.svg) · [L2 地铜](docs/layer2-15.svg) · [L3 电源铜](docs/layer3-15.svg) · [选型、接线和复现](docs/engineering-15.md) · [五个工程的检查记录](docs/multi-15.json)
+
+![展柜环境记录器的外层布线与丝印](docs/board-15.svg)
+
+同一套 53 个器件、74 × 52 mm、四角 R3。选中的四层方案用独立地层和 3.3 V 电源层，走线比双层少 147.48 mm、转角少 35 处。两者各有 1 个信号过孔。两版原生 ERC、DRC 都为 0。锁线改动照度阈值后，16 份光绘和钻孔的加工指令保持一致。实物打样、传感器标定和 USB 电气实测待完成。
 
 ## 从新需求生成倾角提醒器
 
@@ -293,7 +305,7 @@ node scripts/channel-matrix.mjs
 
 ## 适用边界
 
-目前从[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和 [STM32 器件目录](src/stm32/catalog.mjs)组合生成矩形双层板。尺寸需实际通过布局与走线检查。STM32 和采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
+目前从[跨架构主控目录](src/auto/catalog.mjs)、[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和 [STM32 器件目录](src/stm32/catalog.mjs)组合生成矩形或圆角矩形板。自动选型的主控板与 STM32 最小系统支持双层和四层。早期模块载板、仪表与独立电路保留双层。尺寸需实际通过布局与走线检查。STM32 和采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
 
 - [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。[1–4 路共地直流输入](docs/engineering-09.md)逐路读取，电压从 0 V 起，满量程 0.5–10 V，电流支持 4–20 mA 和 0–20 mA。Wi-Fi 版用片内 ADC 最多两路，三、四路自动选用[外置 MCP3204](docs/engineering-08.md)。普通版 XIAO RP2040 可用片内 ADC 采四路。仅含 5 V 以内电压且不超过两路时 EEPROM 最多保存 4,096 条。包含电流、任一电压超过 5 V 或超过两路时最多 2,048 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
 - [STM32](docs/engineering-12.md) 使用顶层贴片与通孔混装，支持四个等径安装孔，直径可选 2.2、2.5、2.7、3.0、3.2 mm。板框宽 54–110 mm、高 40–90 mm，最小尺寸随排针与外设变化。默认单板预算 60 元。支持 SWD、最多两路 USART、一组 I²C、一组 SPI、各四路 ADC 和 PWM、额外 12 个 GPIO。STM32 路径尚未接入 USB、无线、CAN、RS-485 或实时时钟。
