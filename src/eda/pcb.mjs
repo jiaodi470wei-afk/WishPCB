@@ -128,7 +128,7 @@ export function pcb(board, components, ids) {
   for (const name of names) doc.add('NET', [name], net);
   doc.add('POLY', id('outline'), {
     ...base, locked: true, layerId: 11, netName: '', width: mil(0.1), polyType: 'BOARD_OUTLINE',
-    path: ['R', 0, yUp(0), mil(board.widthMm), yUp(0), 0, 0],
+    path: ['R', 0, yUp(0), mil(board.widthMm), yUp(0), 0, mil(board.cornerRadiusMm ?? 0)],
   });
   for (const hole of board.holes) {
     doc.add('PAD', id('npth', hole.id), pad(mil(hole.x), yUp(hole.y), hole, false));

@@ -23,7 +23,7 @@ export function readGround(record){
 }
 
 const layoutKey=b=>({
-  size:[b.widthMm,b.heightMm],holes:b.holes,ground:b.ground,
+  size:[b.widthMm,b.heightMm,b.cornerRadiusMm??0],holes:b.holes,ground:b.ground,
   terminals:b.components.flatMap(c=>c.pads),
   traces:b.traces.map(({net,layer,width,points})=>({net,layer,width,points}))
 })

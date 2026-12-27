@@ -24,7 +24,11 @@ function drawing(board){
   text(15,34,'Print at actual size (100%). Disable fit-to-page. Check the 50 mm scale before comparing parts.',3,quiet,false,
     '打印时选择实际大小（100%），关闭适应页面。先量下方 50 mm 标尺，再核对实物。')
   const rect=(x,y,w,h,stroke,width)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],stroke,width)
-  rect(left,top,w,h,dark,.18)
+  const r=board.cornerRadiusMm??0
+  if(r){
+    items.push({x:left,y:top,w,h,r,stroke:dark,width:.18})
+    text(left+w-15,top-5.35,'4x R'+r,2.65,quiet,true,'4× R'+r)
+  }else rect(left,top,w,h,dark,.18)
   const span=(x1,y1,x2,y2)=>{
     line(x1,y1,x2,y2,quiet,.14)
     for(const [x,y] of [[x1,y1],[x2,y2]])line(x-.8,y+.8,x+.8,y-.8,quiet,.16)
@@ -122,6 +126,7 @@ function svg(items){
   const rows=items.map(t=>{
     if(t.en!=null)return '<text x="'+n(t.x)+'" y="'+n(t.y)+'" font-size="'+n(t.s)+'" font-weight="'+(t.bold?700:400)+'" fill="'+t.color+'">'+esc(t.cn)+'</text>'
     const style=' stroke="'+t.stroke+'" stroke-width="'+n(t.width)+'" fill="'+(t.fill??'none')+'"/>'
+    if(t.w)return '<rect x="'+n(t.x)+'" y="'+n(t.y)+'" width="'+n(t.w)+'" height="'+n(t.h)+'" rx="'+n(t.r)+'"'+style
     return t.points?'<polyline points="'+t.points.map(([x,y])=>n(x)+','+n(y)).join(' ')+'"'+style:
       '<circle cx="'+n(t.x)+'" cy="'+n(t.y)+'" r="'+n(t.r)+'"'+style
   })
@@ -141,7 +146,14 @@ function pdf(items){
     }
     stream.push(rgb(t.stroke)+' RG '+pt(t.width)+' w')
     if(t.fill)stream.push(rgb(t.fill)+' rg')
-    if(t.points)stream.push(t.points.map(([x,y],i)=>xy(x,y)+(i?' l':' m')).join(' '))
+    if(t.w){
+      const {x,y,r}=t,k=r*.55228475,b=y+t.h,a=x+t.w
+      const arc=(i,j,u,v,s,t)=>xy(i,j)+' '+xy(u,v)+' '+xy(s,t)+' c'
+      stream.push(xy(x+r,y)+' m',xy(a-r,y)+' l',arc(a-r+k,y,a,y+r-k,a,y+r),
+        xy(a,b-r)+' l',arc(a,b-r+k,a-r+k,b,a-r,b),
+        xy(x+r,b)+' l',arc(x+r-k,b,x,b-r+k,x,b-r),
+        xy(x,y+r)+' l',arc(x,y+r-k,x+r-k,y,x+r,y),'h')
+    }else if(t.points)stream.push(t.points.map(([x,y],i)=>xy(x,y)+(i?' l':' m')).join(' '))
     else{
       const {x,y,r}=t,k=.55228475*r
       stream.push(xy(x+r,y)+' m')

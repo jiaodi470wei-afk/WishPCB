@@ -2,7 +2,13 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 先看能做什么
+
+愿板可以组合已有器件和电路规则。能做的功能包括温湿度、测温、光照、电压与电流采集、记录、非隔离 RS-485 从站、两线风扇控制、显示与时钟接口，以及独立指示和定时电路。不同平台有引脚、供电和外设限制。任意新芯片、飞控、隔离式工业接口等需要先补充设计规则。请先用「本地试排」逐项确认功能、选型和接口。
+
+新设计的板框层默认四角 R2 mm。可以直接写“板框圆角 R1.5 mm”或“板框直角”。在旧版的「改版需求」写“板框层加圆角”，尺寸、孔位、器件和走线保持不变。选择「PCB → 图层 → 板框层」看放大图，在「检查」核对原生 GKO 轮廓。[查看板框层示例](docs/outline-11.svg)
 
 ## 增加一台从站，同时加一路测量
 

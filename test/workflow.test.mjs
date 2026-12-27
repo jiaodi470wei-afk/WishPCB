@@ -45,6 +45,7 @@ test('工作台可读回工程与下载 ZIP，忽略额外文件，拒绝跨源�
   assert.ok(zip.includes(Buffer.from('BOM.csv')))
   assert.ok(!zip.includes(Buffer.from('sensitive scratch content')))
   assert.equal((await fetch(url+'/api/list',{headers:{Origin:'https://example.com'}})).status,403)
+  assert.equal((await fetch(url+'/api/list').then(r=>r.json())).designSchema,4)
   assert.equal((await fetch(url+'/api/design',{method:'POST'})).status,403)
   assert.equal((await fetch(url+'/api/design/'+v.id).then(r=>r.json())).id,v.id)
 })

@@ -164,14 +164,14 @@ export function checkTimer(board,spec,before){
 
 export class TimerLayoutError extends Error {}
 
-export function timerPlan(input,base,changes){
+export function timerPlan(input,base,changes,profile={}){
   const before=base?.board
   const allowed=['controller','blinkHz','quantity','widthMm','heightMm','budgetCny','ledMaxMa','led','button','lockRefs','lockRoutes','unsupported']
   if(Array.isArray(input.unsupported)&&input.unsupported.length)throw new Error(input.unsupported.join('。'))
   for(const field of Object.keys(input))ask(allowed.includes(field)||(['moveHoles','moveUsb','wifi'].includes(field)&&input[field]===false),
     '独立闪灯板不能同时接入其他平台、外设或移动已固定结构。')
   ask(!base||base.spec.controller==='tlc555','主控已锁定，请新建独立闪灯板。')
-  const spec={controller:'tlc555',blinkHz:1,widthMm:50,heightMm:35,budgetCny:20,quantity:100,led:true,button:false,ledMaxMa:3.5,...base?.spec}
+  const spec={controller:'tlc555',blinkHz:1,widthMm:50,heightMm:35,budgetCny:20,quantity:100,led:true,button:false,ledMaxMa:3.5,...base?.spec,...profile}
   for(const key of Object.keys(spec))if(Object.hasOwn(input,key))spec[key]=input[key]
   ask(spec.led===true&&typeof spec.button==='boolean'&&spec.controller==='tlc555','独立闪灯板需要 TLC555 和一只红灯，不能更换平台或取消红灯。')
   ask([spec.widthMm,spec.heightMm,spec.blinkHz,spec.ledMaxMa,spec.budgetCny,spec.quantity].every(n=>Number.isFinite(n)&&n>0&&n<=1e6)&&

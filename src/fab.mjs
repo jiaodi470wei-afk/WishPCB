@@ -1,3 +1,4 @@
+import { edgeDistance,boxDistance,outlinePath,outlineLabel,radiusOf } from './outline.mjs'
 import { topLegend } from './eda/silk.mjs'
 
 // 毫米，顶视，左上角原点。项目阈值用于早期设计检查，需按实际板厂工艺复核。
@@ -19,6 +20,7 @@ function validate(board) {
   if (!size(board?.widthMm) || !size(board.heightMm) ||
       !Array.isArray(board.holes) || !Array.isArray(board.components) ||
       !board.components.length || !Array.isArray(board.traces)) return '缺少板框、器件、孔或走线数据'
+  try{outlinePath(board)}catch(e){return e.message}
   for (const c of board.components) {
     if (!named(c?.ref) || !Array.isArray(c.pads) || !c.pads.length) return '缺少位号或通孔焊盘'
     if (c.body && (!xy(point(c.body)) || !size(c.body.width) || !size(c.body.height))) return `${c.ref} 外形数据无效`
@@ -72,7 +74,14 @@ export function checkFab(board) {
   function min(bucket, name, gap, limit) {
     if (gap + eps < limit) bucket.add(`${name} ${fixed(gap)} mm，需 ≥ ${limit} mm`)
   }
-  const border = ([x, y]) => Math.min(x, y, board.widthMm - x, board.heightMm - y)
+  const border = ([x, y]) => edgeDistance(board,x,y)
+  if(radiusOf(board)) {
+    for(const {ref,body} of board.components)if(body)
+      min(edge,ref+' 外形到板边',boxDistance(board,body.x,body.y,body.x+body.width,body.y+body.height),0)
+    // 安装孔还带有宽 0.16 mm、半径为孔半径 + 0.67 mm 的装配丝印圈。
+    if(board.artwork)for(const h of board.holes)
+      min(edge,h.id+' 孔圈丝印到板边',border(point(h))-h.drill/2-.75,.14)
+  }
   const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y)
   for (const t of traces) min(line, t.id + ' 线宽', t.width, rules.width)
   for (const p of pads) min(line, p.id + ' 焊环', (p.diameter - p.drill)/2, rules.ring)
@@ -150,7 +159,13 @@ function gerber(board, layer, flashes, paths, polarity = 'Positive') {
   for (const p of flashes) lines.push(`D${apertures.get(p.diameter)}*`, xy(point(p)) + 'D03*')
   for (const path of paths) {
     lines.push(`D${apertures.get(path.width)}*`)
-    path.points.forEach((p, i) => lines.push(xy(p) + (i ? 'D01*' : 'D02*')))
+    if(path.outline){
+      lines.push('G75*')
+      path.outline.forEach(([x,y,i,j],k)=>{
+        const turn=i!==undefined
+        lines.push((turn?'G02':'G01')+'X'+code(x)+'Y'+code(y)+(turn?'I'+code(i)+'J'+code(j):'')+(k?'D01*':'D02*'))
+      })
+    }else path.points.forEach((p, i) => lines.push(xy(p) + (i ? 'D01*' : 'D02*')))
   }
   return [...lines, 'M02*', ''].join('\n')
 }
@@ -185,9 +200,9 @@ function assembly(board, legend) {
     '<title>WishPCB 顶面装配参考图</title>',
     '<rect width="100%" height="100%" fill="#f7f9fb"/>',
     '<text x="60" y="45" font-size="23" font-weight="700">WishPCB　顶面装配参考图</text>',
-    `<text x="900" y="45" text-anchor="end" font-size="17">${w} × ${h} mm　·　金色标记为 1 脚</text>`,
+    `<text x="900" y="45" text-anchor="end" font-size="17">${w} × ${h} mm${radiusOf(board)?'　·　'+outlineLabel(board):''}　·　金色标记为 1 脚</text>`,
     `<g transform="translate(${480 - w * scale / 2} 84) scale(${scale})">`,
-    `<rect width="${w}" height="${h}" fill="#064a47"/>`,
+    `<rect width="${w}" height="${h}"${radiusOf(board)?` rx="${radiusOf(board)}"`:''} fill="#064a47"/>`,
   ]
   for (const t of board.traces) {
     const color = t.layer === 'top' ? '#27857a' : '#145e61'
@@ -247,7 +262,7 @@ export function buildFab(board) {
   const openings = pads.concat(holes).map(p => ({
     ...p, diameter: fixed((p.diameter ?? p.drill) + 2 * rules.expansion),
   }))
-  const outline = [{ width: 0.05, points: [[0,0], [w,0], [w,h], [0,h], [0,0]] }]
+  const outline = radiusOf(board) ? [{width:.05,outline:outlinePath(board)}] : [{ width: 0.05, points: [[0,0], [w,0], [w,h], [0,h], [0,0]] }]
   const legend = topLegend(board)
   const missing = key => [...legend].filter(([, row]) => !row[key]).map(([ref]) => ref).join('、') || '无'
   const silk = legend ? [...legend.values()].flatMap(({ paths, text }) => [...paths, ...text]) : []

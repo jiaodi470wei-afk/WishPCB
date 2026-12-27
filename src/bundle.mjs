@@ -32,6 +32,8 @@ function matchesProduction(v,r){
   const m=r.manufacturing
   if(!m?.ok||!(v.schema>=3))return !!m?.ok
   const pads=v.board.components.flatMap(c=>c.pads)
+  if(v.schema>=4&&!(r.outlineMatch===true&&m.outline?.closed&&m.outline.lines===4&&
+    m.outline.arcs===(v.board.cornerRadiusMm?4:0)&&m.outline.cornerRadiusMm===v.board.cornerRadiusMm))return false
   const plane=m.plane
   return m.plated===pads.length&&m.ipcPins===pads.length&&r.pinCount===pads.length&&
     m.nonPlated===v.board.holes.length&&m.components===v.board.components.length&&
@@ -51,17 +53,18 @@ export async function nativeReport(v, dir = root) {
     const files=await readFiles(v, dir)
     const {ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,groundFills} = r
     const groundMatch=matchesGround(v,files,r)
+    const outlineMatch=v.schema>=4?r.outlineMatch===true:true
     let manufacturing=r.manufacturing
     if(manufacturing?.ok&&(!groundMatch||!matchesProduction(v,r)))
-      manufacturing={ok:false,detail:'地铜、热焊、丝印、原图或制造记录不匹配，请先检查该版是否已实铺。'}
+      manufacturing={ok:false,detail:'板框、地铜、热焊、丝印、原图或制造记录不匹配，请先检查该版是否已实铺。'}
     if(manufacturing?.ok){
       try{await readFabrication(join(dir,'..','artifacts'),v.id,r)}
       catch{manufacturing={ok:false,detail:'原生生产资料有变化，请重新运行原生检查。'}}
     }
     return {
-      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true && groundMatch,
+      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true && groundMatch && outlineMatch,
       ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,manufacturing,
-      ...(v.schema>=3?{groundMatch,groundFills}:{})
+      ...(v.schema>=3?{groundMatch,groundFills}:{}),...(v.schema>=4?{outlineMatch}:{})
     }
   } catch { return null }
 }

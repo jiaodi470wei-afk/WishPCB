@@ -230,7 +230,7 @@ for(const [label,prompt,from] of suite){
   assert.equal(v.parsed.source,request.provider)
   if(responses)assert.deepEqual(v.parsed.intent,validateReply(responses[label],prompt,!!parent,parent?.spec))
   assert.ok(v.eda.ok&&v.copper?.filled&&v.checks.every(c=>c.ok),'请连接处于本地工程模式的嘉立创 EDA 后重新生成')
-  assert.deepEqual(plan(validateReply(v.parsed.intent,prompt,!!parent,parent?.spec),parent).board,v.board)
+  assert.deepEqual(plan(validateReply(v.parsed.intent,prompt,!!parent,parent?.spec),parent,{schema:v.schema??2}).board,v.board)
   const files=await readFiles(v,dir)
   const view=projectView(v.board,files)
   assert.equal(view.plane.length,v.copper.parts)

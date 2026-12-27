@@ -1,3 +1,4 @@
+import {outlinePath,radiusOf} from '../outline.mjs'
 import { inflateRawSync, crc32 } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -62,6 +63,35 @@ function copper(text){
   }
   return {flashes,lines}
 }
+// 专业版的 GKO 使用绝对坐标和相对圆心。逐段检查单一闭合路径，不能把
+// 圆弧当直线、缺失段、重复描边、反向大圆弧或只移动光圈当成合格板框。
+export function inspectOutline(board,text){
+  const path=outlinePath(board),tools=new Map()
+  let n=0,tool,multi=false,format=false,metric=false,end=false,arcs=0
+  const match=ok=>requireMatch(ok,'原生板框不符，请核对四边、圆角半径和轮廓闭合。')
+  for(const row of text.split(/\r?\n/)){
+    if(!row.trim()||/^G04 [^*]*\*$/.test(row))continue
+    let m
+    match(!end)
+    if(row==='%FSLAX45Y45*%'){match(!format);format=true;continue}
+    if(row==='%MOMM*%'){match(!metric);metric=true;continue}
+    if(row==='G75*'){multi=true;continue}
+    if(row==='M02*'){end=true;continue}
+    if((m=row.match(/^%ADD(\d+)C,(\d+(?:\.\d+)?)\*%$/))){
+      match(!tools.has(m[1]));tools.set(m[1],+m[2]);continue
+    }
+    if((m=row.match(/^G54D(\d+)\*$/))){tool=tools.get(m[1]);match(tool===.1);continue}
+    m=row.match(/^G0([12])X(-?\d+)Y(-?\d+)(?:I(-?\d+)J(-?\d+))?D0([12])\*$/)
+    match(m&&metric&&format&&tool===.1&&n<path.length&&m[6]===(n?'1':'2'))
+    const expected=path[n++],arc=expected.length===4
+    match(arc ? multi&&m[1]==='2'&&m[4]!=null : m[1]==='1'&&m[4]==null)
+    match(expected.every((v,k)=>Math.round(v*1e5)===Number(m[k+2])))
+    if(arc)arcs++
+  }
+  match(end&&n===path.length)
+  return {cornerRadiusMm:radiusOf(board),arcs,lines:n-1-arcs,closed:true}
+}
+
 function drills(text){
   const tools=new Map(),points=[]
   requireMatch(text.includes('METRIC')&&text.includes('M30'),'钻孔格式不符')
@@ -95,10 +125,7 @@ export function inspectFabrication(board,raw){
   const holes=drills(available('NPTH_Through.DRL'))
   const plated=drills(available('_PTH_Through.DRL'))
   requireMatch(sameRows(holes,board.holes.map(drill))&&sameRows(plated,pads.map(drill)),'钻孔位置、孔径或金属化状态不符')
-  const edges=copper(available('.GKO'))
-  const w=mm(board.widthMm),h=mm(board.heightMm)
-  const outline=[[0,0],[0,h],[w,h],[w,0],[0,0]]
-  requireMatch(!edges.flashes.length&&sameRows(edges.lines,outline.slice(1).map((b,i)=>segment(outline[i],b,.1))),'板框不符')
+  const outline=inspectOutline(board,available('.GKO'))
   let total=0,plane,legend
   for(const [layer,ext,mask] of [['top','.GTL','.GTS'],['bottom','.GBL','.GBS']]){
     const rawCopper=available(ext)
@@ -145,7 +172,7 @@ export function inspectFabrication(board,raw){
     }
   }
   return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length,components:refs.length,
-    ...(plane?{plane}:{}),...(legend?{legend}:{})}
+    ...(board.cornerRadiusMm!==undefined?{outline}:{}),...(plane?{plane}:{}),...(legend?{legend}:{})}
 }
 
 export async function storeFabrication(dir,id,board,outputs){

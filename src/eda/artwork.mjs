@@ -1,4 +1,5 @@
 // 顶视毫米坐标。器件图形和引脚名称写入封装，位号仍由可编辑的 Designator 属性管理。
+import { boxDistance } from '../outline.mjs'
 import { id } from './records.mjs'
 import { topLegend } from './silk.mjs'
 
@@ -25,7 +26,7 @@ export function partGraphics(c,legend,board,refs) {
   function clear(dx,dy,a=.79,b=a){
     if(!board)return true
     const cx=x+dx,cy=y+dy
-    if(Math.min(cx-a,cy-b,board.widthMm-cx-a,board.heightMm-cy-b)<.29)return false
+    if(boxDistance(board,cx-a,cy-b,cx+a,cy+b)<.29)return false
     if(board.holes.some(h=>Math.hypot(Math.max(0,Math.abs(cx-h.x)-a),Math.max(0,Math.abs(cy-h.y)-b))<h.drill/2+.96))return false
     return board.components.every(p=>{
       const box=p.body,t=refs?.get(p.ref)?.label
@@ -195,7 +196,7 @@ export function boardGraphics(board,legend=new Map()) {
     }
     for(const t of legend.get(c.ref)?.labels??[])protect(t.x,t.y,t.size*t.value.length*.48,t.size*.62)
   }
-  const clear=(x,y,dx,dy)=>x-dx>=.5&&x+dx<=w-.5&&y-dy>=.5&&y+dy<=h-.5&&
+  const clear=(x,y,dx,dy)=>boxDistance(board,x-dx,y-dy,x+dx,y+dy)>=.5&&
     board.holes.every(p=>Math.hypot(Math.max(0,Math.abs(p.x-x)-dx),Math.max(0,Math.abs(p.y-y)-dy))>=2.5)&&
     marks.every(b=>Math.abs(x-b.x)>dx+b.dx+.18||Math.abs(y-b.y)>dy+b.dy+.18)
   const wired=board.components.some(c=>c.kind==='transceiver')
@@ -384,7 +385,7 @@ export function assemblyGraphics(board){
 export function addGround(doc,board){
   const {widthMm:w,heightMm:h,ground}=board
   const y=n=>mil(h-n)
-  const outline=['R',mil(.62),y(.62),mil(w-1.24),mil(h-1.24),0,mil(.65)]
+  const outline=['R',mil(.62),y(.62),mil(w-1.24),mil(h-1.24),0,mil(Math.max(.65,(board.cornerRadiusMm??0)-.62))]
   const pid=id('ground','bottom')
   doc.add('POUR',pid,{...base,layerId:2,netName:'GND',width:mil(.25),name:'GND-B',order:1,
     path:[outline],pourType:{pourType:'SOLID',fineness:mil(.25)},keepIsland:false})

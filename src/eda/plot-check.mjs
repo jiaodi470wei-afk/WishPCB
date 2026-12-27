@@ -1,3 +1,5 @@
+import {edgeDistance} from '../outline.mjs'
+
 // 只解释专业版当前使用的公制绝对坐标、圆形光圈、直线、圆弧和实心区。
 // 遇到负片、未识别指令或不同坐标制式直接失败，不能当作空白忽略。
 const assert=(value,msg)=>{if(!value)throw new Error(msg)}
@@ -78,7 +80,7 @@ function grid(board){
     const rows=Array.from({length:h},()=>[])
     for(const path of paths)for(let i=1;i<path.length;i++){
       const [a,b]=path[i-1],[c,d]=path[i]
-      assert(a>=.3&&a<=board.widthMm-.3&&b>=.3&&b<=board.heightMm-.3,'地铜超出板边安全距离')
+      assert(edgeDistance(board,a,b)>=.3-1e-8,'地铜超出板边安全距离')
       if(b===d)continue
       for(let y=idx(Math.min(b,d));y<idx(Math.max(b,d));y++)
         rows[y].push(a+(unit(y)-b)*(c-a)/(d-b))
@@ -149,7 +151,7 @@ export function checkPlane(board,text){
   for(const paths of regions)g.region(paths)
   const bridges=[]
   for(const {a,b,width} of lines){
-    assert(width>=.15&&width<=.5&&[a,b].every(([x,y])=>Math.min(x,y,board.widthMm-x,board.heightMm-y)>=.28+width/2),
+    assert(width>=.15&&width<=.5&&[a,b].every(([x,y])=>edgeDistance(board,x,y)>=.28+width/2-1e-8),
       '覆铜描边宽度或板边距离异常')
     const pad=grounded.find(p=>close(a,xy(board,p))||close(b,xy(board,p)))
     if(pad)bridges.push({a,b,width,pad,end:close(a,xy(board,pad))?b:a})
@@ -217,7 +219,7 @@ export function checkInk(board,text){
   assert(!regions.length&&polygon.length>=board.components.length*3&&letters.length>=board.components.length*3,'顶层轮廓或文字缺失')
   let gap=Infinity
   for(const {a,b,width} of lines){
-    assert(width>=.12&&[a,b].every(([x,y])=>Math.min(x,y,board.widthMm-x,board.heightMm-y)>=width/2+.14),
+    assert(width>=.12&&[a,b].every(([x,y])=>edgeDistance(board,x,y)>=width/2+.14-1e-8),
       '丝印线宽或边距不足 '+a.map(n=>n.toFixed(2)).join(','))
     for(const p of pads){
       const [x,y]=xy(board,p)

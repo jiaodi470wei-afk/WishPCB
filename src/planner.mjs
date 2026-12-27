@@ -1,4 +1,5 @@
 import { isDeepStrictEqual as same } from 'node:util'
+import {defaultRadius,validRadius,radiusOf,outlineLabel} from './outline.mjs'
 import {instrumentPlan,checkInstrument} from './instrument.mjs'
 import {checkPanel,panelPlan,panelSizes,PanelLayoutError} from './panel.mjs'
 import { features,controllers,modules,ledDesign,combinations,materialize,costSheet } from './catalog.mjs'
@@ -7,6 +8,8 @@ import { checkFab } from './fab.mjs'
 import {comparatorPlan,checkComparator,ComparatorLayoutError} from './comparator.mjs'
 import {timerPlan,checkTimer,TimerLayoutError} from './timer.mjs'
 import {assemblyGraphics} from './eda/artwork.mjs'
+
+export const designSchema=4
 
 export class Conflict extends Error {
   constructor(detail, checks = []) {
@@ -25,7 +28,7 @@ const sensors=board=>board.components.filter(c=>/^J[1-9]/.test(c.ref))
 const meanings=names=>names.map(k=>features[k]).join('、')
 
 export function locked(board) {
-  return {size:[board.widthMm,board.heightMm],holes:board.holes,
+  return {size:[board.widthMm,board.heightMm],cornerRadiusMm:radiusOf(board),holes:board.holes,
     fixed:board.components.filter(fixed),routes:board.traces.filter(lockedTrace)}
 }
 
@@ -146,6 +149,8 @@ function geometry(board,spec,before){
 }
 
 export function checkDesign(board,spec,before) {
+  if(radiusOf(board)!==radiusOf(spec))
+    return [{id:'outline',label:'板框圆角',ok:false,detail:'实际板框圆角与设计约束不符。'}]
   if(spec.instrument)return checkInstrument(board,spec,before)
   if(spec.controller==='panel')return checkPanel(board,spec,before)
   if(spec.controller==='lm393')return checkComparator(board,spec,before)
@@ -273,20 +278,52 @@ function explain(c,spec){
 
 class LayoutConflict extends Conflict {}
 
+// v4 起，所有板型共用一条板框约束。旧版未记录半径的工程沿用直角，
+// 只有明确指定圆角 / 直角时才改变轮廓，不改变板框尺寸或安装孔。
+export function plan(intent,base=null,{schema=designSchema}={}){
+  if(schema<4||!intent||typeof intent!=='object'||Array.isArray(intent))
+    return planCircuit(intent,base,schema,{})
+  const explicit=Object.hasOwn(intent,'cornerRadiusMm')
+  const {cornerRadiusMm,...electrical}=intent
+  const radius=explicit?cornerRadiusMm:base?radiusOf(base.board):defaultRadius
+  if(!validRadius(radius))throw new Conflict('板框圆角半径须为非负毫米数，最多三位小数。')
+  const profile={cornerRadiusMm:radius}
+  const change=base&&radius!==radiusOf(base.board)
+  const detail=change?'板框从'+outlineLabel(base.board)+'改为'+outlineLabel(profile)+'，外形尺寸和安装孔不变。':''
+  // 纯机械改版不重新选型或布线，完整保留元件和走线标识。地铜另按新轮廓重铺。
+  if(base&&explicit&&Object.entries(electrical).every(([k,v])=>k==='lockRefs'||k==='lockRoutes'||
+    k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
+    const changes=[]
+    const parent=applyLocks(electrical,base,changes)
+    if(!change&&!changes.length)throw new Conflict('当前板框已是'+outlineLabel(profile)+'，无需重复改版。')
+    const board={...structuredClone(parent.board),...profile},spec={...structuredClone(parent.spec),...profile}
+    const checks=checkDesign(board,spec,parent.board)
+    const failed=checks.find(c=>!c.ok)
+    if(failed)throw new Conflict(failed.label+'未通过。'+failed.detail,checks)
+    if(change)changes.unshift(detail+'所有器件、焊盘和走线位置保持不变。')
+    const {title,selection,bom}=parent
+    return {title,spec,board,bom,selection,checks,changes,removed:null,delta:0}
+  }
+  const design=planCircuit(electrical,base,schema,profile)
+  if(design.board.cornerRadiusMm!==radius||design.spec.cornerRadiusMm!==radius)throw new Conflict('板框圆角未正确传递到 PCB。')
+  if(change)design.changes.unshift(detail)
+  return design
+}
+
 // 一个明确指定的轴就能固定该轴。全尺寸、已锁定工程和旧记录始终只求解一次。
 // 仅对几何失败尝试其他板框，预算、功能、电气和锁定错误照常返回。
-export function plan(intent,base=null,{schema=3}={}) {
+function planCircuit(intent,base,schema,profile) {
   if(!intent||Array.isArray(intent)||typeof intent!=='object'||schema<3)return fixedPlan(intent,base,schema)
   if(intent.instrument||base?.spec?.instrument){
     const changes=[],parent=applyLocks(intent,base,changes)
-    try{return instrumentPlan(intent,parent,changes)}catch(e){throw new Conflict(e.message)}
+    try{return instrumentPlan(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}
   }
   const {compact,...requested}=intent
   if(Object.hasOwn(intent,'compact')&&compact!==true)throw new Conflict('请明确是否需要紧凑板框。')
   if(base&&compact)throw new Conflict('现有板框和安装孔已锁定。紧凑选型请新建设计。')
   const fixedWidth=Object.hasOwn(requested,'widthMm'),fixedHeight=Object.hasOwn(requested,'heightMm')
   if(base||fixedWidth&&fixedHeight||requested.refine||requested.unsupported?.length)
-    return fixedPlan(requested,base,schema)
+    return fixedPlan(requested,base,schema,profile)
   const analog=requested.controller==='lm393'||Object.hasOwn(requested,'trigger')
   const timer=requested.controller==='tlc555'||Object.hasOwn(requested,'blinkHz')
   const small=analog?[[50,35],[52,36],[54,36],[55,38]]:timer?[[44,30],[46,32],[48,32]]:
@@ -306,7 +343,7 @@ export function plan(intent,base=null,{schema=3}={}) {
   for(const size of [...sizes.values()].sort((a,b)=>a.widthMm*a.heightMm-b.widthMm*b.heightMm)){
     const {widthMm,heightMm}=size
     try{
-      const v=fixedPlan({...requested,...size},null,schema)
+      const v=fixedPlan({...requested,...size},null,schema,profile)
       if(compact||trials.length){
         const legend=assemblyGraphics(v.board)
         const missing=v.board.components.filter(c=>!legend.get(c.ref)?.label)
@@ -326,7 +363,7 @@ export function plan(intent,base=null,{schema=3}={}) {
   throw new Conflict('已试排 '+trials.length+' 个候选板框，未找到可行布局。'+trials.at(-1).reason)
 }
 
-function fixedPlan(intent,base,schema) {
+function fixedPlan(intent,base,schema,profile={}) {
   const changes=[]
   const modern=schema>=3
   if(intent?.refine===true){
@@ -339,18 +376,18 @@ function fixedPlan(intent,base,schema) {
   }
   base=applyLocks(intent,base,changes)
   if(intent?.controller==='panel'||base?.spec.controller==='panel'||['channels','channelIndex','panelColor'].some(k=>Object.hasOwn(intent??{},k))){
-    try{return panelPlan(intent,base,changes)}
+    try{return panelPlan(intent,base,changes,profile)}
     catch(e){throw e instanceof PanelLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
   }
   if(intent?.controller==='lm393'||base?.spec.controller==='lm393'||['trigger','tripC','tripKOhm','releaseC'].some(k=>Object.hasOwn(intent??{},k))){
-    try{return comparatorPlan(intent,base,changes)}
+    try{return comparatorPlan(intent,base,changes,profile)}
     catch(e){throw e instanceof ComparatorLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
   }
   if(intent?.controller==='tlc555'||base?.spec.controller==='tlc555'||Object.hasOwn(intent??{},'blinkHz')){
-    try{return timerPlan(intent,base,changes)}
+    try{return timerPlan(intent,base,changes,profile)}
     catch(e){throw e instanceof TimerLayoutError?new LayoutConflict(e.message):new Conflict(e.message)}
   }
-  const requirements=validate(intent,base,changes.length)
+  const requirements={...validate(intent,base,changes.length),...profile}
   const pool=candidates(requirements,base,modern)
   if(!pool.length)throw new Conflict('所选平台、指定型号与功能冲突。无主控板仅支持 I²C，Wi-Fi 需要 ESP32-C3，既有模块不能被隐式替换。')
   let chosen,board,checks

@@ -76,7 +76,8 @@ export function compareBoards(board,parent) {
   const oldByKey = new Map(parent.traces.map(t=>[lineKey(t),t]))
   for(const t of board.traces) if (!oldByKey.delete(lineKey(t))) newLines.add(t)
   oldLines.push(...oldByKey.values())
-  return { changed, added, removed, newLines, oldLines, rewired }
+  const from=parent.cornerRadiusMm??0,to=board.cornerRadiusMm??0
+  return {changed,added,removed,newLines,oldLines,rewired,outline:from===to?null:{from,to}}
 }
 
 function controllerSilk(c,b) {
@@ -178,7 +179,35 @@ function pagePreview(view,selected,net){
     rect(-10,-10,w+20,h+20,3,'#fffefa')+'<g font-family="Arial, Microsoft YaHei, sans-serif">'+page.join('')+'</g></svg>'
 }
 
+// 只显示实际板框和非金属化安装孔。中间是左上角的放大示意，不写入工程或光绘。
+export function outlineDrawing(board){
+  const {widthMm:w,heightMm:h,cornerRadiusMm:r=0,holes}=board
+  const ink='#163a40',muted='#45666d',edge='#b52687',drill='#007861'
+  const s=Math.min((w-9)/86,(h-7)/42)
+  const hole=holes.find(p=>p.x<w/2&&p.y<h/2)
+  const a=Math.max(6.5,r+1.5,hole?Math.max(hole.x,hole.y)+hole.drill/2+1:0)
+  const mark=p=>circle(p.x,p.y,p.drill/2,'#eef8f6',drill,.13)+
+    '<path d="M'+(p.x-.6)+' '+p.y+'h1.2M'+p.x+' '+(p.y-.6)+'v1.2" stroke="'+drill+'" stroke-width=".085"/>'
+  const units=[...new Set(holes.map(h=>h.drill))].map(d=>holes.filter(h=>h.drill===d).length+' × Ø'+d+' mm').join('  ')
+  const arc=r?'V'+r+'A'+r+' '+r+' 0 0 1 '+r+' 0':'V0'
+  const guide=r?'<path d="M0 '+r+'V0H'+r+'" stroke="#89a0a4" stroke-dasharray=".25 .24" stroke-width=".08" fill="none"/>':''
+  const strong='font-weight="700"'
+  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="板框层与安装孔，左上角放大" viewBox="-6.8 -6.5 '+(w+11)+' '+(h+10)+'">'+
+    dimensions(w,h)+rect(0,0,w,h,r,'#fafffe',edge,.16)+holes.map(mark).join('')+
+    '<g font-family="Segoe UI, Microsoft YaHei, sans-serif" transform="translate('+(w-86*s)/2+' '+(h-42*s)/2+') scale('+s+')">'+
+    rect(0,0,86,42,2,'white','#cddfdd',.2)+
+    '<g transform="translate(4 4) scale('+(28/a)+')">'+guide+
+    '<path d="M0 '+a+arc+'H'+a+'" fill="none" stroke="'+edge+'" stroke-width=".15"/>'+
+    (hole?mark(hole):'')+'</g>'+text(18,38,'左上角放大',2.6,muted,'middle')+
+    '<path d="M36 4V38" stroke="#cededa" stroke-width=".2"/>'+
+    text(41,8,'11   /   BOARD OUTLINE',2.65,edge,'start',strong)+
+    text(41,17,r?'4 × R'+r+' mm':'直角',5.65,ink,'start',strong)+
+    text(41,23.5,r?'4 条直边   +   4 段圆弧':'4 条直边',2.95,muted)+
+    text(41,31,'安装孔   /   NPTH',2.55,muted)+text(41,37,units||'无',3.7,drill,'start',strong)+'</g></svg>'
+}
+
 export function pcb(board,layer='all',selected='',diff=null,net='',view,focus='') {
+  if(layer==='outline')return outlineDrawing(board)
   const bottomGround=layer==='bottom'&&net==='GND'&&view?.plane.length>0
   const {widthMm:w,heightMm:h}=board
   const full=layer==='all', place=view?null:labels(board)
@@ -193,6 +222,16 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
       const alpha = net && net!==t.net ? .16 : 1
       return `<g data-net="${esc(t.net)}" opacity="${alpha}">${polyline(t,net===t.net?'#f8ffa2':color)}</g>`
     }).join('')
+  // 差异视图只高亮变化的四个角。虚线是原轮廓，实线是当前轮廓。
+  let cornerMarks=''
+  if(diff?.outline){
+    const {from,to}=diff.outline,length=Math.max(from,to)+.6
+    const path=r=>r?'M0 '+length+'V'+r+'A'+r+' '+r+' 0 0 1 '+r+' 0H'+length:'M0 '+length+'V0H'+length
+    cornerMarks='<g data-outline-diff="" fill="none" stroke-width=".2" pointer-events="none">'+
+      [[0,0,1,1],[w,0,-1,1],[w,h,-1,-1],[0,h,1,-1]].map(([x,y,u,v])=>
+        '<g transform="translate('+x+' '+y+') scale('+u+' '+v+')"><path d="'+path(from)+'" stroke="#cb5543" stroke-dasharray=".34 .21"/>'+
+        '<path d="'+path(to)+'" stroke="#ffd760"/></g>').join('')+'</g>'
+  }
   const ghosts = diff ? `<g class="ghost">
       ${diff.oldLines.map(t=>polyline(t,'#ff9980','stroke-dasharray=".52 .33"')).join('')}
       ${diff.removed.map(c=>{
@@ -236,10 +275,10 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
     <defs><linearGradient id="green" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#127566"/><stop offset="1" stop-color="#064c48"/></linearGradient>
     <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#ffe396"/><stop offset=".55" stop-color="#dda948"/><stop offset="1" stop-color="#fac766"/></linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".78" stdDeviation=".64" flood-color="#173636" flood-opacity=".23"/></filter></defs>
-    ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
+    ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,board.cornerRadiusMm??0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
     ${board.holes.map(p=>circle(p.x,p.y,p.drill/2+.5,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
     <g pointer-events="none" opacity="${bottomGround?1:net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
-    ${copper}${ghosts}${comps}${marker}${full&&view?nativeInk(view.legend.board):''}</svg>`
+    ${copper}${ghosts}${comps}${marker}${full&&view?nativeInk(view.legend.board):''}${cornerMarks}</svg>`
 }
 
 // A lane per net keeps discrete circuits, fan-outs, and shared rails distinct.

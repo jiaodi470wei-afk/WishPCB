@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {validateReply,parseWish} from '../src/intent.mjs'
-import {plan} from '../src/planner.mjs'
+import {plan as planVersion} from '../src/planner.mjs'
+// 公开样本的几何指纹来自 v3 的直角板框，按采集时的格式回放。
+const plan=(intent,parent)=>planVersion(intent,parent,{schema:3})
 import {bringup} from '../src/bringup.mjs'
 import {blockedThermals} from '../src/layout.mjs'
 

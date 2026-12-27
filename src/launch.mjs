@@ -1,19 +1,29 @@
 import { once } from 'node:events'
 import { execFile } from 'node:child_process'
 import { start } from './server.mjs'
+import { designSchema } from './planner.mjs'
 
-const port = Number(process.env.WISH_PORT || 4173)
-const url = 'http://127.0.0.1:' + port
-const app = start(port)
-try {
-  await once(app,'listening')
-  console.log('愿板工作台已开启。关闭本窗口可停止服务。')
-} catch (err) {
-  if (err.code !== 'EADDRINUSE') throw err
-  const installed = await fetch(url+'/api/list',{signal:AbortSignal.timeout(2000)})
-    .then(r=>r.json()).catch(()=>null)
-  if (installed?.app !== 'WishPCB') throw new Error('端口被其他程序占用。请另设 WISH_PORT。')
+// 升级时旧进程可能仍在使用原始板框生成器。保留旧窗口和未提交的输入，
+// 仅当它确实是旧版愿板时才尝试相邻端口。不得把用户带到无关服务。
+async function workbench(port,allowAlternate=true){
+  const url='http://127.0.0.1:'+port
+  const app=start(port)
+  try{
+    await once(app,'listening')
+    console.log('愿板工作台已开启。关闭本窗口可停止服务。')
+  }catch(err){
+    if(err.code!=='EADDRINUSE')throw err
+    const installed=await fetch(url+'/api/list',{signal:AbortSignal.timeout(4000),redirect:'error'})
+      .then(r=>r.ok?r.json():null).catch(()=>null)
+    if(installed?.app!=='WishPCB')throw new Error('端口被其他程序占用。请另设 WISH_PORT。')
+    if(installed.designSchema!==designSchema){
+      if(allowAlternate&&port<65535)return workbench(port+1,false)
+      throw new Error('两个端口均有不同版本的愿板在运行。请另设 WISH_PORT。')
+    }
+  }
+  return url
 }
+const url=await workbench(Number(process.env.WISH_PORT||4173))
 console.log(url)
 if (process.platform === 'win32')
   execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},

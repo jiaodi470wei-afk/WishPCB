@@ -1,3 +1,5 @@
+import {outlineRequest} from './outline-intent.mjs'
+import {validRadius} from './outline.mjs'
 import {normalizeInput} from './rs485-intent.mjs'
 import {instrumentRequest,parseInstrument,verifyInstrumentReply} from './instrument-intent.mjs'
 import {panelRequest,parsePanel} from './panel-intent.mjs'
@@ -13,7 +15,7 @@ const fields = {
   blinkHz:'闪烁频率',
   alarmC:'高温亮灯阈值',alarmStrict:'严格高于阈值',cancelAlarm:'取消高温提示',
   refine:'优化图纸和未锁定走线',
-  compact:'紧凑板框',
+  compact:'紧凑板框',cornerRadiusMm:'板框圆角半径',
   ledMaxMa:'指示灯电流上限', widthMm: '板宽', heightMm: '板高', budgetCny: '单板物料预算', quantity: '数量',
   lockRefs:'锁定器件位号', lockRoutes:'锁定全部现有走线', ...features, wifi:'Wi-Fi', controller:'主控平台', models:'指定外设型号', moveUsb: 'USB 接口位置', moveHoles: '安装孔位置',
 };
@@ -179,6 +181,18 @@ function checkPullups(text, issues) {
 }
 
 function localIntent(text, isRevision, guardOnly = false, prior) {
+  // 不允许命中传感器等局部功能，就把整机级功能或异形板当成已满足。
+  const extra=text.match(/飞控(?:板|系统)?|飞行控制|自动驾驶|图像识别|人脸识别|语音识别|功放板|显卡|电调板|逆变器|充电宝|(?:HDMI|PCIe|USB[-‐‑]?PD|DDR[345]|FPGA)(?:板|接口|控制器)?|(?:异形|圆形|椭圆|三角形|六边形|八边形|L形)(?:的)?(?:板框|PCB|电路板)|(?:板框|板子)(?:为|是|做成|改成|要)?(?:正圆|圆形|椭圆|三角形|六边形|八边形|L形)|(?:板框|板角|四角)(?:加|做|改成|需要)?(?:斜角|倒角|切角)/i)
+  if(extra)return {unsupported:['当前没有“'+extra[0]+'”的设计规则，不能只按其余功能生成。']}
+  const profile=outlineRequest(text,prior)
+  if(!profile)return circuitIntent(text,isRevision,guardOnly,prior)
+  if(profile.unsupported)return profile
+  const {cornerRadiusMm}=profile
+  if(!profile.text)return isRevision?{cornerRadiusMm}:{unsupported:['请在板框要求之外说明要做的电路功能。']}
+  return {...circuitIntent(profile.text,isRevision,guardOnly,prior),cornerRadiusMm}
+}
+
+function circuitIntent(text, isRevision, guardOnly, prior) {
   if(isRevision&&/^(?:请|帮我)?(?:优化|美化)(?:原理图|图纸)(?:和|与|、|及)(?:PCB|布线|走线)(?:设计)?[。!]?$/i.test(text))return {refine:true}
   text=text.replace(/(?<![\d.])(\d+)v(\d+)(?![\da-z]|[颗个套张件块路盏支粒只键枚片])/gi,'$1.$2V')
   const intent = {};
@@ -357,7 +371,8 @@ function prompt(isRevision) {
     '纯硬件感应红灯用 controller=lm393 和 led=true。trigger 可取 dark、bright、hot、cold，分别对应天黑、天亮、升温、降温亮灯。光敏亮灯阻值 tripKOhm 单位千欧，NTC 亮灯 tripC 和熄灭 releaseC 用摄氏度。',
     '独立闪灯首版用 controller=tlc555，按原文提取 blinkHz（赫兹）、button（按住常亮）。只改频率时单独传 blinkHz。单独要求优化原理图和 PCB 时仅传 refine=true。',
     '首版明确要求紧凑、袖珍或越小越好时传 compact=true。未指定尺寸时不填宽、高，指定一轴则只填该轴。',
-    '只允许 widthMm、heightMm（单位毫米）、budgetCny（单板物料预算，元）、quantity（正整数）、ledMaxMa（每个指示灯的电流上限 mA）和以下布尔字段。',
+    '四个角统一的板框圆角用 cornerRadiusMm（毫米）。要求加圆角未给数值填 2，直角填 0。未提及则省略。单独修改圆角时只传这一项。',
+    '只允许 cornerRadiusMm、widthMm、heightMm（单位毫米）、budgetCny（单板物料预算，元）、quantity（正整数）、ledMaxMa（每个指示灯的电流上限 mA）和以下布尔字段。',
     '功能字段 '+JSON.stringify({...features,wifi:'Wi-Fi'})+'，依据产品用途推断必要功能，增加为 true，明确取消为 false，未提及、保留或作为背景时省略。',
     '区分 light（定量照度的 I²C 外设）和 ambient（定性明暗检测、光敏电阻 GL5528）。天黑亮红灯需要 ambient 和 led。估测海拔需 pressure。',
     '板载测温或 DS18B20+ 用 thermometer，三线供电，不写入 models。temperature 是外接温湿度模块。外接 OLED 只提供 3.3 V 排针和通信总线。',
@@ -394,7 +409,9 @@ export function validateReply(reply, text, isRevision = false, prior) {
         intent[key]=[...new Set(value)].sort()
         continue
       }
-      if(key==='controller'){
+      if(key==='cornerRadiusMm'){
+        if(!validRadius(value))fail()
+      } else if(key==='controller'){
         if(typeof value!=='string'||!Object.hasOwn(controllers,value))fail()
       } else if(key==='channels'){
         if(!Array.isArray(value)||!value.length||value.length>6||!value.every(validChannel))fail()
@@ -430,7 +447,7 @@ export function validateReply(reply, text, isRevision = false, prior) {
     channels:/按|键|灯|led|亮/i,panelColor:/灯|红|黄|绿/,channelIndex:/第|d\d|红|绿|黄/i,
     trigger:/暗|亮|光|灯|黑|温|日落|黄昏|度|°c|ntc/i,tripKOhm:/千|k|ω|欧/i,tripC:/度|°c/i,releaseC:/度|°c/i,
     blinkHz:/Hz|赫兹|秒|ms/i,alarmC:/度|°c/i,alarmStrict:/达到|不低于|不小于|不少于|超过|高于|大于|≥|>/,cancelAlarm:/取消|关闭|去掉|停用|删除/,
-    refine:/优化|美化/,compact:compactCue,
+    refine:/优化|美化/,compact:compactCue,cornerRadiusMm:/圆角|倒圆|直角|四个角|四角|R\d/i,
     widthMm: /宽|尺寸|[×x*乘✕]/i, heightMm: /高|尺寸|[×x*乘✕]/i,
     quantity: /数量|批量|套|块|台|件|片|张|pcs/i, budgetCny: /预算|元|成本|价格|物料费|单价|¥|cny/i,
     ...aliases, temperature: /温|湿|冷热|干燥|潮|闷热|sht30|aht20|bme280/i,
@@ -444,7 +461,7 @@ export function validateReply(reply, text, isRevision = false, prior) {
   };
   for (const key of Object.keys(fields)) {
     if ((Object.hasOwn(known, key) && !same(known[key],intent[key]))
-        || (Object.hasOwn(intent, key) && (!hints[key].test(text) || (['channels','channelIndex','panelColor','trigger','tripKOhm','tripC','releaseC','alarmC','alarmStrict','cancelAlarm','refine','compact','controller','models','ledMaxMa','lockRefs','lockRoutes'].includes(key)&&!Object.hasOwn(known,key))))) {
+        || (Object.hasOwn(intent, key) && (!hints[key].test(text) || (['channels','channelIndex','panelColor','trigger','tripKOhm','tripC','releaseC','alarmC','alarmStrict','cancelAlarm','refine','compact','cornerRadiusMm','controller','models','ledMaxMa','lockRefs','lockRoutes'].includes(key)&&!Object.hasOwn(known,key))))) {
       issues.add('请确认' + fields[key] + '，模型结果与原需求不一致');
     }
   }

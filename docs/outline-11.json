@@ -1,0 +1,266 @@
+{
+  "cases": [
+    {
+      "label": "RS485",
+      "steps": [
+        {
+          "schema": 3,
+          "prompt": "做一块 RS-485 温湿度记录仪，站号 17，测两路 0–10 V 电压，接 OLED，每五分钟记录一次，保留三天，单板预算 100 元。",
+          "source": "local",
+          "intent": {
+            "instrument": true,
+            "rs485": true,
+            "station": 17,
+            "air": true,
+            "display": true,
+            "logging": true,
+            "intervalS": 300,
+            "historyHours": 72,
+            "inputs": 2,
+            "rangeV": 10,
+            "budgetCny": 100
+          }
+        },
+        {
+          "schema": 3,
+          "prompt": "增加实时时钟，锁定第一路量程，把第二路改成 0–5 V，锁定全部走线。",
+          "source": "local",
+          "intent": {
+            "instrument": true,
+            "lockInputs": [
+              1
+            ],
+            "lockRoutes": true,
+            "clock": true,
+            "channel": 2,
+            "rangeV": 5
+          }
+        },
+        {
+          "schema": 4,
+          "prompt": "板框层记得加圆角",
+          "source": "host",
+          "intent": {
+            "cornerRadiusMm": 2
+          }
+        }
+      ],
+      "widthMm": 95,
+      "heightMm": 65,
+      "components": 26,
+      "nonPlated": 4,
+      "traces": 64,
+      "designSha256": "6a43a7652ca88915cae7c4b4e57aba6b620d92657ed8392149b537645968de8b",
+      "copperSource": "lceda-pro",
+      "ercCount": 0,
+      "drcCount": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T04:39:28.021Z",
+      "netsMatch": true,
+      "geometryMatch": true,
+      "groundMatch": true,
+      "outlineMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "pins": 83,
+        "segments": 255,
+        "groundPads": 22,
+        "thermalSpokes": 75,
+        "gerberSha256": "9446d5f1b7b24635ce4dba7fe3456678ef80ea3ed5d069fe1ccb658e238dfb05"
+      },
+      "archiveSha256": "46e00810901e52027eb10710ff0d455d2e4ba4231c3ff5514d9eb650db3f3701"
+    },
+    {
+      "label": "I2C",
+      "steps": [
+        {
+          "schema": 4,
+          "prompt": "做一块温湿度监测板，加光照，板框 50×35mm，板框圆角 R3 mm。",
+          "source": "local",
+          "intent": {
+            "temperature": true,
+            "light": true,
+            "widthMm": 50,
+            "heightMm": 35,
+            "cornerRadiusMm": 3
+          }
+        }
+      ],
+      "widthMm": 50,
+      "heightMm": 35,
+      "components": 3,
+      "nonPlated": 4,
+      "traces": 8,
+      "designSha256": "603034064e65255f3c2a4313e6bd5af7b4ec585c78158814712b001b99e0f67a",
+      "copperSource": "lceda-pro",
+      "ercCount": 0,
+      "drcCount": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T04:49:05.403Z",
+      "netsMatch": true,
+      "geometryMatch": true,
+      "groundMatch": true,
+      "outlineMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "pins": 24,
+        "segments": 8,
+        "groundPads": 3,
+        "thermalSpokes": 12,
+        "gerberSha256": "0d883b2f5b1351c983ef50d5baa6df9c41b4204768193700a401cf9379508e65"
+      },
+      "archiveSha256": "55ab822e87bf3f95185420e4349254fa2e0b5cd808fa5d87e53a53b60d656ce5"
+    },
+    {
+      "label": "panel",
+      "steps": [
+        {
+          "schema": 4,
+          "prompt": "5V 按键灯板，按下亮红灯，松开就灭，板框圆角 R1.5 mm。",
+          "source": "local",
+          "intent": {
+            "controller": "panel",
+            "channels": [
+              "red/key"
+            ],
+            "cornerRadiusMm": 1.5
+          }
+        }
+      ],
+      "widthMm": 50,
+      "heightMm": 42,
+      "components": 6,
+      "nonPlated": 4,
+      "traces": 8,
+      "designSha256": "5e03c8ef13e48659b6192949e2a7c1ad911bb28050df5540000f3839bb7ef4f3",
+      "copperSource": "lceda-pro",
+      "ercCount": 0,
+      "drcCount": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T04:49:47.141Z",
+      "netsMatch": true,
+      "geometryMatch": true,
+      "groundMatch": true,
+      "outlineMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "outline": {
+          "cornerRadiusMm": 1.5,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "pins": 12,
+        "segments": 23,
+        "groundPads": 4,
+        "thermalSpokes": 16,
+        "gerberSha256": "12ef002877cafc93736a4753da2a92c57987dce05f94cc87948c07134cac1880"
+      },
+      "archiveSha256": "8dd528bf466e0d52cb2aec290a2cae99c8876530163a5e6a9edfaf070a876705"
+    },
+    {
+      "label": "analog",
+      "steps": [
+        {
+          "schema": 4,
+          "prompt": "天黑亮红灯，光敏电阻 15 kΩ 时触发。",
+          "source": "local",
+          "intent": {
+            "controller": "lm393",
+            "led": true,
+            "trigger": "dark",
+            "tripKOhm": 15
+          }
+        }
+      ],
+      "widthMm": 60,
+      "heightMm": 40,
+      "components": 16,
+      "nonPlated": 4,
+      "traces": 29,
+      "designSha256": "12fb896dc3e03f6ffbbd7626194a135d37e33e4be094230d4ad3e1b92eef4e58",
+      "copperSource": "lceda-pro",
+      "ercCount": 0,
+      "drcCount": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T04:51:24.094Z",
+      "netsMatch": true,
+      "geometryMatch": true,
+      "groundMatch": true,
+      "outlineMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "pins": 38,
+        "segments": 77,
+        "groundPads": 9,
+        "thermalSpokes": 36,
+        "gerberSha256": "6f8acc1e8b415768e7f231f3cdeeaa0313e372eafa5b74838f04c36596b21da5"
+      },
+      "archiveSha256": "d5198c45900f41b9fa547c199f77afdf2783daf360dddfeb92a5c86c7276b18f"
+    },
+    {
+      "label": "timer",
+      "steps": [
+        {
+          "schema": 4,
+          "prompt": "5V 红灯每秒闪两次，板框直角。",
+          "source": "local",
+          "intent": {
+            "controller": "tlc555",
+            "blinkHz": 2,
+            "led": true,
+            "cornerRadiusMm": 0
+          }
+        }
+      ],
+      "widthMm": 50,
+      "heightMm": 35,
+      "components": 11,
+      "nonPlated": 4,
+      "traces": 20,
+      "designSha256": "ef22e78827d6f80fab5343e8fe7e65ff2d60be9d2c6ae35fd6aec53afc243d35",
+      "copperSource": "lceda-pro",
+      "ercCount": 0,
+      "drcCount": 0,
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T04:50:36.203Z",
+      "netsMatch": true,
+      "geometryMatch": true,
+      "groundMatch": true,
+      "outlineMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "outline": {
+          "cornerRadiusMm": 0,
+          "arcs": 0,
+          "lines": 4,
+          "closed": true
+        },
+        "pins": 28,
+        "segments": 65,
+        "groundPads": 6,
+        "thermalSpokes": 23,
+        "gerberSha256": "4cbefda03a5d7e9f79b9366b16c1677c60e336701d476d97018183a5cf2debb5"
+      },
+      "archiveSha256": "52d8df276a5ffdba27d86147c8b35121f7fd1f67b397c17018b8665660b39127"
+    }
+  ]
+}

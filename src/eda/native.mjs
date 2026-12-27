@@ -1,3 +1,4 @@
+import { matchesOutline } from '../outline.mjs'
 import { componentLocked, id, segments, traceLocked } from './records.mjs'
 
 // 此函数由 EDA 的 invoke 运行。保持自包含，工程路径只通过 __CLI__.args 传入。
@@ -131,6 +132,16 @@ export async function inspectEditor(eda, args) {
     if(!await eda.dmt_EditorControl.activateDocument(tab))throw new Error('未能激活 PCB')
   }
   const ground=args.ground?await copper():undefined
+  // 从编辑器当前打开的 PCB 回读实际板框，不能只验证本地源文件。
+  const outlines=[]
+  if(args.ground||args.manufacturing){
+    const source=await eda.sys_FileManager.getDocumentSource()
+    for(const line of source.split('\n')){
+      if(!line.startsWith('{"type":"POLY"'))continue
+      const poly=JSON.parse(line.split('||')[1].trim().replace(/\|$/,''))
+      if(poly.polyType==='BOARD_OUTLINE'||poly.layerId===11)outlines.push(poly)
+    }
+  }
   const pcb = await netlist(eda.pcb_ManufactureData)
   const drc = await eda.pcb_Drc.checkDetailed()
   const components = (await eda.pcb_PrimitiveComponent.getAll()).map(c => [
@@ -155,7 +166,7 @@ export async function inspectEditor(eda, args) {
     await sleep(400)
     return await editor.getCurrentRenderedAreaImage()
   })
-  return { outputs, sch, pcb, erc, drc, components, pads, lines, ground, runtime: env.getEditorCurrentVersion() }
+  return { outputs, sch, pcb, erc, drc, components, pads, lines, outlines, ground, runtime: env.getEditorCurrentVersion() }
 }
 
 function matchesBoard(board, netlist) {
@@ -208,7 +219,8 @@ export function evaluateNative(board, raw) {
   const ercCount = Array.isArray(erc) ? erc.length : null
   const drcCount = drc?.totalCount ?? null
   const netsMatch = matchesBoard(board, raw.sch) && matchesBoard(board, raw.pcb)
-  const geometryMatch = geometry(board, raw)
+  const outlineMatch=board.cornerRadiusMm===undefined||matchesOutline(board,raw.outlines)
+  const geometryMatch = outlineMatch && geometry(board, raw)
   const {pours=[],fills=[]}=raw.ground??{}
   const groundMatch=!board.ground||(pours.length===1&&fills.length===1&&pours[0][0]===id('ground','bottom')
     &&pours[0][1]==='GND'&&pours[0][2]===2&&pours[0][3]===false&&fills[0][0]===pours[0][0]&&fills[0][1]===2&&fills[0][2]>0)
@@ -216,6 +228,7 @@ export function evaluateNative(board, raw) {
     && drc.state === 'passed' && Array.isArray(drc.violations) && drc.violations.length === 0
   return {
     ok, ercCount, drcCount, netsMatch, geometryMatch,
+    ...(board.cornerRadiusMm!==undefined?{outlineMatch}:{}),
     ...(board.ground?{groundMatch,groundFills:fills[0]?.[2]??0}:{}),
     componentCount: raw.components.length, pinCount: raw.pads.filter(p => p[5]).length,
     traceSegments: raw.lines.length, drcState: drc?.state, failedItems: drc?.failedItems,

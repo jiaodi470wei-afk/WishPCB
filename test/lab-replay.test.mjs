@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { parseWish, validateReply } from '../src/intent.mjs'
-import { plan } from '../src/planner.mjs'
+import { plan as planVersion } from '../src/planner.mjs'
+// 历史原生记录与几何指纹绑定，保留当时的 v3 直角板框。
+const plan=(intent,parent)=>planVersion(intent,parent,{schema:3})
 import { panelMetrics, panelLogic } from '../src/panel.mjs'
 
 // 仅重算公开输入和板图。ERC、DRC、实际地铜和成品包哈希来自历史记录，重新检查需要专业版。

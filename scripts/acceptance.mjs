@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
+import { designSchema } from '../src/planner.mjs'
 import { runAgent } from './agent.mjs'
 import { examples, root, loadDesign, readFiles } from '../src/store.mjs'
 import { readFabrication } from '../src/eda/manufacture.mjs'
@@ -59,7 +60,7 @@ if(previous){
 const intents=JSON.parse(source.replace(/^\uFEFF/,''))
 assert.ok(Array.isArray(intents)&&intents.length===tasks.length)
 const git=(...a)=>{try{return execFileSync('git',a,{windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{return null}}
-const report={designSchema:prior?(prior.designSchema??2):3,startedAt:new Date().toISOString(),command:['node','scripts/acceptance.mjs',...args].join(' '),
+const report={designSchema:prior?(prior.designSchema??2):designSchema,startedAt:new Date().toISOString(),command:['node','scripts/acceptance.mjs',...args].join(' '),
   mode:prior?'existing-snapshots':live?'host-provided':'fixture-replay',git:git('rev-parse','HEAD'),gitStatusClean:git('status','--porcelain')==='',
   version:JSON.parse(await readFile(new URL('../package.json',import.meta.url))).version,node:process.version,
   tasksSha256:sha(json(tasks)),responsesSha256:sha(json(intents)),tasks:[],nativeRequested:native,pass:false}

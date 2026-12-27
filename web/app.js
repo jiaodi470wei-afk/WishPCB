@@ -17,9 +17,11 @@ const icons={
 const icon = name => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
 for(const i of document.querySelectorAll('[data-icon]')) i.innerHTML=icon(i.dataset.icon)
 const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
+const corners = b => b.cornerRadiusMm?'四角 R'+b.cornerRadiusMm+' mm':'直角'
 const money = n => '¥'+n.toFixed(2)
 let tracking=false,traceCPU=false,groundPin=''
 let original=false,design=null, comparison=null, mode='pcb', panel='overview', selected='', scale=1, x=0,y=0
+const updateNotice='后台仍在运行另一版愿板，板框规则不一致。请双击 WishPCB.cmd 打开和当前页面匹配的工作台。'
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
 let connection=null, probing=false
 const drafts=new Map()
@@ -56,23 +58,26 @@ function providers(){
 function diffLegend(){
   if(!design.parent)return '首版基线'
   if(!comparison)return '父版本不可用'
-  const {added,removed,changed,newLines,oldLines,rewired}=comparison
+  const {added,removed,changed,newLines,oldLines,rewired,outline}=comparison
+  const corner=r=>r?'R'+r+' mm':'直角'
+  const shape=outline?'<span class="changed">板框 '+corner(outline.from)+' → '+corner(outline.to)+'</span>':''
   const tags=[
     ['added','新增',added.size,newLines.size],
     ['removed','移除',removed.length,oldLines.length],
     ['changed','调整',changed.size,0],
     ['changed','改接',rewired.size,0,' 脚']
   ]
-  return tags.filter(([, ,count,traces])=>count||traces).map(([color,label,count,traces,unit=' 件'])=>
+  return shape+tags.filter(([, ,count,traces])=>count||traces).map(([color,label,count,traces,unit=' 件'])=>
     `<span class="${color}">${label} ${[count&&count+unit,traces&&traces+' 线'].filter(Boolean).join(' / ')}</span>`).join('') || '器件与走线均未变化'
 }
 function draw(){
   const g=$('graphic'), board=design?.board
+  const outline=mode==='pcb'&&$('layer').value==='outline'
   const drawing=mode==='sch'?'schematic':'pcb'
   const canShow=mode!=='diff'&&design?.native?.ok&&design.native.manufacturing?.ok&&design.native.manufacturing.hashes?.[drawing+'.png']
   $('layer').hidden=!board||mode!=='pcb'||!!(canShow&&original)
   $('original').hidden=!canShow
-  $('net').hidden=!board || mode==='diff'||!!(canShow&&original)
+  $('net').hidden=!board || outline||mode==='diff'||!!(canShow&&original)
   $('original').textContent=original?'交互连线':'EDA 原图'
   if(canShow&&original){
     const image=new Image()
@@ -91,6 +96,11 @@ function draw(){
   }
   const diff=mode==='diff', net=diff?'':$('net').value
   g.innerHTML=mode==='sch'?schematic(board,selected,net,design.view):pcb(board,diff?'all':$('layer').value,selected,diff?comparison:null,net,design.view,groundPin)
+  if(outline){
+    const checked=design.native?.ok&&design.native.manufacturing?.ok&&design.native.manufacturing.outline?.closed
+    $('legend').textContent=checked?'板框层 11 · Gerber 已核对闭合':'板框层 11 · 工程轮廓'
+    return
+  }
   if(!diff)paintKeys(design,mode,g)
   const pins=net?board.components.flatMap(c=>c.pads.filter(p=>p.net===net).map(p=>c.ref+'.'+p.number)):[]
   $('legend').innerHTML=diff?diffLegend():net?esc(net+' · '+pins.join(' ↔ ')):mode==='sch'?(design.view?'工程图页 · 选择网络可联动 PCB':'简化原理图 · 圆点表示连接'):
@@ -108,7 +118,7 @@ function zoom(next) {
 function followChannel(cpu=false){
   traceCPU=cpu
   const svg=$('graphic').querySelector('svg')
-  const box=svg&&mode!=='diff'&&channelRegion(design,$('net').value,mode==='sch',cpu)
+  const box=svg&&mode!=='diff'&&!(mode==='pcb'&&$('layer').value==='outline')&&channelRegion(design,$('net').value,mode==='sch',cpu)
   if(!box){
     if(tracking)zoom(1)
     tracking=false
@@ -252,14 +262,14 @@ function inspect(){
   const el=$('content'), d=design
   exportLabel()
   if(!d) {
-    el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述想要的功能、供电和板框。愿板会从器件库中选型，生成可编辑的嘉立创原理图和 PCB。</p></section>
+    el.innerHTML=`<section><h3>一句话设计双层电路板</h3><p>描述功能、供电和板框。愿板在下列电路和器件范围内选型，生成可编辑的嘉立创原理图和 PCB。新板默认四角 R2 mm，也可以写“板框圆角 R3 mm”或“板框直角”。</p></section>
       <section><h3>数据采集与控制</h3><p>描述要测的量、量程、采样间隔和保存时长。可组合板载温湿度、1–4 路独立量程的直流输入、两线风扇、存储和外接显示。</p>
       <p>先用本地试排比较物料、引脚与布线。正式工程附对应的 MicroPython 采集程序。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
       <section><h3>按键指示板</h3><p>1–6 路红黄绿灯，独立按键、同时按下或任意一个按下点亮。支持常亮电源灯和逐键试按。</p></section>
       <section><h3>无程序感应灯</h3><p>天黑、见光、高温或低温点亮红灯。可按触发阻值或一对温度门限选电阻，输入为稳压 5 V。</p></section>
       <section><h3>纯硬件闪灯</h3><p>输入 0.5–10 Hz 目标频率，用 5 V 直流供电。自动选择定时电阻与电容，可加按住常亮的按键。</p></section>
-      <section><h3>增量改版</h3><p>每一版都保留原快照。板框、孔位和已锁定的器件与走线受保护。闪灯板预留可调阻容。</p></section>`
+      <section><h3>增量改版</h3><p>每一版都保留原快照。板框尺寸、孔位和已锁定的器件与走线受保护。仅在明确要求时调整圆角。闪灯板预留可调阻容。</p></section>`
     return
   }
   const {spec:s,bom,board}=d
@@ -281,6 +291,7 @@ function inspect(){
       (d.native.groundMatch!=null?row('底层 GND',d.native.groundMatch?'与工程匹配':'待重建'):'')+
       row('焊盘 / 走线段',esc(d.native.pinCount)+' / '+esc(d.native.traceSegments))+
       (d.native.manufacturing?.ok?row('原生制造文件','交叉核对通过')+
+      (d.native.manufacturing.outline?row('板框 GKO',corners(board)+' · 已闭合'):'')+
       (d.native.manufacturing.plane?row('覆铜面积约',d.native.manufacturing.plane.areaMm2+' mm²')+
       row('接地焊盘 / 热焊线',d.native.manufacturing.plane.groundPads+' / '+d.native.manufacturing.plane.thermalSpokes)+
       row('丝印距开窗最小值',d.native.manufacturing.legend.minMaskGapMm+' mm'):'')+
@@ -313,7 +324,7 @@ function inspect(){
   const nets=netsOf(board)
   const power=s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
-  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线','I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
+  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('板框层',corners(board))}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线','I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':'仅有边界与地线'):''}
     ${hasBus&&!s.instrument?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
     ${hasBus?row('I²C 上拉',s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
@@ -356,6 +367,7 @@ function suggestions(d){
     ['温湿度与光照','做一块 50 × 35 mm 温湿度监测板，加入光照传感器。']].filter(([,s])=>s)
   const names={ambient:'明暗感应',light:'光照',temperature:'温湿度',thermometer:'板载测温',pressure:'气压',motion:'姿态',display:'OLED 显示',clock:'时钟',button:'按键',led:'指示灯',pullups:'I²C 板载上拉'}
   const chips=[]
+  if(!d.board.cornerRadiusMm)chips.push(['加 R2 圆角','板框层加圆角 R2 mm。'])
   const flex=d.board.components.filter(c=>!locked(c))
   if(!d.copper?.filled)chips.push(['优化图纸与铺铜','优化原理图和PCB'])
   if(d.spec.instrument){
@@ -461,7 +473,7 @@ function lockRows({board,spec}){
   const refs=board.components.filter(locked).map(c=>c.ref)
   const lines=board.traces.filter(t=>t.locked??t.id?.startsWith('J1-')).length
   const holes=[...new Set(board.holes.map(h=>h.drill))].map(drill=>board.holes.filter(h=>h.drill===drill).length+' × Ø'+drill+' mm')
-  return row('板框',board.widthMm+' × '+board.heightMm+' mm')+row('安装孔',esc(holes.join(' · ')||'无'))+
+  return row('板框',board.widthMm+' × '+board.heightMm+' mm')+row('板框层',corners(board))+row('安装孔',esc(holes.join(' · ')||'无'))+
     (spec?.lockedRanges?.length?row('固定量程',spec.lockedRanges.map(i=>'第 '+i+' 路').join(' · ')):'')+
     row('固定器件',esc(refs.join(' · ')||'无'))+row('固定走线',lines+' 条')
 }
@@ -607,6 +619,7 @@ async function select(id) {
   finally {if(myTicket===ticket){loading=false;pending(false)}}
 }
 $('run').onclick=async()=>{
+  if(data.designSchema!==4)return feedback(updateNotice)
   if (busy||loading||checking||probing) return
   busy=true; pending(true); feedback()
   let verify=false
@@ -714,7 +727,12 @@ $('content').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.d
 $('prompt').oninput=()=>{$('count').textContent=$('prompt').value.length+' / 2000';feedback()}
 $('provider').onchange=providers
 $('original').onclick=()=>{original=!original;zoom(1);draw();followChannel();inspect()}
-$('layer').onchange=draw
+$('layer').onchange=()=>{
+  if($('layer').value==='outline'){
+    $('net').value='';selected='';tracking=false;zoom(1)
+  }
+  draw();inspect()
+}
 $('net').onchange=()=>{draw();followChannel();inspect()}
 $('content').addEventListener('change',e=>{
   if(!e.target.matches('[data-ground-pad]'))return
@@ -811,6 +829,8 @@ document.addEventListener('click',e=>{
     inspect()
     return
   }
+  if((net||ref||hold)&&$('layer').value==='outline')$('layer').value='all'
+  if(view==='pcb'&&mode==='sch'&&$('net').value&&$('layer').value==='outline')$('layer').value='all'
   if(net&&mode==='diff')document.querySelector('[data-mode="pcb"]').click()
   if(net){
     if(e.target.closest('.channels'))selected=''
@@ -838,6 +858,7 @@ try {
   data=await request('list')
   const target=location.hash.slice(1)
   await select(data.versions.some(v=>v.id===target)?target:data.versions[0]?.id)
+  if(data.designSchema!==4)feedback(updateNotice)
   window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(data.versions.some(v=>v.id===id))select(id)})
 } catch(e){feedback(e.message)}
 
@@ -985,6 +1006,7 @@ function trialDraw(){
   for(const btn of $('trialInfo').querySelectorAll('[data-ref]'))btn.classList.toggle('active',btn.dataset.ref===trialRef)
 }
 $('trial').onclick=async()=>{
+  if(data.designSchema!==4)return feedback(updateNotice)
   if(busy||checking||probing||loading||$('provider').value!=='local')return
   busy=true;pending(true);feedback()
   $('trial').textContent='试排中…'
@@ -997,6 +1019,7 @@ $('trial').onclick=async()=>{
     $('trialTitle').textContent='本地试排 · '+projectTitle(trial)
     $('trialInfo').innerHTML=`<section><h3>选型结果 <small>${board.components.length} 件 · ${netsOf(board).length} 个网络</small></h3>
       <div class="row"><strong>${s.widthMm} × ${s.heightMm} mm</strong><strong>${money(bom.unit)} / 板</strong></div>
+      ${row('板框层',corners(board))}
       <p>${esc(selection.reason)}</p>
       ${shortlist?'<details><summary>查看其余 '+(count-1)+' 种组合</summary>'+shortlist+'</details>':''}
       ${design?'<p>'+trial.changes.map(esc).join('。')+'</p>':''}

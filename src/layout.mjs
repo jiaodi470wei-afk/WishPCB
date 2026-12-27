@@ -1,6 +1,8 @@
 // 双层通孔载板。坐标为毫米、顶视图、向下为正。换层仅发生在通孔焊盘。
+import {boxDistance,edgeDistance} from './outline.mjs'
 import { checkFab } from './fab.mjs'
 
+const profile=spec=>spec.cornerRadiusMm===undefined?{}:{cornerRadiusMm:spec.cornerRadiusMm}
 const step = 0.254
 const round = n => Math.round(n * 1000) / 1000
 const point = p => [p.x,p.y]
@@ -106,14 +108,15 @@ function retain(board, previous) {
 
 function clearBody(c, board, copper) {
   const b=c.body, maxX=b.x+b.width, maxY=b.y+b.height
-  if(b.x<0 || maxX>board.widthMm || b.y<0 || maxY>board.heightMm) return false
-  if(board.artwork && c.kind!=='controller' && Math.min(b.x,b.y,board.widthMm-maxX,board.heightMm-maxY)<.54)return false
+  const clearance=boxDistance(board,b.x,b.y,maxX,maxY)
+  if(clearance<0) return false
+  if(board.artwork && c.kind!=='controller' && clearance<.54)return false
   if(board.ground&&c.kind!=='controller'&&board.ground.keepouts.some(z=>!z.circle&&
     b.x<z.x+z.width+.15&&maxX>z.x-.15&&b.y<z.y+z.height+.15&&maxY>z.y-.15))return false
   if(board.components.some(({body:o}) => maxX+1.65>o.x && o.x+o.width+1.65>b.x &&
     maxY+1.65>o.y && o.y+o.height+1.65>b.y)) return false
   if(board.holes.some(h => Math.hypot(h.x-clamp(h.x,b.x,maxX),h.y-clamp(h.y,b.y,maxY))<2.85))return false
-  return c.pads.every(p => Math.min(p.x,p.y,board.widthMm-p.x,board.heightMm-p.y) >= p.diameter/2+.32 &&
+  return c.pads.every(p => edgeDistance(board,p.x,p.y) >= p.diameter/2+.32 &&
     copper.every(ob=>d2(p.x,p.y,ob)>=(p.diameter/2+ob.radius)**2))
 }
 
@@ -121,7 +124,7 @@ function clearBody(c, board, copper) {
 export function clusterFit(spec,placed,positioned,old){
   const w=spec.widthMm,h=spec.heightMm
   const holes=old?.holes??[[3,3],[w-3,3],[3,h-3],[w-3,h-3]].map(([x,y])=>({x,y,drill:2.7}))
-  const board={widthMm:w,heightMm:h,holes,artwork:{version:1},components:[...placed]}
+  const board={widthMm:w,heightMm:h,...profile(spec),holes,artwork:{version:1},components:[...placed]}
   board.ground=fabricationZones(board)
   const keep=[...exclusions(board),...strips(old?.traces??[])]
   for(const [c,[x,y]] of positioned){
@@ -233,7 +236,7 @@ function arrange(spec,previous,variant) {
   const {widthMm:w,heightMm:h,components,modern}=spec
   const holes=previous ? structuredClone(previous.holes) : [[3,3],[w-3,3],[3,h-3],[w-3,h-3]].map(([x,y],i)=>
     ({id:'H'+(i+1),x:round(x),y:round(y),drill:2.7}))
-  const board={widthMm:w,heightMm:h,components:[],holes,traces:[]}
+  const board={widthMm:w,heightMm:h,...profile(spec),components:[],holes,traces:[]}
   if(modern)board.artwork={version:1}
   const todo=[]
   for (const c of components) {
@@ -340,6 +343,14 @@ function gridPath(board,start,end,obs,width,valid) {
   const from=index(start), to=index(end)
   const dist=new Float64Array(nx*ny).fill(Infinity)
   const parent=new Int32Array(nx*ny).fill(-1)
+  if(board.cornerRadiusMm){
+    const r=board.cornerRadiusMm
+    for(let j=0;j<ny;j++){
+      const y=oy+j*step
+      if(y>=r&&y<=board.heightMm-r)continue
+      for(let i=0;i<nx;i++)if(edgeDistance(board,ox+i*step,y)<margin)dist[j*nx+i]=-1
+    }
+  }
   for (const ob of obs) {
     const {a,b}=ob,r=ob.radius+.04
     const i0=Math.max(0,Math.ceil((Math.min(a[0],b[0])-r-ox)/step))
@@ -425,7 +436,7 @@ export function blockedThermals(board){
   return pads.filter(p=>p.net==='GND'&&!directions.some(([dx,dy])=>{
     const len=p.diameter/2+reach
     const x=p.x+dx*len,y=p.y+dy*len
-    if(Math.min(x,y,board.widthMm-x,board.heightMm-y)<.62+spokeRadius)return false
+    if(edgeDistance(board,x,y)<.62+spokeRadius)return false
     if(zones.some(z=>z.circle?Math.hypot(x-z.x,y-z.y)<z.circle+spokeRadius:
       x>z.x-spokeRadius&&x<z.x+z.width+spokeRadius&&y>z.y-spokeRadius&&y<z.y+z.height+spokeRadius))return false
     const a=point(p),b=[x,y]
@@ -454,6 +465,7 @@ function branch(board,pads,a,b,thermal) {
       .map(o=>({...o,radius:o.radius+width/2}))
     const sameNet=tracks.filter(o=>o.layer===layer && o.net===net)
     const valid=path=>path?.every((pt,i)=>!i||(
+      (!board.cornerRadiusMm||edgeDistance(board,...pt)>=.3+width/2)&&
       !obstacles.some(o=>hits(path[i-1],pt,o)) &&
       !sameNet.some(o=>overlap(path[i-1],pt,o))
     ))
@@ -613,7 +625,7 @@ export function anchoredLayout(spec,components,anchors,previous,validate) {
     ({id:'H'+(i+1),x:round(x),y:round(y),drill:2.7}))
   let cause
   for(const positions of anchors){
-    const source={widthMm:w,heightMm:h,components:[],holes,traces:[],artwork:{version:1}}
+    const source={widthMm:w,heightMm:h,...profile(spec),components:[],holes,traces:[],artwork:{version:1}}
     source.ground=fabricationZones(source)
     try{
       for(const c of components){
@@ -642,7 +654,7 @@ export function anchoredLayout(spec,components,anchors,previous,validate) {
   throw cause
 }
 
-export function layout({widthMm,heightMm,components,modern=false},previous=null) {
+export function layout({widthMm,heightMm,cornerRadiusMm,components,modern=false},previous=null) {
   if(![widthMm,heightMm].every(n=>Number.isFinite(n)&&n>=12&&n<=200))
     throw new Error('布板尺寸超出 12–200 mm 范围。')
   if(!Array.isArray(components)||!components.length||new Set(components.map(c=>c.ref)).size!==components.length)
@@ -654,7 +666,7 @@ export function layout({widthMm,heightMm,components,modern=false},previous=null)
     const current=components.find(c=>c.ref===old.ref)
     if(!current || !locked(current))throw new Error('不能删除或解锁已锁定的器件 '+old.ref)
   }
-  const spec={widthMm,heightMm,modern,components:components.map(c=>translate(c,0,0))}
+  const spec={widthMm,heightMm,cornerRadiusMm,modern,components:components.map(c=>translate(c,0,0))}
   let cause
   for(const variant of [0,1,2]){
     let placed

@@ -11,7 +11,7 @@ import { openEditable, probeConnection } from './eda/client.mjs'
 import {buildEda} from './eda/index.mjs'
 import {comparison} from './metrics.mjs'
 import { configuredModels,parseWish } from './intent.mjs'
-import { Conflict,plan } from './planner.mjs'
+import { Conflict,plan,designSchema } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
@@ -58,7 +58,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           res.writeHead(200, {'Content-Type':type+'; charset=utf-8'})
           return res.end(data)
         }
-        if (path === '/api/list') return send({app:'WishPCB',...await listDesigns(dir), examples, models:configuredModels()})
+        if (path === '/api/list') return send({app:'WishPCB',designSchema,...await listDesigns(dir), examples, models:configuredModels()})
         const match = path.match(/^\/api\/(design|zip|firmware|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)

@@ -147,12 +147,12 @@ export function panelSizes(input,compact){
   return [...(compact?[[w,h]]:[]),nominal,[Math.max(72,w),Math.max(72,nominal[1])],[100,95],[120,100]]
 }
 
-export function panelPlan(input,base,changes){
+export function panelPlan(input,base,changes,profile={}){
   if(input.unsupported?.length)throw new Error(input.unsupported.join('。'))
   ask(!base||base.spec.controller==='panel','平台已锁定。请新建独立按键灯板。')
   const before=base?.board
   const spec={controller:'panel',widthMm:55,heightMm:55,budgetCny:30,quantity:100,ledMaxMa:3,channels:[],channelMa:[],
-    ...structuredClone(base?.spec)}
+    ...structuredClone(base?.spec),...profile}
   const editable=['widthMm','heightMm','budgetCny','quantity']
   for(const [k,v] of Object.entries(input)){
     if(editable.includes(k))spec[k]=v

@@ -2,7 +2,7 @@ import { randomBytes, createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, rename, rm, readdir, lstat } from 'node:fs/promises'
 import { join, dirname, resolve } from 'node:path'
 import { parseWish, validateReply } from './intent.mjs'
-import { plan, Conflict } from './planner.mjs'
+import { plan, Conflict, designSchema } from './planner.mjs'
 import { buildEda } from './eda/index.mjs'
 import { verifyEda } from './eda/verify.mjs'
 import { prepareGround } from './eda/ground.mjs'
@@ -105,7 +105,7 @@ function report(v) {
   const timer=v.spec.controller==='tlc555'
   return ['# 愿板 · '+v.title+' · 版本 ' + v.revision, '', '本次需求', '', v.prompt.split(/\r?\n/).map(line=>'    '+line).join('\n'), '',
     '## 选型与约束', '', v.selection.reason, '',
-    '板框 '+v.spec.widthMm+' × '+v.spec.heightMm+' mm，数量 '+v.spec.quantity+' 套，单板预算 ¥'+v.spec.budgetCny+'。', '',
+    '板框 '+v.spec.widthMm+' × '+v.spec.heightMm+' mm，'+(v.board.cornerRadiusMm?'四角 R'+v.board.cornerRadiusMm+' mm':'直角')+'，数量 '+v.spec.quantity+' 套，单板预算 ¥'+v.spec.budgetCny+'。', '',
     ...v.selection.choices.map(c=>'- '+c.ref+' · '+c.model+'　'+c.reason),
     ...v.selection.alternatives.map(c=>'- 备选 '+c.models+'（¥'+c.unit.toFixed(2)+'） '+c.reason),
     '', '## 工程变更', '',
@@ -187,7 +187,7 @@ export async function generate({ prompt, parent = null, provider = 'local', host
   const revision = (previous?.revision ?? 0) + 1
   const id = 'v' + revision + '-' + randomBytes(6).toString('hex')
   const draft = join(dir, '.' + id)
-  const v = {...result, schema:3, id, parent, revision, prompt, parsed, created: new Date().toISOString()}
+  const v = {...result, schema:designSchema, id, parent, revision, prompt, parsed, created: new Date().toISOString()}
   const files = artifacts(v)
   if(v.board.ground){
     try{v.copper=await prepareGround(v.board,files,{previous,priorFiles,enabled:copper})}

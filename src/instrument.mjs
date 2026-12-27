@@ -516,7 +516,7 @@ function tryPlacement({spec:wish,kit},before,compact){
 }
 
 const area=s=>s.widthMm*s.heightMm
-function choose(input,base){
+function choose(input,base,profile){
   const variants=rank(input,base)
   const layouts=new Map()
   let best,fit
@@ -524,7 +524,7 @@ function choose(input,base){
     if(v.problems.length)continue
     const key=placementKey(v)
     if(layouts.has(key))continue
-    const result=tryPlacement(v,base?.board,input.compact)
+    const result=tryPlacement({...v,spec:{...v.spec,...profile}},base?.board,input.compact)
     layouts.set(key,{variant:v,result})
     if(!result.board)continue
     if(!best||area(result.spec)<area(fit.spec)){best=v;fit=result}
@@ -556,8 +556,8 @@ function choose(input,base){
   return {...best,...fit,alternatives,attempts}
 }
 
-export function instrumentPlan(input,base,changes=[]){
-  const {spec:s,kit,board,checks,trials,alternatives,capacity,attempts}=choose(input,base)
+export function instrumentPlan(input,base,changes=[],profile={}){
+  const {spec:s,kit,board,checks,trials,alternatives,capacity,attempts}=choose(input,base,profile)
   const before=base?.board
   const {components,bom,choices,extras}=kit
   ask(!base||!same(s,base.spec)||changes.length||input.refine,'这项需求已满足，没有生成重复版本。')

@@ -1,3 +1,5 @@
+import {boxDistance} from '../outline.mjs'
+
 // 毫米、顶视。位号用 4 × 6 单线字，每对数字为一个 (x, y) 点，空格分开笔画。
 const glyphs = {
   0: '011030414536160501', 1: '022026 0646', 2: '01103041420646', 3: '003041423344453606 1333',
@@ -27,8 +29,7 @@ export function topLegend(board) {
     return box(p.x, p.y, r, r);
   });
   const bodies = new Map();
-  const free = (b, ownBody) => b.left >= 0.4 && b.top >= 0.4 && b.right <= board.widthMm - 0.4
-    && b.bottom <= board.heightMm - 0.4 && blocked.every(a =>
+  const free = (b, ownBody) => boxDistance(board,b.left,b.top,b.right,b.bottom)>=.4-1e-8 && blocked.every(a =>
       a === ownBody || b.right < a.left || a.right < b.left || b.bottom < a.top || a.bottom < b.top);
 
   // 先给所有封装留出外框和 1 脚三角，再放文字。避让失败时宁可省略局部图形。

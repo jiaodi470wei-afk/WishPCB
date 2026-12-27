@@ -1,3 +1,4 @@
+import {matchesOutline} from '../outline.mjs'
 import {supplyFields} from '../sourcing.mjs'
 import { id } from './records.mjs'
 
@@ -53,6 +54,8 @@ function links(page){
 export function auditTerminals(board,sch,pcb){
   const page=sch.get(id('sheet')),layout=pcb.get(id('pcb'))
   ensure(page&&layout,'缺少 P1 或 PCB1')
+  if(board.cornerRadiusMm!==undefined)
+    ensure(matchesOutline(board,layout.filter(r=>r.polyType==='BOARD_OUTLINE'||r.kind==='POLY'&&r.layerId===11)),'板框层尺寸、锁定状态或圆角与设计不符')
   const {nodes,occupied}=links(page)
   const symbols=indexed(page),parts=indexed(layout)
   const refs=new Set(),nets=new Set(),locations=new Set()

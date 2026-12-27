@@ -259,7 +259,7 @@ const knownFields={
   fanOnC:'启动阈值',fanOffC:'关闭阈值',onStrict:'开启比较',offStrict:'停机比较',fanMa:'风扇电流',
   air:'温湿度',temperatureOnly:'温度',display:'显示',clock:'实时时钟',light:'照度',wifi:'Wi-Fi',logging:'记录',
   inputs:'采集路数',externalAdc:'外置 ADC',signals:'逐路电压和电流信号',lockInputs:'通道量程锁定',channel:'输入通道编号',rangesV:'逐路直流量程',rangeV:'直流量程',widthMm:'板宽',heightMm:'板高',budgetCny:'预算',quantity:'板数',compact:'紧凑布局',costFirst:'成本优先',
-  lockRefs:'器件锁定',lockRoutes:'走线锁定',refine:'图纸优化'
+  lockRefs:'器件锁定',lockRoutes:'走线锁定',refine:'图纸优化',cornerRadiusMm:'板框圆角半径'
 }
 export function parseInstrument(raw,{intent,issues,readNumbers,readLocks,isRevision,prior}){
   const add=(key,val)=>{

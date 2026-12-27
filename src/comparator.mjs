@@ -152,7 +152,7 @@ export function checkComparator(board,spec,before){
   return [...checks,...locality(board),...checkFab(board)]
 }
 
-export function comparatorPlan(input,base,changes){
+export function comparatorPlan(input,base,changes,profile={}){
   if(input.unsupported?.length)throw new Error(input.unsupported.join('。'))
   ask(!base||base.spec.controller==='lm393','平台已锁定，请新建独立感应板。')
   const before=base?.board,trigger=input.trigger??base?.spec.trigger
@@ -160,7 +160,7 @@ export function comparatorPlan(input,base,changes){
   ask(!base||trigger===base.spec.trigger,'感应方向与器件接线已锁定。改变触发方向或传感器类型请新建设计。')
   const ntc=thermal(trigger)
   const spec={controller:'lm393',trigger,widthMm:60,heightMm:40,budgetCny:20,quantity:100,led:true,ledMaxMa:3,
-    ...(ntc?{tripC:trigger==='hot'?35:15,releaseC:null}:{tripKOhm:15}),...base?.spec}
+    ...(ntc?{tripC:trigger==='hot'?35:15,releaseC:null}:{tripKOhm:15}),...base?.spec,...profile}
   for(const [key,value] of Object.entries(input)){
     if(Object.hasOwn(spec,key))spec[key]=value
     else ask(['lockRefs','lockRoutes','unsupported'].includes(key)||(['moveHoles','moveUsb','wifi'].includes(key)&&value===false),
