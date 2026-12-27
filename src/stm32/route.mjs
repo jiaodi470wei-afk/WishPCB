@@ -1,5 +1,5 @@
 import {connectivity,bottomReach} from './return.mjs'
-import {obstacles,distance2,clear} from './geometry.mjs'
+import {copper,obstacles,distance2,clear} from './geometry.mjs'
 import {edgeDistance} from '../outline.mjs'
 
 // Eight-direction routing at 1/8 mm. Only PTH pins and explicit drilled vias can change layer.
@@ -52,29 +52,87 @@ function navigator(board,variant=0){
     if(edge<.9)rim[x+y*cols]=7
     else if(edge<1.15)rim[x+y*cols]=4
   }
+  const climate=board.ground?.keepouts?.find(z=>z.name==='U6')
+  if(climate){
+    const cx=grid(climate.x+climate.width/2),cy=grid(climate.y+climate.height/2)
+    // No copper beneath the open-cavity sensor apart from the four pads.
+    // Only the outboard toe of each land can be entered from the top.
+    for(let j=-14;j<=14;j++)for(let i=-14;i<=14;i++){
+      const k=cx+i+(cy+j)*cols,n=Math.max(Math.abs(i),Math.abs(j))
+      rim[k]|=n<=10?6:4
+      if(n<=7&&!(Math.abs(i)===7&&Math.abs(j)===3))rim[k]|=1
+    }
+  }
   const mcu=board.components[0]
   const leadLength=[2.25,2.25,3.125,1.25,2.75,3.625,2.0,2.625][variant]??2.25
-  const leads=mcu.pads.filter(p=>p.net&&!['3V3','GND','OSC_IN','OSC_OUT','NRST','LED_N'].includes(p.net)).map(p=>{
+  const leads=mcu.pads.filter(p=>p.net&&p.net!==board.core?.rail&&!['3V3','GND','OSC_IN','OSC_OUT','NRST','LED_N'].includes(p.net)).map(p=>{
     const horizontal=p.width>p.height,dx=horizontal?Math.sign(p.x-mcu.x):0,dy=horizontal?0:Math.sign(p.y-mcu.y)
     return {net:p.net,kind:'lead',layers:1,r:widthOf(p.net)/2,x:p.x,y:p.y,u:p.x+dx*leadLength,v:p.y+dy*leadLength}
   })
   const resonator=board.components.find(c=>c.ref==='Y1')
-  function raster(net){
-    blocked.set(rim)
-    const radius=widthOf(net)/2
-    for(const obj of [...obstacles(board),...leads]){
-      const own=obj.net===net
-      if(own&&obj.kind==='track')continue
-      const d=obj.r+radius+.183,vd=obj.r+viaRadius+.205
-      const left=Math.max(0,Math.floor((Math.min(obj.x,obj.u)-vd)*scale))
-      const right=Math.min(cols-1,Math.ceil((Math.max(obj.x,obj.u)+vd)*scale))
-      const top=Math.max(0,Math.floor((Math.min(obj.y,obj.v)-vd)*scale))
-      const bottom=Math.min(rows-1,Math.ceil((Math.max(obj.y,obj.v)+vd)*scale))
-      for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
-        const k=i+j*cols,dist=distance2(i/scale,j/scale,obj)
-        if(dist<vd*vd)blocked[k]|=4
-        if(!own&&dist<d*d)blocked[k]|=obj.layers
+  const initialTraces=board.traces.length,initialVias=board.vias.length
+  // Copper is append-only within an attempt. Raster each primitive once per
+  // trace width. A blocked cell can be reopened only if every obstruction on
+  // that specific layer belongs to the active net. Holes and the edge never
+  // clear. Own traces may be traversed, own pads still forbid a drilled via.
+  const masks=new Map()
+  const fixed=[...obstacles(board),...leads]
+  function paint(state,obj){
+    const {mask,owners,radius,netList}=state
+    const one=state.only===obj.net
+    if(one&&obj.kind==='track')return
+    let member
+    if(owners&&obj.net){
+      member=netList.get(obj.net)
+      if(!member){member={id:netList.size+1,sites:[]};netList.set(obj.net,member)}
+    }
+    const clip=(k,layer,plane,canLift)=>{
+      if(owners){
+        const i=k+plane*size
+        const id=canLift&&member?member.id:-1
+        if(mask[k]&layer){
+          if(owners[i]!==id)owners[i]=-1
+        }else{
+          owners[i]=id
+          if(id>0)member.sites.push(i)
+        }
       }
+      mask[k]|=layer
+    }
+    const d=obj.r+radius+.183,vd=obj.r+viaRadius+.205
+    const left=Math.max(0,Math.floor((Math.min(obj.x,obj.u)-vd)*scale))
+    const right=Math.min(cols-1,Math.ceil((Math.max(obj.x,obj.u)+vd)*scale))
+    const top=Math.max(0,Math.floor((Math.min(obj.y,obj.v)-vd)*scale))
+    const bottom=Math.min(rows-1,Math.ceil((Math.max(obj.y,obj.v)+vd)*scale))
+    for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+      const k=i+j*cols,dist=distance2(i/scale,j/scale,obj)
+      if(dist<vd*vd)clip(k,4,2,obj.kind==='track')
+      if(!one&&dist<d*d){
+        if(obj.layers&1)clip(k,1,0,true)
+        if(obj.layers&2)clip(k,2,1,true)
+      }
+    }
+  }
+  function raster(net){
+    const width=widthOf(net)
+    let state=masks.get(width)
+    if(!state){
+      const shared=width===.18||width===.2
+      state={mask:rim.slice(),owners:shared?new Int16Array(size*3):null,netList:new Map(),radius:width/2,
+        only:shared?'':net,traces:initialTraces,vias:initialVias}
+      for(const o of fixed)paint(state,o)
+      masks.set(width,state)
+    }
+    if(state.traces<board.traces.length||state.vias<board.vias.length){
+      const added=copper({components:[],traces:board.traces.slice(state.traces),vias:board.vias.slice(state.vias)})
+      for(const o of added)paint(state,o)
+      state.traces=board.traces.length
+      state.vias=board.vias.length
+    }
+    blocked.set(state.mask)
+    const member=state.netList.get(net)
+    if(member)for(const i of member.sites){
+      if(state.owners[i]===member.id)blocked[i%size]&=~(1<<Math.floor(i/size))
     }
     if(resonator&&!osc(net)&&net!==ground){
       // No digital crossings under the resonator. The underside is reserved for the GND return.
@@ -178,7 +236,8 @@ function terminals(b){
   for(const c of b.components)for(const p of c.pads){
     if(!p.net)continue
     if(!nets.has(p.net))nets.set(p.net,[])
-    nets.get(p.net).push({...p,key:c.ref+'.'+p.number})
+    const toe=c.footprint==='SHT4x_DFN4_1.5x1.5_P0.80'?{x:c.x+Math.sign(p.x-c.x)*.875,y:c.y+Math.sign(p.y-c.y)*.375}:{}
+    nets.get(p.net).push({...p,...toe,key:c.ref+'.'+p.number})
   }
   return nets
 }
@@ -293,40 +352,45 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false){
   }
   groundTaps(nets.get(ground).filter(p=>p.key==='Y1.2'),nav,board)
   finish('OSC_IN');finish('OSC_OUT')
-  todo.get('3V3')(3.2)
-  finish('5V')
+  const rail=board.core?.rail??'3V3'
+  todo.get(rail)(3.2)
+  if(rail!=='5V')finish('5V')
   groundTaps(nets.get(ground),nav,board)
   for(const net of ['LED_A','PWR_A','BOOT1','BOOT0'])finish(net)
   if(mode===0&&!nets.has('AIN1')){
     for(const n of ['AIN0','PA0'])finish(n)
-    todo.get('3V3')(8.8)
+    todo.get(rail)(8.8)
   }
   for(const net of priority)finish(net)
   if(mode>=2){
-    const pins=nets.get('3V3')
+    const pins=nets.get(rail)
     const rank=name=>{
       const pin=+nets.get(name)[0].key.split('.')[1]
       return (pin*(mode===2?7:mode===3?13:mode===4?23:mode===5?1:mode===6?11:17)+mode*5)%47
     }
-    if(pins.length&&mode===4)finish('3V3')
-    for(const n of [...todo.keys()].filter(n=>n!=='3V3').sort((a,b)=>rank(a)-rank(b)))finish(n)
+    if(pins.length&&mode===4)finish(rail)
+    for(const n of [...todo.keys()].filter(n=>n!==rail).sort((a,b)=>rank(a)-rank(b)))finish(n)
   }else{
     for(const net of ['AIN0','AIN1','AIN2','AIN3','RX1','TX1','SWCLK','SWDIO','SCK','SCL','SDA'])finish(net)
-    if(mode===1)finish('3V3')
+    if(mode===1)finish(rail)
   }
   const rest=[...todo.keys()].sort((a,b)=>{
     const span=net=>length(nets.get(net)[0],nets.get(net)[1])
-    if(a==='3V3'||b==='3V3')return a==='3V3'?1:-1
+    if(a===rail||b===rail)return a===rail?1:-1
     return (mode%2===0?1:-1)*(span(a)-span(b))
   })
   for(const net of rest)finish(net)
   return stitch(board,nav)
 }
-export function routeBoard(board,old){
+export function routeBoard(board,old,order=0){
   const nets=terminals(board)
   let failure,best,solutions=0
-  attempts:for(const lockedOnly of old?[false,true]:[false])for(let i=0;i<(old&&!lockedOnly?2:8);i++){
-    const priority=[]
+  // A stitched return may pass electrical DRC but divide the bottom pour.
+  // Reroute a conflicting bus first in that case and require one continuous pour.
+  const continuous=board.core||board.stm32?.application
+  const seeds=continuous?[[[],['SCL'],['SDA'],['TX1','RX1'],['SWIO'],['AIN0','AIN1']][order].filter(n=>nets.has(n))]:[[]]
+  attempts:for(const lockedOnly of old?[false,true]:[false])for(const seed of seeds)for(let i=0;i<(old&&!lockedOnly?2:8);i++){
+    const priority=seed.slice()
     for(let j=0;j<8;j++){
       try{
         const {narrow,split}=build(board,old,nets,i,priority,lockedOnly)
@@ -337,13 +401,15 @@ export function routeBoard(board,old){
         break
       }catch(e){
         failure??=e
+        if(e.message.includes('锁线'))throw e
         if(!e.failed||priority.includes(e.failed))break
         priority.unshift(e.failed)
       }
     }
-    if(best&&((best.score<10000&&(old||solutions>=2||i>=2))||solutions>=5))break attempts
+    if(!continuous&&best&&((best.score<10000&&(old||solutions>=2||i>=2))||solutions>=5))break attempts
   }
   if(!best)throw failure
+  if(continuous)throw new Error('底层地铜可用回流宽度不足，无法让全部地焊盘经过同一连续平面。')
   board.traces=best.traces
   board.vias=best.vias
   return board

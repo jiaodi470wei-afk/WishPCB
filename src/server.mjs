@@ -15,6 +15,7 @@ import { Conflict,plan,designSchema } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
+import {examples as publicExamples} from '../web/examples.js'
 import { bringup } from './bringup.mjs'
 import { archive } from './zip.mjs'
 const run = promisify(execFile)
@@ -22,7 +23,8 @@ export const {version:workbenchVersion} = JSON.parse(await readFile(new URL('../
 
 const assets = new Map([
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
-  ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
+  ['/auto.html',['auto.html','text/html']],['/gallery.css',['gallery.css','text/css']],['/gallery.js',['gallery.js','text/javascript']],['/examples.js',['examples.js','text/javascript']],
+  ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
   ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],
   ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
@@ -30,13 +32,18 @@ const assets = new Map([
 export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
   let checking = false
   let pendingProbe
+  // Compilation from the UI is opt-in, restricted to the configured local
+  // toolchain and the current, verified board. Never accept sources or flags.
+  const imageBuild=s=>!!(dir===root&&s.auto&&process.env[s.stm32?'WISH_ARM_BIN':s.controller==='avr'?'WISH_AVR_BIN':'WISH_WCH_BIN'])
   async function describe(v){
     let files
     try{files=await readFiles(v,dir)}
     catch{return {...v,metrics:await review(v,dir),native:null,invalid:'工程文件与快照不符。当前显示快照，不能派生或导出，原生检查结果已失效。'}}
     const view=v.board.artwork?projectView(v.board,files):undefined
-    const firmwareUpdated=!!v.spec.instrument&&!files['firmware/main.py']?.equals(Buffer.from(bringup(v.board,v.spec)['firmware/main.py']))
-    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view,firmwareUpdated}
+    const firmwareUpdated=v.spec.auto
+      ?Object.entries(bringup(v.board,v.spec)).some(([name,value])=>name.startsWith('firmware/')&&!files[name]?.equals(Buffer.from(value)))
+      :!!v.spec.instrument&&!files['firmware/main.py']?.equals(Buffer.from(bringup(v.board,v.spec)['firmware/main.py']))
+    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view,firmwareUpdated,imageBuild:imageBuild(v.spec)&&!firmwareUpdated}
   }
   const connection=()=>pendingProbe??=probe().finally(()=>{pendingProbe=undefined})
   const app = createServer(async (req, res) => {
@@ -52,6 +59,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
       return send({error:'仅允许本机同源访问'},403)
     try {
       const path = req.url.split('?')[0]
+      if(path==='/auto.html')res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
       if (req.method === 'GET') {
         if (assets.has(path)) {
           const [file,type] = assets.get(path)
@@ -60,12 +68,12 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
           if(match[1]==='firmware'){
-            if(!v.spec.instrument&&!v.spec.stm32)return send({error:'仅采集仪和 STM32 最小系统板支持单独下载程序。'},404)
+            if(!v.spec.instrument&&!v.spec.stm32&&!v.spec.auto)return send({error:'本版没有可单独下载的程序。'},404)
             // 保留通过验收的历史 ZIP。只按已核验的快照重新生成当前程序，不读取用户的本地网络配置。
             await readFiles(v,dir)
             const current=bringup(v.board,v.spec)
@@ -103,12 +111,13 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
               'Content-Disposition':'inline; filename="'+v.id+'-'+name+'"'})
             return res.end(files[name])
           }
-          if(match[1]==='schematic'||match[1]==='pcb'){
+          if(['schematic','schematic-pdf','pcb'].includes(match[1])){
             const proof = await nativeReport(v,dir)
             const native=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
-            const name='native/'+match[1]+'.png'
+            const pdf=match[1]==='schematic-pdf'
+            const name=pdf?'native/schematic.pdf':'native/'+match[1]+'.png'
             if(!native[name])return send({error:'没有匹配的原生图纸'},404)
-            res.writeHead(200,{'Content-Type':'image/png'})
+            res.writeHead(200,{'Content-Type':pdf?'application/pdf':'image/png'})
             return res.end(native[name])
           }
           const {zipped}=await bundle(v,{dir})
@@ -120,6 +129,20 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
         if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
           return send({error:'需要本地工作台请求'},403)
         if(path==='/api/eda-status')return send(await connection())
+        const image=path.match(/^\/api\/selftest\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
+        if(image&&dir===root){
+          if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
+          checking=true
+          try{
+            const v=await loadDesign(image[1],dir)
+            if(!imageBuild(v.spec))return send({error:'此平台尚未配置本机交叉编译器。'},422)
+            const {selfTest}=await import('../scripts/auto-image.mjs')
+            const {packed,filename}=await selfTest(v)
+            res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+filename+'"'})
+            return res.end(packed)
+          }catch{return send({error:'未能生成自检包。请核对原生复验状态、工程和当前源码是否匹配，以及本机编译工具链。'},422)}
+          finally{checking=false}
+        }
         const edit = path.match(/^\/api\/open\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
         if(edit && dir === root){
           if(checking)return send({error:'嘉立创 EDA 正在处理其他工程。'},409)
@@ -158,12 +181,25 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           raw += part
           if (raw.length > 12000) return send({error:'输入过长'},413)
         }
-        const {prompt, parent, provider} = JSON.parse(raw)
+        const {prompt, parent, provider, sample} = JSON.parse(raw)
         if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
         checking=true
         try{
           if(path==='/api/trial'){
             if(provider!==undefined&&provider!=='local')throw new Conflict('试排只使用本地规则。')
+            if(sample!==undefined){
+              const item=publicExamples.find(e=>e.name===sample)
+              if(!item||prompt!==undefined||parent!==undefined)throw new Conflict('请选择已有的功能示例。')
+              const chain=[]
+              for(let e=item;e;e=publicExamples.find(a=>a.name===e.parent))chain.unshift(e)
+              let previous=null,v=null
+              for(const e of chain){
+                previous=v
+                const {intent}=await parseWish(e.prompt,{isRevision:!!previous,prior:previous?.spec,provider:'local'})
+                v=plan(intent,previous)
+              }
+              return send({...v,metrics:comparison(v,previous),view:projectView(v.board,buildEda(v.board))})
+            }
             const previous=parent==null?null:await loadDesign(parent,dir)
             if(previous)await readFiles(previous,dir)
             let parsed

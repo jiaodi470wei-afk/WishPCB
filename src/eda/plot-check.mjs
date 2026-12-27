@@ -114,13 +114,13 @@ function grid(board){
         if(occupied[j*w+i]&&(unit(i)-x)**2+(unit(j)-y)**2<radius**2)return true
     return false
   }
-  function clearRect({x,y,width,height}){
+  function clearRect({name,x,y,width,height}){
     const x1=idx(x),x2=idx(x+width),y1=idx(board.heightMm-y-height),y2=idx(board.heightMm-y)
     // 角部为 R0.48 圆角。
     for(let j=y1;j<y2;j++)for(let i=x1;i<x2;i++){
       const dx=Math.max(0,x+.48-unit(i),unit(i)-x-width+.48)
       const dy=Math.max(0,board.heightMm-y-height+.48-unit(j),unit(j)-board.heightMm+y+.48)
-      if(dx*dx+dy*dy<.45**2)assert(!occupied[j*w+i],'地铜侵入天线净空区')
+      if(dx*dx+dy*dy<.45**2)assert(!occupied[j*w+i],name==='U6'?'地铜侵入温湿度传感器禁铜区':'地铜侵入天线净空区')
     }
   }
   function verifyConnected(pads){
@@ -199,10 +199,10 @@ export function checkPlane(board,text){
     seeds.push(at)
   }
   assert(count===regions.length+spokes,'地铜图元数与实际区域及热焊线不符')
-  // STM32 的贴片地端以过孔接入底层，必须从同一个种子抵达全部孔环。
-  g.verifyConnected(board.stm32?seeds.slice(0,1):seeds)
+  // 混装板的贴片地端以过孔接入底层，必须从同一个种子抵达全部孔环。
+  g.verifyConnected(board.stm32||board.core?seeds.slice(0,1):seeds)
   return {plain:text.replace(sections[0][0],''),plane:{net:'GND',layer:2,areaMm2:+area.toFixed(2),
-    regions:regions.length,thermalSpokes:spokes,groundPads:grounded.length,...(board.stm32?{groundVias:taps.length}:{}),gridMm:.025}}
+    regions:regions.length,thermalSpokes:spokes,groundPads:grounded.length,...(board.stm32||board.core?{groundVias:taps.length}:{}),gridMm:.025}}
 }
 
 // 丝印线与开窗互不重叠仍可能把 LED 装反，直接按光绘中的平边和十字方向核对实物焊盘。

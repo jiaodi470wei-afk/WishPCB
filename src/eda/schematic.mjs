@@ -18,11 +18,29 @@ function attr(doc, parentId, key, value, position = {}) {
 
 function pinLayout(component) {
   const n = component.pads.length;
-  if(component.feature==='stm32'){
+  if(component.feature==='stm32'||component.feature==='core'){
     const symbol=(radius,top,map)=>({radius,top,pins:component.pads.map((pad,i)=>{
       const [side,y]=map(i)
       return {...pad,x:side*(radius+20),side,y}
     })})
+    if(component.feature==='core'&&component.kind==='mcu'){
+      const left=component.pads.map((p,i)=>[p,i]).filter(([p])=>/^(V|GND|AVCC|AREF)/.test(p.name)||/^(SWIO|NRST|MOSI|MISO|SCK)$/.test(p.net)).map(([,i])=>i)
+      const rest=component.pads.map((_,i)=>i).filter(i=>!left.includes(i))
+      left.push(...rest.splice(0,n/2-left.length))
+      return symbol(100,n*6.25+10,i=>[left.includes(i)?-1:1,Math.round((n/2-1)*2.5)*5-25*(left.includes(i)?left:rest).indexOf(i)])
+    }
+    if(component.kind==='pwm-bank'){
+      const left=[28,27,26,23,25,1,2,3,4,5,24,14]
+      const right=[6,7,8,9,10,11,12,13,15,16,17,18,19,20,21,22]
+      return symbol(105,200,i=>{
+        const k=right.indexOf(i+1)
+        return k<0?[-1,165-30*left.indexOf(i+1)]:[1,185-20*k-(k>=8?70:0)]
+      })
+    }
+    if(component.kind==='nmos')return {...symbol(35,35,i=>[[-1,0],[1,-30],[1,30]][i]),discrete:true}
+    if(component.kind==='humidity'||component.kind==='als')
+      return symbol(55,60,i=>({SDA:[-1,30],SCL:[-1,-30],'3V3':[1,40],GND:[1,-40]})[component.pads[i].net])
+    if(component.kind==='isp')return symbol(40,n*10+5,i=>[-1,(n-1)*10-20*i])
     if(component.kind==='mcu'){
       // Power/boot/debug on the left. GPIO groups follow port order on the right.
       const left=[1,48,24,36,9,8,23,35,47,7,44,20,5,6,2,3,4,34,37,38,39,40,41,29]
@@ -70,7 +88,7 @@ function pinLayout(component) {
     })
     return {pins,radius:60,top:76}
   }
-  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','thermistor','polar'].includes(component.kind)) {
+  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','thermistor','polar','schottky','buzzer'].includes(component.kind)) {
     const pins = component.pads.map(pad => {
       // 正向电流从左至右，D1 的 1 脚（阴极）在右。
       const side = (pad.number === '1') === (component.kind === 'led'||component.flipSymbol===true) ? 1 : -1;
@@ -106,6 +124,26 @@ function symbolBody(doc, { partId, kind }, { radius, top, discrete, vertical }) 
   }
   if(vertical && kind==='resistor'){
     path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true)
+  } else if(discrete&&kind==='schottky'){
+    path('anode',[[10,-11],[10,11],[-10,0]],true)
+    path('cathode',[[-15,7],[-15,11],[-10,11],[-10,-11],[-5,-11],[-5,-7]])
+    path('wire1',[[-20,0],[-10,0]])
+    path('wire2',[[10,0],[20,0]])
+  } else if(discrete&&kind==='buzzer'){
+    path('body',[[-14,-8],[14,-8],[14,1],[11,8],[6,11],[-6,11],[-11,8],[-14,1]],true)
+    path('base',[[-15,-11],[15,-11]])
+    path('pos',[[-20,0],[-14,0]])
+    path('neg',[[14,0],[20,0]])
+    path('plusx',[[-11,0],[-3,0]])
+    path('plusy',[[-7,-4],[-7,4]])
+  } else if(discrete&&kind==='nmos'){
+    path('gate',[[-35,0],[-12,0]])
+    path('plate',[[-12,-18],[-12,18]])
+    for(const i of [-1,0,1])path('segment'+i,[[-6,i*14-5],[-6,i*14+5]])
+    path('drain',[[-6,14],[12,14],[12,30],[35,30]])
+    path('source',[[-6,-14],[12,-14],[12,-30],[35,-30]])
+    path('bulk',[[-6,0],[12,0],[12,-14]])
+    path('arrow',[[-6,0],[2,4],[2,-4]],true)
   } else if (discrete && kind === 'led') {
     path('anode', [[-10, -11], [-10, 11], [10, 0]], true);
     path('cathode', [[10, -11], [10, 11]]);
@@ -174,7 +212,7 @@ function makeSymbol(c, layout) {
       partId, x: layout.vertical ? -7 : x - side * 10, y: layout.vertical ? y+side*10 : y + 6, fontSize: 8, align: 'CENTER_MIDDLE',
     });
     const label = discrete
-      ? (c.kind === 'led' ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
+      ? (['led','buzzer','schottky'].includes(c.kind) ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
       : { x: x - side * 26, y, align: side > 0 ? 'RIGHT_MIDDLE' : 'LEFT_MIDDLE' };
     attr(doc, pinId, 'Pin Name', name || number, { partId, ...label });
     attr(doc, pinId, 'Pin Type', 'Undefined', { partId });
@@ -207,7 +245,7 @@ function place(sheet, c, index, { radius, top, pins, vertical }, pos) {
   for (const [k, v] of Object.entries(hidden)) attr(sheet, parent, k, v);
   const x0=vertical?x+19:x-radius, y0=vertical?y+9:y+top+12
   attr(sheet, parent, 'Designator', c.ref, { x:x0, y:y0, fontWeight: true });
-  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(['instrument','stm32'].includes(c.feature)&&c.ref.length>=3?34:c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
+  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(['instrument','stm32','core'].includes(c.feature)&&c.ref.length>=3?34:c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
   if(pos)return
 
   for (const pin of pins) {
@@ -234,11 +272,11 @@ export function schematic(components, ids, board) {
   sheet.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
   const layouts=new Map(components.map(c=>{
     const analog=components[0].kind==='comparator'
-    const flip=c.feature==='instrument'&&(['C1','R8','R50','R51'].includes(c.ref)||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
+    const flip=['core','stm32'].includes(c.feature)&&['R11','R12'].includes(c.ref)||c.feature==='instrument'&&(['C1','R8','R50','R51'].includes(c.ref)||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
     const layout = pinLayout((flip||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
     // 水平上拉电阻相距 40 个图纸单位，标注居中放在两个符号之间。
     if(c.feature==='instrument'&&/^R[12]$/.test(c.ref)&&components.some(p=>p.kind==='transceiver'))layout.top=8
-    if(c.feature==='stm32'&&c.kind==='capacitor'){
+    if(['stm32','core'].includes(c.feature)&&c.kind==='capacitor'){
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.net==='GND'?1:-1,y:p.net==='GND'?-40:40}))
     }

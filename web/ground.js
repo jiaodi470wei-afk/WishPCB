@@ -37,7 +37,7 @@ export function reliefPanel(d,id){
   const status=!item.spokes.length?'未识别到热焊线，请复核铺铜和制造文件。':
     matches?'铺铜与 Gerber 的地焊盘、热焊线总数一致。':'局部图来自工程铺铜，制造文件仍需复验。'
   const options=pads.map(p=>`<option value="${escape(p.id)}" ${p===item?'selected':''}>${escape(p.id)}　·　${p.spokes.length} 条</option>`).join('')
-  return `<section class="relief"><h3>地焊盘放大图</h3>${d.board.stm32?'<p>这里只列通孔焊盘。顶层贴片地端通过 '+d.board.vias.filter(v=>v.net==='GND').length+' 个地过孔接入底层地铜。</p>':''}
+  return `<section class="relief"><h3>地焊盘放大图</h3>${d.board.stm32||d.board.core?'<p>这里只列通孔焊盘。顶层贴片地端通过 '+d.board.vias.filter(v=>v.net==='GND').length+' 个地过孔接入底层地铜。</p>':''}
     <div class="relief-bar"><select aria-label="查看地焊盘" data-ground-pad>${options}</select>
       <button data-ground-locate>在 PCB 定位</button></div>
     <div class="relief-art">${reliefGraphic(d,item)}</div>

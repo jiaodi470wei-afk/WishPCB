@@ -156,9 +156,9 @@ test('不静默换芯片、忽略指标或用排针代替未支持的硬件',asy
   for(const text of ['STM32F407VET6','STM32F103C6T6','STM32F030 72MHz','STM32F103C8T6，128 KB Flash',
     'STM32 72 MHz，内部时钟','STM32 外部25MHz晶振','STM32 96 KB SRAM','STM32 2MB Flash',
     'STM32 12V供电','STM32 5V电平串口','STM32 5V 上拉 I2C','STM32 要测0至5V的ADC',
-    'STM32 不要SWD','STM32 不要安装孔','STM32 3个串口','STM32 两组SPI','STM32 SPI3',
-    'STM32 8路ADC','STM32 5个PWM','STM32 十三个GPIO','STM32 引出所有GPIO',
-    'STM32 只用PA9做PWM','STM32，要两颗用户LED','STM32 低功耗小于1uA','STM32 温湿度监测',
+    'STM32 不要SWD','STM32 不要安装孔','STM32 4个串口','STM32 两组SPI','STM32 SPI3',
+    'STM32 11路ADC','STM32 17个PWM','STM32 十三个GPIO','STM32 引出所有GPIO',
+    'STM32 只用PA9做PWM','STM32，要两颗用户LED','STM32 低功耗小于1uA','STM32 土壤湿度监测',
     'STM32带RS485','STM32板载ST-Link','STM32 USB下载','STM32 继电器','STM32 还要WiFi',
     'STM32 3.3V和5V双供电','STM32 4层板','STM32 主控尺寸20×10 mm','STM32预算1元']){
     await assert.rejects(wish(text),Error,text)

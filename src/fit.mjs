@@ -85,7 +85,7 @@ function drawing(board){
   head.forEach((value,i)=>text(col[i],rowY,value,3,blue,true,zh[i]))
   line(15,rowY+2,195,rowY+2,blue,.3)
   const step=Math.min(7.4,(256-rowY)/(components.length+.4))
-  const instrument=components[0].feature==='instrument',panel=instrument||!!board.stm32||components[0].feature==='panel'
+  const instrument=components[0].feature==='instrument',panel=instrument||!!board.stm32||!!board.core||components[0].feature==='panel'
   for(const [i,c] of components.entries()){
     const y=rowY+step*(i+1)+.6
     const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.mount==='SMD'?'SMD':c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
@@ -98,7 +98,10 @@ function drawing(board){
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
-  if(board.stm32){
+  if(board.core){
+    text(15,270,'U1 pin 1 at upper left. J1 pin 1 = '+board.core.inputV+' V. Check polarity and the J2 pinout.',2.85,dark,true,
+      'U1 左上为 1 脚。J1 首脚接稳压 '+board.core.inputV+' V。按接口表核对 J2 引脚与极性。')
+  }else if(board.stm32){
     text(15,270,'U1 pin 1 at upper left. J1 pin 1 = '+board.stm32.inputV+' V, pin 2 = GND. SWD pin 1 = VTref only. J3 open for Flash boot.',2.85,dark,true,
       'U1 的 1 脚在左上方。J1 的 1 脚接稳压 '+board.stm32.inputV+' V，2 脚接地。J2 首脚仅供电压参考，正常启动时 J3 断开。')
   }else if(instrument){

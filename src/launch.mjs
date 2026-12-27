@@ -23,7 +23,8 @@ async function workbench(port,remaining=8){
   }
   return url
 }
-const url=await workbench(Number(process.env.WISH_PORT||4173))
+const base=await workbench(Number(process.env.WISH_PORT||4173))
+const url=base+(process.argv.includes('--auto')?'/auto.html#new':'')
 console.log(url)
 if (process.platform === 'win32')
   execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},

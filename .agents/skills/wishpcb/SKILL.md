@@ -1,6 +1,6 @@
 ---
 name: wishpcb
-description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于 STM32 最小系统、双串口与多路 ADC/PWM 扩展、板载 TMP75 测温和 EEPROM 记录、RS-485 多站采集、Modbus RTU 只读从站、板载温湿度与温度记录、一至四路独立量程直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
+description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 EDA 原理图、双层 PCB、BOM 和制造文件。用于愿板首版选型、版本改动、按位号追加锁定、原生复验及打包。适用于按功能跨架构选型、CH32V003 与 ATmega 裸片、STM32 最小系统、温湿度和照度声光报警、串口控制 16 路 PWM、参数存储、双串口与多路 ADC/PWM 扩展、板载 TMP75 测温和 EEPROM 记录、RS-485 多站采集、Modbus RTU 只读从站、板载温湿度与温度记录、一至四路独立量程直流采集、两线风扇、综合仪表，以及 ESP32-C3、XIAO RP2040、无主控 I²C 扩展板、DS18B20+ 测温、独立 TLC555CP 闪灯、LM393P 光敏与热敏指示板、独立按键和串并联多路灯板及本项目的验收演示。
 ---
 
 # 愿板 WishPCB
@@ -23,9 +23,19 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 - 只改圆角时传父版编号和单个半径字段，即使是采集仪也无需加 `instrument`。不把 R2 当成锁定电阻。锁定板框形状和改变圆角互相冲突，保持板框尺寸则允许改变半径。局部异形、各角不同半径、走线和焊盘倒圆不支持。
 - 复验时检查 `outlineMatch` 与 `manufacturing.outline`。在「PCB → 板框层」看安装孔和左上放大图。在「变更」对照旧轮廓和新轮廓。
 
+## 按功能选型
+
+- 未点名主控而要求通用采集或控制板、声光报警、板载环境监测及控制、断电参数保存、PWM 扩展时使用 `auto:true`。父版有 `spec.auto` 时优先沿用该路径，哪怕已经选中 STM32。简单 STM32 专用板、外接模块、无线、现场量程与仪表仍按各自规则。只要求改圆角时按上节处理。
+- 让规划器匹配 CH32V003F4P6、ATmega168PA-AU、ATmega328P-AU、STM32F030C8T6、STM32F103C8T6、STM32F103CBT6。仅用户明确限制时给 `architecture`（wch、avr、st）、`mcu` 或 `avoidSt`。`selection.candidates` 列明选择与排除原因。已选项完成本地布线，备选只做资源和布局筛选。
+- `inputV` 表示外部稳压供电，`logicV` 表示信号电平。0 到 5 V 直连模拟输入用 `logicV:5`。`adc` 最多 10 路，`adcBits` 为标称位数，`gpio` 最多 12 路。串口 1 至 3 用 `uart1`、`uart2`、`uart3`。泛指两路串口时前两项和 `uartAny` 都为真。泛指 SPI 填 `spi:2` 和 `spiAny:true`。串口连电脑需要外接匹配电平的转换器。
+- `pwm` 最多 16 路，`pwmHz` 为公共频率，`pwmBits` 可指定 12 位，`serialPwm` 表示串口调占空比。`nativePwm` 限定片内定时器，`pca9685` 指定扩展。输出只作逻辑信号。断电保存校准参数用 `parameterBytes`，要求片内保存给 `nativeNvm:true`。输入电压、板框、孔径、预算与锁定字段同其他核心板。
+- 板载温度用 `thermometer`，温湿度用 `humidity`，照度用 `light`。`humidityModel` 可取 DHT20、SHT40、SHT45。限高用 `humidityHeight`（mm），`humidityMount` 取 smd、tht。`typicalRh` 为典型相对湿度误差的数值，`typicalTemperature` 单位为 °C。不能由典型值承诺整机精度。
+- 单项声光报警按原文提供 `alarmEnabled`、`metric`（humidity、temperature、light）、`direction`（high、low）、`trip`、`release`、`strict`、`releaseStrict`、`buzzer`、`statusLed`。严格大于或小于在相等时不触发相应动作。允许先明确触发阈值，把恢复点留给规划器。温度以 °C，湿度以 %RH，照度以 lx。`sampleSeconds` 控制轮询周期。`logging`、`intervalS` 和 `historyHours` 控制记录周期和保留时长，一个月预留 31 天。写入默认停用。
+- 检查 `pinout.csv`、`mcu-pins.csv`、`firmware/BUILD.md` 与电源。不同架构下载器和排针不同，不能直接复用。用户无须指定芯片，功能冲突时说明原因。参见[自动选型示例](../../../docs/agent.md)。
+
 ## STM32 最小系统和板载温度记录
 
-- 原文点名 STM32 或父版为 STM32 时，使用 `stm32:true`。与下方仪表、模块主控的字段分开。仅点名时才填 `mcu`（STM32F030C8T6、STM32F103C8T6、STM32F103CBT6）或 `family`（F030、F103）。未点名时让规划器在资源、预算和板框允许的候选里计算。
+- 主控由用户明确指定为 STM32 或父版为 STM32 专用板时，若未进入上述自动选型路径，使用 `stm32:true`。与下方仪表、模块主控的字段分开。仅点名时才填 `mcu`（STM32F030C8T6、STM32F103C8T6、STM32F103CBT6）或 `family`（F030、F103）。未点名时让规划器在资源、预算和板框允许的候选里计算。
 - 明确安装孔径时用 `drillMm`，单位为 mm。支持四个 2.2、2.5、2.7、3、3.2 mm 等径非金属化孔。改版保持原孔位与孔径。
 - `inputV` 只支持 3.3 或 5。片上容量下限用 `flashKB`、`ramKB`。主频的精确值、下限和上限分别用 `clockMHz`、`clockMinMHz`、`clockMaxMHz`。内部时钟用 `oscillator:"hsi"`，外接 8 MHz 晶体用 `"hse"`。成本优先、紧凑、极简分别填 `economy`、`compact`、`bare`。
 - `uart1`、`uart2`、`i2c`、`statusLed`、`powerLed`、`userKey` 为布尔值。普通串口只填 `uart1:true`，双串口两项均为真，明确不要串口则两项均为假。`spi` 为 0、1、2，泛指 SPI 时取 2。`adc`、`pwm`、`gpio` 是路数，明确要求某接口但没指定路数时依次用 1、1、8。SWD、复位和 BOOT0 已固定。

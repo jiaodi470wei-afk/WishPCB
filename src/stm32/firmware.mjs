@@ -1,8 +1,9 @@
 import {releasedJtag} from './catalog.mjs'
 import {readFileSync} from 'node:fs'
 const source=name=>readFileSync(new URL('../../firmware/stm32-'+name,import.meta.url),'utf8').replaceAll('\r','')
-const c=source('bringup.c'),i2c=source('i2c.h'),logger=source('log.h'),reader=source('readlog.py')
-export function firmware(board,spec){
+const clockHeader=source('clock.h')
+const c=source('bringup.c').replace('#include "stm32-clock.h"\n',clockHeader),i2c=source('i2c.h'),logger=source('log.h'),reader=source('readlog.py')
+export function stmRuntime(board,spec){
   const {device,clock,pinout}=board.stm32
   const f0=device.series==='F030',tx=spec.uart1?1:spec.uart2?2:0
   const hz=clock.sysMHz*1000000
@@ -31,6 +32,10 @@ export function firmware(board,spec){
     '  .bss (NOLOAD) : { . = ALIGN(4); _sbss = .; *(.bss*) *(COMMON) . = ALIGN(4); _ebss = .; } > RAM',
     '  ASSERT(_ebss + 1024 <= _stack, "Insufficient stack space")','}',''
   ].join('\n')
+  return {clockHeader,definitions,linker,f0,tx,a,device,pinout,clock,constants,hz}
+}
+export function firmware(board,spec){
+  const {definitions,linker,f0,tx,a,device,pinout,clock,constants,hz}=stmRuntime(board,spec)
   const cpu=f0?'cortex-m0':'cortex-m3'
   const flags='-std=gnu11 -mthumb -ffreestanding -fno-builtin -fno-stack-protector -Os -nostdlib -Wl,--gc-sections -Wl,-T,stm32.ld bringup.c -o wish.elf'
   const steps=[

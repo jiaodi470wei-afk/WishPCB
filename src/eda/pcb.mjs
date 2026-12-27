@@ -118,7 +118,7 @@ function place(doc, c, yUp, index, legend) {
   });
   attribute(doc, parent, 'Footprint', c.packageId);
   const label = legend ? legend.label : { x: c.x, y: c.pads.length > 8 ? c.y : (c.body?.y ?? c.y) - 1 };
-  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null, c.feature==='stm32'?'small':!!legend?.labels);
+  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null, ['stm32','core'].includes(c.feature)?'small':!!legend?.labels);
   attribute(doc, parent, 'Device', c.device);
   for(const [key,value] of Object.entries(c.sourcing??{}))attribute(doc,parent,key,value);
   for (const p of c.pads) {

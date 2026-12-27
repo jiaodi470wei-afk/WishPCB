@@ -1,3 +1,4 @@
+import {coreFiles} from './auto/kit.mjs'
 import {stmFiles} from './stm32/kit.mjs'
 import {instrumentFiles} from './instrument-kit.mjs'
 import { readFileSync } from 'node:fs'
@@ -5,6 +6,7 @@ import { readFileSync } from 'node:fs'
 const code=readFileSync(new URL('../firmware/bringup.py',import.meta.url),'utf8').replaceAll('\r','').trimEnd()
 
 export function bringup(board,spec={}){
+  if(spec.auto)return coreFiles(board,spec)
   if(spec.stm32)return stmFiles(board,spec)
   if(spec.instrument)return instrumentFiles(board,spec,code)
   const parts=board.components

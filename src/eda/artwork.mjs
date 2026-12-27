@@ -172,7 +172,7 @@ export function drawGraphics(doc,key,graphics,X,Y) {
 }
 
 export function boardGraphics(board,legend=new Map()) {
-  if(board.stm32)return legend.get('board')??makeSilk(board).get('board')
+  if(board.stm32||board.core)return legend.get('board')??makeSilk(board).get('board')
   const {widthMm:w,heightMm:h}=board
   const paths=[],labels=[]
   const line=(points,width=.16)=>paths.push({points,width})
@@ -371,7 +371,7 @@ export function boardGraphics(board,legend=new Map()) {
 
 // 纸质孔位核对页与 EDA 共用同一套封装图形及位号。
 export function assemblyGraphics(board){
-  if(board.stm32)return makeSilk(board)
+  if(board.stm32||board.core)return makeSilk(board)
   const legend=topLegend(board)
   if(board.artwork&&legend){
     for(const c of board.components)if(c.feature==='panel'){

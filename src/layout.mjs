@@ -17,6 +17,8 @@ const steel = board => board.holes.map(h => ({a:point(h),b:point(h),radius:h.dri
 // 实物的天线位置和外壳仍需用采购样板复核。两层均避让天线下方，底层另设禁铺区。
 export function fabricationZones(board) {
   const keepouts=board.holes.map(h=>({name:h.id,x:h.x,y:h.y,circle:round(h.drill/2+.89)}))
+  const probe=board.components.find(c=>c.footprint==='SHT4x_DFN4_1.5x1.5_P0.80')
+  if(probe)keepouts.push({name:'U6',x:round(probe.x-1.125),y:round(probe.y-1.125),width:2.25,height:2.25})
   const radio=board.components.find(c=>c.kind==='controller'&&c.value==='ESP32-C3 SuperMini')
   if(radio){
     const y=round(radio.body.y+radio.body.height-6.1)

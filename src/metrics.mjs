@@ -1,3 +1,4 @@
+import {humidityPart} from './auto/climate.mjs'
 import {instrumentFacts} from './instrument.mjs'
 import { modules } from './catalog.mjs'
 import {panelMetrics} from './panel.mjs'
@@ -23,16 +24,37 @@ export function measures(v) {
   const timer=spec.controller==='tlc555'
   const analog=spec.controller==='lm393'
   const panel=spec.controller==='panel'
-  if(spec.stm32){
-    const {device,clock}=board.stm32
+  if(spec.stm32||board.core){
+    const {device,clock}=board.stm32??board.core
     add('flash','片上 Flash','KB',device.flashKB)
     add('ram','片上 SRAM','KB',device.ramKB)
     add('clock','目标系统主频','MHz',clock.sysMHz)
     add('supply','J1 输入电压','V',spec.inputV,1)
-    add('uart','独立串口','路',Number(spec.uart1)+Number(spec.uart2))
+    add('uart','独立串口','路',Number(spec.uart1)+Number(spec.uart2)+Number(!!spec.uart3))
     for(const k of ['adc','pwm','gpio'])add(k,k.toUpperCase()+' 引出','路',spec[k])
     if(spec.i2c)add('i2cPull','I²C 上拉','kΩ',4.7,1)
-    if(spec.statusLed)add('ledSink','PC13 低电平电流上界','mA',3.6/2.2/.99,2)
+    if(board.core){
+      add('logicV','逻辑电压','V',spec.logicV,1)
+      add('nativeNvm','片内 EEPROM','B',device.nvm)
+      if(spec.adc)add('adcBits','片内 ADC','位',device.bits)
+      if(spec.statusLed)add('ledSink','状态灯电流上界','mA',spec.logicV*1.05/2.2/.99,2)
+    }else if(spec.statusLed)add('ledSink','PC13 低电平电流上界','mA',3.6/2.2/.99,2)
+    if(spec.auto){
+      if(spec.stm32&&spec.adc)add('adcBits','片内 ADC','位',12)
+      if(spec.parameters)add('parameterBytes','校准参数区','B',spec.parameters.bytes)
+      if(spec.expander)add('pwmFrequency','PWM 标称频率','Hz',spec.expander.actualHz,2)
+      if(spec.sampleSeconds)add('sampleSeconds','采样输出周期','秒',spec.sampleSeconds)
+      const sense=humidityPart(spec)
+      if(sense){
+        add('typicalRh','室温典型湿度误差 ±','%RH',sense.rh,1)
+        add('typicalTemperature','室温典型温度误差 ±','°C',sense.temp,1)
+      }
+      if(spec.alarm){
+        const unit={light:'lx',humidity:'%RH',temperature:'°C'}[spec.alarm.metric]
+        add('trip','报警阈值',unit,spec.alarm.trip,1)
+        add('release','恢复阈值',unit,spec.alarm.release,1)
+      }
+    }
     const a=spec.accessories
     if(a?.memory)add('eepromKB','EEPROM 容量','KB',a.capacityKB)
     if(a?.records){
@@ -176,11 +198,11 @@ export function measures(v) {
     add('tau','10 kΩ 光敏时 RC','µs',(10+r3)*r4/(10+r3+r4)*nf,1)
     if(spec.led)add('distance','灯与光敏间距','mm',Math.hypot(byRef('D1').x-byRef('R2').x,byRef('D1').y-byRef('R2').y),2)
   }
-  if(!spec.instrument&&devices.length){
+  if(!spec.instrument&&!board.core&&devices.length){
     add('busCap','总线电容','pF',50+25*devices.length)
     add('rise','I²C 上升时间','ns',.8473*4.7*entries.busCap.value)
   }
-  if(!spec.stm32&&!spec.instrument&&!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
+  if(!spec.stm32&&!spec.auto&&!spec.instrument&&!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
     (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0)+(spec.thermometer?3:0),2)
   add('parts','载板器件','件',parts.length)
   add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.filter(p=>!p.smd).length,0))

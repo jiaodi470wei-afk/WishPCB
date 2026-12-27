@@ -16,7 +16,7 @@ const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)
 const duplicate=items=>new Set(items).size!==items.length
 const mm=n=>Number(n.toFixed(3))
 
-export function checkMixed(board){
+export function checkMixed(board,placementOnly=false){
   const failures=[],pads=board.components.flatMap(c=>c.pads),smd=pads.filter(p=>p.smd)
   const holes=[...board.holes,...board.vias,...pads.filter(p=>!p.smd)]
   const all=obstacles(board)
@@ -68,6 +68,7 @@ export function checkMixed(board){
   }
   expect(web>=.1-1e-7,'阻焊桥不足 0.10 mm')
   if(failures.length)return [bad('mixed-clearance','混装几何检查',failures.join('，'))]
+  if(placementOnly)return []
   const {broken,isolated,plane}=connectivity(board,all)
   const links=broken.concat(isolated.map(group=>group[0].ref))
   return [
@@ -127,7 +128,7 @@ export function checkStm(board,spec,old){
   check('frequency','时钟源与走线',crystal?on(5,'OSC_IN')&&on(6,'OSC_OUT')&&clockLines.length>=2&&clockLines.every(t=>t.layer==='top')&&
     !board.vias.some(p=>p.net.startsWith('OSC_')):!clockLines.length&&!ref('Y1'),
     crystal?'8 MHz 无源晶体，OSC 两网只走顶层，不换层。负载和起振余量需样板验证。':'使用片内 HSI，未装外部晶体。')
-  const accessories=instruments(wish)
+  const accessories=spec.application?spec.accessories:instruments(wish)
   if(accessories||spec.accessories||board.stm32.accessories){
     const a=accessories
     const wired=(key,nets)=>same(ref(key)?.pads.map(p=>p.net),nets)

@@ -62,7 +62,7 @@ function pairs(items, fn) {
 }
 
 export function checkFab(board) {
-  if(board.stm32)return checkMixed(board)
+  if(board.stm32||board.core)return checkMixed(board)
   const invalid = validate(board)
   if (invalid) return [{ id: 'fab-input', label: '制造数据', ok: false, detail: invalid }]
   const pads = padsOf(board), drills = pads.concat(board.holes)
@@ -221,7 +221,7 @@ function assembly(board, legend) {
     if (body) {
       const textY = header ? (body.y >= 2 ? body.y - 1.1 : body.y + body.height + 1.1) : body.y + body.height/2
       rows.push(`<rect x="${body.x}" y="${body.y}" width="${body.width}" height="${body.height}" fill="#072832" fill-opacity=".78" stroke="#bde8e3" stroke-width=".12"/>`)
-      if (!legend&&!board.stm32) rows.push(`<text x="${body.x + body.width/2}" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="1.4" font-weight="700" fill="#fff">${xml(ref)}</text>`)
+      if (!legend&&!board.stm32&&!board.core) rows.push(`<text x="${body.x + body.width/2}" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="1.4" font-weight="700" fill="#fff">${xml(ref)}</text>`)
     }
     for (const p of c.pads) {
       const color = String(p.number) === '1' ? '#ffbf32' : '#cdd9e1'
@@ -232,7 +232,7 @@ function assembly(board, legend) {
       rows.push(`<g transform="translate(${p.x} ${p.y})"><title>${xml(ref)}.${xml(p.number)}　${xml(p.name)}　${xml(p.net ?? 'NC')}</title>`,
         `<circle r="${p.diameter/2}" fill="${color}"/><circle r="${p.drill/2}" fill="#0f2631"/>`,
         `<text font-size="${p.drill * 0.65}" text-anchor="middle" dominant-baseline="central" fill="#fff">${xml(p.number)}</text>`)
-      if (p.name && ((!legend && !board.stm32 && (header || body?.width > 14)) || c.kind === 'controller')) {
+      if (p.name && ((!legend && !board.stm32 && !board.core && (header || body?.width > 14)) || c.kind === 'controller')) {
         const right = header ? w - p.x > 4.5 : p.x < body.x + body.width/2
         const label = p.net && p.net !== p.name ? `${p.name} / ${p.net}` : p.name
         rows.push(`<text x="${right ? 1.75 : -1.75}" text-anchor="${right ? 'start' : 'end'}" dominant-baseline="central" font-size=".84" fill="#e1f6f5" stroke="#072832" stroke-width=".16" paint-order="stroke">${xml(label)}</text>`)
@@ -240,7 +240,7 @@ function assembly(board, legend) {
       rows.push('</g>')
     }
   }
-  if(board.stm32){
+  if(board.stm32||board.core){
     for(const [ref,g] of makeSilk(board)){
       for(const p of g.paths)rows.push(p.circle?
         `<circle fill="none" stroke="#fff" stroke-width="${p.width}" cx="${p.circle[0]}" cy="${p.circle[1]}" r="${p.circle[2]}"/>`:
@@ -281,7 +281,7 @@ export function buildFab(board) {
     ...p, diameter: fixed((p.diameter ?? p.drill) + 2 * rules.expansion),
   }))
   const outline = radiusOf(board) ? [{width:.05,outline:outlinePath(board)}] : [{ width: 0.05, points: [[0,0], [w,0], [w,h], [0,h], [0,0]] }]
-  if(board.stm32){
+  if(board.stm32||board.core){
     const smd=pads.filter(p=>p.smd),pth=pads.filter(p=>!p.smd),through=[...pth,...board.vias]
     const mask=[...pth,...holes].map(p=>({...p,diameter:fixed((p.diameter??p.drill)+.10)}))
     const surface=smd.map(p=>({...p,width:fixed(p.width+.08),height:fixed(p.height+.08)}))
@@ -295,7 +295,7 @@ export function buildFab(board) {
       'WishPCB-PTH.drl':drillFile(board,through,'PTH'),
       'WishPCB-NPTH.drl':drillFile(board,holes,'NPTH'),
       'assembly.svg':assembly(board,null),
-      'README.txt':'STM32 混装板几何预览，禁止用于生产。此目录不含底层地铜实铺和生产丝印，阻焊预览按矩形外包络绘制。\n'+
+      'README.txt':(board.core?board.core.device.model:'STM32')+' 混装板几何预览，禁止用于生产。此目录不含底层地铜实铺和生产丝印，阻焊预览按矩形外包络绘制。\n'+
         '请用嘉立创专业版重铺 GND，通过 ERC、DRC 和文件回读后复核 native/gerber.zip。不要合并两套文件。\n'
     }
   }

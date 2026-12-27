@@ -2,6 +2,7 @@
 // 短标题只用于浏览。需求原文和历史快照中的完整功能列表保留不变。
 export function projectTitle({title,spec:s={},light}){
   const fallback=title||((s.light??light)?'温湿度 + 光照':'温湿度监测')
+  if(s.auto)return title||s.mcu+' 自动选型板'
   if(s.stm32)return title||s.mcu+' 最小系统板'
   if(s.instrument)return title||'数据采集仪'
   if(!s.controller||['lm393','tlc555','panel'].includes(s.controller))return fallback

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>按功能选型 · 愿板 WishPCB</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+<header>
+  <a id="home" href="/"><img src="icon.svg" width="34" height="34" alt="">愿板 <strong>WishPCB</strong></a>
+  <span class="divider">/</span><span class="page-label">按功能选型</span>
+  <a id="create" href="#new" class="button main-action" hidden>写我的需求</a>
+  <a id="work" href="/">返回工作台 ↗</a>
+</header>
+<div class="workspace">
+  <aside>
+    <div class="library">
+      <div><b>设计实例</b><span id="amount">本地载入中</span></div>
+      <input id="filter" type="search" autocomplete="off" aria-label="搜索实例" placeholder="查找功能、型号或关键词">
+    </div>
+    <nav aria-label="公开示例"></nav>
+    <select id="mobile" aria-label="选择实例"></select>
+  </aside>
+  <main>
+    <form id="compose" hidden class="card">
+      <div class="wish-title"><label for="wish">希望这块板做什么？</label><small>仅本机试排 · 无需指定主控</small></div>
+      <textarea id="wish" maxlength="2000" rows="3" required placeholder="比如，给苗房做个干燥提醒器，湿度低于 30% 就响，高于 40% 就停，带静音键。"></textarea>
+      <div class="submit-line">
+        <div class="examples"><span>试试</span><button data-sample="dry" type="button">干燥提醒</button><button data-sample="eight" type="button">八路电压</button><button data-sample="four" type="button">四路采集</button></div>
+        <button id="try" class="button main-action" type="submit">选型并试排</button>
+      </div>
+    </form>
+    <div id="notice" role="status">正在载入本地实例…</div>
+    <div id="page" hidden></div>
+  </main>
+</div>
+<template id="examples"></template>
+</body>
+</html>

@@ -337,3 +337,34 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .stm-port button:hover,.stm-port button[aria-pressed=true]{color:white;background:#087669;border-color:#087669}
 
 .stm-space{display:block;width:100%;height:12px;margin:6px 0 8px;accent-color:var(--accent,#087d67)}
+
+.cpu-compare summary{font-size:12px;color:var(--green);padding:4px 0 8px;cursor:pointer}
+.cpu-compare .cpu-choice{display:block;overflow:visible;border:1px solid var(--line);padding:10px 12px;background:#fff;box-shadow:none;border-radius:9px;margin:0 0 9px;color:#203739}
+.cpu-compare .picked{background:#f0f9f4;border-color:#abcdbc}
+.cpu-choice>div,.auto-alarm>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.cpu-choice>div strong{font-size:13px}
+.cpu-choice>div small{font:600 12px Consolas,monospace}
+.cpu-choice>span,.auto-alarm span{font-size:11px;color:#52676a}
+.cpu-choice p{margin:4px 0 0;font-size:12px;overflow-wrap:anywhere}
+.cpu-choice p b{color:#465862}
+.cpu-choice.picked p b,.auto-alarm output{color:var(--green);font-weight:600}
+.auto-alarm{margin:14px 0 9px;border:1px solid #c5ded4;border-radius:10px;padding:11px 12px;background:#f5fbf8;font-size:12px}
+.auto-alarm.active{border-color:#edc2a6;background:#fff6ef}
+.auto-alarm.active output{color:#aa4715}
+.auto-alarm input{width:100%;margin:9px 0 5px;accent-color:#05765f;cursor:ew-resize}
+.auto-alarm.active input{accent-color:#ad531d}
+.auto-alarm small{display:block;margin-top:7px}
+
+.pwm-box{margin:14px 0;padding:12px;border:1px solid #c4d8e7;border-radius:10px;background:#f6faff;font-size:12px}
+.pwm-box>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pwm-box svg{width:100%;height:auto;margin:10px 0;background:repeating-linear-gradient(90deg,#dde8f1 0 1px,transparent 1px 8.3333%)}
+.pwm-box path{fill:none;stroke:#075f97;stroke-width:1.9;stroke-linejoin:round}
+.pwm-box input{display:block;width:100%;accent-color:#075f97;cursor:ew-resize;margin:8px 0 12px}
+.pwm-box output,.pwm-box code{font:600 13px Consolas,monospace;color:#075f97}
+.pwm-box code{user-select:all}
+.pwm-box small{display:block;margin-top:6px}
+.pwm-box select{font-size:12px;padding:5px 11px}
+
+.sample-link{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:12px;border:1px solid #c6e2da;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;color:#076850;background:#f3faf7;text-decoration:none}
+.sample-link span{color:#244541}
+.sample-link:hover{background:#e5f5ed;border-color:#7cb39e}

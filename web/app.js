@@ -1,5 +1,7 @@
 import {reliefPanel,reliefList} from './ground.js'
 import {readCommand,parseReply,exampleReply} from './rtu.js'
+import {localVersions,strictReplacement} from './examples.js'
+import {candidatePanel,corePanel,tryAlarm,tryPwm,autoChips,newChips} from './core.js'
 import {keyBox,paintKeys,toggleKey} from './try-keys.js'
 import { signalReading, channelRegion, pcb, schematic, kindOf, netsOf, compareBoards, projectTitle, thresholdState } from './board.js'
 const $ = id => document.getElementById(id)
@@ -41,7 +43,7 @@ function prompt(s) {
   $('count').textContent=s.length+' / 2000'
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={mcu:'微控制器',crystal:'高速晶体',ldo:'线性稳压器',transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={als:'照度传感器',nmos:'低边开关',schottky:'续流二极管',buzzer:'蜂鸣器',isp:'下载排针',soic:'板载芯片',mcu:'微控制器',crystal:'高速晶体',ldo:'线性稳压器',transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -187,16 +189,16 @@ function selectionPanel({selection,board,prompt,parsed}){
   const provider=parsed.source==='host'?'宿主意图':parsed.source==='local'?'本地规则':parsed.model||parsed.source
   return `<section><h3>本版需求 <small>${esc(provider)}</small></h3><p>${esc(prompt)}</p></section>
     <section><h3>选型依据</h3><p>${esc(selection?.reason||'历史工程未记录选型依据，以下列出实际采用的器件。')}</p></section>
-    ${fitSummary(sizing)}
+    ${candidatePanel(selection)}${fitSummary(sizing)}
     <section><h3>已选器件 <small>${board.components.length}</small></h3>
     ${board.components.map(c=>{
       const choice=choices.find(o=>o.ref===c.ref)
       return component(c,choice && [choice.model!==c.value?choice.model:'',choice.reason].filter(Boolean).join(' · '))
     }).join('')}</section>
-    <section><h3>替代方案 <small>${alternatives.length}</small></h3>
+    ${selection?.candidates?'':`<section><h3>替代方案 <small>${alternatives.length}</small></h3>
     ${alternatives.map(a=>`<div class="option"><div class="row"><strong>${esc(a.models)}</strong><b>${money(a.unit)}</b></div><p>${esc(a.reason)}</p></div>`).join('') ||
       `<p>${selection?'本次未找到可用的替代组合。':'历史工程未记录候选方案。'}</p>`}
-    ${alternatives.length?'<small>单板物料估算，采用样例单价。</small>':''}</section>`
+    ${alternatives.length?'<small>单板物料估算，采用样例单价。</small>':''}</section>`}`
 }
 function metricPanel(d){
   if(mode!=='diff'||!d.metrics)return ''
@@ -323,11 +325,11 @@ function inspect(){
     return
   }
   const nets=netsOf(board)
-  const power=s.stm32?'J1 · '+s.inputV+' V 输入':s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
+  const power=s.stm32||s.auto?'J1 · '+s.inputV+' V 输入':s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
-  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('板框层',corners(board))}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线',s.stm32?'I²C1 · 3.3 V':'I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':s.stm32?'待实铺':'仅有边界与地线'):''}
-    ${hasBus&&!s.instrument&&!s.stm32?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
-    ${hasBus?row('I²C 上拉',s.stm32?'R4、R5 · 4.7 kΩ':s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
+  el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('板框层',corners(board))}${row('叠层','双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线',board.core?'I²C · '+s.logicV+' V':s.stm32?'I²C1 · 3.3 V':'I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row('底层 GND',d.copper.filled?'已实铺':s.stm32||s.auto?'待实铺':'仅有边界与地线'):''}
+    ${hasBus&&!s.instrument&&!s.stm32&&!s.auto?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
+    ${hasBus?row('I²C 上拉',s.stm32||s.auto?'R4、R5 · 4.7 kΩ':s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
     ${$('net').value==='GND'&&mode==='pcb'&&!original?reliefPanel(d,groundPin):''}
@@ -348,6 +350,7 @@ function inspect(){
 function suggestions(d){
   const samples=data.examples
   if(!d)return [
+    ...newChips,
     ['STM32 核心板','做一块 STM32 最小系统板，5 V 输入，主频 72 MHz，外接 8 MHz 晶振，带 SWD、串口、I²C、用户按键和 LED，板框四角 R2。'],
     ['低成本 STM32','低成本 STM32 最小系统板，3.3 V 直供，内部时钟，48 MHz，2 路 ADC，4 个 GPIO，不要 LED。'],
     ['多接口 STM32','做一块 STM32 最小系统板，128 KB Flash，5 V 输入，两个串口，SPI、I2C、4 路 PWM、4 路 ADC、用户按键、LED 和电源指示灯，65 × 50 mm。'],
@@ -376,6 +379,7 @@ function suggestions(d){
   if(!d.board.cornerRadiusMm)chips.push(['加 R2 圆角','板框层加圆角 R2 mm。'])
   const flex=d.board.components.filter(c=>!locked(c))
   if(!d.copper?.filled)chips.push(['优化图纸与铺铜','优化原理图和PCB'])
+  if(d.spec.auto)return [...chips,...autoChips(d.spec)]
   if(d.spec.stm32){
     const s=d.spec
     return [
@@ -528,7 +532,7 @@ function render(previous) {
   $('lockRows').innerHTML=d?lockRows(d):''
   const chips=suggestions(d)
   prompt(drafts.get(d?.id??null)??(d?'':chips[0]?.[1]||''))
-  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'描述产品的功能、板框和预算。'
+  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'直接写用途，无需指定主控。例如温室测温湿度，超过 35 ℃ 蜂鸣，32 ℃ 恢复。'
   $('summaryPrompt').hidden=!d
   $('summaryPrompt').innerHTML=!d?'':d.prompt.length>140
     ?'<details><summary><b>本版需求 · '+d.prompt.length+' 字</b></summary>'+esc(d.prompt)+'</details>'
@@ -548,22 +552,23 @@ function render(previous) {
   selected=''; tracking=traceCPU=false; zoom(1); draw(); inspect()
 }
 function stmSummary(s){
-  if(!s.stm32)return ''
+  if(!s.stm32&&!s.auto)return ''
   const memory=s.accessories?.capacityKB, hours=s.accessories?.historyHours
   const duration=hours&&(hours%24?hours+' 小时':hours/24+' 天')
-  const serial=(s.uart1&&s.uart2)?'双串口':s.uart1?'USART1':s.uart2?'USART2':''
+  const selected=[s.uart1&&1,s.uart2&&2,s.uart3&&3].filter(Boolean)
+  const serial=selected.length===3?'三串口':selected.length===2?'双串口'+(s.uart3?' '+selected.join('/'):''):selected.length?'USART'+selected[0]:''
   return [
-    memory&&duration&&duration+'记录',memory&&memory+' KB',s.bare?'极简':s.compact&&'紧凑',
+    s.uart3&&serial,s.auto&&s.buzzer&&'声响',s.auto&&s.humidity&&'温湿度',s.auto&&s.light&&'照度',memory&&duration&&duration+'记录',memory&&memory+' KB',s.bare?'极简':s.compact&&'紧凑',
     s.drillMm&&'Ø'+s.drillMm+' mm',
     s.spi&&'SPI'+s.spi,s.pwm&&!s.spi&&s.pwm+' 路 PWM',
     !memory&&s.adc&&s.adc+' 路 ADC',!memory&&s.gpio&&s.gpio+' GPIO',
-    s.i2c&&'I²C',serial,s.clock?.sysMHz&&s.clock.sysMHz+' MHz',s.inputV+' V'
+    s.i2c&&'I²C',!s.uart3&&serial,s.clock?.sysMHz&&s.clock.sysMHz+' MHz',s.inputV+' V'
   ].filter(Boolean).slice(0,3).join(' · ')
 }
 function historyRows(){
   const d=design
   $('versions').innerHTML=data.versions.map(v=>`<button class="history-row ${v.id===d?.id?'active':''}" data-id="${esc(v.id)}" title="${esc(v.prompt)}">
-    <span>V${v.revision}</span><div>${esc(titleOf(v))}${v.spec.stm32?'<small class="stm-summary">'+esc(stmSummary(v.spec))+'</small>':''}<small>${new Date(v.created).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${v.id.slice(-5)}</small></div></button>`).join('') || '<small>生成后将自动保留每个版本。</small>'
+    <span>V${v.revision}</span><div>${esc(titleOf(v))}${v.spec.stm32||v.spec.auto?'<small class="stm-summary">'+esc(stmSummary(v.spec))+'</small>':''}<small>${new Date(v.created).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${v.id.slice(-5)}</small></div></button>`).join('') || '<small>生成后将自动保留每个版本。</small>'
   $('total').textContent=data.versions.length
 }
 const normalSearch=value=>String(value).normalize('NFKC').toLowerCase().replace(/(\d)\s*[×*x]\s*(?=\d)/g,'$1x').replace(/[-\s]/g,'')
@@ -698,6 +703,24 @@ $('export').onclick=async e=>{
     a.click()
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
   }catch(err){feedback('导出失败。'+err.message)}
+}
+async function downloadSelfTest(button){
+  if(!design||busy||checking||loading||probing||!design.imageBuild)return
+  const v=design
+  checking=true;pending(true);feedback()
+  button.disabled=true;button.textContent='正在本机编译…'
+  try{
+    const response=await fetch('/api/selftest/'+v.id,{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:'{}'})
+    if(!response.ok)throw new Error((await response.json()).error)
+    const blob=URL.createObjectURL(await response.blob())
+    const a=document.createElement('a')
+    a.href=blob
+    a.download='WishPCB-'+v.id+'-'+v.spec.mcu+'-selftest.zip'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(blob),20000)
+    feedback('已生成 '+v.spec.mcu+' 默认自检程序，未写入硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
+  }catch(err){feedback(err.message)}
+  finally{checking=false;button.disabled=false;button.textContent='编译并下载自检包 ↓';pending(loading||busy)}
 }
 $('editCopy').onclick=async()=>{
   if(!design||checking||busy||loading||probing)return
@@ -844,6 +867,7 @@ $('graphic').onpointermove=e=>{
 $('graphic').onpointerup=$('graphic').onlostpointercapture=()=>{drag=null}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-ground-locate]'))return focusGround()
+  if(e.target.id==='makeImage')return downloadSelfTest(e.target)
   if(e.target.id==='probe')return detectConnection()
   if($('trialDialog').contains(e.target))return
   if(e.target.id==='native')return verifyNative()
@@ -896,13 +920,27 @@ document.addEventListener('click',e=>{
 try {
   data=await request('list')
   const target=location.hash.slice(1)
-  await select(data.versions.some(v=>v.id===target)?target:data.versions[0]?.id)
+  const sampleName=new URLSearchParams(location.search).get('example')
+  const library=sampleName?localVersions(data.versions):[]
+  let entry=library.find(e=>e.name===sampleName)
+  if(entry){
+    while(entry.parent&&!library.find(p=>p.name===entry.parent)?.id)entry=library.find(p=>p.name===entry.parent)
+    const base=library.find(p=>p.name===entry.parent)?.id
+    await select(base??null)
+    if(!base||design?.id===base){
+      $('prompt').value=entry.prompt
+      $('prompt').oninput()
+      $('prompt').focus()
+      if(entry.name!==sampleName)feedback('请先生成这份父版，再从实例页选择后续改版。')
+    }
+  }else await select(data.versions.some(v=>v.id===target)?target:data.versions[0]?.id)
   if(!hasCurrentRules())feedback(updateNotice)
   window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(data.versions.some(v=>v.id===id))select(id)})
 } catch(e){feedback(e.message)}
 
 function instrumentPanel(d){
   const s=d.spec
+  if(s.auto)return corePanel(d,$('net').value,strictReplacement(d,data?.versions))
   if(s.stm32){
     const {device,clock,ports,pinout,accessories:a}=d.board.stm32
     const shared=device.series==='F103'?['PA15','PB3','PB4'].filter(pin=>pinout[pin]?.role==='GPIO'):[]
@@ -1092,9 +1130,9 @@ $('trial').onclick=async()=>{
       <div class="row"><strong>${s.widthMm} × ${s.heightMm} mm</strong><strong>${money(bom.unit)} / 板</strong></div>
       ${row('板框层',corners(board))}
       <p>${esc(selection.reason)}</p>
-      ${shortlist?'<details><summary>查看其余 '+(count-1)+' 种组合</summary>'+shortlist+'</details>':''}
+      ${selection.candidates?'':shortlist?'<details><summary>查看其余 '+(count-1)+' 种组合</summary>'+shortlist+'</details>':''}
       ${design?'<p>'+trial.changes.map(esc).join('。')+'</p>':''}
-      </section>${selection.sizing?.attempts?fitSummary(selection.sizing):''}${instrumentPanel(trial)}
+      </section>${candidatePanel(selection,true)}${selection.sizing?.attempts?fitSummary(selection.sizing):''}${instrumentPanel(trial)}
       <section><h3>器件与接口 <small>点选定位</small></h3>${board.components.map(c=>component(c)).join('')}</section>`
     trialDraw()
     $('trialDialog').showModal()
@@ -1133,3 +1171,6 @@ for(const name of ['content','trialInfo'])$(name).addEventListener('input',e=>{
   input.setAttribute('aria-valuetext',+r.input.toFixed(3)+' '+r.unit)
   input.closest('[data-meter]').querySelector('.meter-data').innerHTML=readingText(r)
 })
+
+document.addEventListener('input',tryAlarm)
+document.addEventListener('input',tryPwm)

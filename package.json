@@ -1,6 +1,6 @@
 {
   "name": "wishpcb",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "description": "愿板 · 支持约束锁定与增量改版的硬件设计智能体",
@@ -11,6 +11,12 @@
     "benchmark": "node scripts/benchmark.mjs",
     "verify:eda": "node scripts/verify-native.mjs",
     "lab": "node scripts/board-lab.mjs",
+    "auto": "node scripts/auto-benchmark.mjs",
+    "auto:matrix": "node scripts/auto-matrix.mjs",
+    "auto:host": "node scripts/auto-host.mjs",
+    "auto:firmware": "node scripts/auto-firmware.mjs",
+    "auto:images": "node scripts/auto-image.mjs",
+    "auto:gallery": "node scripts/auto-gallery.mjs",
     "stm32": "node scripts/stm32-benchmark.mjs",
     "stm32:matrix": "node scripts/stm32-benchmark.mjs --matrix",
     "test": "node --test test/*.test.mjs"

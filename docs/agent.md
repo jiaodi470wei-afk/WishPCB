@@ -1,5 +1,29 @@
 # 用 Codex 宿主生成愿板工程
 
+## 只指定功能
+
+各段为独立的 UTF-8 JSON，传给 `node scripts/agent.mjs`。无需填写建议的芯片、封装或引脚。`logicV` 表示信号电平，`inputV` 表示供电。请求中的电脑读数通过逻辑串口提供，连接电脑需要外接转换器。
+
+```json
+{"prompt":"八路电压零到五伏，测出来发给电脑。","intent":{"auto":true,"uart1":true,"logicV":5,"adc":8}}
+```
+
+```json
+{"prompt":"温室板载温湿度和光照，湿度超过 85% 声光报警，低于 70% 停止，每 5 分钟记录一次，保存 7 天，串口输出。","intent":{"auto":true,"buzzer":true,"light":true,"humidity":true,"alarmEnabled":true,"metric":"humidity","direction":"high","trip":85,"strict":true,"release":70,"releaseStrict":true,"statusLed":true,"intervalS":300,"historyHours":168,"logging":true,"uart1":true}}
+```
+
+在下面的示例中，用上面温室板的版本号替换 `parent`。保存时长翻倍后要检查 U4 的容量、已锁定引脚和走线。
+
+```json
+{"parent":"v1-0123456789ab","prompt":"锁定 U1、J2 和全部走线，记录保存时长改为 14 天。","intent":{"auto":true,"lockRoutes":true,"lockRefs":["J2","U1"],"historyHours":336,"logging":true}}
+```
+
+```json
+{"prompt":"4 路 12 位 ADC，16 路 PWM，两个串口，SPI、I²C 和用户按键。","intent":{"auto":true,"uartAny":true,"adcBits":12,"uart1":true,"uart2":true,"spi":2,"i2c":true,"adc":4,"pwm":16,"userKey":true,"spiAny":true}}
+```
+
+上例要求两组串口和一组 SPI，不限制具体硬件编号，规划器允许重新分配。三路串口用 `uart1`、`uart2` 和 `uart3`。报警的 `strict` 与 `releaseStrict` 分别描述触发和恢复条件，改变报警点时勿混用。新建、改版与复核见[选型与工程记录](engineering-13.md)。
+
 ## STM32 最小系统和板载温度记录
 
 一次向 `scripts/agent.mjs` 发送一条 UTF-8 JSON。以下分别是两个首版及第二个首版的改版。主控由程序按资源和封装选取。未点名的参数留给规划器，不能自行安排引脚、删除要求或传入其他平台的字段。

@@ -1,3 +1,4 @@
+import {extraPorts} from '../auto/pwm.mjs'
 import {mountingDrills,drillMessage} from './mechanics.mjs'
 import {instruments,byEeprom} from './peripherals.mjs'
 import {devices,byName,pinsFor} from './catalog.mjs'
@@ -6,13 +7,14 @@ const switches=['economy','compact','bare','uart1','uart2','powerLed','statusLed
 const quantities={adc:4,pwm:4,gpio:12,spi:2}
 const parameters=['mcu','family','clockMHz','clockMinMHz','clockMaxMHz','oscillator','inputV','flashKB','ramKB','widthMm','heightMm','drillMm','budgetCny','quantity',
   'memoryPart','storageKB','intervalS','historyHours',...switches,...Object.keys(quantities)]
-function validate(intent){
+function validate(intent,expanded){
+  const limits=expanded?{...quantities,adc:10}:quantities
   if(intent.unsupported?.length)throw new Error(intent.unsupported.join(' '))
   for(const [k,v] of Object.entries(intent)){
     if(![...parameters,'stm32','refine','lockRefs','lockRoutes','unsupported'].includes(k))throw new Error('STM32 无法实现指定参数 '+k)
     if((switches.includes(k)||k==='stm32')&&typeof v!=='boolean')throw new Error('请明确是否需要 '+k)
-    if(Object.hasOwn(quantities,k)&&(!Number.isInteger(v)||v<0||v>quantities[k]))
-      throw new Error(k.toUpperCase()+' 目前支持 0 至 '+quantities[k]+'，不能只做其中一部分。')
+    if(Object.hasOwn(limits,k)&&(!Number.isInteger(v)||v<0||v>limits[k]))
+      throw new Error(k.toUpperCase()+' 目前支持 0 至 '+limits[k]+'，不能只做其中一部分。')
     if(['widthMm','heightMm','budgetCny','quantity','flashKB','ramKB','clockMHz','clockMinMHz','clockMaxMHz','storageKB','intervalS','historyHours'].includes(k)&&
        (!Number.isFinite(v)||v<=0||v>1000000||!['budgetCny','widthMm','heightMm'].includes(k)&&!Number.isInteger(v)))throw new Error('请检查 '+k+' 数值。')
     if(k==='mcu'&&!byName(v)||k==='family'&&!['F030','F103'].includes(v))throw new Error('仅有 F030C8、F103C8 和 F103CB 三款 LQFP48 器件。')
@@ -45,8 +47,8 @@ export function clockFor(d,wish){
     sysMHz:target,apb1Divider:d.series==='F103'&&target>36?2:1}
 }
 
-export function candidates(intent,base,profile){
-  validate(intent)
+export function candidates(intent,base,profile,expanded=false){
+  validate(intent,expanded)
   if(base&&!base.spec.stm32)throw new Error('请单独新建 STM32 工程。')
   if(base&&intent.drillMm!==undefined&&intent.drillMm!==base.board.holes[0].drill)
     throw new Error('安装孔已锁定。更换孔径需要新建设计。')
@@ -116,6 +118,10 @@ export function assignPins(spec){
   port('J3','BOOT',['3V3','BOOT0'])
   if(spec.uart1)port('J4','USART1',['GND',bind('PA10','RX1','USART1_RX'),bind('PA9','TX1','USART1_TX')])
   if(spec.uart2)port('J9','USART2',[bind('PA2','TX2','USART2_TX'),bind('PA3','RX2','USART2_RX'),'GND'])
+  if(spec.uart3){
+    if(d.series!=='F103')throw new Error('USART3 需要 F103。')
+    port('J13','USART3',[bind('PB10','TX3','USART3_TX'),bind('PB11','RX3','USART3_RX'),'GND'])
+  }
   if(spec.i2c)port('J5','I2C1',['3V3',bind('PB7','SDA','I2C1_SDA'),bind('PB6','SCL','I2C1_SCL'),'GND'])
   if(spec.spi){
     const pins=spec.spi===1?['PA4','PA5','PA6','PA7']:['PB12','PB13','PB14','PB15']
@@ -123,15 +129,18 @@ export function assignPins(spec){
   }
   if(spec.statusLed)bind('PC13','LED_N')
   if(spec.userKey)bind('PB5','KEY_N')
+  if(spec.application&&spec.buzzer)bind(spec.uart3?'PA12':'PB10','BEEP')
+  if(spec.expander)bind(spec.uart3?['PA12','PB5','PB12','PB13','PA11'].find(p=>!map[p]):'PB11','OE_N')
   function allocate(n,options,which,net){
     const free=options.filter(pin=>!map[pin])
     if(free.length<n)throw new Error(which+' 与其他外设引脚冲突，请减少数量或更换 SPI 接口。')
     return free.slice(0,n).map(net)
   }
   // Independent ADC channels share one ADC. Prefer channels on the left and lower edge.
-  if(spec.adc)port('J7','ADC',['GND',...allocate(spec.adc,['PA0','PA1','PA2','PA3','PA4','PA5','PB0','PB1'],'ADC',
+  if(spec.adc)port('J7','ADC',['GND',...allocate(spec.adc,['PA0','PA1','PA2','PA3','PA4','PA5','PB0','PB1','PA6','PA7'],'ADC',
     (p,i)=>bind(p,'AIN'+i,'ADC_IN'+(+p.slice(2)+(p[1]==='B'?8:0))))])
-  if(spec.pwm){
+  if(spec.expander)extraPorts(spec,port)
+  else if(spec.pwm){
     const timers={PA8:'TIM1_CH1',PA6:'TIM3_CH1',PA7:'TIM3_CH2',PB0:'TIM3_CH3',PB1:'TIM3_CH4',PA9:'TIM1_CH2',PA10:'TIM1_CH3',
       PA11:'TIM1_CH4',PB8:d.series==='F103'?'TIM4_CH3':'TIM16_CH1',PB9:d.series==='F103'?'TIM4_CH4':'TIM17_CH1'}
     const order=(spec.pinStrategy==='perimeter'||spec.pinStrategy!=='timer'&&(spec.spi===1||spec.gpio>8||!spec.uart1))?['PA11','PA10','PA9','PA8','PB1','PB0','PA7','PA6','PB8','PB9']:Object.keys(timers)

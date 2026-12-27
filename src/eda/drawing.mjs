@@ -1,3 +1,4 @@
+import {coreSheet} from '../auto/sheet.mjs'
 import {stmSheet} from '../stm32/sheet.mjs'
 import {id} from './records.mjs'
 import {features,modules} from '../catalog.mjs'
@@ -119,6 +120,10 @@ export function drawSheet(sheet,board,parts,layouts,attribute){
   const passive=host?.kind==='upstream'
   const indicator=parts.find(c=>c.kind==='led')
   const button=parts.find(c=>c.kind==='button')
+  if(parts[0].feature==='core'){
+    coreSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,muted,accent})
+    return complete()
+  }
   if(parts[0].feature==='stm32'){
     stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,muted,accent})
     return complete()

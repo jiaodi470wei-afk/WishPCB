@@ -11,6 +11,10 @@ export function bottomReach(board,all=obstacles(board),clearance=.40){
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     if(edgeDistance(board,i/scale,j/scale)<.85)occupied[j*w+i]=1
   }
+  for(const z of board.ground?.keepouts??[])if(z.name==='U6'){
+    for(let j=Math.floor((z.y-clearance)*scale);j<=Math.ceil((z.y+z.height+clearance)*scale);j++)
+      for(let i=Math.floor((z.x-clearance)*scale);i<=Math.ceil((z.x+z.width+clearance)*scale);i++)occupied[j*w+i]=1
+  }
   for(const o of all){
     if(!(o.layers&2)||o.net==='GND')continue
     const r=o.r+(o.kind==='hole'?.16:clearance)

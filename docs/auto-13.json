@@ -1,0 +1,3634 @@
+{
+  "version": "0.13.0",
+  "source": "local",
+  "matrix": {
+    "count": 72,
+    "passed": 72,
+    "byModel": {
+      "CH32V003F4P6": 12,
+      "ATmega168PA-AU": 12,
+      "ATmega328P-AU": 12,
+      "STM32F030C8T6": 12,
+      "STM32F103C8T6": 12,
+      "STM32F103CBT6": 12
+    },
+    "errors": []
+  },
+  "examples": [
+    {
+      "name": "greenhouse",
+      "label": "温室监测",
+      "prompt": "温室板载温湿度和光照，湿度超过 85% 声光报警，低于 70% 停止，每 5 分钟记录一次，保存 7 天，串口输出。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        56,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 29,
+      "pins": 95,
+      "smd": 74,
+      "nets": 14,
+      "vias": 32,
+      "traces": 82,
+      "locked": 0,
+      "unit": 28.09,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "DHT20",
+        "VEML7700-TR",
+        "AT24C256C-SSHL-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          28.09
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          40.05
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          45.85
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          33.18
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          40.65
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          45.65
+        ]
+      ],
+      "schematic": "56c95c799374e3fffc61ad62de3d2af9d84f1a9c20d25c499a7a5f15f0a1e026",
+      "pcbBeforePour": "2857991e7c5b06ad59de3d6670565a0e6f597ad8e87955f5f7b2037633682169",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 181,
+        "pinCount": 95,
+        "checkedAt": "2026-12-27T09:45:49.116Z",
+        "groundMatch": true,
+        "groundFills": 24,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 53,
+          "nonPlated": 4,
+          "segments": 181,
+          "ipcPins": 95,
+          "components": 29,
+          "smd": 74,
+          "paste": 74,
+          "vias": 32,
+          "ipcVias": 32,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 3280.96,
+            "regions": 1,
+            "thermalSpokes": 23,
+            "groundPads": 6,
+            "groundVias": 15,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 661,
+            "textSegments": 1315,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "eaaa5483737e0db3436dd509b88f7362d00f1ecb403f917093b2d6fb174d16cd"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "46f5bca90e95eb4b4968f022c2012fc5580c1327455560fe0e9610d27136fe35",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 3172,
+            "staticRamBytes": 20,
+            "imageSha256": "d262fefb960c16b7356f527ff6736feaeea0feb5de5bb476227fdf720599f623"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 3540,
+            "staticRamBytes": 20,
+            "imageSha256": "3be4a393bf5764698c9de0defb432c3f43952bd3941ee5bfe5d3f353d0c0115d"
+          }
+        ]
+      }
+    },
+    {
+      "name": "light",
+      "label": "光暗报警",
+      "prompt": "给仓库做个提醒器，光照低于 100 lx 时蜂鸣，回升到 150 lx 停止，加状态灯、用户按键和串口，5 V 供电，板框 R3。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        3
+      ],
+      "drillMm": 2.7,
+      "parts": 27,
+      "pins": 83,
+      "smd": 64,
+      "nets": 15,
+      "vias": 29,
+      "traces": 71,
+      "locked": 0,
+      "unit": 20.09,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "VEML7700-TR"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          20.09
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          32.05
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          37.85
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          25.18
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          32.65
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          37.65
+        ]
+      ],
+      "schematic": "6d54480e1389e5c32eade51bb76ead873c1a71bb07b1c0c8b6e60c7aae8c4581",
+      "pcbBeforePour": "9d004ae4840a5a6c693b29e131c3bc6ae02706a84ccbdd7b011b11733162422d",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 147,
+        "pinCount": 83,
+        "checkedAt": "2026-12-27T09:19:32.822Z",
+        "groundMatch": true,
+        "groundFills": 25,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 48,
+          "nonPlated": 4,
+          "segments": 147,
+          "ipcPins": 83,
+          "components": 27,
+          "smd": 64,
+          "paste": 64,
+          "vias": 29,
+          "ipcVias": 29,
+          "outline": {
+            "cornerRadiusMm": 3,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2937.66,
+            "regions": 1,
+            "thermalSpokes": 24,
+            "groundPads": 6,
+            "groundVias": 11,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 679,
+            "textSegments": 1292,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "dfa6069106d968c174ef6354376098c341fca7ff7d09ecc91ea76710b69a3afa"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "8776f0686c3555d94318b03d039c0b89c195f23c312b26c5f1d25b478cb08977",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2072,
+            "staticRamBytes": 12,
+            "imageSha256": "7aef560c3231971bf00b84cf9073a06780898c15870f6157c57fbe51477d10c9"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2072,
+            "staticRamBytes": 12,
+            "imageSha256": "7aef560c3231971bf00b84cf9073a06780898c15870f6157c57fbe51477d10c9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analog",
+      "label": "8 路采集",
+      "prompt": "8 路 0 到 5 V 模拟输入，串口输出，另引出 5 路 PWM。",
+      "mcu": "ATmega168PA-AU",
+      "supply": 5,
+      "logic": 5,
+      "mhz": 8,
+      "dimensions": [
+        54,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 15,
+      "pins": 76,
+      "smd": 48,
+      "nets": 24,
+      "vias": 35,
+      "traces": 69,
+      "locked": 0,
+      "unit": 18.72,
+      "chips": [
+        "ATmega168PA-AU"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "selected",
+          18.72
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          24.52
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          null
+        ]
+      ],
+      "schematic": "4829404c083995c77f550edf79826d035405a4a0b57dd3c78782c2f6e841bb2e",
+      "pcbBeforePour": "2522ffde145039160d2b11628536a6f377b073d14f37263fe44fcd1c2a966cb6",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 189,
+        "pinCount": 76,
+        "checkedAt": "2026-12-27T09:20:29.887Z",
+        "groundMatch": true,
+        "groundFills": 24,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 63,
+          "nonPlated": 4,
+          "segments": 189,
+          "ipcPins": 76,
+          "components": 15,
+          "smd": 48,
+          "paste": 48,
+          "vias": 35,
+          "ipcVias": 35,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 1840.57,
+            "regions": 1,
+            "thermalSpokes": 23,
+            "groundPads": 6,
+            "groundVias": 8,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 445,
+            "textSegments": 862,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "2d0bce7667cb1adb95f13ea40b81a9bde9f5ec9d121a6c834feee02946c4dee6"
+        }
+      },
+      "firmware": {
+        "mcu": "ATmega168PA-AU",
+        "compiler": "avr-gcc 7.3.0",
+        "sourceSha256": "f433368430b797dd7bcc8698ab7bb8d553eeef30f4a7870e676862016e33b620",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1372,
+            "staticRamBytes": 29,
+            "imageSha256": "b93e82a5780e4d38892ceb7d3bd6addbf9b7a83922e694dc83ca04a9bc3a54a8"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1648,
+            "staticRamBytes": 45,
+            "imageSha256": "ba6d5ca6c0292f47957ebb624b021f98a06d354385c7e40112cdc518b74c702c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "calibration",
+      "label": "校准控制板",
+      "prompt": "断电保存 900 字节校准参数，原生 5 V，4 路 ADC、4 路 PWM 和 I²C。",
+      "mcu": "ATmega328P-AU",
+      "supply": 5,
+      "logic": 5,
+      "mhz": 8,
+      "dimensions": [
+        54,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 18,
+      "pins": 79,
+      "smd": 52,
+      "nets": 21,
+      "vias": 27,
+      "traces": 63,
+      "locked": 0,
+      "unit": 24.65,
+      "chips": [
+        "ATmega328P-AU"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "selected",
+          24.65
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          null
+        ]
+      ],
+      "schematic": "33b73c0090c42ae3b5ad3df678315787b23e980670a77f231970247d8874c62e",
+      "pcbBeforePour": "7a365abac57236133086894276c137e79f882ac810e576b94c4566d1d893c0e0",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 153,
+        "pinCount": 79,
+        "checkedAt": "2026-12-27T09:21:24.969Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 54,
+          "nonPlated": 4,
+          "segments": 153,
+          "ipcPins": 79,
+          "components": 18,
+          "smd": 52,
+          "paste": 52,
+          "vias": 27,
+          "ipcVias": 27,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 1960.32,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 8,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 459,
+            "textSegments": 955,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "efc7d03697291bbe2f895555eb44a60498d22ae40173e32f2c665e4ab621cf35"
+        }
+      },
+      "firmware": {
+        "mcu": "ATmega328P-AU",
+        "compiler": "avr-gcc 7.3.0",
+        "sourceSha256": "be569b98b717ddeb32fe1278cfcd60883e54a5802e1a1d26d79cc658a815a8e3",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1586,
+            "staticRamBytes": 17,
+            "imageSha256": "ecdb25dbfa253945061d76844ed52f4893222f1d894e3c60c91935c9602b7107"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1856,
+            "staticRamBytes": 29,
+            "imageSha256": "f9c4656362984e2129deb24374c6ec80a2f68c7849a56774d63f27f6c40a4d0f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dual",
+      "label": "双串口控制",
+      "prompt": "两路串口、SPI、I²C、8 个 GPIO，主频至少 72 MHz，板框圆角 R2。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 72,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 31,
+      "pins": 131,
+      "smd": 95,
+      "nets": 30,
+      "vias": 24,
+      "traces": 83,
+      "locked": 0,
+      "unit": 22.04,
+      "chips": [
+        "STM32F103C8T6",
+        "AP2112K-3.3TRG1"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          22.04
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          27.04
+        ]
+      ],
+      "schematic": "d58df794d4db8fc49bda3d5f458064b1d555db5ecae635aa5126f84affa2960e",
+      "pcbBeforePour": "4410c0aa2bf03e9e2bd465ef5662501d1bca83282849e6190481aaab610ec485",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 194,
+        "pinCount": 131,
+        "checkedAt": "2026-12-27T09:46:47.974Z",
+        "groundMatch": true,
+        "groundFills": 33,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 60,
+          "nonPlated": 4,
+          "segments": 194,
+          "ipcPins": 131,
+          "components": 31,
+          "smd": 95,
+          "paste": 95,
+          "vias": 24,
+          "ipcVias": 24,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2709.42,
+            "regions": 1,
+            "thermalSpokes": 32,
+            "groundPads": 8,
+            "groundVias": 21,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 521,
+            "textSegments": 1820,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "913a0d91b49e896d3ee5937cb30db9ac000f2fe2161d196259fd4a5e273932d5"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F103C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "034aed3121155eac438229b29ee6020042974d258aed4894e7fc7819916dcc87",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1468,
+            "staticRamBytes": 16,
+            "imageSha256": "6310b4b900fc4d58ccdb320038e56e6482126790b95749c45902fb363410a675"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1468,
+            "staticRamBytes": 16,
+            "imageSha256": "6310b4b900fc4d58ccdb320038e56e6482126790b95749c45902fb363410a675"
+          }
+        ]
+      }
+    },
+    {
+      "name": "precision",
+      "label": "12 位采集",
+      "prompt": "4 路 12 位 ADC，另要 3 路 PWM、SPI、I²C、串口和 3 个 GPIO。",
+      "mcu": "STM32F030C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 48,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 27,
+      "pins": 120,
+      "smd": 83,
+      "nets": 27,
+      "vias": 23,
+      "traces": 75,
+      "locked": 0,
+      "unit": 14.8,
+      "chips": [
+        "STM32F030C8T6",
+        "AP2112K-3.3TRG1"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          14.8
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          22.27
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          27.27
+        ]
+      ],
+      "schematic": "9359146f21e1bb74478eae4893dcafab1c2a1da760561670967773e6986be509",
+      "pcbBeforePour": "6b1c16aa942e358a12fd4ad4f075da852fd766632de5e5f4ad50abff3a1099f2",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 173,
+        "pinCount": 120,
+        "checkedAt": "2026-12-27T09:47:50.293Z",
+        "groundMatch": true,
+        "groundFills": 37,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 60,
+          "nonPlated": 4,
+          "segments": 173,
+          "ipcPins": 120,
+          "components": 27,
+          "smd": 83,
+          "paste": 83,
+          "vias": 23,
+          "ipcVias": 23,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2659.87,
+            "regions": 1,
+            "thermalSpokes": 36,
+            "groundPads": 9,
+            "groundVias": 14,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 507,
+            "textSegments": 1727,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "aa70e9227c5f32f29cb77923e85a6a04dd3e86d58c4eb9e5d0c17eedf689bea4"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F030C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "85fda0efc43cdd170cca76af50fd1b695ec5ba58c0f51dd223be2adc5d352e13",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2108,
+            "staticRamBytes": 24,
+            "imageSha256": "f9c76a2827082b6dcdd6550acdf1b3918478390aac225def6fd7b17f28139f0c"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2380,
+            "staticRamBytes": 24,
+            "imageSha256": "f185bcac9ddfb0aa0dabfbacda6e56696cf6f9cfede421eaff109d868e90649f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duty",
+      "label": "串口调占空比",
+      "prompt": "做一个 16 路独立 PWM 输出板，通过串口控制每路占空比，公共频率约 200 Hz，板框圆角 R3。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        62,
+        50,
+        3
+      ],
+      "drillMm": 2.7,
+      "parts": 22,
+      "pins": 110,
+      "smd": 77,
+      "nets": 28,
+      "vias": 24,
+      "traces": 78,
+      "locked": 0,
+      "unit": 16.84,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "PCA9685PW,118"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          16.84
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          28.8
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          34.6
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          21.93
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          29.4
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          34.4
+        ]
+      ],
+      "schematic": "ab7c381772c0f5631da6d2ff6032bf7fb56c375e5861f965eaa2ff539ecae2e4",
+      "pcbBeforePour": "ad8113e32eefb2b7c5f3804a73bbcc5c996bd50fd7f1ba5c5e686a86d644839b",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 183,
+        "pinCount": 110,
+        "checkedAt": "2026-12-27T09:24:45.249Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 57,
+          "nonPlated": 4,
+          "segments": 183,
+          "ipcPins": 110,
+          "components": 22,
+          "smd": 77,
+          "paste": 77,
+          "vias": 24,
+          "ipcVias": 24,
+          "outline": {
+            "cornerRadiusMm": 3,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2687.31,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 11,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 510,
+            "textSegments": 1598,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "63baf41e51adfe2ed87bcdf549ceaba5109aca8b70827de6115a381a69bccbcb"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "b106d6217a88d962656f994c34a71afa13e49d2c334f5eab5c15cb605b755752",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2664,
+            "staticRamBytes": 32,
+            "imageSha256": "c56703913e5db4772dbabb4aa1d4f16da39940f7c30ecade697a31f63f0393a9"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2676,
+            "staticRamBytes": 32,
+            "imageSha256": "8a487b1936dda02698d3e02bff21c2708d8bd9b72c77feebf13005e2f47931f4"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hybrid",
+      "label": "采集与控制",
+      "prompt": "4 路 12 位 ADC，16 路 PWM，两个串口，SPI、I²C 和用户按键。",
+      "mcu": "STM32F030C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 48,
+      "dimensions": [
+        87,
+        58,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 33,
+      "pins": 169,
+      "smd": 117,
+      "nets": 41,
+      "vias": 44,
+      "traces": 123,
+      "locked": 0,
+      "unit": 25.18,
+      "chips": [
+        "STM32F030C8T6",
+        "AP2112K-3.3TRG1",
+        "PCA9685PW,118"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          25.18
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          32.65
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          37.65
+        ]
+      ],
+      "schematic": "a247406651e5eddf1da60636f4aaaa7b1a5b2b4d44c234db219e192b7b4f9364",
+      "pcbBeforePour": "6cdebd4f6702fa9ae1c4151b693dcd739922eaf131b30d25efb3b66ae284277f",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 268,
+        "pinCount": 169,
+        "checkedAt": "2026-12-27T09:49:01.018Z",
+        "groundMatch": true,
+        "groundFills": 45,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 96,
+          "nonPlated": 4,
+          "segments": 268,
+          "ipcPins": 169,
+          "components": 33,
+          "smd": 117,
+          "paste": 117,
+          "vias": 44,
+          "ipcVias": 44,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 4482.31,
+            "regions": 1,
+            "thermalSpokes": 44,
+            "groundPads": 11,
+            "groundVias": 18,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 623,
+            "textSegments": 2278,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "d50e64f3f993633cf681a4a3f0fea9b6d0eba12ddef016168bfc7673a4cf1f68"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F030C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "4a4eb8a8dcd87c44caab8fdcec5a74c10edb81652b378e9fe76c66e90d24d3d6",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 3820,
+            "staticRamBytes": 48,
+            "imageSha256": "496959cf89f4de2c85d5e91ea1bd3ef9c2cedf4c07fb72582bf79ce6a1297025"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 3796,
+            "staticRamBytes": 48,
+            "imageSha256": "145cfa6298a95bff8460f3aed4b09c1409f4f541b0f0815c6d3150bc5fbe0075"
+          }
+        ]
+      }
+    },
+    {
+      "name": "room",
+      "label": "机房报警",
+      "prompt": "机房温度超过 35 度声光报警，低于 32 度解除，双串口，主频 72 MHz，加用户按键。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 72,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 40,
+      "pins": 145,
+      "smd": 120,
+      "nets": 23,
+      "vias": 42,
+      "traces": 108,
+      "locked": 0,
+      "unit": 33.52,
+      "chips": [
+        "STM32F103C8T6",
+        "AP2112K-3.3TRG1",
+        "TMP75AIDR"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          33.52
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          38.52
+        ]
+      ],
+      "schematic": "4cd8dc8ea0d676a0ea1fd681c2146fe19b0670f38fd8c98764d48bcb875392b1",
+      "pcbBeforePour": "55049830d37fc5c355ae7ae719851e434f6ad48753313beffb78182423fdcfa3",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 231,
+        "pinCount": 145,
+        "checkedAt": "2026-12-27T09:50:06.094Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 67,
+          "nonPlated": 4,
+          "segments": 231,
+          "ipcPins": 145,
+          "components": 40,
+          "smd": 120,
+          "paste": 120,
+          "vias": 42,
+          "ipcVias": 42,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2899.29,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 26,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 759,
+            "textSegments": 1736,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "6596e4ac745e23d82e8b661ca5288b520428faae07ddd3873a187a2a3c609955"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F103C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "86856683b1cca7daa0e4f0f7b7afaf741a70ddd6398cb14cb6181fabfca6812a",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2212,
+            "staticRamBytes": 16,
+            "imageSha256": "accbe7389f3963e637b45ac84401669689035dc1ac285e49efca94ce9368ce5e"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2212,
+            "staticRamBytes": 16,
+            "imageSha256": "accbe7389f3963e637b45ac84401669689035dc1ac285e49efca94ce9368ce5e"
+          }
+        ]
+      }
+    },
+    {
+      "name": "slim",
+      "label": "薄型监测",
+      "prompt": "薄型温湿度监测板，每秒通过串口输出一次，传感器高度不超过 0.6 mm，板框圆角 R3。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        3
+      ],
+      "drillMm": 2.7,
+      "parts": 19,
+      "pins": 66,
+      "smd": 51,
+      "nets": 11,
+      "vias": 15,
+      "traces": 46,
+      "locked": 0,
+      "unit": 18.47,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "SHT40-AD1B-R2"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          18.47
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          30.43
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          36.23
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          23.56
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          31.03
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          36.03
+        ]
+      ],
+      "schematic": "91339f41b2230343e179ae08b152b67dc1d9c1089db167caa6a7c63b99d7a8d8",
+      "pcbBeforePour": "80d690e5922c57bac33305159ed46f3dee63d8c96631d35efc5137d51fc53ea8",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 114,
+        "pinCount": 66,
+        "checkedAt": "2026-12-27T09:28:01.096Z",
+        "groundMatch": true,
+        "groundFills": 19,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 30,
+          "nonPlated": 4,
+          "segments": 114,
+          "ipcPins": 66,
+          "components": 19,
+          "smd": 51,
+          "paste": 51,
+          "vias": 15,
+          "ipcVias": 15,
+          "outline": {
+            "cornerRadiusMm": 3,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2987.09,
+            "regions": 1,
+            "thermalSpokes": 18,
+            "groundPads": 5,
+            "groundVias": 8,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 465,
+            "textSegments": 1076,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "bce6cda95da290fcf6aece82f26647b18dec6519af13df4ea87f4dbfe0200cbc"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "21d223998df06a60d85ad6451d8327460f947d42d802b61e89d44f2465944ed6",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1852,
+            "staticRamBytes": 8,
+            "imageSha256": "9234947bceb9a878295a2045eb8a57011d081cf3f16814d02b77b606433f3c30"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1852,
+            "staticRamBytes": 8,
+            "imageSha256": "9234947bceb9a878295a2045eb8a57011d081cf3f16814d02b77b606433f3c30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "economy",
+      "label": "低成本控制",
+      "prompt": "低成本，3.3 V 供电，I²C、SPI、串口、2 路 ADC、2 路 PWM。",
+      "mcu": "CH32V003F4P6",
+      "supply": 3.3,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        54,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 16,
+      "pins": 61,
+      "smd": 34,
+      "nets": 16,
+      "vias": 14,
+      "traces": 44,
+      "locked": 0,
+      "unit": 7.08,
+      "chips": [
+        "CH32V003F4P6"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          7.08
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          19.04
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          24.84
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          12.14
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          19.61
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          24.61
+        ]
+      ],
+      "schematic": "7533f6a71903476f926a8d8d596069f600fdde7ba70dc23ec6cc37cf8abc66ca",
+      "pcbBeforePour": "02b11a3761eef997055d3b304a5fd84874dd2a8229e1605d0b6f9790993897f9",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 122,
+        "pinCount": 61,
+        "checkedAt": "2026-12-27T09:28:58.877Z",
+        "groundMatch": true,
+        "groundFills": 33,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 41,
+          "nonPlated": 4,
+          "segments": 122,
+          "ipcPins": 61,
+          "components": 16,
+          "smd": 34,
+          "paste": 34,
+          "vias": 14,
+          "ipcVias": 14,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2034.2,
+            "regions": 1,
+            "thermalSpokes": 32,
+            "groundPads": 8,
+            "groundVias": 4,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 456,
+            "textSegments": 1225,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "d7032c67f23b80e8877a9c84db509d365448752e56dcec74edcd6f393f2bdba3"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "fb1e10f281c83b5b86ab4963597d582d95e22119986626a4f48b763674fac21a",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1312,
+            "staticRamBytes": 12,
+            "imageSha256": "5314b8a2eafa84494f41720d6ee18a45b84f24ec1af35890afd39404ef6d6b34"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1492,
+            "staticRamBytes": 12,
+            "imageSha256": "bda89636e073b979b5934fa22f3b1088f5656fb4df97e69673a7f269b33556af"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dry",
+      "label": "苗房干燥提醒",
+      "prompt": "苗房里空气太干就响，湿度低于百分之三十时提醒我，高于百分之四十就停。加个按键可以静音。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 27,
+      "pins": 83,
+      "smd": 60,
+      "nets": 15,
+      "vias": 30,
+      "traces": 72,
+      "locked": 0,
+      "unit": 20.56,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "DHT20"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          20.56
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          32.52
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          38.32
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          25.65
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          33.12
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          38.12
+        ]
+      ],
+      "schematic": "cfa9402c9b7ebca4f93a7286e39160e12973dc787f033f1fb76115f24cab4820",
+      "pcbBeforePour": "60e04447c6da0ea5a4fd6c20bf7861276ac1e6039c7ee8bbef6e7a7c40fa412d",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 140,
+        "pinCount": 83,
+        "checkedAt": "2026-12-27T09:58:33.179Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 53,
+          "nonPlated": 4,
+          "segments": 140,
+          "ipcPins": 83,
+          "components": 27,
+          "smd": 60,
+          "paste": 60,
+          "vias": 30,
+          "ipcVias": 30,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2877.43,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 10,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 680,
+            "textSegments": 1304,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "84ba5ce8ea63184fc6116f7d48186f8cfa3d798bb436b3cd925e079530f2c265"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "96540754dba20fec4566ad728e0518192a2e0ca73d4a9cb387284bec693b859f",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2176,
+            "staticRamBytes": 8,
+            "imageSha256": "ca8f16248cd076c75f9eaf234e44b6c27bdb9aae942c497d18af024c77ef7a6b"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2176,
+            "staticRamBytes": 8,
+            "imageSha256": "ca8f16248cd076c75f9eaf234e44b6c27bdb9aae942c497d18af024c77ef7a6b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "lamp",
+      "label": "室温红灯",
+      "prompt": "室温超过三十度红灯亮，低于二十八度熄灭，不要声音。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 20,
+      "pins": 72,
+      "smd": 57,
+      "nets": 12,
+      "vias": 17,
+      "traces": 51,
+      "locked": 0,
+      "unit": 14.5,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "TMP75AIDR"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          14.5
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          26.46
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          32.26
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          19.59
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          27.06
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          32.06
+        ]
+      ],
+      "schematic": "0243d672f306be4bd53370766d68350fe2e1b9101bc0375bb33daaf4a7a160d5",
+      "pcbBeforePour": "ba4ab505641f7a7d29da744da4b3b7a80df7e9850d350b8c3a8847eabde62041",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 117,
+        "pinCount": 72,
+        "checkedAt": "2026-12-27T09:59:33.230Z",
+        "groundMatch": true,
+        "groundFills": 19,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 32,
+          "nonPlated": 4,
+          "segments": 117,
+          "ipcPins": 72,
+          "components": 20,
+          "smd": 57,
+          "paste": 57,
+          "vias": 17,
+          "ipcVias": 17,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2991.28,
+            "regions": 1,
+            "thermalSpokes": 18,
+            "groundPads": 5,
+            "groundVias": 10,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 498,
+            "textSegments": 1093,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "e25c7c2df0e9f28acab4975c6c59f2b5c76220b179796f35a410129dc5dcc9e2"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "d75cc0a1af1e014009a7cd57ed07c0f39cb281d17de825490887587e9179a3d5",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1600,
+            "staticRamBytes": 8,
+            "imageSha256": "70822b0b83071b1c7c2968f1c9a9f11b02e63a6e1e63af1ac8b1cba0879893c8"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1600,
+            "staticRamBytes": 8,
+            "imageSha256": "70822b0b83071b1c7c2968f1c9a9f11b02e63a6e1e63af1ac8b1cba0879893c8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "month",
+      "label": "库房测温留档",
+      "prompt": "记录库房的温度，每小时存一次，能保存一个月，接电脑查看。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 22,
+      "pins": 82,
+      "smd": 67,
+      "nets": 12,
+      "vias": 22,
+      "traces": 62,
+      "locked": 0,
+      "unit": 17.28,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "TMP75AIDR",
+        "AT24C256C-SSHL-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          17.28
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          29.24
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          35.04
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          22.37
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          29.84
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          34.84
+        ]
+      ],
+      "schematic": "d7d1abc2441d1c8bfb91d11d5142c2a35ae0603427c28d9dea54d4db973fdeb9",
+      "pcbBeforePour": "4aa36f064c5421bcb70b2af45d804b471c8339426564db5107361be80aa877b1",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 141,
+        "pinCount": 82,
+        "checkedAt": "2026-12-27T10:00:32.193Z",
+        "groundMatch": true,
+        "groundFills": 19,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 37,
+          "nonPlated": 4,
+          "segments": 141,
+          "ipcPins": 82,
+          "components": 22,
+          "smd": 67,
+          "paste": 67,
+          "vias": 22,
+          "ipcVias": 22,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2982.26,
+            "regions": 1,
+            "thermalSpokes": 18,
+            "groundPads": 5,
+            "groundVias": 13,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 535,
+            "textSegments": 1128,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "6e8e82748f5590b68037e6e28315a2c4cfbbc8649bcc20c2a5a148d140374208"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "1a273f89dbfd6c7b84965378622ac2c57f1cc2d22539ad2f68426d09cca052ae",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2540,
+            "staticRamBytes": 16,
+            "imageSha256": "da533d93c6922059ba1b076804692b2bd38e66cec30b941fe788bfb8d89a1c8d"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2840,
+            "staticRamBytes": 16,
+            "imageSha256": "bee135ef8071ec51da42961e166a38ca652fde0e7b2b38de8246dd3f4cb3d6d0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "eight",
+      "label": "八路电压",
+      "prompt": "八路电压零到五伏，测出来发给电脑。",
+      "mcu": "ATmega168PA-AU",
+      "supply": 5,
+      "logic": 5,
+      "mhz": 8,
+      "dimensions": [
+        54,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 14,
+      "pins": 70,
+      "smd": 48,
+      "nets": 19,
+      "vias": 25,
+      "traces": 54,
+      "locked": 0,
+      "unit": 18.09,
+      "chips": [
+        "ATmega168PA-AU"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "selected",
+          18.09
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          23.89
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          null
+        ]
+      ],
+      "schematic": "9cd009be62708d5447d5d6991277bd8b46ae2bfb6baadff23611fb4ff9e9333f",
+      "pcbBeforePour": "b81a2cd8adcbe9c4768e850b3ff8703a7cfb398e599f948e67a1b99b4ea07ba9",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 155,
+        "pinCount": 70,
+        "checkedAt": "2026-12-27T10:01:36.172Z",
+        "groundMatch": true,
+        "groundFills": 21,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 47,
+          "nonPlated": 4,
+          "segments": 155,
+          "ipcPins": 70,
+          "components": 14,
+          "smd": 48,
+          "paste": 48,
+          "vias": 25,
+          "ipcVias": 25,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 1942.54,
+            "regions": 1,
+            "thermalSpokes": 20,
+            "groundPads": 5,
+            "groundVias": 8,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 439,
+            "textSegments": 707,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "dac362737964b8894fb78bf7ac8a7464538fd89d9af9dbb8c11b96f5cc425e7f"
+        }
+      },
+      "firmware": {
+        "mcu": "ATmega168PA-AU",
+        "compiler": "avr-gcc 7.3.0",
+        "sourceSha256": "1b0cee5818f5c5c9fbe6236beaed6cada5542a6abbe29b3341808145bc1aff4b",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1372,
+            "staticRamBytes": 29,
+            "imageSha256": "b93e82a5780e4d38892ceb7d3bd6addbf9b7a83922e694dc83ca04a9bc3a54a8"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1372,
+            "staticRamBytes": 29,
+            "imageSha256": "b93e82a5780e4d38892ceb7d3bd6addbf9b7a83922e694dc83ca04a9bc3a54a8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "four",
+      "label": "四路高分辨率",
+      "prompt": "给我做个四路采集板，分辨率十二位，数据发给电脑，尽量便宜。",
+      "mcu": "STM32F030C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 48,
+      "dimensions": [
+        56,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 19,
+      "pins": 94,
+      "smd": 75,
+      "nets": 13,
+      "vias": 20,
+      "traces": 51,
+      "locked": 0,
+      "unit": 12.55,
+      "chips": [
+        "STM32F030C8T6",
+        "AP2112K-3.3TRG1"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          12.55
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          20.02
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          25.02
+        ]
+      ],
+      "schematic": "b9a0d2edc26972454aa51c7e05d9aeea4e57b3e8bd2b9cd6ca665bfa879fbf93",
+      "pcbBeforePour": "6c42f30a9bf11d0284d2a20147aa0a1c0478ae490ed776e0949b733fb39a7992",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 108,
+        "pinCount": 94,
+        "checkedAt": "2026-12-27T10:02:39.656Z",
+        "groundMatch": true,
+        "groundFills": 21,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 39,
+          "nonPlated": 4,
+          "segments": 108,
+          "ipcPins": 94,
+          "components": 19,
+          "smd": 75,
+          "paste": 75,
+          "vias": 20,
+          "ipcVias": 20,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2184.95,
+            "regions": 1,
+            "thermalSpokes": 20,
+            "groundPads": 5,
+            "groundVias": 14,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 466,
+            "textSegments": 1086,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "7371e93d2a3a93351f02996ce6335fb8f081b371fe95f11a875b020c40cc7736"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F030C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "124957df0fa2bbb73dc88c7674cf70230b7ca222dc99334ec41f50c2bfb9eae5",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1756,
+            "staticRamBytes": 24,
+            "imageSha256": "6fee56c903d694efe073c0ab4f1fe2eb0b08b1e78dab81c66c205de8ae9c05e5"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1756,
+            "staticRamBytes": 24,
+            "imageSha256": "6fee56c903d694efe073c0ab4f1fe2eb0b08b1e78dab81c66c205de8ae9c05e5"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reserve",
+      "label": "大容量程序",
+      "prompt": "板载温湿度和光照，要求 128 KB Flash、I²C、3 路 12 位 ADC 和 4 路 PWM，光照低于 100 lx 蜂鸣，200 lx 恢复。",
+      "mcu": "STM32F103CBT6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 72,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 40,
+      "pins": 147,
+      "smd": 114,
+      "nets": 26,
+      "vias": 51,
+      "traces": 119,
+      "locked": 0,
+      "unit": 43.89,
+      "chips": [
+        "STM32F103CBT6",
+        "AP2112K-3.3TRG1",
+        "DHT20",
+        "VEML7700-TR"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "selected",
+          43.89
+        ]
+      ],
+      "schematic": "fbfef1c7366ca367fcf6e9a09736c1515724d8c20cb971c1a11feae277f22414",
+      "pcbBeforePour": "b8b7387b35c7d772e00cada59ce8e83fdadb48c6a9f0d6e34f4f8232ebc04205",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 252,
+        "pinCount": 147,
+        "checkedAt": "2026-12-27T09:51:18.272Z",
+        "groundMatch": true,
+        "groundFills": 31,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 84,
+          "nonPlated": 4,
+          "segments": 252,
+          "ipcPins": 147,
+          "components": 40,
+          "smd": 114,
+          "paste": 114,
+          "vias": 51,
+          "ipcVias": 51,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2786.59,
+            "regions": 1,
+            "thermalSpokes": 30,
+            "groundPads": 8,
+            "groundVias": 26,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 682,
+            "textSegments": 1792,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "b7f59082e1fe49419994b75a461ab173ff1cb92eb8798e013bfbd6c6e0182014"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F103CBT6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "fb5a772e45f5209296b945a5f1f869a385a61174d36c63430bfbdf543a7a564c",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 3016,
+            "staticRamBytes": 24,
+            "imageSha256": "6500d0133f56618c815d69b4dc89199a2fa1ff642014e2410c2233a766277ac8"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 3256,
+            "staticRamBytes": 24,
+            "imageSha256": "909ade673a5db88927d078c5843fe4ec9085499468d6d885c8adad28fd5d612c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "remap",
+      "label": "十路满采",
+      "prompt": "10 路 12 位 ADC 和两路串口。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 72,
+      "dimensions": [
+        66,
+        52,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 27,
+      "pins": 119,
+      "smd": 91,
+      "nets": 26,
+      "vias": 38,
+      "traces": 86,
+      "locked": 0,
+      "unit": 21.04,
+      "chips": [
+        "STM32F103C8T6",
+        "AP2112K-3.3TRG1"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          21.04
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          26.04
+        ]
+      ],
+      "schematic": "fa5d34299db60ce36bcd4c1bc7812a06698cf93048e40daaf281bced66d2d74a",
+      "pcbBeforePour": "bf8b87bc2eb99c01221970ca5b0c6bb72888231aefdd4f7e61ddafc7dd0160ef",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 201,
+        "pinCount": 119,
+        "checkedAt": "2026-12-27T09:52:21.491Z",
+        "groundMatch": true,
+        "groundFills": 23,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 66,
+          "nonPlated": 4,
+          "segments": 201,
+          "ipcPins": 119,
+          "components": 27,
+          "smd": 91,
+          "paste": 91,
+          "vias": 38,
+          "ipcVias": 38,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2995.05,
+            "regions": 1,
+            "thermalSpokes": 22,
+            "groundPads": 6,
+            "groundVias": 21,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 501,
+            "textSegments": 1427,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "967ce0aeadb9c234a6751b7fb917fdb2a29d09b92e8dbfa1e2b7433adff37094"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F103C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "73217a7c6deb083cf20fac4ba421199bc4da4f600d7fdae9898b3f41e07eb863",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1632,
+            "staticRamBytes": 36,
+            "imageSha256": "88c7060f34d653746880eeae03c663a476672063e343048d09357eb2f52aee68"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1632,
+            "staticRamBytes": 36,
+            "imageSha256": "88c7060f34d653746880eeae03c663a476672063e343048d09357eb2f52aee68"
+          }
+        ]
+      }
+    },
+    {
+      "name": "three",
+      "label": "三串口采集",
+      "prompt": "8 路 12 位 ADC，3 个 UART，I²C、SPI 和 4 路 PWM。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 72,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 33,
+      "pins": 139,
+      "smd": 95,
+      "nets": 36,
+      "vias": 55,
+      "traces": 120,
+      "locked": 0,
+      "unit": 22.98,
+      "chips": [
+        "STM32F103C8T6",
+        "AP2112K-3.3TRG1"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          22.98
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          27.98
+        ]
+      ],
+      "schematic": "c10b4aa3092a9319fd03bb64b8fff6e731fcd60d45bda2a0b517df0504ebc487",
+      "pcbBeforePour": "49be0d6b43c08b16dfa3f051dd32fb19c35f9ff161102938593eef7f05332a16",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 264,
+        "pinCount": 139,
+        "checkedAt": "2026-12-27T09:53:24.225Z",
+        "groundMatch": true,
+        "groundFills": 40,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 99,
+          "nonPlated": 4,
+          "segments": 264,
+          "ipcPins": 139,
+          "components": 33,
+          "smd": 95,
+          "paste": 95,
+          "vias": 55,
+          "ipcVias": 55,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2699.14,
+            "regions": 1,
+            "thermalSpokes": 39,
+            "groundPads": 10,
+            "groundVias": 21,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 533,
+            "textSegments": 1964,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "b440db6aaa74facc593fe090c32c91c1b20f20259624f7dc26d2dd56b6263f98"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F103C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "7ab0cdf406d8195e82cd40f7f97ab7051f98ca2bd7f5f42fa341445830f06826",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1888,
+            "staticRamBytes": 32,
+            "imageSha256": "1a76bf492c0ba6d66852f573e7599a163d6705541b098e7c714947345021e1c4"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2120,
+            "staticRamBytes": 32,
+            "imageSha256": "3f4446fd5c85faabdc259742eb281bbad364da337cfe3d657f2ae48892ec45b9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "storage",
+      "label": "存储参数",
+      "prompt": "串口，断电保存 900 字节校准参数。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 19,
+      "pins": 70,
+      "smd": 55,
+      "nets": 11,
+      "vias": 15,
+      "traces": 48,
+      "locked": 0,
+      "unit": 9.27,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "AT24C64D-SSHM-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          9.27
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          21.23
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          24.82
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          14.36
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          21.83
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          26.83
+        ]
+      ],
+      "schematic": "bee3e4d3f838f7e2f30872d01b37affd5551685522a99b9210eda48c40df6549",
+      "pcbBeforePour": "81034c30b3358513ff02863efd4a5172603957aaa17a7479f00e985246f8cdbc",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 113,
+        "pinCount": 70,
+        "checkedAt": "2026-12-27T09:33:40.628Z",
+        "groundMatch": true,
+        "groundFills": 19,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 30,
+          "nonPlated": 4,
+          "segments": 113,
+          "ipcPins": 70,
+          "components": 19,
+          "smd": 55,
+          "paste": 55,
+          "vias": 15,
+          "ipcVias": 15,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2976.64,
+            "regions": 1,
+            "thermalSpokes": 18,
+            "groundPads": 5,
+            "groundVias": 10,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 494,
+            "textSegments": 1038,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "6a537e68cf8b19588c26f6861e9b9502a7a622524cb3c0babc06c04b38120dfb"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "49b9897d7ee88855404311bb722cda35e43bb372992deff82283298a38b3255f",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1492,
+            "staticRamBytes": 8,
+            "imageSha256": "db4461bcfd8ae0449607d874c693f8d93f135dde069deded0440fe4a2da8e7f0"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1492,
+            "staticRamBytes": 8,
+            "imageSha256": "db4461bcfd8ae0449607d874c693f8d93f135dde069deded0440fe4a2da8e7f0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "profiles",
+      "label": "多组校准",
+      "prompt": "储存 12 KB 校准参数，8 路 12 位 ADC，串口。",
+      "mcu": "STM32F030C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 48,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 26,
+      "pins": 120,
+      "smd": 93,
+      "nets": 21,
+      "vias": 25,
+      "traces": 77,
+      "locked": 0,
+      "unit": 16.33,
+      "chips": [
+        "STM32F030C8T6",
+        "AP2112K-3.3TRG1",
+        "AT24C256C-SSHL-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          16.33
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          23.8
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          28.8
+        ]
+      ],
+      "schematic": "c2811438acdd9de207b2b4085383f1a1d5168ed68d1b15530e854129503616fb",
+      "pcbBeforePour": "da41212b242f1430aa8b5dd52b499fb57e51772e4600ca1ac092a7fcbcb3aa76",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 172,
+        "pinCount": 120,
+        "checkedAt": "2026-12-27T09:54:27.669Z",
+        "groundMatch": true,
+        "groundFills": 24,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 52,
+          "nonPlated": 4,
+          "segments": 172,
+          "ipcPins": 120,
+          "components": 26,
+          "smd": 93,
+          "paste": 93,
+          "vias": 25,
+          "ipcVias": 25,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2955.12,
+            "regions": 1,
+            "thermalSpokes": 23,
+            "groundPads": 6,
+            "groundVias": 17,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 526,
+            "textSegments": 1411,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "d1d4841922486cd9376dd5d40825e590e2edfd61df61576e77df5687ed855eca"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F030C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "eaa929ddbede9076da6ca1a0ff1676230470ca01a4040f233e3f2e6681805600",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2544,
+            "staticRamBytes": 32,
+            "imageSha256": "2eac4c204f3b1b5791bfd90b59b30e00ba6dff031e48293d2964e0579c35d0b5"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2544,
+            "staticRamBytes": 32,
+            "imageSha256": "2eac4c204f3b1b5791bfd90b59b30e00ba6dff031e48293d2964e0579c35d0b5"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sensitive",
+      "label": "提高精度",
+      "parent": "slim",
+      "prompt": "湿度典型精度 ±1%RH，温度典型精度 ±0.1 °C，锁定全部走线。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        3
+      ],
+      "drillMm": 2.7,
+      "parts": 19,
+      "pins": 66,
+      "smd": 51,
+      "nets": 11,
+      "vias": 15,
+      "traces": 46,
+      "locked": 46,
+      "unit": 31.47,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "SHT45-AD1B-R2"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          31.47
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          43.43
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          49.23
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          36.56
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          44.03
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          49.03
+        ]
+      ],
+      "schematic": "a953b51f22711269deb8def2a37996e6fd283a6c0da3e927c35b048450c4b03b",
+      "pcbBeforePour": "15c0a5b23e09187d3779451bd3cb45b2aeb7d6708a70e7691db07004da795943",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 114,
+        "pinCount": 66,
+        "checkedAt": "2026-12-27T09:35:43.021Z",
+        "groundMatch": true,
+        "groundFills": 19,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 30,
+          "nonPlated": 4,
+          "segments": 114,
+          "ipcPins": 66,
+          "components": 19,
+          "smd": 51,
+          "paste": 51,
+          "vias": 15,
+          "ipcVias": 15,
+          "outline": {
+            "cornerRadiusMm": 3,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2987.09,
+            "regions": 1,
+            "thermalSpokes": 18,
+            "groundPads": 5,
+            "groundVias": 8,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 465,
+            "textSegments": 1076,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "951cd7f5792b3042fac902a6e5991638575a09111c3cf49db572150b090c36d6"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "e2a08899be85e6bc18be07ac53735d6da3b808cc6999bfb8d7af96fe40ecdb24",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1852,
+            "staticRamBytes": 8,
+            "imageSha256": "9234947bceb9a878295a2045eb8a57011d081cf3f16814d02b77b606433f3c30"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1852,
+            "staticRamBytes": 8,
+            "imageSha256": "9234947bceb9a878295a2045eb8a57011d081cf3f16814d02b77b606433f3c30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weather",
+      "label": "环境记录",
+      "prompt": "高精度温湿度和光照，每 5 分钟记录一次，保存 7 天，每秒串口输出。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 23,
+      "pins": 82,
+      "smd": 67,
+      "nets": 11,
+      "vias": 20,
+      "traces": 62,
+      "locked": 0,
+      "unit": 40.68,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "SHT45-AD1B-R2",
+        "VEML7700-TR",
+        "AT24C256C-SSHL-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          40.68
+        ],
+        [
+          "ATmega168PA-AU",
+          "eligible",
+          52.64
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          58.44
+        ],
+        [
+          "STM32F030C8T6",
+          "eligible",
+          45.77
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          53.24
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          58.24
+        ]
+      ],
+      "schematic": "d3d4a62f7fb8128e5f90fe7d2d3550dc8936811d026e771db829eeb39001ee61",
+      "pcbBeforePour": "25a7b4f82353159d794618e6c2022a139bc0f1469e0adc86e18a88fb4c644a3c",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 145,
+        "pinCount": 82,
+        "checkedAt": "2026-12-27T09:37:02.206Z",
+        "groundMatch": true,
+        "groundFills": 19,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 35,
+          "nonPlated": 4,
+          "segments": 145,
+          "ipcPins": 82,
+          "components": 23,
+          "smd": 67,
+          "paste": 67,
+          "vias": 20,
+          "ipcVias": 20,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2971.41,
+            "regions": 1,
+            "thermalSpokes": 18,
+            "groundPads": 5,
+            "groundVias": 13,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 515,
+            "textSegments": 1172,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "a8d471a88104fa9f7c7201e104def1965f455af343318389f9f1a42595e2fa44"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "65aca3b5c0fc32eded8fc2286fbba67400572e32a795d4ec6b35f3cfd59107fa",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 3048,
+            "staticRamBytes": 20,
+            "imageSha256": "54bad8b052b5e0b23142f4a9ac544f6df9c1d050353a4a18fa2ee311ca2b42ab"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 3400,
+            "staticRamBytes": 20,
+            "imageSha256": "57a2419a82a9868875869d1cc1ddfb28a0639bc80571d52b23842e6add000024"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weeks",
+      "label": "延长记录",
+      "parent": "greenhouse",
+      "prompt": "锁定 U1、J2 和全部走线，记录保存时长改为 14 天。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        56,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 29,
+      "pins": 95,
+      "smd": 74,
+      "nets": 14,
+      "vias": 32,
+      "traces": 82,
+      "locked": 82,
+      "unit": 29.79,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "DHT20",
+        "VEML7700-TR",
+        "AT24C512C-SSHM-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          29.79
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          41.75
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          47.55
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          34.88
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          42.35
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          47.35
+        ]
+      ],
+      "schematic": "dde8efeeacecf1a67e0ff0309359e4a4f62d659fe607167b28bdec6aeb10aab0",
+      "pcbBeforePour": "f084d8acdde0d42c918932bf6001e37b5e3e1e6d5b831f5600cd574e8752440e",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 181,
+        "pinCount": 95,
+        "checkedAt": "2026-12-27T09:55:32.317Z",
+        "groundMatch": true,
+        "groundFills": 24,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 53,
+          "nonPlated": 4,
+          "segments": 181,
+          "ipcPins": 95,
+          "components": 29,
+          "smd": 74,
+          "paste": 74,
+          "vias": 32,
+          "ipcVias": 32,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 3280.96,
+            "regions": 1,
+            "thermalSpokes": 23,
+            "groundPads": 6,
+            "groundVias": 15,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 661,
+            "textSegments": 1315,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "d337e6ba3712afe8f496c7299f6917b2490da17faf3d5e913d1604e69f449616"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "cd95a329b4f34755384cbccd48b282f0f3481fe2d293ac8e65161f8a9408d0a3",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 3168,
+            "staticRamBytes": 20,
+            "imageSha256": "a92ed78de8a22e92c5d670a85924c75ddcfdeda61a075c92d71dd7f1b582905c"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 3532,
+            "staticRamBytes": 20,
+            "imageSha256": "4ae4c1be58192ccb8b77d43714ffe930e2afde37ccb847ef9e8be1b4ac094fd3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "threshold",
+      "label": "改报警点",
+      "parent": "weeks",
+      "prompt": "湿度超过 80% 报警，回落到 65% 停止，锁定全部走线。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        66,
+        56,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 29,
+      "pins": 95,
+      "smd": 74,
+      "nets": 14,
+      "vias": 32,
+      "traces": 82,
+      "locked": 82,
+      "unit": 29.79,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "DHT20",
+        "VEML7700-TR",
+        "AT24C512C-SSHM-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          29.79
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          41.75
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          47.55
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          34.88
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          42.35
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          47.35
+        ]
+      ],
+      "schematic": "afd607d74b8c9ff6ec61459c711258b4a3efc7ac0d830910281428f65b24bc3e",
+      "pcbBeforePour": "f084d8acdde0d42c918932bf6001e37b5e3e1e6d5b831f5600cd574e8752440e",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 181,
+        "pinCount": 95,
+        "checkedAt": "2026-12-27T09:56:13.691Z",
+        "groundMatch": true,
+        "groundFills": 24,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 53,
+          "nonPlated": 4,
+          "segments": 181,
+          "ipcPins": 95,
+          "components": 29,
+          "smd": 74,
+          "paste": 74,
+          "vias": 32,
+          "ipcVias": 32,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 3280.96,
+            "regions": 1,
+            "thermalSpokes": 23,
+            "groundPads": 6,
+            "groundVias": 15,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 661,
+            "textSegments": 1315,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "e69e1b9b1ab566eec7bbb812e487710bcdd67ebd9baed91c399e5d50c55fccd5"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "1db7d36a6c1814eb0c47898a20541c788fb192f391360500d7c1538d9b4cbb4d",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 3168,
+            "staticRamBytes": 20,
+            "imageSha256": "ad7f7e01e2852f8fc92c5994c9145597a3731005a37cfef8d09be442b1de742f"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 3532,
+            "staticRamBytes": 20,
+            "imageSha256": "65f93662087363c165a570c2061796cdf867e4a1aeff81c182692f68c8d7e165"
+          }
+        ]
+      }
+    },
+    {
+      "name": "upgrade",
+      "label": "增加模拟量",
+      "parent": "greenhouse",
+      "prompt": "增加两路 12 位 ADC 输入，保留原来的监测和记录。",
+      "mcu": "STM32F030C8T6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 48,
+      "dimensions": [
+        66,
+        56,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 36,
+      "pins": 139,
+      "smd": 112,
+      "nets": 18,
+      "vias": 44,
+      "traces": 107,
+      "locked": 0,
+      "unit": 33.57,
+      "chips": [
+        "STM32F030C8T6",
+        "AP2112K-3.3TRG1",
+        "DHT20",
+        "VEML7700-TR",
+        "AT24C256C-SSHL-T"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          33.57
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          41.04
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          46.04
+        ]
+      ],
+      "schematic": "8749da66aacc01b298add005a8b960dce50042f93a891358d7f6db5d60f9c591",
+      "pcbBeforePour": "f44b6f80da0b5be7924b89cf2f233a02372e71a3c8547c5e10af7bea26078d70",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 212,
+        "pinCount": 139,
+        "checkedAt": "2026-12-27T09:57:23.919Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 71,
+          "nonPlated": 4,
+          "segments": 212,
+          "ipcPins": 139,
+          "components": 36,
+          "smd": 112,
+          "paste": 112,
+          "vias": 44,
+          "ipcVias": 44,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 3238.61,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 22,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 693,
+            "textSegments": 1600,
+            "minMaskGapMm": 0.12
+          },
+          "gerberSha256": "1a40e49431dd64766c05db5c23147edf304a9a498e96cea68cbcee8ed6c1cae7"
+        }
+      },
+      "firmware": {
+        "mcu": "STM32F030C8T6",
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "sourceSha256": "df8d0f68a97e32e80dfe0646c834c497555b15463e2e183341d249d72c22f871",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 4564,
+            "staticRamBytes": 32,
+            "imageSha256": "17cc8b93d0e455413448e317e8b3f3d3dc3decdfa44fcf098b88a2441805dd1a"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 4848,
+            "staticRamBytes": 32,
+            "imageSha256": "58f2d4aed8b57e7c974f2b455700b7011d9898f125800d8b97d17851d655f613"
+          }
+        ]
+      }
+    },
+    {
+      "name": "frequency",
+      "label": "改频率",
+      "parent": "duty",
+      "prompt": "PWM 公共频率改为 1000 Hz，锁定所有走线。",
+      "mcu": "CH32V003F4P6",
+      "supply": 5,
+      "logic": 3.3,
+      "mhz": 24,
+      "dimensions": [
+        62,
+        50,
+        3
+      ],
+      "drillMm": 2.7,
+      "parts": 22,
+      "pins": 110,
+      "smd": 77,
+      "nets": 28,
+      "vias": 24,
+      "traces": 78,
+      "locked": 78,
+      "unit": 16.84,
+      "chips": [
+        "CH32V003F4P6",
+        "AP2112K-3.3TRG1",
+        "PCA9685PW,118"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "selected",
+          16.84
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          null
+        ]
+      ],
+      "schematic": "297eede08602e252e3899643fd1efd3e0ab9afc6f07062e3dc994caf2ab96418",
+      "pcbBeforePour": "567e89bd1f65d6170000bee587fc297dc0156e4ce595eb809225ce298ac488b4",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 183,
+        "pinCount": 110,
+        "checkedAt": "2026-12-27T09:41:37.704Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 57,
+          "nonPlated": 4,
+          "segments": 183,
+          "ipcPins": 110,
+          "components": 22,
+          "smd": 77,
+          "paste": 77,
+          "vias": 24,
+          "ipcVias": 24,
+          "outline": {
+            "cornerRadiusMm": 3,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2687.31,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 11,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 510,
+            "textSegments": 1598,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "2aa1ea97ba7d95133eb14d2125450bb2975af1ea73b2087a6c299a5d46f72b2b"
+        }
+      },
+      "firmware": {
+        "mcu": "CH32V003F4P6",
+        "compiler": "riscv32-wch-elf-gcc 15.2.0",
+        "sourceSha256": "d6115e2387660f2b22c154ff9f26b6003cbf4a57921c5146c3d891e2c11a340f",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 2664,
+            "staticRamBytes": 32,
+            "imageSha256": "0379c1e40c6873b4bc6778dec51b442d535a6bf073e01480f60e9046d79dd16c"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 2676,
+            "staticRamBytes": 32,
+            "imageSha256": "5f0a181ea9af64b7f1293481fea0e8140b818f038542d3d09c5d9e146731b08a"
+          }
+        ]
+      }
+    },
+    {
+      "name": "smaller",
+      "label": "减少参数",
+      "parent": "calibration",
+      "prompt": "校准参数改为 400 字节，保留状态灯，降低成本，锁定全部走线。",
+      "mcu": "ATmega168PA-AU",
+      "supply": 5,
+      "logic": 5,
+      "mhz": 8,
+      "dimensions": [
+        54,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 18,
+      "pins": 79,
+      "smd": 52,
+      "nets": 21,
+      "vias": 27,
+      "traces": 63,
+      "locked": 63,
+      "unit": 18.85,
+      "chips": [
+        "ATmega168PA-AU"
+      ],
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "selected",
+          18.85
+        ],
+        [
+          "ATmega328P-AU",
+          "eligible",
+          24.65
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          null
+        ]
+      ],
+      "schematic": "8f750a4c8704006b5b49d305d1e68ce9706e3df05b759a5adf356e3445713308",
+      "pcbBeforePour": "b1fa9000f43c62cf2d68f27a34a3542141e5c8af912b1866af69524310f6ecff",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 153,
+        "pinCount": 79,
+        "checkedAt": "2026-12-27T09:42:34.090Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 54,
+          "nonPlated": 4,
+          "segments": 153,
+          "ipcPins": 79,
+          "components": 18,
+          "smd": 52,
+          "paste": 52,
+          "vias": 27,
+          "ipcVias": 27,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 1960.32,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 8,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 459,
+            "textSegments": 956,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "2e67c843242eb70c79eb14bc1fb278e8ed4e77bf8919afff2c1987df42b31b6e"
+        }
+      },
+      "firmware": {
+        "mcu": "ATmega168PA-AU",
+        "compiler": "avr-gcc 7.3.0",
+        "sourceSha256": "987cd7e2900226a03ab32a0f7c2aecd52d96467fa2b95df5f1f4cbeada2b10a2",
+        "builds": [
+          {
+            "mode": "default",
+            "flashBytes": 1588,
+            "staticRamBytes": 17,
+            "imageSha256": "3063fd4326c94070fb7534f83d748e14022a2271161ecfc93e6b1333387069cd"
+          },
+          {
+            "mode": "test",
+            "flashBytes": 1858,
+            "staticRamBytes": 29,
+            "imageSha256": "e2854f43d09c0bf8e197c4793c5ac2932e1d4a30a74c15ed0bb9c29af6a81eba"
+          }
+        ]
+      }
+    }
+  ]
+}

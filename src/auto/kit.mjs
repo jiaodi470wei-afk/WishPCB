@@ -1,0 +1,82 @@
+import {describeHumidity,isSht} from './climate.mjs'
+import {coreFirmware} from './firmware.mjs'
+import {describeBank} from './pwm.mjs'
+import {alarmText} from './config.mjs'
+import {describeInstruments} from '../stm32/peripherals.mjs'
+
+const csv=rows=>'\ufeff'+rows.map(row=>row.map(s=>'"'+String(s??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+const rails=['GND','5V','3V3']
+const match=(b,n)=>Object.entries((b.core??b.stm32).pinout).find(([,p])=>p.net===n)??[]
+function usage(s,ref,net){
+  if(net==='GND')return '公共地'
+  if(ref==='J1')return '限流上电，稳压 '+s.inputV+' V 输入，未做反接保护'
+  if(rails.includes(net))return ref==='J2'?'目标电源参考，禁止并接下载器电源':'同网电源，外接负载需核算，禁止反供'
+  if(ref==='J3'&&s.stm32)return '断开从 Flash 启动，短接前核对 BOOT 配置'
+  if(ref==='J2')return s.stm32?'SWD，使用 3.3 V 接口':s.controller==='avr'?'ISP，注意奇偶脚序与外部 SPI 隔离':'单线调试，使用匹配电平的 WCH-Link'
+  if(net.startsWith('AIN'))return '直连 ADC，低阻源，0 至 '+s.logicV+' V，无保护或衰减'
+  if(/^[TR]X[123]$/.test(net))return s.logicV+' V TTL，接对端 '+(net[0]==='T'?'RX':'TX')
+  if(ref==='J5')return '开漏，板载 4.7 kΩ 拉至 '+s.logicV+' V'
+  if(net.startsWith('PWM')&&s.expander)return 'U7 推挽输出，'+s.logicV+' V，低有效使能，禁止接功率负载'
+  if(net==='CS')return s.stm32?'低有效，复位期间外设须提供上拉':'低有效，R2 上拉'
+  return s.logicV+' V 逻辑信号，不能直接驱动负载'
+}
+function pinTable(board,s){
+  return [['接口','用途','序号','网络','信号源引脚','封装脚号','实际功能','接线说明'],
+    ...(board.core??board.stm32).ports.flatMap(({ref,label,signals})=>signals.map((net,index)=>{
+      if(s.expander&&net.startsWith('PWM')){
+        const pad=board.components.find(c=>c.ref==='U7').pads.find(q=>q.net===net)
+        return [ref,label,index+1,net,'U7.'+pad.name,pad.number,'12 位 PWM',usage(s,ref,net)]
+      }
+      const [name,p]=rails.includes(net)?[]:match(board,net)
+      return [ref,label,index+1,net,name,p?.number,p?.role,usage(s,ref,net)]
+    }))]
+}
+export function coreTips(board,s){
+  const avr=s.controller==='avr'
+  const list=[
+    ['J1 供电','1 脚接稳压 '+s.inputV+' V，2 脚接地。'+(s.inputV===s.logicV?'直供主控。':'先测 U2 第 5 脚的 3.3 V。')+'无防反接，先断电检查短路和极性，再限流上电。'],
+    ['装配方向','元件面顶视，U1 圆点为左上角 1 脚，单排针独立框为 1 脚。G 表示地，灯的横杠标阴极。SW1 按下复位。'],
+    ['J2 下载',s.stm32?'从 1 脚依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 保持断开，从 Flash 启动。':avr?'双排 2×3，奇数在左，1 到 6 脚分别为 MISO、目标电源、SCK、MOSI、RESET、GND。使用匹配 '+s.logicV+' V 的 ISP 下载器。保留 SPIEN 与 RESET，首次使用低速 ISP。':
+      '从 1 脚依次为目标电源、SWIO、GND、NRST。用 WCH-LinkE 的 RISC-V 模式，按信号对接 PD1 和地，独立供电时勿连下载器的供电输出。'],
+    ['时钟',s.stm32?(s.clock.source==='HSE'?'外部 8 MHz 晶体':'内部 HSI')+'，程序设置为 '+s.clock.sysMHz+' MHz。上电检查时钟及串口误差。':avr?'内部 8 MHz RC，出厂 CKDIV8 先分频，程序启动时解除分频。不要按外部晶振的 Arduino 板设置熔丝。':
+      '内部 24 MHz RC'+(s.clock.pll?' 经 PLL 倍频至 48 MHz。':'，无需外接晶振。')+'串口偏差和温漂需用样板复测。']
+  ]
+  if(s.light)list.push(['U5 照度','VEML7700 顶部留透光窗，与指示灯遮光隔离。地址 0x10，按实装窗口透过率标定。'])
+  if(s.humidity)list.push(['U6 温湿度',describeHumidity(s)+(isSht(s)?'1 脚在左上角，中心裸片不焊接，保持感湿孔开放，不清洗、不涂覆传感器。':'网格面向板图下方，1 脚在左。')+'留通风口，避开热源与冷凝。'])
+  for(const q of describeInstruments(s))list.push([q.ref+' '+q.model,q.reason])
+  if(s.accessories?.records)list.push(['环境记录','使用相对时间，断电期间不计时。先备份 EEPROM，再按固件说明启用写入，满容量后覆盖最旧记录。'])
+  if(s.parameters)list.push(['校准参数',(s.parameters.implicit?'默认预留 ':'预留 ')+s.parameters.bytes+' 字节'+
+    (s.parameters.internal?'片内 EEPROM，擦除前核对 EESAVE。':'外置 EEPROM，U4 从地址 0 开始。')+'自检仅读，不会写入用户参数。'])
+  if(s.buzzer)list.push(['BZ1 报警','正极朝上接 5 V，D3 色带端接 5 V。Q1 低边开关由 '+match(board,'BEEP')[0]+' 控制。揭下蜂鸣器封条后测试。'])
+  if(s.alarm)list.push(['触发条件',alarmText(s.alarm)+'仅供实验提示，须标定后复测，不能用于安全保护。'])
+  if(s.statusLed)list.push(['D1 状态灯',match(board,'LED_N')[0]+' 拉低点亮。'])
+  if(s.userKey)list.push(['SW2 用户键',match(board,'KEY_N')[0]+' 上拉，按下为低。'])
+  if(s.sampleSeconds)list.push(['采样周期','每 '+s.sampleSeconds+' 秒轮询并输出一次。'])
+  if(s.uart1)list.push(['J4 串口','目标为 '+s.baud+' 8N1。使用 '+s.logicV+' V 逻辑电平，TX 接对端 RX，RX 接对端 TX，必须共地。'])
+  if(s.uart2)list.push(['J9 串口','第二路 3.3 V 逻辑串口，9600 8N1，与对端交叉连接并共地。'])
+  if(s.uart3)list.push(['J13 串口','USART3 使用 PB10、PB11，3.3 V，9600 8N1。所有已配置串口输出相同数据。'])
+  if(s.i2c)list.push(['J5 I²C','SDA、SCL 各一颗 4.7 kΩ 上拉到 '+s.logicV+' V，核对外接模块电平、地址和并联上拉。'])
+  if(s.spi)list.push(['J6 SPI',(s.stm32?'复位期间须由外设上拉 CS。':'CS 已上拉。')+'MI 代表 MISO，MO 代表 MOSI。'+(avr?'与 ISP 共用信号。烧录时断开外设。':'')])
+  if(s.adc)list.push(['J7 模拟输入','A0 起为通道序号，请按 pinout.csv 接线。仅接共地、低阻、0 至 '+s.logicV+' V 信号。先供电再接信号，未提供过压保护。'])
+  if(s.expander){
+    list.push(['U7 PWM 扩展',describeBank(s.expander)+'I²C 地址 0x40，配置前另保留 0x70。OE_N 接 '+match(board,'OE_N')[0]+'，复位时禁用，输出低。P1 起对应 LED0 至 LED'+(s.pwm-1)+'。'])
+    if(s.uart1||s.uart2||s.uart3)list.push(['控制命令','等待 PWM_READY 后用 pwmctl.py 按通道设置，0 0 关闭全部。断开串口会保持输出，请先关闭或按复位。'])
+  }
+  else if(s.pwm)list.push(['J8 PWM','P1 起为定时器逻辑输出，同一定时器共用周期。电机、灯条等负载需外接驱动。'])
+  return list
+}
+export function coreReport({board,spec}){
+  return ['','## 装配与调试','',...coreTips(board,spec).map(([a,b])=>'- **'+a+'**　'+b),
+    '','## 排针接线','',
+    ...pinTable(board,spec).flatMap((r,i)=>['| '+r.map(v=>v??'—').join(' | ')+' |',...(!i?['|---|---|---|---|---|---|---|---|']:[])]),
+    '','## 器件依据','',
+    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','schottky','isp'].includes(c.kind))
+      .map(c=>'- '+c.ref+'　['+c.source.mpn+']('+c.source.url+')。'+c.source.fit+'。'),
+    '','pinout.csv 按排针列出接线，mcu-pins.csv 覆盖 U1 全部引脚。核对 procurement.csv 的料号、来料规格、库存及焊接方向。']
+}
+export function coreFiles(board,spec){
+  const {pinout,clock}=board.core??board.stm32
+  return {'pinout.csv':csv(pinTable(board,spec)),
+    'mcu-pins.csv':csv([['封装脚号','引脚','网络','功能'],...board.components[0].pads.map(p=>[p.number,p.name,p.net??'NC',pinout[p.name]?.role??'未连接'])]),
+    'clock.json':JSON.stringify(clock,null,2)+'\n',...coreFirmware(board,spec)}
+}

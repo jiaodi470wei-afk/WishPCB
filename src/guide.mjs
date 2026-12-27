@@ -2,6 +2,7 @@ import { pcb, schematic, netsOf, projectTitle } from '../web/board.js'
 import { projectView } from './eda/view.mjs'
 import {describeChannels} from '../web/keys.js'
 import {thresholdMetrics} from './threshold.mjs'
+import {coreTips} from './auto/kit.mjs'
 import {stmTips} from './stm32/kit.mjs'
 import {instrumentTips,benchPoints} from './instrument-kit.mjs'
 import {instrumentFacts} from './instrument.mjs'
@@ -15,7 +16,7 @@ function connections(board){
   const all=board.components
   return all.map(c=>{
     const pinInfo=c.pads.map(p=>`<span class="pin${p.net?'':' nc'}"${p.net?' data-net="'+esc(p.net)+'"':''}><b>${esc(p.number)}</b> ${p.name&&p.net&&p.name!==p.net?esc(p.name)+' → ':''}${esc(p.net||'NC')}</span>`).join('')
-    const setting=board.stm32?c.source.mpn+' · '+c.footprint:c.kind==='header'?c.address+' · '+(c.value==='MPU6050'&&c.address==='0x69'?'AD0 接高':modules[c.value].setting):c.footprint
+    const setting=board.stm32||board.core?c.source.mpn+' · '+c.footprint:c.kind==='header'?c.address+' · '+(c.value==='MPU6050'&&c.address==='0x69'?'AD0 接高':modules[c.value].setting):c.footprint
     return `<tr><td><label><input type="checkbox" aria-label="确认 ${esc(c.ref)}"><strong>${esc(c.ref)}</strong></label></td>
       <td>${esc(c.value)}<small>${esc(types[c.kind])} · ${esc(setting)}</small></td><td>${pinInfo}</td></tr>`
   }).join('')
@@ -26,6 +27,10 @@ function tips({board,spec:s}){
   const timer=s.controller==='tlc555'
   const rows=[]
   function item(name,txt){rows.push(`<div class="note"><b>${esc(name)}</b><p>${esc(txt)}</p></div>`)}
+  if(s.auto){
+    for(const [name,note] of coreTips(board,s))item(name,note)
+    return rows.join('')
+  }
   if(s.stm32){
     for(const [name,note] of stmTips(board,s))item(name,note)
     return rows.join('')

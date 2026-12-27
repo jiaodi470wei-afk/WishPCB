@@ -41,8 +41,8 @@ function solve(spec,old){
   throw failure
 }
 
-export function stm32Plan(intent,base,changes,profile){
-  const {choices,rows}=candidates(intent,base,profile)
+export function stm32Plan(intent,base,changes,profile,expanded=false){
+  const {choices,rows}=candidates(intent,base,profile,expanded)
   const old=base?.board
   let failure
   for(const row of choices){

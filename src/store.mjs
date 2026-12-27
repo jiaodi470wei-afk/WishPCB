@@ -1,3 +1,4 @@
+import {coreReport} from './auto/kit.mjs'
 import {stmReport} from './stm32/kit.mjs'
 import { randomBytes, createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, rename, rm, readdir, lstat } from 'node:fs/promises'
@@ -111,26 +112,26 @@ function report(v) {
     ...v.selection.alternatives.map(c=>'- 备选 '+c.models+'（'+(c.unit===null?'无法配置':'¥'+c.unit.toFixed(2))+'） '+c.reason),
     '', '## 工程变更', '',
     ...v.changes.map(s => '- ' + s), '', '## 单板物料估算', '',
-    '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。'+(v.spec.stm32||timer||analog||panel?'':'排针和外接模块分开核算，')+'不含 PCB、制造及运输费用。',
+    '约 ¥' + v.bom.unit.toFixed(2) + '，采用样例价格。'+(v.spec.stm32||v.spec.auto||timer||analog||panel?'':'排针和外接模块分开核算，')+'不含 PCB、制造及运输费用。',
     '', '## 复验', '', ...v.checks.map(c => '- ' + (c.ok ? '通过' : '待处理') + ' · ' + c.label + '　' + c.detail),
     '', '## 嘉立创 EDA', '', v.eda.detail, '', v.copper?.detail??'', '',
     '打开 WishPCB/WishPCB.eprj3 时请保留相邻子目录。请在副本中编辑，原版本用于增量对比。',
     'fit-check.svg 为中文孔位图，fit-check.pdf 为 A4 矢量打印页。打印时选实际大小 100%，先复测 50 mm 标尺，再核对采购批次实物。孔径是设计值，须预留加工公差。',
     '下单前须复核电路、原厂封装、供电和板厂规则。尚未完成实物验证。fab/ 仅供装配和裸走线预览，复验后请核对 native 目录中光绘压缩包的实铺铜和丝印。',
-    ...(v.spec.stm32?stmReport(v):v.spec.instrument?instrumentReport(v):panel?panelReport(v):analog?analogReport(v):timer?['','## 上电与测量','',
+    ...(v.spec.auto?coreReport(v):v.spec.stm32?stmReport(v):v.spec.instrument?instrumentReport(v):panel?panelReport(v):analog?analogReport(v):timer?['','## 上电与测量','',
       'J1 的 1 脚为稳压直流 5 V，2 脚接地。没有反接保护。断电核对 U1 缺口、C4 正负极、D1 平边和电源极性，确认电源与地无短路后再用限流电源测试。',
       '本板不需要固件。以 J1 的 2 脚为参考地，测 U1 的 8 脚供电和 3 脚输出。低电平时 D1 点亮。'+(v.spec.button?'按住 SW1 时复位拉低，红灯常亮，松开后恢复闪烁。':''),
       '频率按 f = 1 / [ln(2) × (R2 + 2 × R3) × C1] 计算。估算未覆盖温漂和芯片误差。以实测为准，不能当作精密时基。',
       '依据 [TI TLC555 数据手册](https://www.ti.com/lit/ds/symlink/tlc555.pdf) 的无稳态连接和电源旁路建议。低电流红灯参考 [Kingbright WP710A10LID](https://www.kingbrightusa.com/images/catalog/spec/WP710A10LID.pdf)。'
     ]:[v.spec.controller==='passive'?'由 J0 接入外部 3.3 V 主机，禁止接 5 V。':'USB-C 由 U1 模块提供，连接器朝向板顶。请核对采购批次的排距、板边及天线位置。']),
-    ...(!v.spec.stm32&&v.board.components.some(c=>c.kind==='header')?['I²C 模块以 3.3 V 线束外接。按信号逐一接线，勿按模块排针顺序直接插接。上拉及地址跳线按复验说明配置。']:[]),
+    ...(!v.spec.stm32&&!v.spec.auto&&v.board.components.some(c=>c.kind==='header')?['I²C 模块以 3.3 V 线束外接。按信号逐一接线，勿按模块排针顺序直接插接。上拉及地址跳线按复验说明配置。']:[]),
     ...(v.spec.pullups?['R6 和 R7 在载板上分别把 SDA、SCL 拉到 3.3 V。装这两只 4.7 kΩ 时请断开外设和主机侧上拉，避免并联。若模块上的上拉无法断开，应先复核组合阻值并改版。C3 用于接口旁路，模块附近仍须保留本地去耦。上升时间按 [TI I²C 上拉计算](https://www.ti.com/lit/an/slva689/slva689.pdf) 估算，线束电容和波形需实测。']:[]),
     ...(!v.spec.instrument&&v.spec.display&&v.spec.controller!=='passive'?['自检示例支持 3.3 V、0x3C 的 [SSD1306](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf) 128 × 64 内置电荷泵模块，依赖 MicroPython framebuf。可显示缺失地址数、板载温度、ADC、按键及红灯状态。其他 I²C 传感器只做地址自检。']:[]),
-    ...(v.spec.thermometer?['U2 使用 [DS18B20+](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) 的 TO-92 版本，平面朝板图下方。左脚为 GND，中脚 DQ 向平面侧预弯 1.27 mm，右脚为 3V3。请对照实物和 1∶1 孔位图检查后焊接。',
+    ...(!v.spec.auto&&v.spec.thermometer?['U2 使用 [DS18B20+](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) 的 TO-92 版本，平面朝板图下方。左脚为 GND，中脚 DQ 向平面侧预弯 1.27 mm，右脚为 3V3。请对照实物和 1∶1 孔位图检查后焊接。',
       'R5 为 4.7 kΩ 数据上拉。使用独立 3.3 V 电源脚，不支持寄生供电。示例依赖 MicroPython 的 onewire 和 ds18x20 模块，通过串口输出温度。请检查板上热源与实测温偏。']:[]),
-    ...(v.spec.stm32||v.spec.instrument||timer||analog||panel||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
+    ...(v.spec.auto||v.spec.stm32||v.spec.instrument||timer||analog||panel||v.spec.controller==='passive'?[]:['firmware/main.py 为 MicroPython 自检示例，按实际 GPIO 生成。可扫描地址、检查按键、驱动指示灯或感应明暗。请先检查供电和引脚，阈值需现场标定。']),
     ...(v.spec.alarmC!=null?['高温指示将使用 DS18B20 实测值，约每秒读取一次。亮灯条件按本版设定，熄灭阈值低 1 ℃。仅用于实验观察，不能用于过温保护或安全监控。']:[]),
-    (v.spec.stm32?'顶层混装，按 Mount 区分贴片与通孔。贴片机角度基准必须对照实物 1 脚复核。':'所有载板焊点均为通孔。')+'placement.csv 记录封装参考点，原生坐标表的 Mid 是焊盘中心，Ref 是封装参考点。', ''].join('\n')
+    (v.spec.stm32||v.spec.auto?'顶层混装，按 Mount 区分贴片与通孔。贴片机角度基准必须对照实物 1 脚复核。':'所有载板焊点均为通孔。')+'placement.csv 记录封装参考点，原生坐标表的 Mid 是焊盘中心，Ref 是封装参考点。', ''].join('\n')
 }
 
 export async function loadDesign(id, dir = root) {

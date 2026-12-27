@@ -1,10 +1,12 @@
+import {instrumentSheet,bankSheet} from '../auto/sheet.mjs'
 // All wires are actual EDA LINEs with one NET attribute per connected branch. Units are
 // 10 mil. The page grows by one column when the requested connectors outgrow the first.
 export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,muted,accent}){
   const {device,clock,pinout,ports,inputV}=board.stm32
   const parts=new Map(board.components.map(c=>[c.ref,c]))
   const have=ref=>parts.has(ref)
-  const right=ports.filter(p=>!['J1','J3'].includes(p.ref))
+  const bank=board.stm32.expander
+  const right=ports.filter(p=>!['J1','J3'].includes(p.ref)&&!(bank&&['J8','J12'].includes(p.ref)))
   const cellHeight=p=>p.signals.length*20+65+(p.ref==='J5'?125:0)
   const cols=right.reduce((n,p)=>n+cellHeight(p),0)>850?2:1
   const w=1040+cols*320
@@ -12,7 +14,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   const info=(x,y,s)=>text(x,y,s,12,ink,true)
   function block(n,x,y,u,v,title,caption=''){
     frame(x,y,u,v)
-    text(x+15,y-23,n,15,accent,true)
+    text(x+15,y-23,String(n).padStart(2,'0'),15,accent,true)
     pen([[x+43,y-14],[x+43,y-31]],accent,1.6)
     text(x+55,y-23,title,15,ink,true)
     if(caption)text(u-15,y-23,caption,11,muted,false,'RIGHT_MIDDLE')
@@ -36,11 +38,14 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     return ref+'.'+parts.get(ref).pads.find(p=>net?p.net===net:p.net!=='GND').number
   }
   const aux=board.stm32.accessories
-  const footer=aux?-265:0
+  const app=board.stm32.application
+  const extra=app?['U5','U6','U3','U4','BZ1'].filter(have):[]
+  const base=app?-280*Math.ceil(extra.length/2):aux?-265:0
+  const footer=base-(bank?550:0)
   frame(0,1090,w,footer,true)
   text(25,1053,'WISHPCB',25,accent,true)
   pen([[165,1070],[165,1038]],ink,1.35)
-  text(187,1054,aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
+  text(187,1054,bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
   text(435,1053,device.model+'    /    Cortex-'+device.core+'    ·    '+device.flashKB+' KB Flash    ·    '+device.ramKB+' KB SRAM',14,muted)
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)
@@ -150,7 +155,9 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     if(i===4&&!have('J4')&&!have('J9')||i===5&&!have('J7'))continue
     ;(i?note:info)(1055+310*col,heads[col]-30-i*28,s)
   }
-  if(aux){
+  if(app){
+    instrumentSheet({w,low:base+45,extra,block,put,connect,tag,earth,key:ends,note,v:'3.3 V',alarm:board.stm32.alarm,a:aux,has:have})
+  }else if(aux){
     const y=-95,low=y-85
     let n=8
     const half=w/2
@@ -187,6 +194,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
         note(half+42,-52-i*46,s)
     }
   }
+  if(bank)bankSheet(bank,{w,floor:base+45,extra,block,put,connect,tag,earth,pin,note,info,pen,v:'3.3 V'})
   note(25,footer+22,'WISHPCB     /     '+board.widthMm+' × '+board.heightMm+' mm     /     2 LAYERS')
   text(w-25,footer+22,'逻辑地共用     ·     外接接口限 3.3 V     ·     投板前复核封装及引脚方向',11,muted,false,'RIGHT_MIDDLE')
 }

@@ -1,4 +1,4 @@
-const panelName=/带按键的指示灯板|按键灯板|按键指示板|按钮灯板|按键逻辑|开关逻辑|按键练习|按键示教/
+const panelName=/带按键的指示灯板|按键灯板|按键指示灯?板|按钮灯板|按键逻辑|开关逻辑|按键练习|按键示教/
 const press=/按键|按钮|按一下|按下|按住|轻触|按压|一按就|[一二两三四五六双\d]键/
 const light=/灯|(?<!o)led|点亮|发光/i
 const electronic=/usb|type-?c|主控|单片机|mcu|开发板|rp2040|xiao|esp32|555|闪灯|闪烁|频闪|秒|定时|天黑|光敏|热敏|温度|光照|i2c|屏|显示|采集|测温|wifi/i
@@ -21,7 +21,7 @@ export function panelRequest(text,isRevision,prior){
   if(panelName.test(text)&&!/闪灯|闪烁|555|频闪|每秒/.test(text))return true
   const cleaned=text.replace(standalone,'')
   if(!press.test(cleaned)||!light.test(cleaned)||electronic.test(cleaned))return false
-  return /按一下|按[下住]|松开|分别|指示灯板|各自|任选|任意|同时|亮[红黄绿]灯|点亮|亮起|[黄绿]灯|纯硬件|一按就|(?:按键|按钮)(?:直接)?控制|(?:^|[^\d.])5(?:\.0+)?(?:v|伏)/i.test(cleaned)||cleaned!==text
+  return /按一下|按[下住]|松开|分别|指示灯板|各自|各控制|每[个颗](?:按键|按钮)?控制|任选|任意|同时|亮[红黄绿]灯|点亮|亮起|[黄绿]灯|纯硬件|一按就|(?:按键|按钮)(?:直接)?控制|(?:^|[^\d.])5(?:\.0+)?(?:v|伏)/i.test(cleaned)||cleaned!==text
 }
 
 function channelsFor(phrase,issues){

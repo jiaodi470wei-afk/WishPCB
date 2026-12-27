@@ -1,15 +1,11 @@
-import {part,byName,pinsFor,regulator,crystal,headerSource,passiveSource} from './catalog.mjs'
+import {part,byName,pinsFor,crystal} from './catalog.mjs'
 import {auxiliaryParts} from './peripherals.mjs'
 import {mounting} from './mechanics.mjs'
 import {assignPins} from './config.mjs'
 import {fabricationZones} from '../layout.mjs'
-import {sourceFor} from '../sourcing.mjs'
-
-const mm=x=>Math.round(x*1000)/1000
-const body=(x,y,w,h)=>({x:mm(x-w/2),y:mm(y-h/2),width:mm(w),height:mm(h)})
-const smd=(n,name,net,x,y,width,height)=>({number:String(n),name,net,x:mm(x),y:mm(y),width,height,smd:true,drill:0})
-const th=(n,name,net,x,y,drill=1.02)=>({number:String(n),name,net,x:mm(x),y:mm(y),drill,diameter:1.75})
-const chipSizes={'0603':[1.6,.8,1.5,.85,.95],'0805':[2,1.25,1.9,1,1.4],'1206':[3.2,1.6,2.8,1.3,1.8]}
+import {mm,body,smd,passive,header,button,ldo} from './parts.mjs'
+import {bankHeight,bankLocation,bankParts} from '../auto/pwm.mjs'
+import {sensorParts} from '../auto/sensors.mjs'
 
 function mcu(x,y,d,map){
   const pads=pinsFor(d).map((name,i)=>{
@@ -22,38 +18,6 @@ function mcu(x,y,d,map){
       'LQFP48，7 × 7 mm，0.50 mm 脚距，圆点对应 1 脚。核对系列及容量',d.url,d.lcsc)}
 }
 
-function passive(ref,value,x,y,net1,net2,vertical=false){
-  const kind={C:'capacitor',R:'resistor',D:'led'}[ref[0]]
-  const size=value==='10uF'?'1206':value==='4.7uF'?'0805':'0603'
-  const [w,h,pitch,a,b]=chipSizes[size]
-  const pads=[net1,net2].map((net,i)=>{
-    const off=(i-.5)*pitch
-    return smd(i+1,kind==='led'?['K','A'][i]:String(i+1),net,x+(vertical?0:off),y+(vertical?off:0),vertical?b:a,vertical?a:b)
-  })
-  const price=kind==='led'?.12:size==='1206'?.45:size==='0805'?.2:kind==='resistor'?.03:.08
-  return {ref,value,x:mm(x),y:mm(y),kind,pads,price,body:body(x,y,vertical?h:w,vertical?w:h),
-    footprint:ref[0]+'_'+size+(vertical?'_V':'_H'),source:passiveSource(kind,value)}
-}
-
-function header({ref,label,signals},x,y,vertical=false){
-  const pads=signals.map((net,i)=>th(i+1,net,net,x+(vertical?0:2.54*i),y+(vertical?2.54*i:0)))
-  const len=signals.length*2.54
-  x=mm((x+pads.at(-1).x)/2);y=mm((y+pads.at(-1).y)/2)
-  return {ref,value:label,kind:'header',x,y,pads,pitchAxis:vertical?'y':'x',price:mm(.15+signals.length*.08),
-    body:body(x,y,vertical?2.54:len,vertical?len:2.54),footprint:'HDR_1x'+signals.length+'_P2.54_'+(vertical?'V':'H'),
-    source:headerSource(signals.length)}
-}
-function button(ref,x,y,net){
-  return {ref,x,y,kind:'button',value:'B3F-6020',price:1.65,footprint:'SW_6x6_P5.00',body:body(x,y,6,6),
-    pads:[th(1,'1',net,x-2.5,y,1.05),th(2,'2','GND',x+2.5,y,1.05)],source:sourceFor({kind:'button'})}
-}
-
-function ldo(x,y){
-  const rows=[['VIN','5V',-1.2,-.95],['GND','GND',-1.2,0],['EN','5V',-1.2,.95],['NC',null,1.2,.95],['VOUT','3V3',1.2,-.95]]
-  return {ref:'U2',kind:'ldo',value:'AP2112K-3.3',source:regulator,x,y,price:1.4,body:body(x,y,1.6,3),
-    footprint:'SOT-25_P0.95',pads:rows.map(([name,net,a,b],i)=>smd(i+1,name,net,x+a,y+b,.8,.55))}
-}
-
 function resonator(x,y){
   // YSX321SL top view. Pad 1 is bottom left, pad 3 upper right. Pins 2/4 ground the case.
   const rows=[['OSC_OUT',-1.1,.85],['GND',1.1,.85],['OSC_IN',1.1,-.85],['GND',-1.1,-.85]]
@@ -64,7 +28,8 @@ function resonator(x,y){
 export function place(spec){
   const d=byName(spec.mcu),{map,ports}=assignPins(spec)
   const {widthMm:w,heightMm:h}=spec
-  const x=Math.round(w/2),y=Math.round(h/2)
+  const localH=h-bankHeight(spec)
+  const x=spec.application&&(spec.buzzer||spec.accessories||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y=Math.round(localH/2)
   const components=[mcu(x,y,d,map)]
   const add=(...parts)=>components.push(...parts)
   const chip=(ref,val,a,b,n1='3V3',n2='GND',v=false)=>add(passive(ref,val,x+a,y+b,n1,n2,v))
@@ -94,16 +59,24 @@ export function place(spec){
   if(spec.i2c){
     add(passive('R4','4K7',i2cX+2.5,8.5,'3V3','SDA',true),passive('R5','4K7',i2cX+5,8.5,'3V3','SCL',true))
   }
-  add(...auxiliaryParts(spec,passive))
+  add(...(spec.application?sensorParts({...spec,heightMm:localH}):auxiliaryParts(spec,passive)),...bankParts(spec))
   if(spec.statusLed)add(passive('R6','2K2',10,y-3.75,'3V3','LED_A'),passive('D1','RED',10,y-1.25,'LED_N','LED_A'))
   if(spec.powerLed)add(passive('R7','2K2',17,8,'3V3','PWR_A',true),passive('D2','RED',17,12,'GND','PWR_A',true))
-  if(spec.userKey)add(button('SW2',w-13,y+7,'KEY_N'),passive('R8','10K',w-13,y+2,'3V3','KEY_N'))
+  if(spec.userKey){
+    if(spec.application)add(button('SW2',19,localH-10,'KEY_N'),passive('R8','10K',13.75,localH-10,'3V3','KEY_N',true))
+    else add(button('SW2',w-13,y+7,'KEY_N'),passive('R8','10K',w-13,y+2,'3V3','KEY_N'))
+  }
   const low=spec.uart2?16.65:8.5,lo=spec.spi===1?low+15.75:low,hi=spec.spi===2?w-24.25:w-8.5
   const {drill,inset:q,swd}=mounting(spec)
   const anchors={
     J1:[9,3],J2:[w-3,swd,true],J3:[x-9.5,3],J4:[w-3,21,true],J5:[i2cX,3],
     J6:[spec.spi===1?low:w-21.2,h-3],J7:[3,h-8-spec.adc*2.54,true],J8:[w-3,h-8-spec.pwm*2.54,true],
-    J9:[8.5,h-3],J10:[(lo+hi-2.54*((ports.find(p=>p.ref==='J10')?.signals.length??1)-1))/2,h-3],J11:[w-8.5-2.54*((extra?.signals.length??1)-1),3]
+    J9:[8.5,h-3],J13:[3,9,true],J10:[(lo+hi-2.54*((ports.find(p=>p.ref==='J10')?.signals.length??1)-1))/2,h-3],J11:[w-8.5-2.54*((extra?.signals.length??1)-1),3]
+  }
+  if(spec.expander){
+    Object.assign(anchors,bankLocation(spec))
+    anchors.J10=[low,h-3]
+    anchors.J6=[w-21.25,h-3]
   }
   for(const p of ports)add(header(p,...anchors[p.ref]))
   for(const c of components){
@@ -112,7 +85,8 @@ export function place(spec){
     c.mount=c.pads[0].smd?'SMD':'THT'
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:spec.cornerRadiusMm,artwork:{version:1},
-    stm32:{device:d,pinout:map,ports,clock:spec.clock,inputV:spec.inputV,...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
+    stm32:{device:d,pinout:map,ports,clock:spec.clock,inputV:spec.inputV,
+      ...(spec.application?{application:true,rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}
   board.ground=fabricationZones(board)
   return board
