@@ -35,11 +35,14 @@ function matchesProduction(v,r){
   if(v.schema>=4&&!(r.outlineMatch===true&&m.outline?.closed&&m.outline.lines===4&&
     m.outline.arcs===(v.board.cornerRadiusMm?4:0)&&m.outline.cornerRadiusMm===v.board.cornerRadiusMm))return false
   const plane=m.plane
-  return m.plated===pads.length&&m.ipcPins===pads.length&&r.pinCount===pads.length&&
+  const smd=pads.filter(p=>p.smd).length,vias=v.board.vias??[]
+  if(smd&&(m.smd!==smd||m.paste!==smd||r.smdCount!==smd||m.vias!==vias.length||m.ipcVias!==vias.length||
+    r.viaCount!==vias.length||plane?.groundVias!==vias.filter(v=>v.net==='GND').length))return false
+  return m.plated===pads.length-smd+vias.length&&m.ipcPins===pads.length&&r.pinCount===pads.length&&
     m.nonPlated===v.board.holes.length&&m.components===v.board.components.length&&
     m.segments===r.traceSegments&&m.segments===Array.from(segments(v.board.traces)).length&&
     plane?.net==='GND'&&plane.layer===2&&plane.regions>=1&&plane.areaMm2>0&&
-    plane.groundPads===pads.filter(p=>p.net==='GND').length&&plane.thermalSpokes>=plane.groundPads&&
+    plane.groundPads===pads.filter(p=>!p.smd&&p.net==='GND').length&&plane.thermalSpokes>=plane.groundPads&&
     plane.thermalSpokes+plane.regions===r.groundFills&&m.legend?.shapes>0&&m.legend.textSegments>0&&m.legend.minMaskGapMm>=.07&&
     ['pcb.png','schematic.png','schematic.pdf'].every(name=>!!m.hashes?.[name])
 }

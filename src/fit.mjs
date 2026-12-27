@@ -13,14 +13,16 @@ function drawing(board){
   const circle=(x,y,r,stroke=dark,width=.16,fill=null)=>items.push({x,y,r,stroke,width,fill})
   const text=(x,y,en,s=3,color=dark,bold=false,cn=en)=>items.push({x,y,en:String(en),cn:String(cn),s,color,bold})
   const pads=components.flatMap(c=>c.pads)
+  const surface=pads.filter(p=>p.smd).length
+  const padLabel=surface?(pads.length-surface)+' PTH + '+surface+' SMD':pads.length+' PTH'
   const top=47+(100-h)*.17,left=(210-w)/2
   const legends=assemblyGraphics(board)
   text(15,18,'WISHPCB',5.7,blue,true)
   text(53,18,'Component fit check',5.4,dark,true,'器件与孔位核对')
   text(158,18,'1 : 1    /    A4    /    mm',3.45,dark,true)
   line(15,22,195,22,blue,.55)
-  text(15,28,'TOP VIEW    |    '+components[0].value+'    |    '+w+' x '+h+' mm    |    '+pads.length+' PTH    /    '+holes.length+' NPTH',3.25,quiet,true,
-    '元件面顶视     /     '+components[0].value+'     /     '+w+' × '+h+' mm     /     '+pads.length+' 个焊孔     /     '+holes.length+' 个安装孔')
+  text(15,28,'TOP VIEW    |    '+components[0].value+'    |    '+w+' x '+h+' mm    |    '+padLabel+'    /    '+holes.length+' NPTH',3.25,quiet,true,
+    '元件面顶视     /     '+components[0].value+'     /     '+w+' × '+h+' mm     /     '+(surface?padLabel:pads.length+' 个焊孔')+'     /     '+holes.length+' 个安装孔')
   text(15,34,'Print at actual size (100%). Disable fit-to-page. Check the 50 mm scale before comparing parts.',3,quiet,false,
     '打印时选择实际大小（100%），关闭适应页面。先量下方 50 mm 标尺，再核对实物。')
   const rect=(x,y,w,h,stroke,width)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],stroke,width)
@@ -57,6 +59,10 @@ function drawing(board){
     for(const pad of c.pads){
       const x=left+pad.x,y=top+pad.y,r=pad.diameter/2
       const first=pad.number==='1'
+      if(pad.smd){
+        rect(x-pad.width/2+.04,y-pad.height/2+.04,pad.width-.08,pad.height-.08,first?copper:blue,.08)
+        continue
+      }
       circle(x,y,r,first?copper:blue,.09,first?copper:blue)
       // 白色圆孔的边界恰为设计钻径。十字标出中心，颜色标出 1 脚。
       circle(x,y,pad.drill/2,'#ffffff',0,'#ffffff')
@@ -79,10 +85,10 @@ function drawing(board){
   head.forEach((value,i)=>text(col[i],rowY,value,3,blue,true,zh[i]))
   line(15,rowY+2,195,rowY+2,blue,.3)
   const step=Math.min(7.4,(256-rowY)/(components.length+.4))
-  const instrument=components[0].feature==='instrument',panel=instrument||components[0].feature==='panel'
+  const instrument=components[0].feature==='instrument',panel=instrument||!!board.stm32||components[0].feature==='panel'
   for(const [i,c] of components.entries()){
     const y=rowY+step*(i+1)+.6
-    const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
+    const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.mount==='SMD'?'SMD':c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
     values.forEach((v,j)=>{
       const w=(col[j+1]??196)-col[j]-1.5
       text(col[j],y,v,panel?Math.min(2.86,step*.68,w/(String(v).length*.61)):size(2.86,w/(String(v).length*.61)),j===0?blue:dark,j===0)
@@ -92,7 +98,10 @@ function drawing(board){
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
-  if(instrument){
+  if(board.stm32){
+    text(15,270,'U1 pin 1 at upper left. J1 pin 1 = '+board.stm32.inputV+' V, pin 2 = GND. SWD pin 1 = VTref only. J3 open for Flash boot.',2.85,dark,true,
+      'U1 的 1 脚在左上方。J1 的 1 脚接稳压 '+board.stm32.inputV+' V，2 脚接地。J2 首脚仅供电压参考，正常启动时 J3 断开。')
+  }else if(instrument){
     const hasFan=components.some(c=>c.ref==='U4')
     text(15,270,hasFan?'U1 USB-C up. J4 = external 5V / GND. J5 = fan + / switched return. C5 positive lead up.':
       'U1 USB-C up. XIAO socket row spacing 15.24 mm. I2C headers = GND, 3V3, SDA, SCL. Verify terminal order.',2.85,dark,true,

@@ -2,13 +2,31 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
 ## 先看能做什么
 
-愿板可以组合已有器件和电路规则。能做的功能包括温湿度、测温、光照、电压与电流采集、记录、非隔离 RS-485 从站、两线风扇控制、显示与时钟接口，以及独立指示和定时电路。不同平台有引脚、供电和外设限制。任意新芯片、飞控、隔离式工业接口等需要先补充设计规则。请先用「本地试排」逐项确认功能、选型和接口。
+愿板可以组合已有器件和电路规则。能做的功能包括 STM32 裸片最小系统、温湿度、测温、光照、电压与电流采集、记录、非隔离 RS-485 从站、两线风扇控制、显示与时钟接口，以及独立指示和定时电路。不同平台有引脚、供电和外设限制。任意新芯片、飞控、隔离式工业接口等需要先补充设计规则。请先用「本地试排」逐项确认功能、选型和接口。
 
 新设计的板框层默认四角 R2 mm。可以直接写“板框圆角 R1.5 mm”或“板框直角”。在旧版的「改版需求」写“板框层加圆角”，尺寸、孔位、器件和走线保持不变。选择「PCB → 图层 → 板框层」看放大图，在「检查」核对原生 GKO 轮廓。[查看板框层示例](docs/outline-11.svg)
+
+## 从 STM32 核心板到板载温度记录
+
+在 Windows 双击 `WishPCB.cmd`，选择「新建设计 → STM32 核心板 → 本地试排」。核对选型与排针后点「按此方案生成」。也可换成自己的需求。
+
+> 做一块 STM32 最小系统板，5 V 输入，主频 72 MHz，外接 8 MHz 晶振，带 SWD、串口、I²C、用户按键和 LED，板框四角 R2。
+
+按主频选用 STM32F103C8T6，生成 64 × 48 mm 双层板。若改成新建「低成本 STM32」，3.3 V 直供、内部时钟、48 MHz、两路 ADC，选型随之变成 STM32F030C8T6，去掉稳压器和外部晶振。带 128 KB Flash 的「多接口 STM32」则选择 STM32F103CBT6。
+
+> 做一块 STM32 温度记录板，5 V 输入，主频 72 MHz，板载测温，每 5 分钟记录一次，断电保存 7 天，带串口、用户按键和 LED。
+
+> 锁定 U1、J2 和所有走线，将保存时间改为 14 天。
+
+板上有 TMP75 和串行 EEPROM。原版需 2,016 条记录，改版需 4,032 条，U4 从 32 KB 升级为 64 KB，保留 113 条原走线。工程包中有引脚表、时钟配置和裸机 C 自检源码。上电自检默认只读 EEPROM，循环记录需显式启用，断电期间不采样。11 个样例均已通过嘉立创专业版原生复验，尚未做实物测试。
+
+[看多接口记录板原理图](docs/sheet-12.svg) · [放大 PCB](docs/board-12.svg) · [复现、接线与适用范围](docs/engineering-12.md) · [11 套工程与 300 组本地组合记录](docs/stm32-12.json)
+
+![STM32F103CBT6 多接口温度记录板，U1 位于中央，右上为传感器与存储器](docs/board-12.svg)
 
 ## 增加一台从站，同时加一路测量
 
@@ -221,7 +239,7 @@ node src/cli.mjs revise <V4> "增加一个按键，安装孔和 USB-C 不动。"
 
 - 工程保存在 `workspace/<ID>/`。快照包含需求原文，请勿输入密钥或个人信息。可从任意版本派生新分支。工作台「用 EDA 打开副本」会在本地工程目录建立一份独立副本，依次打开原理图和 PCB。也可解压导出包，打开 `WishPCB/WishPCB.eprj3` 并保留相邻文件。外部手改内容尚不能合并回快照。
 - 生成时检测 CLI，对原理图配置、图页、PCB 做格式校验。勾选「生成后用本机 EDA 自动复验」或在「检查」中单独运行，读取 ERC、DRC、网表、几何、锁定状态及实际制造文件。命令行用 `node scripts/export.mjs <ID> --native` 复验并严格打包。已有完整记录可用 `--checked`。
-- ZIP 包含原理图和 PCB 源文件、选型依据、BOM、接线、坐标、`metrics.json`、改版报告和 `fab/` 裸走线预览。带主控的新版工程附带 [MicroPython 自检样例](firmware/README.md)。原生复验通过时，`native/` 另附光绘、钻孔、测试网表、坐标、载板物料、原理图 PNG/PDF 和 PCB PNG。实铺铜及丝印应核对 `native/gerber.zip`。
+- ZIP 包含原理图和 PCB 源文件、选型依据、BOM、接线、坐标、`metrics.json`、改版报告和 `fab/` 裸走线预览。STM32 工程附带 C 自检源码，其余受支持的主控采用 [MicroPython 自检样例](firmware/README.md)。原生复验通过时，`native/` 另附光绘、钻孔、测试网表、坐标、载板物料、原理图 PNG/PDF 和 PCB PNG。实铺铜及丝印应核对 `native/gerber.zip`。
 - 连接专业版本地工程模式后，新设计会在独立副本重建 GND 覆铜。仅有铺铜边界或使用旧工程时，可输入「优化原理图和PCB」，保留器件与已锁定走线。用 `fit-check.svg` 查看孔位，选实际大小打印 `fit-check.pdf`，先量 50 mm 标尺再核对实物。
 
 ## 复现和测试
@@ -249,10 +267,11 @@ node scripts/channel-matrix.mjs
 
 ## 适用边界
 
-目前从[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和支持的电路组合生成矩形双层通孔板。尺寸需实际通过布局与走线检查。采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
+目前从[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和 [STM32 器件目录](src/stm32/catalog.mjs)组合生成矩形双层板。尺寸需实际通过布局与走线检查。STM32 和采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
 
 - [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。[1–4 路共地直流输入](docs/engineering-09.md)逐路读取，电压从 0 V 起，满量程 0.5–10 V，电流支持 4–20 mA 和 0–20 mA。Wi-Fi 版用片内 ADC 最多两路，三、四路自动选用[外置 MCP3204](docs/engineering-08.md)。普通版 XIAO RP2040 可用片内 ADC 采四路。仅含 5 V 以内电压且不超过两路时 EEPROM 最多保存 4,096 条。包含电流、任一电压超过 5 V 或超过两路时最多 2,048 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
-- 主控与扩展板宽 20–120 mm、高 16–100 mm，每种功能最多一路，默认预算 60 元。
+- [STM32](docs/engineering-12.md) 使用顶层贴片与通孔混装，支持四个等径安装孔，直径可选 2.2、2.5、2.7、3.0、3.2 mm。板框宽 54–110 mm、高 40–90 mm，最小尺寸随排针与外设变化。默认单板预算 60 元。支持 SWD、最多两路 USART、一组 I²C、一组 SPI、各四路 ADC 和 PWM、额外 12 个 GPIO。STM32 路径尚未接入 USB、无线、CAN、RS-485 或实时时钟。
+- 模块主控与扩展板宽 20–120 mm、高 16–100 mm，每种功能最多一路，默认预算 60 元。
 - [TLC555CP 闪灯](src/timer.mjs)宽 44–120 mm、高 30–100 mm，默认预算 20 元、频率 1 Hz，可指定 0.5–10 Hz。
 - [LM393P 感应板](docs/engineering-04.md)宽 50–120 mm、高 35–100 mm，可指定 5–50 kΩ 的光敏门限，或 10–55 ℃ 的亮灯温度和 2–8 ℃ 的温差。
 - [按键指示板](docs/engineering-05.md)支持 1–6 路、共 1–10 颗常开按键。可选红、黄、绿灯，独立、两到三键同时、两到三键任选或常亮。每颗灯的电流上限 0.5–4 mA，最小板框按每行键数与通道数计算，最大 120 × 100 mm。采用稳压 5 V 两针输入，无反接保护，不支持自锁、延时或驱动其他负载。

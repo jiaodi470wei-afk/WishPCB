@@ -1,3 +1,4 @@
+import {land,segment,gap as copperGap} from '../stm32/geometry.mjs'
 import {edgeDistance} from '../outline.mjs'
 
 // 只解释专业版当前使用的公制绝对坐标、圆形光圈、直线、圆弧和实心区。
@@ -146,8 +147,10 @@ export function checkPlane(board,text){
   assert(count>0&&sections.length===1,'底层缺少原生实铺地铜')
   const {regions,lines}=decode(text,sections[0][1]),g=grid(board)
   const pads=board.components.flatMap(c=>c.pads.map(p=>({...p,key:c.ref+'.'+p.number})))
-  const grounded=pads.filter(p=>p.net==='GND')
-  assert(regions.length&&grounded.length>1,'缺少连接至 GND 的实心区域')
+  const grounded=pads.filter(p=>!p.smd&&p.net==='GND')
+  const vias=board.vias??[]
+  const taps=vias.filter(p=>p.net==='GND')
+  assert(regions.length&&grounded.length+taps.length>1,'缺少连接至 GND 的实心区域')
   for(const paths of regions)g.region(paths)
   const bridges=[]
   for(const {a,b,width} of lines){
@@ -164,7 +167,7 @@ export function checkPlane(board,text){
   for(const {a,b,width} of bridges)g.stroke(a,b,width/2)
   const area=g.area()
   assert(area>board.widthMm*board.heightMm*.08,'覆铜面积异常，未形成可用的地平面')
-  for(const p of pads){
+  for(const p of [...pads.filter(p=>!p.smd),...vias.map(v=>({...v,key:v.id}))]){
     const at=xy(board,p)
     if(p.net!=='GND')g.stroke(at,at,p.diameter/2+.12,'地铜过于接近非地焊盘 '+p.key)
   }
@@ -189,10 +192,17 @@ export function checkPlane(board,text){
     g.stroke(at,at,p.diameter/2)
     seeds.push(at)
   }
+  for(const v of taps){
+    const at=xy(board,v)
+    assert(g.touches(at,v.diameter/2-.04),v.id+' 没有接入底层地平面')
+    g.stroke(at,at,v.diameter/2)
+    seeds.push(at)
+  }
   assert(count===regions.length+spokes,'地铜图元数与实际区域及热焊线不符')
-  g.verifyConnected(seeds)
+  // STM32 的贴片地端以过孔接入底层，必须从同一个种子抵达全部孔环。
+  g.verifyConnected(board.stm32?seeds.slice(0,1):seeds)
   return {plain:text.replace(sections[0][0],''),plane:{net:'GND',layer:2,areaMm2:+area.toFixed(2),
-    regions:regions.length,thermalSpokes:spokes,groundPads:seeds.length,gridMm:.025}}
+    regions:regions.length,thermalSpokes:spokes,groundPads:grounded.length,...(board.stm32?{groundVias:taps.length}:{}),gridMm:.025}}
 }
 
 // 丝印线与开窗互不重叠仍可能把 LED 装反，直接按光绘中的平边和十字方向核对实物焊盘。
@@ -223,14 +233,22 @@ export function checkInk(board,text){
       '丝印线宽或边距不足 '+a.map(n=>n.toFixed(2)).join(','))
     for(const p of pads){
       const [x,y]=xy(board,p)
-      const free=Math.sqrt(radius(x,y,a,b))-width/2-(p.diameter??p.drill)/2-.05
+      const free=p.smd?copperGap(land({...p,x,y}),segment(...a,...b,width/2))-.04:
+        Math.sqrt(radius(x,y,a,b))-width/2-(p.diameter??p.drill)/2-.05
       assert(free>=.07,'丝印靠近阻焊开窗 '+(p.key??p.id)+'，实测 '+free.toFixed(3)+' mm')
       gap=Math.min(gap,free)
     }
   }
   for(const c of board.components){
     const {body:b}=c
-    if(c.kind==='led'&&board.artwork)checkLedMark(board,c,polygon,letters)
+    if(c.kind==='led'&&c.mount==='SMD'){
+      const [k,anode]=c.pads
+      const vertical=k.x===anode.x
+      const v=vertical?board.heightMm-k.y+(k.height/2+.30):k.x-(k.width/2+.30)
+      assert(k.name==='K'&&anode.name==='A'&&polygon.some(({a,b})=>[a,b].every(p=>Math.abs(p[vertical?1:0]-v)<.001)
+        &&Math.abs((a[vertical?0:1]+b[vertical?0:1])/2-(vertical?k.x:board.heightMm-k.y))<.001
+        &&distance(a,b)>1.3),c.ref+' 阴极丝印标记缺失')
+    }else if(c.kind==='led'&&board.artwork)checkLedMark(board,c,polygon,letters)
     assert(polygon.some(l=>l.a[0]>=b.x-.7&&l.a[0]<=b.x+b.width+.7&&
       board.heightMm-l.a[1]>=b.y-.7&&board.heightMm-l.a[1]<=b.y+b.height+.7),c.ref+' 丝印缺少轮廓')
   }

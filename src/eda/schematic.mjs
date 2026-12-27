@@ -18,6 +18,22 @@ function attr(doc, parentId, key, value, position = {}) {
 
 function pinLayout(component) {
   const n = component.pads.length;
+  if(component.feature==='stm32'){
+    const symbol=(radius,top,map)=>({radius,top,pins:component.pads.map((pad,i)=>{
+      const [side,y]=map(i)
+      return {...pad,x:side*(radius+20),side,y}
+    })})
+    if(component.kind==='mcu'){
+      // Power/boot/debug on the left. GPIO groups follow port order on the right.
+      const left=[1,48,24,36,9,8,23,35,47,7,44,20,5,6,2,3,4,34,37,38,39,40,41,29]
+      const right=[10,11,12,13,14,15,16,17,18,19,21,22,25,26,27,28,30,31,32,33,42,43,45,46]
+      return symbol(100,250,i=>left.includes(i+1)?[-1,230-left.indexOf(i+1)*20]:[1,230-right.indexOf(i+1)*20])
+    }
+    if(component.kind==='header')return symbol(35,n*10+5,i=>[component.ref==='J1'?1:-1,(n-1)*10-20*i])
+    if(component.kind==='soic')return symbol(55,65,i=>i<4?[-1,45-i*30]:[1,(i-4)*30-45])
+    if(component.kind==='ldo')return symbol(45,55,i=>[[-1,35],[-1,-35],[-1,0],[1,-35],[1,35]][i])
+    if(component.kind==='crystal')return symbol(40,50,i=>[[1,25],[1,-25],[-1,25],[-1,-25]][i])
+  }
   if(component.feature==='instrument'){
     // 每个逻辑符号保留实物脚号。把电源与地分置两端，给本地去耦、地址脚和上下拉留出直连空间。
     const symbol=(radius,top,map)=>({radius,top,pins:component.pads.map((pad,i)=>{
@@ -191,7 +207,7 @@ function place(sheet, c, index, { radius, top, pins, vertical }, pos) {
   for (const [k, v] of Object.entries(hidden)) attr(sheet, parent, k, v);
   const x0=vertical?x+19:x-radius, y0=vertical?y+9:y+top+12
   attr(sheet, parent, 'Designator', c.ref, { x:x0, y:y0, fontWeight: true });
-  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(c.feature==='instrument'&&c.ref.length>=3?34:c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
+  attr(sheet, parent, 'Name', c.value, { x: vertical?x0:x0+(['instrument','stm32'].includes(c.feature)&&c.ref.length>=3?34:c.feature==='panel'&&c.ref.length>=4?36:28), y: vertical?y-9:y0 });
   if(pos)return
 
   for (const pin of pins) {
@@ -222,6 +238,10 @@ export function schematic(components, ids, board) {
     const layout = pinLayout((flip||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
     // 水平上拉电阻相距 40 个图纸单位，标注居中放在两个符号之间。
     if(c.feature==='instrument'&&/^R[12]$/.test(c.ref)&&components.some(p=>p.kind==='transceiver'))layout.top=8
+    if(c.feature==='stm32'&&c.kind==='capacitor'){
+      layout.vertical=true
+      layout.pins=layout.pins.map(p=>({...p,x:0,side:p.net==='GND'?1:-1,y:p.net==='GND'?-40:40}))
+    }
     if(board?.artwork&&((c.feature==='instrument'&&(/^(C|R[1-4]2$|R5[01]$|R[567]$)/.test(c.ref)))||(c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
       (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||
       (analog&&(['R4','R5','R6','R9','C1','C2','C3'].includes(c.ref)||c.ref==='R2'&&c.pads[1].net==='GND'))||

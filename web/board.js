@@ -2,6 +2,7 @@
 // 短标题只用于浏览。需求原文和历史快照中的完整功能列表保留不变。
 export function projectTitle({title,spec:s={},light}){
   const fallback=title||((s.light??light)?'温湿度 + 光照':'温湿度监测')
+  if(s.stm32)return title||s.mcu+' 最小系统板'
   if(s.instrument)return title||'数据采集仪'
   if(!s.controller||['lm393','tlc555','panel'].includes(s.controller))return fallback
   const platform=s.controller==='xiao'?'RP2040':'ESP32-C3'
@@ -56,7 +57,7 @@ export function compareBoards(board,parent) {
   const rewired = new Map()
   const signature = c => JSON.stringify([c.value,c.footprint,c.x,c.y,c.angle,c.address,
     c.body?.x,c.body?.y,c.body?.width,c.body?.height,
-    c.pads.map(p=>[p.number,p.name,p.x,p.y,p.diameter,p.drill])])
+    c.pads.map(p=>[p.number,p.name,p.x,p.y,p.diameter,p.drill,p.width,p.height,p.smd])])
   const oldComps = new Map(parent.components.map(c=>[c.ref,c]))
   for(const c of board.components) {
     const old = oldComps.get(c.ref)
@@ -237,9 +238,15 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
       ${diff.removed.map(c=>{
         const b=c.body||fallbackBody(c)
         return `<g stroke-dasharray=".5 .33">${rect(b.x,b.y,b.width,b.height,0,'none','#ffb19a',.17)}
-        ${c.pads.map(p=>circle(p.x,p.y,p.diameter/2,'none','#ffb19a',.19)).join('')}
+        ${c.pads.map(p=>p.smd?rect(p.x-p.width/2,p.y-p.height/2,p.width,p.height,0,'none','#ffb19a',.12):circle(p.x,p.y,p.diameter/2,'none','#ffb19a',.19)).join('')}
         ${text(c.x,Math.max(1.2,b.y-.6),'− '+c.ref,1.1,'#ffbfaf','middle',labelStyle)}</g>`
       }).join('')}</g>` : ''
+  const vias=(board.vias??[]).map(v=>{
+    const hit=net===v.net
+    return `<g data-net="${esc(v.net)}" opacity="${!net||hit?1:.28}"><title>${esc(v.net)} · 过孔 Ø${v.drill} mm</title>
+      ${circle(v.x,v.y,v.diameter/2,hit?'#fff489':'#c6aa63',hit?'#fff6b6':'#f2d681',.055)}
+      ${circle(v.x,v.y,v.drill/2,'#042b39')}</g>`
+  }).join('')
   let marker=''
   const comps=board.components.map(c=>{
     const b=c.body||fallbackBody(c)
@@ -250,6 +257,13 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
     const pads=c.pads.map(p=>{
       const first=!view&&String(p.number)==='1' && kind!=='controller'
       const prior=diff?.rewired.get(p)
+      if(p.smd){
+        if(layer==='bottom')return ''
+        const hit=!!net&&net===p.net
+        return `<g data-pad="${esc(c.ref+'.'+p.number)}" ${p.net?'data-net="'+esc(p.net)+'"':''} opacity="${net&&!hit?.45:1}">
+          <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')} · ${p.width} × ${p.height} mm</title>
+          ${rect(p.x-p.width/2,p.y-p.height/2,p.width,p.height,.018,hit?'#fff68a':'url(#gold)',prior?'#d7a9ff':hit?'#ffffce':'#ffdf8c',prior||hit?.085:.035)}</g>`
+      }
       const ground=bottomGround&&p.net==='GND'
       if(ground&&focus===c.ref+'.'+p.number){
         const r=p.diameter/2+.56
@@ -278,7 +292,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
     ${dimensions(w,h)}<g filter="url(#shadow)">${rect(0,0,w,h,board.cornerRadiusMm??0,full?'url(#green)':'#17363d','#044a41',.17)}</g>
     ${board.holes.map(p=>circle(p.x,p.y,p.drill/2+.5,'none','#a6d3c3',.1)+circle(p.x,p.y,p.drill/2,'#eef5f5','#062f31',.22)).join('')}
     <g pointer-events="none" opacity="${bottomGround?1:net==='GND'?.62:net?.06:full?.16:.54}">${plane}</g>
-    ${copper}${ghosts}${comps}${marker}${full&&view?nativeInk(view.legend.board):''}${cornerMarks}</svg>`
+    ${copper}${vias}${ghosts}${comps}${marker}${full&&view?nativeInk(view.legend.board):''}${cornerMarks}</svg>`
 }
 
 // A lane per net keeps discrete circuits, fan-outs, and shared rails distinct.

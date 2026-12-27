@@ -1,11 +1,11 @@
 import { once } from 'node:events'
 import { execFile } from 'node:child_process'
-import { start } from './server.mjs'
+import { start, workbenchVersion } from './server.mjs'
 import { designSchema } from './planner.mjs'
 
-// 升级时旧进程可能仍在使用原始板框生成器。保留旧窗口和未提交的输入，
+// 升级时旧进程可能仍在使用之前的需求解析规则。保留旧窗口和未提交的输入，
 // 仅当它确实是旧版愿板时才尝试相邻端口。不得把用户带到无关服务。
-async function workbench(port,allowAlternate=true){
+async function workbench(port,remaining=8){
   const url='http://127.0.0.1:'+port
   const app=start(port)
   try{
@@ -16,9 +16,9 @@ async function workbench(port,allowAlternate=true){
     const installed=await fetch(url+'/api/list',{signal:AbortSignal.timeout(4000),redirect:'error'})
       .then(r=>r.ok?r.json():null).catch(()=>null)
     if(installed?.app!=='WishPCB')throw new Error('端口被其他程序占用。请另设 WISH_PORT。')
-    if(installed.designSchema!==designSchema){
-      if(allowAlternate&&port<65535)return workbench(port+1,false)
-      throw new Error('两个端口均有不同版本的愿板在运行。请另设 WISH_PORT。')
+    if(installed.designSchema!==designSchema||installed.release!==workbenchVersion){
+      if(remaining&&port<65535)return workbench(port+1,remaining-1)
+      throw new Error('相邻端口均有不同版本的愿板在运行。请另设 WISH_PORT。')
     }
   }
   return url

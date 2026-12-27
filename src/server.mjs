@@ -18,6 +18,7 @@ import { panelPreview } from './panel-preview.mjs'
 import { bringup } from './bringup.mjs'
 import { archive } from './zip.mjs'
 const run = promisify(execFile)
+export const {version:workbenchVersion} = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'))
 
 const assets = new Map([
   ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']],
@@ -58,13 +59,13 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           res.writeHead(200, {'Content-Type':type+'; charset=utf-8'})
           return res.end(data)
         }
-        if (path === '/api/list') return send({app:'WishPCB',designSchema,...await listDesigns(dir), examples, models:configuredModels()})
+        if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
         const match = path.match(/^\/api\/(design|zip|firmware|schematic|pcb|fit|fit-pdf|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
           if(match[1]==='firmware'){
-            if(!v.spec.instrument)return send({error:'仅采集仪支持单独下载程序。'},404)
+            if(!v.spec.instrument&&!v.spec.stm32)return send({error:'仅采集仪和 STM32 最小系统板支持单独下载程序。'},404)
             // 保留通过验收的历史 ZIP。只按已核验的快照重新生成当前程序，不读取用户的本地网络配置。
             await readFiles(v,dir)
             const current=bringup(v.board,v.spec)

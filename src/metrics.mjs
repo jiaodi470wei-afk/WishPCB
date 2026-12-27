@@ -23,7 +23,27 @@ export function measures(v) {
   const timer=spec.controller==='tlc555'
   const analog=spec.controller==='lm393'
   const panel=spec.controller==='panel'
-  if(spec.instrument){
+  if(spec.stm32){
+    const {device,clock}=board.stm32
+    add('flash','片上 Flash','KB',device.flashKB)
+    add('ram','片上 SRAM','KB',device.ramKB)
+    add('clock','目标系统主频','MHz',clock.sysMHz)
+    add('supply','J1 输入电压','V',spec.inputV,1)
+    add('uart','独立串口','路',Number(spec.uart1)+Number(spec.uart2))
+    for(const k of ['adc','pwm','gpio'])add(k,k.toUpperCase()+' 引出','路',spec[k])
+    if(spec.i2c)add('i2cPull','I²C 上拉','kΩ',4.7,1)
+    if(spec.statusLed)add('ledSink','PC13 低电平电流上界','mA',3.6/2.2/.99,2)
+    const a=spec.accessories
+    if(a?.memory)add('eepromKB','EEPROM 容量','KB',a.capacityKB)
+    if(a?.records){
+      add('intervalS','记录周期','秒',a.intervalS)
+      add('historyHours','保留时长','小时',a.historyHours)
+      add('records','所需记录','条',a.records)
+      add('spareRecords','余量','条',a.slots-a.records)
+    }
+    add('vias','过孔','个',board.vias.length)
+    add('surface','顶层贴片焊盘','个',parts.flatMap(c=>c.pads).filter(p=>p.smd).length)
+  }else if(spec.instrument){
     const f=instrumentFacts(board,spec)
     add('intervalS','串口与记录周期','秒',spec.intervalS)
     add('rail','3.3 V 外设预留','mA',f.railMa)
@@ -160,10 +180,10 @@ export function measures(v) {
     add('busCap','总线电容','pF',50+25*devices.length)
     add('rise','I²C 上升时间','ns',.8473*4.7*entries.busCap.value)
   }
-  if(!spec.instrument&&!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
+  if(!spec.stm32&&!spec.instrument&&!timer&&!analog&&!panel)add('rail','外设电流预留','mA',devices.reduce((s,c)=>s+modules[c.value].ma,0)+
     (spec.led?(spec.ledMaxMa??4):0)+(spec.ambient?1:0)+(spec.button?1:0)+(spec.thermometer?3:0),2)
   add('parts','载板器件','件',parts.length)
-  add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.length,0))
+  add('pads','通孔焊盘','个',parts.reduce((s,c)=>s+c.pads.filter(p=>!p.smd).length,0))
   add('length','铜线总长','mm',distance,2)
   add('traces','走线','条',routes.length)
   add('lockedParts','锁定器件','件',parts.filter(c=>c.locked??c.ref!=='J2').length)

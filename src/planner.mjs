@@ -9,7 +9,9 @@ import {comparatorPlan,checkComparator,ComparatorLayoutError} from './comparator
 import {timerPlan,checkTimer,TimerLayoutError} from './timer.mjs'
 import {assemblyGraphics} from './eda/artwork.mjs'
 
-export const designSchema=4
+import {stm32Plan} from './stm32/plan.mjs'
+import {checkStm} from './stm32/check.mjs'
+export const designSchema=5
 
 export class Conflict extends Error {
   constructor(detail, checks = []) {
@@ -29,7 +31,7 @@ const meanings=names=>names.map(k=>features[k]).join('、')
 
 export function locked(board) {
   return {size:[board.widthMm,board.heightMm],cornerRadiusMm:radiusOf(board),holes:board.holes,
-    fixed:board.components.filter(fixed),routes:board.traces.filter(lockedTrace)}
+    fixed:board.components.filter(fixed),routes:board.traces.filter(lockedTrace),...(board.vias?{vias:board.vias.filter(v=>v.locked)}:{})}
 }
 
 function applyLocks(intent,base,changes) {
@@ -37,7 +39,7 @@ function applyLocks(intent,base,changes) {
   if(!base)throw new Conflict('锁定指定对象需要已生成的父版本。')
   const refs=intent.lockRefs
   if(Object.hasOwn(intent,'lockRefs')&&(!Array.isArray(refs)||!refs.length||
-      refs.some(ref=>typeof ref!=='string'||!/^(?:SW|[JURCD])\d{1,3}$/.test(ref))))
+      refs.some(ref=>typeof ref!=='string'||!/^(?:SW|[JURCDY])\d{1,3}$/.test(ref))))
     throw new Conflict('锁定列表需要有效位号。')
   if(Object.hasOwn(intent,'lockRoutes')&&intent.lockRoutes!==true)throw new Conflict('不能解除走线锁定。')
   const board=structuredClone(base.board)
@@ -50,6 +52,7 @@ function applyLocks(intent,base,changes) {
     }
   }
   if(intent.lockRoutes){
+    for(const v of board.vias??[])v.locked=true
     const free=board.traces.filter(t=>!lockedTrace(t))
     for(const trace of free)trace.locked=true
     if(free.length)changes.push('锁定另外 '+free.length+' 条走线，保留父版全部铜线')
@@ -151,6 +154,7 @@ function geometry(board,spec,before){
 export function checkDesign(board,spec,before) {
   if(radiusOf(board)!==radiusOf(spec))
     return [{id:'outline',label:'板框圆角',ok:false,detail:'实际板框圆角与设计约束不符。'}]
+  if(spec.stm32)return checkStm(board,spec,before)
   if(spec.instrument)return checkInstrument(board,spec,before)
   if(spec.controller==='panel')return checkPanel(board,spec,before)
   if(spec.controller==='lm393')return checkComparator(board,spec,before)
@@ -292,7 +296,7 @@ export function plan(intent,base=null,{schema=designSchema}={}){
   const detail=change?'板框从'+outlineLabel(base.board)+'改为'+outlineLabel(profile)+'，外形尺寸和安装孔不变。':''
   // 纯机械改版不重新选型或布线，完整保留元件和走线标识。地铜另按新轮廓重铺。
   if(base&&explicit&&Object.entries(electrical).every(([k,v])=>k==='lockRefs'||k==='lockRoutes'||
-    k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
+    k==='stm32'&&v===true&&base.spec.stm32||k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
     const changes=[]
     const parent=applyLocks(electrical,base,changes)
     if(!change&&!changes.length)throw new Conflict('当前板框已是'+outlineLabel(profile)+'，无需重复改版。')
@@ -314,6 +318,11 @@ export function plan(intent,base=null,{schema=designSchema}={}){
 // 仅对几何失败尝试其他板框，预算、功能、电气和锁定错误照常返回。
 function planCircuit(intent,base,schema,profile) {
   if(!intent||Array.isArray(intent)||typeof intent!=='object'||schema<3)return fixedPlan(intent,base,schema)
+  if(intent.stm32||base?.spec?.stm32){
+    if(schema<5)throw new Conflict('此工作台版本不支持 STM32，请升级到新版。')
+    const changes=[],parent=applyLocks(intent,base,changes)
+    try{return stm32Plan(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}
+  }
   if(intent.instrument||base?.spec?.instrument){
     const changes=[],parent=applyLocks(intent,base,changes)
     try{return instrumentPlan(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}

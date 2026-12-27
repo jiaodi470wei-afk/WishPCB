@@ -2,19 +2,20 @@ import { pcb, schematic, netsOf, projectTitle } from '../web/board.js'
 import { projectView } from './eda/view.mjs'
 import {describeChannels} from '../web/keys.js'
 import {thresholdMetrics} from './threshold.mjs'
+import {stmTips} from './stm32/kit.mjs'
 import {instrumentTips,benchPoints} from './instrument-kit.mjs'
 import {instrumentFacts} from './instrument.mjs'
 import { modules } from './catalog.mjs'
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const types={converter:'模数转换器',humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',transceiver:'RS-485 收发器',timer:'定时器',polar:'极性电容',
+const types={soic:'板载 I²C 器件',mcu:'微控制器',ldo:'稳压器',crystal:'晶体',converter:'模数转换器',humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',transceiver:'RS-485 收发器',timer:'定时器',polar:'极性电容',
   led:'指示灯',button:'常开按键',header:'外接端口',thermometer:'温度计',resistor:'电阻',capacitor:'电容',photoresistor:'光敏电阻'}
 
 function connections(board){
   const all=board.components
   return all.map(c=>{
     const pinInfo=c.pads.map(p=>`<span class="pin${p.net?'':' nc'}"${p.net?' data-net="'+esc(p.net)+'"':''}><b>${esc(p.number)}</b> ${p.name&&p.net&&p.name!==p.net?esc(p.name)+' → ':''}${esc(p.net||'NC')}</span>`).join('')
-    const setting=c.kind==='header'?c.address+' · '+(c.value==='MPU6050'&&c.address==='0x69'?'AD0 接高':modules[c.value].setting):c.footprint
+    const setting=board.stm32?c.source.mpn+' · '+c.footprint:c.kind==='header'?c.address+' · '+(c.value==='MPU6050'&&c.address==='0x69'?'AD0 接高':modules[c.value].setting):c.footprint
     return `<tr><td><label><input type="checkbox" aria-label="确认 ${esc(c.ref)}"><strong>${esc(c.ref)}</strong></label></td>
       <td>${esc(c.value)}<small>${esc(types[c.kind])} · ${esc(setting)}</small></td><td>${pinInfo}</td></tr>`
   }).join('')
@@ -25,6 +26,10 @@ function tips({board,spec:s}){
   const timer=s.controller==='tlc555'
   const rows=[]
   function item(name,txt){rows.push(`<div class="note"><b>${esc(name)}</b><p>${esc(txt)}</p></div>`)}
+  if(s.stm32){
+    for(const [name,note] of stmTips(board,s))item(name,note)
+    return rows.join('')
+  }
   if(s.instrument){
     for(const [name,note] of instrumentTips(board,s))item(name,note)
     return rows.join('')

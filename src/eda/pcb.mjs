@@ -45,7 +45,15 @@ function canvas(doc, board = false, enhanced = false) {
   doc.add('NET', [''], net);
 }
 
-function pad(centerX, centerY, { number, drill, diameter }, plated) {
+function pad(centerX, centerY, { number, drill, diameter, smd, width, height }, plated) {
+  if (smd) return {
+    ...base, layerId: 1, netName: '', num: number, centerX, centerY, padAngle: 0,
+    hole: null, defaultPad: { padType: 'RECT', width: mil(width), height: mil(height), radius: 0 },
+    specialPad: [], padOffsetX: 0, padOffsetY: 0, relativeAngle: 0, plated: false, padType: 'NORMAL',
+    topSolderExpansion: mil(.04), bottomSolderExpansion: null,
+    topPasteExpansion: 0, bottomPasteExpansion: null, connectMode: null,
+    spokeSpace: null, spokeWidth: null, spokeAngle: null, padLen: 0,
+  };
   const size = mil(plated ? diameter : drill);
   return {
     ...base, layerId: 12, netName: '', num: number ?? '', centerX, centerY, padAngle: 0,
@@ -61,7 +69,7 @@ function pad(centerX, centerY, { number, drill, diameter }, plated) {
 function attribute(doc, parentId, key, value, x = null, y = null, large = false) {
   doc.add('ATTR', parentId + id('attr', key), {
     ...base, parentId, layerId: 3, x, y, key, value, keyVisible: false, valueVisible: x !== null,
-    fontFamily: 'default', fontSize: large ? 44 : 34, strokeWidth: large ? 6.2 : 5, bold: false, italic: false,
+    fontFamily: 'default', fontSize: large==='small' ? mil(.82) : large ? 44 : 34, strokeWidth: large==='small'?mil(.135):large ? 6.2 : 5, bold: false, italic: false,
     origin: 'CENTER_MIDDLE', angle: 0, reverse: false, expansion: 0, mirror: false,
   });
 }
@@ -110,7 +118,7 @@ function place(doc, c, yUp, index, legend) {
   });
   attribute(doc, parent, 'Footprint', c.packageId);
   const label = legend ? legend.label : { x: c.x, y: c.pads.length > 8 ? c.y : (c.body?.y ?? c.y) - 1 };
-  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null, !!legend?.labels);
+  attribute(doc, parent, 'Designator', c.ref, label ? mil(label.x) : null, label ? yUp(label.y) : null, c.feature==='stm32'?'small':!!legend?.labels);
   attribute(doc, parent, 'Device', c.device);
   for(const [key,value] of Object.entries(c.sourcing??{}))attribute(doc,parent,key,value);
   for (const p of c.pads) {
@@ -132,6 +140,15 @@ export function pcb(board, components, ids) {
   });
   for (const hole of board.holes) {
     doc.add('PAD', id('npth', hole.id), pad(mil(hole.x), yUp(hole.y), hole, false));
+  }
+  for (const v of board.vias ?? []) {
+    if (!names.has(v.net)) throw new Error('过孔缺少网络 ' + v.net);
+    doc.add('VIA', id('via', v.id), {
+      ...base, locked: v.locked ?? false, netName: v.net, ruleName: '',
+      centerX: mil(v.x), centerY: yUp(v.y), viaDiameter: mil(v.diameter), holeDiameter: mil(v.drill),
+      viaType: 'NORMAL', topSolderExpansion: null, bottomSolderExpansion: null,
+      unusedInnerLayers: [], propagationDelay: 0,
+    });
   }
   const legend = assemblyGraphics(board);
   if (board.artwork && legend) {

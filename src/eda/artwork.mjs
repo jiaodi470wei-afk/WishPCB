@@ -1,4 +1,5 @@
 // 顶视毫米坐标。器件图形和引脚名称写入封装，位号仍由可编辑的 Designator 属性管理。
+import {makeSilk} from '../stm32/silk.mjs'
 import { boxDistance } from '../outline.mjs'
 import { id } from './records.mjs'
 import { topLegend } from './silk.mjs'
@@ -171,6 +172,7 @@ export function drawGraphics(doc,key,graphics,X,Y) {
 }
 
 export function boardGraphics(board,legend=new Map()) {
+  if(board.stm32)return legend.get('board')??makeSilk(board).get('board')
   const {widthMm:w,heightMm:h}=board
   const paths=[],labels=[]
   const line=(points,width=.16)=>paths.push({points,width})
@@ -369,6 +371,7 @@ export function boardGraphics(board,legend=new Map()) {
 
 // 纸质孔位核对页与 EDA 共用同一套封装图形及位号。
 export function assemblyGraphics(board){
+  if(board.stm32)return makeSilk(board)
   const legend=topLegend(board)
   if(board.artwork&&legend){
     for(const c of board.components)if(c.feature==='panel'){

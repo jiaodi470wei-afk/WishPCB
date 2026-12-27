@@ -1,0 +1,350 @@
+import {connectivity,bottomReach} from './return.mjs'
+import {obstacles,distance2,clear} from './geometry.mjs'
+import {edgeDistance} from '../outline.mjs'
+
+// Eight-direction routing at 1/8 mm. Only PTH pins and explicit drilled vias can change layer.
+// A clearance halo accounts for the worst deviation between diagonal samples on the grid.
+const scale=8,grid=mm=>Math.round(mm*scale),viaRadius=.325
+const widths={'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2}
+const widthOf=net=>widths[net]??.18
+const layerName=['top','bottom']
+const ground='GND'
+const osc=net=>net==='OSC_IN'||net==='OSC_OUT'
+const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const via=(id,net,edge,x,y)=>({id,net,edge,x,y,diameter:viaRadius*2,drill:.3,locked:false})
+
+class Queue{
+  ids=[];cost=[]
+  push(id,weight){
+    let i=this.ids.length
+    while(i>0){
+      const p=(i-1)>>1
+      if(this.cost[p]<=weight)break
+      this.ids[i]=this.ids[p];this.cost[i]=this.cost[p];i=p
+    }
+    this.ids[i]=id;this.cost[i]=weight
+  }
+  take(){
+    const first=this.ids[0],id=this.ids.pop(),c=this.cost.pop(),last=this.ids.length
+    let i=0
+    while(i*2+1<last){
+      let p=i*2+1
+      if(p+1<last&&this.cost[p+1]<this.cost[p])p++
+      if(c<=this.cost[p])break
+      this.ids[i]=this.ids[p];this.cost[i]=this.cost[p];i=p
+    }
+    if(last){this.ids[i]=id;this.cost[i]=c}
+    return first
+  }
+}
+
+function navigator(board,variant=0){
+  const {widthMm:w,heightMm:h}=board
+  const cols=grid(w)+1,rows=grid(h)+1,size=cols*rows
+  const rim=new Uint8Array(size),blocked=new Uint8Array(size)
+  const flags=new Uint8Array(size*2),cost=new Int32Array(size*2),prev=new Int32Array(size*2)
+  const point=k=>[(k%cols)/scale,Math.floor((k%size)/cols)/scale]
+  const index=(p,l=0)=>grid(p.x)+grid(p.y)*cols+l*size
+  const centers=p=>p.smd?[index(p)]:[index(p),index(p,1)]
+  const steps=[1,-1,cols,-cols,cols+1,cols-1,-cols+1,-cols-1]
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const edge=edgeDistance(board,x/scale,y/scale)
+    if(edge<.9)rim[x+y*cols]=7
+    else if(edge<1.15)rim[x+y*cols]=4
+  }
+  const mcu=board.components[0]
+  const leadLength=[2.25,2.25,3.125,1.25,2.75,3.625,2.0,2.625][variant]??2.25
+  const leads=mcu.pads.filter(p=>p.net&&!['3V3','GND','OSC_IN','OSC_OUT','NRST','LED_N'].includes(p.net)).map(p=>{
+    const horizontal=p.width>p.height,dx=horizontal?Math.sign(p.x-mcu.x):0,dy=horizontal?0:Math.sign(p.y-mcu.y)
+    return {net:p.net,kind:'lead',layers:1,r:widthOf(p.net)/2,x:p.x,y:p.y,u:p.x+dx*leadLength,v:p.y+dy*leadLength}
+  })
+  const resonator=board.components.find(c=>c.ref==='Y1')
+  function raster(net){
+    blocked.set(rim)
+    const radius=widthOf(net)/2
+    for(const obj of [...obstacles(board),...leads]){
+      const own=obj.net===net
+      if(own&&obj.kind==='track')continue
+      const d=obj.r+radius+.183,vd=obj.r+viaRadius+.205
+      const left=Math.max(0,Math.floor((Math.min(obj.x,obj.u)-vd)*scale))
+      const right=Math.min(cols-1,Math.ceil((Math.max(obj.x,obj.u)+vd)*scale))
+      const top=Math.max(0,Math.floor((Math.min(obj.y,obj.v)-vd)*scale))
+      const bottom=Math.min(rows-1,Math.ceil((Math.max(obj.y,obj.v)+vd)*scale))
+      for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+        const k=i+j*cols,dist=distance2(i/scale,j/scale,obj)
+        if(dist<vd*vd)blocked[k]|=4
+        if(!own&&dist<d*d)blocked[k]|=obj.layers
+      }
+    }
+    if(resonator&&!osc(net)&&net!==ground){
+      // No digital crossings under the resonator. The underside is reserved for the GND return.
+      const {x,y}=resonator
+      for(let j=grid(y-2.875);j<=grid(y+1.875);j++)for(let i=grid(x-3.875);i<=grid(x+3.125);i++)
+        blocked[j*cols+i]|=7
+    }
+  }
+  function path(net,starts,ends,groundTap=false,reached){
+    raster(net)
+    const q=new Queue()
+    flags.fill(0)
+    let l=cols,r=0,t=rows,b=0
+    for(const k of ends){
+      flags[k]=1
+      const x=k%cols,y=Math.floor((k%size)/cols)
+      l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+    }
+    function estimate(k){
+      if(groundTap)return 0
+      const x=k%cols,y=Math.floor((k%size)/cols)
+      const dx=Math.max(l-x,x-r,0),dy=Math.max(t-y,y-b,0)
+      return 10*Math.max(dx,dy)+4*Math.min(dx,dy)
+    }
+    for(const k of starts){
+      if(blocked[k%size]&(k<size?1:2))continue
+      flags[k]|=2;prev[k]=-1;cost[k]=0
+      q.push(k,estimate(k))
+    }
+    let best=-1,score=Infinity
+    while(q.ids.length){
+      if(q.cost[0]>=score)break
+      const k=q.take()
+      if(flags[k]&4)continue
+      flags[k]|=4
+      const bottom=k>=size,z=k%size,layer=bottom?2:1
+      if(flags[k]&1){best=k;break}
+      if(groundTap&&!(blocked[z]&4)&&cost[k]+42<score&&(!reached||reached(...point(k)))){
+        best=k;score=cost[k]+42
+      }
+      if(groundTap&&cost[k]>(reached?2000:300))break
+      const from=prev[k],dir=from===-1||Math.abs(k-from)===size?0:k-from
+      for(let i=0;i<9;i++){
+        const change=i===8,step=change?(bottom?-size:size):steps[i],to=k+step
+        if(flags[to]&4)continue
+        if(change){
+          if(groundTap||osc(net)||blocked[z]&7)continue
+        }else if(blocked[z+step]&layer)continue
+        const turn=!change&&dir&&dir!==step
+        // Favor straight runs, then 45° bends. Bottom copper is primarily the return plane.
+        const bend=turn?(Math.abs(dir%cols)===1&&Math.abs(step%cols)===1&&Math.abs(dir)>1&&Math.abs(step)>1?20:
+          (Math.abs(dir)===1||Math.abs(dir)===cols)===(i<4)?22:9):0
+        const g=cost[k]+(change?660:(i<4?10:14)+bend+(bottom?4:0))
+        if((flags[to]&2)&&cost[to]<=g)continue
+        cost[to]=g;prev[to]=k;flags[to]|=2
+        q.push(to,g+estimate(to))
+      }
+    }
+    if(best===-1){
+      return null
+    }
+    const nodes=[]
+    for(let k=best;k!==-1;k=prev[k])nodes.push(k)
+    return {nodes:nodes.reverse(),tap:groundTap&&!(flags[best]&1)}
+  }
+  function store(route,net,edge){
+    const {nodes,tap}=route
+    let i=0,branch=0,v=0
+    const stop=j=>{
+      const points=[]
+      for(let n=i;n<=j;n++)if(n===i||n===j||nodes[n]-nodes[n-1]!==nodes[n+1]-nodes[n])points.push(point(nodes[n]))
+      if(points.length>=2)board.traces.push({id:edge+'-L'+(++branch),net,edge,layer:layerName[Number(nodes[i]>=size)],
+        width:widthOf(net),points,locked:false})
+    }
+    for(let j=1;j<nodes.length;j++){
+      if(Math.abs(nodes[j]-nodes[j-1])===size){
+        stop(j-1)
+        board.vias.push(via(edge+'-V'+(++v),net,edge,...point(nodes[j])))
+        i=j
+      }
+    }
+    stop(nodes.length-1)
+    if(tap)board.vias.push(via(edge+'-V'+(++v),net,edge,...point(nodes.at(-1))))
+    return nodes
+  }
+  function along(trace){
+    const set=[]
+    for(let j=1;j<trace.points.length;j++){
+      const [x,y]=trace.points[j-1],[u,v]=trace.points[j]
+      const dx=Math.sign(u-x)/scale,dy=Math.sign(v-y)/scale
+      const count=grid(Math.max(Math.abs(u-x),Math.abs(v-y)))
+      for(let n=0;n<=count;n++)set.push(index({x:x+n*dx,y:y+n*dy},Number(trace.layer==='bottom')))
+    }
+    return set
+  }
+  return {centers,path,store,along}
+}
+
+function terminals(b){
+  const nets=new Map()
+  for(const c of b.components)for(const p of c.pads){
+    if(!p.net)continue
+    if(!nets.has(p.net))nets.set(p.net,[])
+    nets.get(p.net).push({...p,key:c.ref+'.'+p.number})
+  }
+  return nets
+}
+
+function retain(board,old,nets,lockedOnly){
+  if(!old)return
+  const current=obstacles(board)
+  const before=obstacles(old)
+  const copper=before.filter(o=>o.kind==='track'||o.kind==='via')
+  const kept=new Set()
+  for(const [net,prior] of terminals(old)){
+    const locked=old.traces.some(t=>t.net===net&&t.locked)||old.vias.some(v=>v.net===net&&v.locked)
+    if(!locked&&lockedOnly)continue
+    const present=nets.get(net)
+    if(!present||prior.some(p=>!present.some(q=>q.key===p.key&&p.x===q.x&&p.y===q.y))||
+        copper.some(a=>a.net===net&&current.some(b=>!clear(a,b,.16)))){
+      if(locked)throw new Error('原有锁线与 '+net+' 的焊盘变化冲突，请从锁定前的版本另开分支。')
+      continue
+    }
+    kept.add(net)
+  }
+  board.traces=structuredClone(old.traces.filter(t=>kept.has(t.net)))
+  board.vias=structuredClone(old.vias.filter(v=>kept.has(v.net)))
+}
+
+// Grow a minimum spanning forest. A new branch may terminate anywhere on an already connected
+// segment of the same layer. It cannot teleport through a surface pad to the other side.
+function forest(net,pads,nav,board){
+  const old=board.traces.filter(t=>t.net===net)
+  const group=new Map(pads.map(p=>[p.key,{members:[p.key],points:new Set(nav.centers(p))}]))
+  let count=0
+  const merge=(a,b,nodes)=>{
+    const src=group.get(a),dest=group.get(b)
+    for(const node of nodes)src.points.add(node)
+    if(src===dest)return
+    for(const k of dest.members){group.set(k,src);src.members.push(k)}
+    for(const node of dest.points)src.points.add(node)
+  }
+  for(const t of old){
+    const [,a,b]=t.edge.split('|')
+    merge(a,b,nav.along(t))
+  }
+  const pairs=[]
+  for(const [i,a] of pads.entries())for(const b of pads.slice(i+1))pairs.push({a,b,weight:length(a,b)})
+  pairs.sort((a,b)=>a.weight-b.weight)
+  return function connect(max=Infinity){
+    for(const {a,b,weight} of pairs){
+      if(weight>max)break
+      const p=group.get(a.key),q=group.get(b.key)
+      if(p===q)continue
+      const route=nav.path(net,p.points,q.points)
+      if(!route)throw Object.assign(new Error('未能布通 '+net+' 的 '+a.key+' 到 '+b.key+'。'),{failed:net})
+      const edge=[net,a.key,b.key].join('|')
+      merge(a.key,b.key,nav.store(route,net,edge))
+      count++
+    }
+    if(max===Infinity&&(!count&&!old.length||new Set(group.values()).size!==1))throw new Error('网络没有形成有效连接 '+net)
+  }
+}
+function groundTaps(pads,nav,board){
+  const attached=new Set()
+  const taps=board.traces.filter(t=>t.net===ground)
+  for(const p of pads)if(!p.smd)attached.add(nav.centers(p)[0])
+  for(const t of taps)for(const n of nav.along(t))attached.add(n)
+  // Start from each local bypass capacitor; nearby ground pins can share its short return.
+  for(const p of pads.filter(p=>p.smd).sort((a,b)=>Number(a.key.startsWith('U1.'))-Number(b.key.startsWith('U1.')))){
+    const edge=ground+'|'+p.key
+    if(taps.some(t=>t.edge===edge))continue
+    const route=nav.path(ground,nav.centers(p),attached,true)
+    if(!route)throw new Error('缺少地回流路径 '+p.key)
+    for(const n of nav.store(route,ground,edge))attached.add(n)
+  }
+}
+
+function stitch(board,nav){
+  const {broken,isolated,plane}=connectivity(board)
+  if(broken.length)throw new Error('布线连通性异常 '+broken.join('、'))
+  const main=board.vias.filter(v=>v.net===ground&&plane.reached(v.x,v.y))
+  const destinations=new Set(main.map(v=>nav.centers(v)[0]))
+  for(const group of isolated){
+    const nodes=new Set()
+    for(const o of group){
+      if(o.kind==='track')for(const key of nav.along(board.traces.find(t=>t.id===o.ref)))nodes.add(key)
+      if(o.kind==='via'||o.kind==='pth')nodes.add(nav.centers(o)[0])
+    }
+    const path=nav.path(ground,nodes,destinations,true,plane.reached)
+    if(!path)throw new Error('受底层走线阻隔，无法接回主地平面 '+group[0].ref)
+    let key='GND|bridge|'+group[0].ref
+    while(board.traces.some(t=>t.edge===key)||board.vias.some(v=>v.edge===key))key+='-next'
+    nav.store(path,ground,key)
+  }
+  if(isolated.length&&connectivity(board).isolated.length)throw new Error('局部地铜仍未接回供电口。')
+  const contacts=[...board.vias,...board.components.flatMap(c=>c.pads)].filter(p=>!p.smd&&p.net==='GND')
+  const separated=g=>contacts.filter(p=>!g.reached(p.x,p.y)).length
+  const narrow=separated(plane)
+  // A soldered jumper between two ground pours may pass DRC. Prefer a single,
+  // continuous return even at 0.40 mm erosion. The independent Gerber check
+  // still flood-fills the entire bottom layer from one real plated pad.
+  return narrow?{narrow,split:separated(bottomReach(board,undefined,.29))}:{narrow:0,split:0}
+}
+
+function build(board,old,nets,mode,priority=[],lockedOnly=false){
+  board.traces=[];board.vias=[]
+  retain(board,old,nets,lockedOnly)
+  const nav=navigator(board,mode)
+  const todo=new Map()
+  for(const [net,pads] of nets)if(net!==ground)todo.set(net,forest(net,pads,nav,board))
+  function finish(net){
+    if(!todo.has(net))return
+    todo.get(net)()
+    todo.delete(net)
+  }
+  groundTaps(nets.get(ground).filter(p=>p.key==='Y1.2'),nav,board)
+  finish('OSC_IN');finish('OSC_OUT')
+  todo.get('3V3')(3.2)
+  finish('5V')
+  groundTaps(nets.get(ground),nav,board)
+  for(const net of ['LED_A','PWR_A','BOOT1','BOOT0'])finish(net)
+  if(mode===0&&!nets.has('AIN1')){
+    for(const n of ['AIN0','PA0'])finish(n)
+    todo.get('3V3')(8.8)
+  }
+  for(const net of priority)finish(net)
+  if(mode>=2){
+    const pins=nets.get('3V3')
+    const rank=name=>{
+      const pin=+nets.get(name)[0].key.split('.')[1]
+      return (pin*(mode===2?7:mode===3?13:mode===4?23:mode===5?1:mode===6?11:17)+mode*5)%47
+    }
+    if(pins.length&&mode===4)finish('3V3')
+    for(const n of [...todo.keys()].filter(n=>n!=='3V3').sort((a,b)=>rank(a)-rank(b)))finish(n)
+  }else{
+    for(const net of ['AIN0','AIN1','AIN2','AIN3','RX1','TX1','SWCLK','SWDIO','SCK','SCL','SDA'])finish(net)
+    if(mode===1)finish('3V3')
+  }
+  const rest=[...todo.keys()].sort((a,b)=>{
+    const span=net=>length(nets.get(net)[0],nets.get(net)[1])
+    if(a==='3V3'||b==='3V3')return a==='3V3'?1:-1
+    return (mode%2===0?1:-1)*(span(a)-span(b))
+  })
+  for(const net of rest)finish(net)
+  return stitch(board,nav)
+}
+export function routeBoard(board,old){
+  const nets=terminals(board)
+  let failure,best,solutions=0
+  attempts:for(const lockedOnly of old?[false,true]:[false])for(let i=0;i<(old&&!lockedOnly?2:8);i++){
+    const priority=[]
+    for(let j=0;j<8;j++){
+      try{
+        const {narrow,split}=build(board,old,nets,i,priority,lockedOnly)
+        if(!narrow)return board
+        const score=split*10000+narrow*100+board.vias.length
+        if(!best||score<best.score)best={score,traces:board.traces,vias:board.vias}
+        solutions++
+        break
+      }catch(e){
+        failure??=e
+        if(!e.failed||priority.includes(e.failed))break
+        priority.unshift(e.failed)
+      }
+    }
+    if(best&&((best.score<10000&&(old||solutions>=2||i>=2))||solutions>=5))break attempts
+  }
+  if(!best)throw failure
+  board.traces=best.traces
+  board.vias=best.vias
+  return board
+}

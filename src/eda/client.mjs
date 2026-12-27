@@ -7,7 +7,7 @@ import { buildEda } from './index.mjs'
 
 const exec = promisify(execFile)
 const slash = path => path.replaceAll('\\', '/')
-const cliOptions = { windowsHide: true, timeout: 95000, maxBuffer: 4 * 1024 * 1024 }
+const cliOptions = { windowsHide: true, timeout: 95000, maxBuffer: 12 * 1024 * 1024 }
 
 export async function call(...args) {
   let stdout

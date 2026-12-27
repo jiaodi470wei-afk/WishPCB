@@ -1,3 +1,5 @@
+import {checkMixed} from './stm32/check.mjs'
+import {makeSilk} from './stm32/silk.mjs'
 import { edgeDistance,boxDistance,outlinePath,outlineLabel,radiusOf } from './outline.mjs'
 import { topLegend } from './eda/silk.mjs'
 
@@ -60,6 +62,7 @@ function pairs(items, fn) {
 }
 
 export function checkFab(board) {
+  if(board.stm32)return checkMixed(board)
   const invalid = validate(board)
   if (invalid) return [{ id: 'fab-input', label: '制造数据', ok: false, detail: invalid }]
   const pads = padsOf(board), drills = pads.concat(board.holes)
@@ -147,16 +150,17 @@ function gerber(board, layer, flashes, paths, polarity = 'Positive') {
     '%TF.Part,Single*%', `%TF.FileFunction,${layer}*%`, `%TF.FilePolarity,${polarity}*%`,
   ]
   const apertures = new Map()
+  const aperture=p=>p.smd?'R,'+p.width.toFixed(6)+'X'+p.height.toFixed(6):p.diameter??p.width
   for (const item of [...flashes, ...paths]) {
-    const size = item.diameter ?? item.width
+    const size = aperture(item)
     if (!apertures.has(size)) {
       const d = 10 + apertures.size
       apertures.set(size, d)
-      lines.push(`%ADD${d}C,${size.toFixed(6)}*%`)
+      lines.push(item.smd?`%ADD${d}${size}*%`:`%ADD${d}C,${size.toFixed(6)}*%`)
     }
   }
   lines.push('%LPD*%', 'G01*')
-  for (const p of flashes) lines.push(`D${apertures.get(p.diameter)}*`, xy(point(p)) + 'D03*')
+  for (const p of flashes) lines.push(`D${apertures.get(aperture(p))}*`, xy(point(p)) + 'D03*')
   for (const path of paths) {
     lines.push(`D${apertures.get(path.width)}*`)
     if(path.outline){
@@ -208,6 +212,7 @@ function assembly(board, legend) {
     const color = t.layer === 'top' ? '#27857a' : '#145e61'
     rows.push(`<polyline fill="none" stroke="${color}" stroke-width="${t.width}" stroke-linecap="round" stroke-linejoin="round" points="${t.points.join(' ')}"/>`)
   }
+  for(const v of board.vias??[])rows.push(`<circle cx="${v.x}" cy="${v.y}" r="${v.diameter/2}" fill="#82ab92"/><circle cx="${v.x}" cy="${v.y}" r="${v.drill/2}" fill="#062737"/>`)
   for (const {x, y, drill} of board.holes)
     rows.push(`<circle cx="${x}" cy="${y}" r="${drill / 2}" fill="#f7f9fb"/>`)
   for (const c of components) {
@@ -216,19 +221,32 @@ function assembly(board, legend) {
     if (body) {
       const textY = header ? (body.y >= 2 ? body.y - 1.1 : body.y + body.height + 1.1) : body.y + body.height/2
       rows.push(`<rect x="${body.x}" y="${body.y}" width="${body.width}" height="${body.height}" fill="#072832" fill-opacity=".78" stroke="#bde8e3" stroke-width=".12"/>`)
-      if (!legend) rows.push(`<text x="${body.x + body.width/2}" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="1.4" font-weight="700" fill="#fff">${xml(ref)}</text>`)
+      if (!legend&&!board.stm32) rows.push(`<text x="${body.x + body.width/2}" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="1.4" font-weight="700" fill="#fff">${xml(ref)}</text>`)
     }
     for (const p of c.pads) {
       const color = String(p.number) === '1' ? '#ffbf32' : '#cdd9e1'
+      if(p.smd){
+        rows.push(`<rect x="${p.x-p.width/2}" y="${p.y-p.height/2}" width="${p.width}" height="${p.height}" fill="${color}"><title>${xml(ref)}.${xml(p.number)} ${xml(p.net??"NC")}</title></rect>`)
+        continue
+      }
       rows.push(`<g transform="translate(${p.x} ${p.y})"><title>${xml(ref)}.${xml(p.number)}　${xml(p.name)}　${xml(p.net ?? 'NC')}</title>`,
         `<circle r="${p.diameter/2}" fill="${color}"/><circle r="${p.drill/2}" fill="#0f2631"/>`,
         `<text font-size="${p.drill * 0.65}" text-anchor="middle" dominant-baseline="central" fill="#fff">${xml(p.number)}</text>`)
-      if (p.name && ((!legend && (header || body?.width > 14)) || c.kind === 'controller')) {
+      if (p.name && ((!legend && !board.stm32 && (header || body?.width > 14)) || c.kind === 'controller')) {
         const right = header ? w - p.x > 4.5 : p.x < body.x + body.width/2
         const label = p.net && p.net !== p.name ? `${p.name} / ${p.net}` : p.name
         rows.push(`<text x="${right ? 1.75 : -1.75}" text-anchor="${right ? 'start' : 'end'}" dominant-baseline="central" font-size=".84" fill="#e1f6f5" stroke="#072832" stroke-width=".16" paint-order="stroke">${xml(label)}</text>`)
       }
       rows.push('</g>')
+    }
+  }
+  if(board.stm32){
+    for(const [ref,g] of makeSilk(board)){
+      for(const p of g.paths)rows.push(p.circle?
+        `<circle fill="none" stroke="#fff" stroke-width="${p.width}" cx="${p.circle[0]}" cy="${p.circle[1]}" r="${p.circle[2]}"/>`:
+        `<polyline fill="none" stroke="#fff" stroke-width="${p.width}" points="${p.points.join(' ')}"/>`)
+      for(const s of [...g.labels,...(g.label?[{...g.label,size:.82,value:ref}]:[])])
+        rows.push(`<text x="${s.x}" y="${s.y}" text-anchor="middle" dominant-baseline="central" font-size="${s.size}" fill="#fff">${xml(s.value)}</text>`)
     }
   }
   if (legend) {
@@ -263,6 +281,24 @@ export function buildFab(board) {
     ...p, diameter: fixed((p.diameter ?? p.drill) + 2 * rules.expansion),
   }))
   const outline = radiusOf(board) ? [{width:.05,outline:outlinePath(board)}] : [{ width: 0.05, points: [[0,0], [w,0], [w,h], [0,h], [0,0]] }]
+  if(board.stm32){
+    const smd=pads.filter(p=>p.smd),pth=pads.filter(p=>!p.smd),through=[...pth,...board.vias]
+    const mask=[...pth,...holes].map(p=>({...p,diameter:fixed((p.diameter??p.drill)+.10)}))
+    const surface=smd.map(p=>({...p,width:fixed(p.width+.08),height:fixed(p.height+.08)}))
+    return {
+      'WishPCB.GTL':gerber(board,'Copper,L1,Top',[...through,...smd],traces.filter(t=>t.layer==='top')),
+      'WishPCB.GBL':gerber(board,'Copper,L2,Bot',through,traces.filter(t=>t.layer==='bottom')),
+      'WishPCB.GTS':gerber(board,'Soldermask,Top',[...mask,...surface],[],'Negative'),
+      'WishPCB.GBS':gerber(board,'Soldermask,Bot',mask,[],'Negative'),
+      'WishPCB.GTP':gerber(board,'Paste,Top',smd,[]),
+      'WishPCB.GKO':gerber(board,'Profile,NP',[],outline),
+      'WishPCB-PTH.drl':drillFile(board,through,'PTH'),
+      'WishPCB-NPTH.drl':drillFile(board,holes,'NPTH'),
+      'assembly.svg':assembly(board,null),
+      'README.txt':'STM32 混装板几何预览，禁止用于生产。此目录不含底层地铜实铺和生产丝印，阻焊预览按矩形外包络绘制。\n'+
+        '请用嘉立创专业版重铺 GND，通过 ERC、DRC 和文件回读后复核 native/gerber.zip。不要合并两套文件。\n'
+    }
+  }
   const legend = topLegend(board)
   const missing = key => [...legend].filter(([, row]) => !row[key]).map(([ref]) => ref).join('、') || '无'
   const silk = legend ? [...legend.values()].flatMap(({ paths, text }) => [...paths, ...text]) : []

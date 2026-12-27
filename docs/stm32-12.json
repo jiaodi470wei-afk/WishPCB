@@ -1,0 +1,849 @@
+{
+  "version": "0.12.0",
+  "source": "local",
+  "examples": [
+    {
+      "name": "core",
+      "prompt": "做一块 STM32 最小系统板，5 V 输入，主频 72 MHz，外接 8 MHz 晶振，带 SWD、串口、I²C、用户按键和 LED，板框四角 R2。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 31,
+      "pins": 126,
+      "smd": 97,
+      "nets": 25,
+      "vias": 28,
+      "traces": 83,
+      "locked": 0,
+      "unit": 22.7,
+      "schematic": "cfb955010114989766e2e1642da9df3868c161950933ad59fd4475fe28926a49",
+      "pcbBeforePour": "0bb9c9a0c7d1a9637b48a0d95102cc5fd2d1841ba83f64e97a1e561f2f5755bd",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 187,
+        "pinCount": 126,
+        "checkedAt": "2026-12-27T06:15:44.508Z",
+        "groundMatch": true,
+        "groundFills": 29,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 57,
+          "nonPlated": 4,
+          "segments": 187,
+          "ipcPins": 126,
+          "components": 31,
+          "smd": 97,
+          "paste": 97,
+          "vias": 28,
+          "ipcVias": 28,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2700.93,
+            "regions": 1,
+            "thermalSpokes": 28,
+            "groundPads": 7,
+            "groundVias": 21,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 578,
+            "textSegments": 1628,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "63affed5f68b1e3615f00af362b78888a7d18a43eaac1079bd0714e5a12d4373"
+        }
+      }
+    },
+    {
+      "name": "economy",
+      "prompt": "低成本 STM32 最小系统板，3.3 V 直供，内部时钟，48 MHz，2 路 ADC，4 个 GPIO，不要 LED。",
+      "mcu": "STM32F030C8T6",
+      "supply": 3.3,
+      "clock": "HSI",
+      "mhz": 48,
+      "dimensions": [
+        56,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 17,
+      "pins": 88,
+      "smd": 66,
+      "nets": 14,
+      "vias": 17,
+      "traces": 46,
+      "locked": 0,
+      "unit": 11.14,
+      "schematic": "e6078641b4b2008425503c7124a4388d9233e4101816f385c9ee08310441d929",
+      "pcbBeforePour": "45105668e75fb4c29086c641051e07382638f2e69f9f797797c82dfa07d51cc6",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 94,
+        "pinCount": 88,
+        "checkedAt": "2026-12-27T06:16:35.100Z",
+        "groundMatch": true,
+        "groundFills": 25,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 39,
+          "nonPlated": 4,
+          "segments": 94,
+          "ipcPins": 88,
+          "components": 17,
+          "smd": 66,
+          "paste": 66,
+          "vias": 17,
+          "ipcVias": 17,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2173.98,
+            "regions": 1,
+            "thermalSpokes": 24,
+            "groundPads": 6,
+            "groundVias": 11,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 458,
+            "textSegments": 1070,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "8d9197b15f708cea7211a23bd8781e16e655dd9193c90dafba30ccdb1553c04f"
+        }
+      }
+    },
+    {
+      "name": "expansion",
+      "prompt": "做一块 STM32 最小系统板，128 KB Flash，5 V 输入，两个串口，SPI、I2C、4 路 PWM、4 路 ADC、用户按键、LED 和电源指示灯，65 × 50 mm。",
+      "mcu": "STM32F103CBT6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        65,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 37,
+      "pins": 145,
+      "smd": 101,
+      "nets": 36,
+      "vias": 41,
+      "traces": 109,
+      "locked": 0,
+      "unit": 29.65,
+      "schematic": "898c263ebe5ca7efc90e863b8b4dbcaa6fb37441f70f63438639dc9e6b87cda8",
+      "pcbBeforePour": "e87c80eddec925e04ea61e6d50bbd8da061fcc52239415b486ee3c1b030144cd",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 257,
+        "pinCount": 145,
+        "checkedAt": "2026-12-27T06:17:30.956Z",
+        "groundMatch": true,
+        "groundFills": 45,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 85,
+          "nonPlated": 4,
+          "segments": 257,
+          "ipcPins": 145,
+          "components": 37,
+          "smd": 101,
+          "paste": 101,
+          "vias": 41,
+          "ipcVias": 41,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2688.54,
+            "regions": 1,
+            "thermalSpokes": 44,
+            "groundPads": 11,
+            "groundVias": 22,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 611,
+            "textSegments": 2101,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "e4a7a7463ca35e17967ce16811d411acda14d9a95d7fe95d84964cf544b5fe5a"
+        }
+      }
+    },
+    {
+      "name": "locked",
+      "parent": "core",
+      "prompt": "锁定 U1 和 J2，锁定所有走线，增加一路 PWM 输出，板框四角改成 R3 mm。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        64,
+        48,
+        3
+      ],
+      "drillMm": 2.7,
+      "parts": 32,
+      "pins": 128,
+      "smd": 97,
+      "nets": 26,
+      "vias": 28,
+      "traces": 84,
+      "locked": 83,
+      "unit": 23.01,
+      "schematic": "bfe61e7d4fe79a2965586acfa0bc9b90b554140a955a6e2209b26461e121cf85",
+      "pcbBeforePour": "1b980e0eb61170f5b20be370c6522d5e057edac84fdc3651aefada1766eebb80",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 190,
+        "pinCount": 128,
+        "checkedAt": "2026-12-27T06:18:20.662Z",
+        "groundMatch": true,
+        "groundFills": 33,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 59,
+          "nonPlated": 4,
+          "segments": 190,
+          "ipcPins": 128,
+          "components": 32,
+          "smd": 97,
+          "paste": 97,
+          "vias": 28,
+          "ipcVias": 28,
+          "outline": {
+            "cornerRadiusMm": 3,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2693.97,
+            "regions": 1,
+            "thermalSpokes": 32,
+            "groundPads": 8,
+            "groundVias": 21,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 584,
+            "textSegments": 1697,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "728a1ba470a04c91c399899106b66a3e7d367ccc251d54d840edd3ffe188aa3b"
+        }
+      }
+    },
+    {
+      "name": "dense",
+      "prompt": "做一块紧凑的 STM32F103C8T6 最小系统板，3.3 V 直供，内部时钟，保留 SWD，不要串口，I2C、SPI2，4 路 ADC、4 路 PWM、12 个 GPIO，用户按键和 LED。",
+      "mcu": "STM32F103C8T6",
+      "supply": 3.3,
+      "clock": "HSI",
+      "mhz": 64,
+      "dimensions": [
+        56,
+        44,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 28,
+      "pins": 127,
+      "smd": 80,
+      "nets": 36,
+      "vias": 34,
+      "traces": 96,
+      "locked": 0,
+      "unit": 21.43,
+      "schematic": "72807487372b78a56a60ab0f297f7f824e66f5ac1e90316b86b7bfbac606be74",
+      "pcbBeforePour": "d50e7ecd0214192804a5f9c4fcd31437de4d0275cc04095c0cdbbc99d8747536",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 239,
+        "pinCount": 127,
+        "checkedAt": "2026-12-27T06:23:05.277Z",
+        "groundMatch": true,
+        "groundFills": 41,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 81,
+          "nonPlated": 4,
+          "segments": 239,
+          "ipcPins": 127,
+          "components": 28,
+          "smd": 80,
+          "paste": 80,
+          "vias": 34,
+          "ipcVias": 34,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 1907.23,
+            "regions": 1,
+            "thermalSpokes": 40,
+            "groundPads": 10,
+            "groundVias": 14,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 570,
+            "textSegments": 1988,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "11c5443e48d3ebeb2d093459c7864dc39b3923ab379a40bf51ffb5c60251e2af"
+        }
+      }
+    },
+    {
+      "name": "logger",
+      "prompt": "做一块 STM32 温度记录板，5 V 输入，主频 72 MHz，板载测温，每 5 分钟记录一次，断电保存 7 天，带串口、用户按键和 LED。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 36,
+      "pins": 148,
+      "smd": 119,
+      "nets": 26,
+      "vias": 43,
+      "traces": 113,
+      "locked": 0,
+      "unit": 32.39,
+      "accessories": {
+        "thermometer": true,
+        "memory": "AT24C256C-SSHL-T",
+        "capacityKB": 32,
+        "page": 64,
+        "records": 2016,
+        "slots": 2048,
+        "intervalS": 300,
+        "historyHours": 168
+      },
+      "schematic": "8fa617ba01d33af0435f9cf5cd75662172ffb41da32421d971d5ce1806479b02",
+      "pcbBeforePour": "74fb70edea61f776b538026f6e9b70d7f37cb68c894a7589170e97031f982ca9",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 246,
+        "pinCount": 148,
+        "checkedAt": "2026-12-27T06:19:12.382Z",
+        "groundMatch": true,
+        "groundFills": 27,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 72,
+          "nonPlated": 4,
+          "segments": 246,
+          "ipcPins": 148,
+          "components": 36,
+          "smd": 119,
+          "paste": 119,
+          "vias": 43,
+          "ipcVias": 43,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2665.88,
+            "regions": 1,
+            "thermalSpokes": 26,
+            "groundPads": 7,
+            "groundVias": 27,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 656,
+            "textSegments": 1753,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "b55d095bd04794f98910243bd295dbcc16c6f75d94522bfeb499f3476cca886c"
+        }
+      }
+    },
+    {
+      "name": "longer",
+      "parent": "logger",
+      "prompt": "锁定 U1、J2 和所有走线，将保存时间改为 14 天。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 36,
+      "pins": 148,
+      "smd": 119,
+      "nets": 26,
+      "vias": 43,
+      "traces": 113,
+      "locked": 113,
+      "unit": 34.09,
+      "accessories": {
+        "thermometer": true,
+        "memory": "AT24C512C-SSHM-T",
+        "capacityKB": 64,
+        "page": 128,
+        "records": 4032,
+        "slots": 4096,
+        "intervalS": 300,
+        "historyHours": 336
+      },
+      "schematic": "a7160c5fd2883b60dad85e788689dfc8c56e07c9386e4bf52c8170ed9c973224",
+      "pcbBeforePour": "a55032fa4a9590b4f329a22d2a6492d7ad0170e6e1ac74d8ce6ee5b04a0dbd1d",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 246,
+        "pinCount": 148,
+        "checkedAt": "2026-12-27T06:20:06.336Z",
+        "groundMatch": true,
+        "groundFills": 27,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 72,
+          "nonPlated": 4,
+          "segments": 246,
+          "ipcPins": 148,
+          "components": 36,
+          "smd": 119,
+          "paste": 119,
+          "vias": 43,
+          "ipcVias": 43,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2665.88,
+            "regions": 1,
+            "thermalSpokes": 26,
+            "groundPads": 7,
+            "groundVias": 27,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 656,
+            "textSegments": 1753,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "69de421bee61ec7348eabf2be2aabfdfc20f35086b6f26b9e3fbdf201f86604f"
+        }
+      }
+    },
+    {
+      "name": "spi1",
+      "prompt": "STM32，72 MHz，两路串口和 SPI1，4 路 ADC，4 路 PWM，8 个 GPIO，5 V。",
+      "mcu": "STM32F103C8T6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 30,
+      "pins": 133,
+      "smd": 91,
+      "nets": 36,
+      "vias": 45,
+      "traces": 103,
+      "locked": 0,
+      "unit": 22.61,
+      "schematic": "da772d6faf2a6e8cbf1852538b1d79e861c44025b6cc92cacc0c1f103e4c39cb",
+      "pcbBeforePour": "961b3753dc8ebd5d870f3e772071c92ff4ca2510ad0cdfb3a48b5bff62f4876c",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 228,
+        "pinCount": 133,
+        "checkedAt": "2026-12-27T06:22:07.824Z",
+        "groundMatch": true,
+        "groundFills": 36,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 87,
+          "nonPlated": 4,
+          "segments": 228,
+          "ipcPins": 133,
+          "components": 30,
+          "smd": 91,
+          "paste": 91,
+          "vias": 45,
+          "ipcVias": 45,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2500.46,
+            "regions": 1,
+            "thermalSpokes": 35,
+            "groundPads": 9,
+            "groundVias": 22,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 519,
+            "textSegments": 1923,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "79035b951c127dc5d31d9e16b230cde888bb953b57834952f5d9a4b60cc20b43"
+        }
+      }
+    },
+    {
+      "name": "full",
+      "prompt": "STM32 温度记录板，128 KB Flash，5 V 输入，72 MHz，两个串口，SPI、I2C、4 路 PWM、4 路 ADC、用户按键、LED 和电源灯，每 10 分钟记录一次，保存一天，65 × 50 mm。",
+      "mcu": "STM32F103CBT6",
+      "supply": 5,
+      "clock": "HSE",
+      "mhz": 72,
+      "dimensions": [
+        65,
+        50,
+        2
+      ],
+      "drillMm": 2.7,
+      "parts": 42,
+      "pins": 167,
+      "smd": 123,
+      "nets": 37,
+      "vias": 61,
+      "traces": 144,
+      "locked": 0,
+      "unit": 38.24,
+      "accessories": {
+        "thermometer": true,
+        "memory": "AT24C64D-SSHM-T",
+        "capacityKB": 8,
+        "page": 32,
+        "records": 144,
+        "slots": 512,
+        "intervalS": 600,
+        "historyHours": 24
+      },
+      "schematic": "3f91ede00d05c26fd695cc1fd220018d94de2f02ad04767a958ffd820e4e900c",
+      "pcbBeforePour": "eeb77613a8d27fe5bd751d61177f486d9251c04463b7e9315a1babe86dc177c5",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 307,
+        "pinCount": 167,
+        "checkedAt": "2026-12-27T06:21:09.927Z",
+        "groundMatch": true,
+        "groundFills": 45,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 105,
+          "nonPlated": 4,
+          "segments": 307,
+          "ipcPins": 167,
+          "components": 42,
+          "smd": 123,
+          "paste": 123,
+          "vias": 61,
+          "ipcVias": 61,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2692.28,
+            "regions": 1,
+            "thermalSpokes": 44,
+            "groundPads": 11,
+            "groundVias": 30,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 689,
+            "textSegments": 2226,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "6145266b542c534694e5fb4b2df18ad9c4f5133a56fb9ef0236e1e494e2fbb0e"
+        }
+      }
+    },
+    {
+      "name": "bare",
+      "prompt": "做块低成本 STM32 极简版，3.3 V 直供，48 MHz 内部时钟，只保留 SWD、复位和启动跳帽，四个 Φ3.2 mm 安装孔，60 × 45 mm，板框圆角 R2。",
+      "mcu": "STM32F030C8T6",
+      "supply": 3.3,
+      "clock": "HSI",
+      "mhz": 48,
+      "dimensions": [
+        60,
+        45,
+        2
+      ],
+      "drillMm": 3.2,
+      "parts": 14,
+      "pins": 77,
+      "smd": 66,
+      "nets": 6,
+      "vias": 13,
+      "traces": 34,
+      "locked": 0,
+      "unit": 9.81,
+      "schematic": "905661129b36e8664b92ec51344ab6908d4d42e3fdf90031d35b24e5aa3a994f",
+      "pcbBeforePour": "8bdfeb63d33f37c3f7a7e3ab7eab0b254963a317461caee00faebba36008b68f",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 68,
+        "pinCount": 77,
+        "checkedAt": "2026-12-27T06:39:39.363Z",
+        "groundMatch": true,
+        "groundFills": 13,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 24,
+          "nonPlated": 4,
+          "segments": 68,
+          "ipcPins": 77,
+          "components": 14,
+          "smd": 66,
+          "paste": 66,
+          "vias": 13,
+          "ipcVias": 13,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2438.68,
+            "regions": 1,
+            "thermalSpokes": 12,
+            "groundPads": 3,
+            "groundVias": 11,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 440,
+            "textSegments": 859,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "d82db146266836d1a095a9458de6e1cf5c6c6177bba8ee8f9a232e8770d4fa8a"
+        }
+      }
+    },
+    {
+      "name": "north",
+      "prompt": "做一块 STM32F103C8T6 开发板，3.3 V 直供，内部时钟，双串口，SPI2，ADC 输入三路，PWM 输出四路，额外 12 个 GPIO、用户按键和状态灯，四个 Φ3.2 mm 安装孔。",
+      "mcu": "STM32F103C8T6",
+      "supply": 3.3,
+      "clock": "HSI",
+      "mhz": 64,
+      "dimensions": [
+        64,
+        48,
+        2
+      ],
+      "drillMm": 3.2,
+      "parts": 27,
+      "pins": 124,
+      "smd": 76,
+      "nets": 37,
+      "vias": 35,
+      "traces": 93,
+      "locked": 0,
+      "unit": 21.6,
+      "pinStrategy": "north:PA15",
+      "schematic": "219b59f5ce59060c0cff921c2a435252e7905693cc0f7f2122d87733b42c74bf",
+      "pcbBeforePour": "daf6af6eface85bfa26dacf296b820f717c12a03617bb0229872fd1ff98fa731",
+      "native": {
+        "ok": true,
+        "ercCount": 0,
+        "drcCount": 0,
+        "netsMatch": true,
+        "version": "4.1.126.e878aa07",
+        "geometryMatch": true,
+        "traceSegments": 221,
+        "pinCount": 124,
+        "checkedAt": "2026-12-27T06:46:38.121Z",
+        "groundMatch": true,
+        "groundFills": 45,
+        "outlineMatch": true,
+        "manufacturing": {
+          "ok": true,
+          "plated": 83,
+          "nonPlated": 4,
+          "segments": 221,
+          "ipcPins": 124,
+          "components": 27,
+          "smd": 76,
+          "paste": 76,
+          "vias": 35,
+          "ipcVias": 35,
+          "outline": {
+            "cornerRadiusMm": 2,
+            "arcs": 4,
+            "lines": 4,
+            "closed": true
+          },
+          "plane": {
+            "net": "GND",
+            "layer": 2,
+            "areaMm2": 2449.45,
+            "regions": 1,
+            "thermalSpokes": 44,
+            "groundPads": 11,
+            "groundVias": 14,
+            "gridMm": 0.025
+          },
+          "legend": {
+            "shapes": 568,
+            "textSegments": 1952,
+            "minMaskGapMm": 0.162
+          },
+          "gerberSha256": "b71ff36206953866315f60ba583d7f1eb32665313d87ab83acabb5923bd1616e"
+        }
+      }
+    }
+  ],
+  "matrix": {
+    "seed": 45,
+    "count": 300,
+    "passed": 300,
+    "byModel": {
+      "STM32F030C8T6": 100,
+      "STM32F103C8T6": 100,
+      "STM32F103CBT6": 100
+    },
+    "byDrillMm": {
+      "3": 60,
+      "2.2": 60,
+      "2.5": 60,
+      "2.7": 60,
+      "3.2": 60
+    },
+    "failures": []
+  }
+}

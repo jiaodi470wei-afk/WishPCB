@@ -1,5 +1,25 @@
 # 用 Codex 宿主生成愿板工程
 
+## STM32 最小系统和板载温度记录
+
+一次向 `scripts/agent.mjs` 发送一条 UTF-8 JSON。以下分别是两个首版及第二个首版的改版。主控由程序按资源和封装选取。未点名的参数留给规划器，不能自行安排引脚、删除要求或传入其他平台的字段。
+
+```json
+{"prompt":"做一块 STM32 最小系统板，5 V 输入，主频 72 MHz，外接 8 MHz 晶振，带 SWD、串口、I²C、用户按键和 LED，板框四角 R2。","intent":{"stm32":true,"inputV":5,"clockMHz":72,"oscillator":"hse","uart1":true,"i2c":true,"userKey":true,"statusLed":true,"cornerRadiusMm":2}}
+```
+
+```json
+{"prompt":"做一块 STM32 温度记录板，5 V 输入，主频 72 MHz，板载测温，每 5 分钟记录一次，断电保存 7 天，带串口、用户按键和 LED。","intent":{"stm32":true,"inputV":5,"clockMHz":72,"thermometer":true,"eeprom":true,"intervalS":300,"historyHours":168,"logging":true,"uart1":true,"userKey":true,"statusLed":true}}
+```
+
+将 `parent` 换成七天记录板的实际版本号。U4 应改为 64 KB，主控、调试口和 113 条铜线应保留。
+
+```json
+{"parent":"v1-0123456789ab","prompt":"锁定 U1、J2 和所有走线，将保存时间改为 14 天。","intent":{"stm32":true,"lockRefs":["J2","U1"],"lockRoutes":true,"historyHours":336,"logging":true}}
+```
+
+宿主提取结果要与本地对原文和父版的校验一致。`node scripts/stm32-benchmark.mjs` 回放 11 个示例，使用本地解析与生成。公开的[验收结果](stm32-12.json)中单独列出专业版原生检查数据。原生复验、引脚分配和上板注意事项见[工程记录](engineering-12.md)。
+
 ## 板框与圆角
 
 新板默认四角 R2 mm。指定“板框圆角 R1.5 mm”时写 `"cornerRadiusMm":1.5`，明确要求直角时写 0。改版时省略表示沿用原轮廓。独立修改圆角不改变长宽、孔位、器件或走线。只要半径变化，就要重新铺铜并在嘉立创复验。

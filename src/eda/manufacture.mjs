@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { segments } from './records.mjs'
 import { checkInk,checkPlane } from './plot-check.mjs'
 
-// 仅解析本机专业版的双层通孔板导出格式，不将压缩包中的路径用作磁盘路径。
+// 仅解析本机专业版的双层板导出格式，不将压缩包中的路径用作磁盘路径。
 const files=['gerber.zip','test.ipc','pick.tsv','bom.tsv']
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const requireMatch=(ok,message)=>{if(!ok)throw new Error(message)}
@@ -41,6 +41,7 @@ function unpack(data){
 const mm=n=>Math.round(n*1000)
 const sameRows=(a,b)=>JSON.stringify(a.sort())===JSON.stringify(b.sort())
 const segment=(a,b,w)=>[...[a,b].sort(),mm(w)]
+const roundMacro='%AMRoundRect*1,1,$1,$2,$3*1,1,$1,$4,$5*1,1,$1,0-$2,0-$3*1,1,$1,0-$4,0-$5*20,1,$1,$2,$3,$4,$5,0*20,1,$1,$4,$5,0-$2,0-$3,0*20,1,$1,0-$2,0-$3,0-$4,0-$5,0*20,1,$1,0-$4,0-$5,$2,$3,0*4,1,4,$2,$3,$4,$5,0-$2,0-$3,0-$4,0-$5,$2,$3,0*%'
 function copper(text){
   const aperture=new Map()
   const flashes=[],lines=[]
@@ -49,13 +50,19 @@ function copper(text){
   for(const line of text.split(/\r?\n/)){
     let match
     if((match=line.match(/^%ADD(\d+)C,([\d.]+)\*%$/)))aperture.set(match[1],Number(match[2]))
+    else if(line===roundMacro)continue
+    else if((match=line.match(/^%ADD(\d+)R,([\d.]+)X([\d.]+)\*%$/)))aperture.set(match[1],['R',mm(+match[2]),mm(+match[3])])
+    else if((match=line.match(/^%ADD(\d+)RoundRect,([\d.]+)X-([\d.]+)X([\d.]+)X([\d.]+)X([\d.]+)\*%$/))){
+      requireMatch(text.includes(roundMacro)&&+match[3]===+match[5]&&+match[4]===+match[6],'阻焊圆角光圈偏移或缺少宏定义')
+      aperture.set(match[1],['Mask',mm(+match[2]),mm(2*match[3]),mm(2*match[4])])
+    }
     else if((match=line.match(/^G54D(\d+)\*$/)))tool=aperture.get(match[1])
     else if((match=line.match(/^G01X(-?\d+)Y(-?\d+)D0([123])\*$/))){
       const p=[Math.round(Number(match[1])/100),Math.round(Number(match[2])/100)]
       requireMatch(!!tool,'Gerber 光圈缺失')
-      if(match[3]==='3')flashes.push([...p,mm(tool)])
+      if(match[3]==='3')flashes.push([...p,...(Array.isArray(tool)?tool:[mm(tool)])])
       if(match[3]==='1'){
-        requireMatch(!!last,'Gerber 缺少起点')
+        requireMatch(!!last&&typeof tool==='number','Gerber 缺少起点或使用了非圆形走线光圈')
         lines.push(segment(last,p,tool))
       }
       last=p
@@ -119,12 +126,23 @@ export function inspectFabrication(board,raw){
   }
   const pads=board.components.flatMap(c=>c.pads.map(p=>({...p,ref:c.ref})))
   const xy=p=>[mm(p.x),mm(board.heightMm-p.y)]
-  const all=[...pads,...board.holes]
+  const smd=pads.filter(p=>p.smd),through=pads.filter(p=>!p.smd),vias=board.vias??[]
+  const rect=p=>[...xy(p),'R',mm(p.width),mm(p.height)]
+  const masked=p=>[...xy(p),'Mask',80,mm(p.width),mm(p.height)]
   const drill=p=>[...xy(p),mm(p.drill)]
   const expected=p=>[...xy(p),mm(p.diameter??p.drill)]
   const holes=drills(available('NPTH_Through.DRL'))
   const plated=drills(available('_PTH_Through.DRL'))
-  requireMatch(sameRows(holes,board.holes.map(drill))&&sameRows(plated,pads.map(drill)),'钻孔位置、孔径或金属化状态不符')
+  requireMatch(sameRows(holes,board.holes.map(drill))&&sameRows(plated,[...through,...vias].map(drill)),'钻孔位置、孔径或金属化状态不符')
+  if(vias.length){
+    const viaFile=available('_PTH_Through_Via.DRL')
+    requireMatch(viaFile.includes(';TYPE=PLATED')&&sameRows(drills(viaFile),vias.map(drill)),'过孔钻孔位置、孔径或金属化状态不符')
+  }
+  if(smd.length){
+    const paste=copper(available('.GTP'))
+    requireMatch(!paste.lines.length&&sameRows(paste.flashes,smd.map(rect)),'顶层锡膏开窗不符')
+    requireMatch(![...z.keys()].some(n=>n.endsWith('.GBP')),'本版无底层贴片，不应有底层锡膏')
+  }
   const outline=inspectOutline(board,available('.GKO'))
   let total=0,plane,legend
   for(const [layer,ext,mask] of [['top','.GTL','.GTS'],['bottom','.GBL','.GBS']]){
@@ -133,22 +151,36 @@ export function inspectFabrication(board,raw){
     if(split)plane=split.plane
     const {flashes,lines}=copper(split?.plain??rawCopper)
     // 专业版的铜层在非金属化孔位置会额外闪画与钻径同大的圆。
-    requireMatch(sameRows(flashes,all.map(expected))||sameRows(flashes,pads.map(expected)),ext+' 焊盘不符')
+    const top=layer==='top'?smd:[]
+    const lands=[...[...through,...vias].map(expected),...top.map(rect)]
+    requireMatch(sameRows(flashes,[...lands,...board.holes.map(expected)])||sameRows(flashes,lands),ext+' 焊盘或过孔铜环不符')
     const traces=[...segments(board.traces.filter(t=>t.layer===layer))].map(({trace,x1,y1,x2,y2})=>
       segment(xy({x:x1,y:y1}),xy({x:x2,y:y2}),trace.width))
     requireMatch(sameRows(traces,lines),ext+' 铜线不符')
     const solder=copper(available(mask))
-    requireMatch(!solder.lines.length&&sameRows(solder.flashes,all.map(p=>[...xy(p),mm((p.diameter??p.drill)+.1)])),mask+' 阻焊开窗不符')
+    const openings=[...[...through,...board.holes].map(p=>[...xy(p),mm((p.diameter??p.drill)+.1)]),...top.map(masked)]
+    requireMatch(!solder.lines.length&&sameRows(solder.flashes,openings),mask+' 阻焊开窗不符')
     total+=lines.length
   }
   if(board.artwork)legend=checkInk(board,available('.GTO'))
   else if(board.components.some(c=>c.kind))available('.GTO')
-  const ipc=raw['test.ipc'].toString().split(/\r?\n/).filter(s=>s.startsWith('317')).map(s=>{
+  const records=raw['test.ipc'].toString().split(/\r?\n/)
+  const ipcSmd=records.filter(s=>s.startsWith('327')).map(s=>{
+    const m=s.match(/^327(\S+)\s+(\S+)\s*-(\d+)\s+PA01X\s*(\d+)Y\s*(\d+)X(\d+)Y(\d+)R000 S2\s*$/)
+    requireMatch(m,'IPC-D-356A 贴片记录不符')
+    return [m[2],m[3],m[1],+m[4],+m[5],'R',+m[6],+m[7]]
+  })
+  requireMatch(sameRows(ipcSmd,smd.map(p=>[p.ref,p.number,p.net??'N/C',...rect(p)])),'贴片测试网表不符')
+  const ipcVias=[]
+  const ipc=records.filter(s=>s.startsWith('317')).flatMap(s=>{
+    const v=s.match(/^317(\S+)\s+VIA\s+-\s+D(\d+)PA00X\s*(\d+)Y\s*(\d+)X(\d+)Y\s+S3\s*$/)
+    if(v){ipcVias.push([v[1],+v[2],+v[3],+v[4],+v[5]]);return []}
     const m=s.match(/^317(\S+)\s+(\S+)\s*-(\d+)\s+D(\d+)PA00X\s*(\d+)Y\s*(\d+)X(\d+)Y/)
     requireMatch(m,'IPC-D-356A 测试点格式不符')
-    return [m[2],m[3],m[1],+m[4],+m[5],+m[6],+m[7]]
+    return [[m[2],m[3],m[1],+m[4],+m[5],+m[6],+m[7]]]
   })
-  requireMatch(sameRows(ipc,pads.map(p=>[p.ref,p.number,p.net??'N/C',mm(p.drill),...expected(p)])),'测试网表不符')
+  requireMatch(sameRows(ipcVias,vias.map(v=>[v.net,mm(v.drill),...expected(v)])),'过孔测试网表不符')
+  requireMatch(sameRows(ipc,through.map(p=>[p.ref,p.number,p.net??'N/C',mm(p.drill),...expected(p)])),'测试网表不符')
   const pick=rows(raw['pick.tsv']),bom=rows(raw['bom.tsv'])
   const refs=board.components.map(c=>c.ref)
   requireMatch(sameRows(pick.map(row=>row[0]),[...refs])&&sameRows(bom.flatMap(row=>row[3].split(/[,，]\s*/)),[...refs]),'位号清单不符')
@@ -163,7 +195,7 @@ export function inspectFabrication(board,raw){
     requireMatch(row[2]===c.footprint&&near(row[3],mid('x'))&&near(row[4],board.heightMm-mid('y'))&&
       near(row[5],c.x)&&near(row[6],board.heightMm-c.y)&&
       near(row[7],c.pads[0].x)&&near(row[8],board.heightMm-c.pads[0].y)&&
-      +row[9]===c.pads.length&&row[10]==='T'&&+row[11]===0&&row[12]==='No',c.ref+' 贴装坐标不符')
+      +row[9]===c.pads.length&&row[10]==='T'&&+row[11]===0&&row[12]===(c.mount==='SMD'?'Yes':'No'),c.ref+' 贴装坐标不符')
     const item=bom.find(r=>r[3].split(/[,，]\s*/).includes(c.ref))
     requireMatch(item[4]===c.footprint&&item[5]===c.value,c.ref+' 原生 BOM 不符')
     if(c.source){
@@ -171,7 +203,8 @@ export function inspectFabrication(board,raw){
       requireMatch(item[6]===c.source.mpn&&item[7]===c.source.maker,c.ref+' 原生 BOM 制造商或料号不符')
     }
   }
-  return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length,components:refs.length,
+  return {ok:true,plated:plated.length,nonPlated:holes.length,segments:total,ipcPins:ipc.length+ipcSmd.length,components:refs.length,
+    ...(smd.length?{smd:smd.length,paste:smd.length,vias:vias.length,ipcVias:ipcVias.length}:{}),
     ...(board.cornerRadiusMm!==undefined?{outline}:{}),...(plane?{plane}:{}),...(legend?{legend}:{})}
 }
 

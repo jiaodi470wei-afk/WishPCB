@@ -133,10 +133,14 @@ export async function inspectEditor(eda, args) {
   }
   const ground=args.ground?await copper():undefined
   // 从编辑器当前打开的 PCB 回读实际板框，不能只验证本地源文件。
-  const outlines=[]
+  const outlines=[],vias=[]
   if(args.ground||args.manufacturing){
     const source=await eda.sys_FileManager.getDocumentSource()
     for(const line of source.split('\n')){
+      if(line.startsWith('{"type":"VIA"')){
+        const [h,body]=line.split('||')
+        vias.push([JSON.parse(h).id,JSON.parse(body.trim().replace(/\|$/,''))])
+      }
       if(!line.startsWith('{"type":"POLY"'))continue
       const poly=JSON.parse(line.split('||')[1].trim().replace(/\|$/,''))
       if(poly.polyType==='BOARD_OUTLINE'||poly.layerId===11)outlines.push(poly)
@@ -150,7 +154,7 @@ export async function inspectEditor(eda, args) {
   ])
   const pads = (await eda.pcb_PrimitivePad.getAll()).map(p => [
     p.getState_PrimitiveId(), p.getState_Net(), p.getState_PadNumber(), p.getState_X(), p.getState_Y(),
-    p.getState_Metallization(), p.getState_Hole(), p.getState_PrimitiveLock(),
+    p.getState_Metallization(), p.getState_Hole(), p.getState_PrimitiveLock(), p.getState_Layer(), p.getState_Pad(), p.getState_Rotation(),
   ])
   const lines = (await eda.pcb_PrimitiveLine.getAll()).filter(l => [1, 2].includes(l.getState_Layer())).map(l => [
     l.getState_PrimitiveId(), l.getState_Net(), l.getState_Layer(), l.getState_StartX(),
@@ -166,7 +170,7 @@ export async function inspectEditor(eda, args) {
     await sleep(400)
     return await editor.getCurrentRenderedAreaImage()
   })
-  return { outputs, sch, pcb, erc, drc, components, pads, lines, outlines, ground, runtime: env.getEditorCurrentVersion() }
+  return { outputs, sch, pcb, erc, drc, components, pads, lines, outlines, vias, ground, runtime: env.getEditorCurrentVersion() }
 }
 
 function matchesBoard(board, netlist) {
@@ -188,7 +192,10 @@ function geometry(board, raw) {
   const near = (mil, mm) => Number.isFinite(mil) && Math.abs(mil * 0.0254 - mm) <= 0.0013
   const at = (x, y, point) => near(x, point.x) && near(y, board.heightMm - point.y)
   function checkPad(key, p, plated, locked) {
-    const [net, number, x, y, metal, hole, lock] = pads.get(key) ?? []
+    const [net, number, x, y, metal, hole, lock, layer, shape, rotation] = pads.get(key) ?? []
+    if(p.smd)return net === (p.net ?? '') && number === String(p.number) && at(x,y,p)
+      && metal === false && hole === null && lock === locked && layer === 1 && rotation === 0
+      && shape?.[0] === 'RECT' && near(shape[1],p.width) && near(shape[2],p.height) && shape[3]===0
     return net === (p.net ?? '') && number === String(p.number ?? '') && at(x, y, p) && metal === plated
       && hole?.[0] === 'ROUND' && near(hole[1], p.drill) && lock === locked
   }
@@ -202,6 +209,13 @@ function geometry(board, raw) {
       const key = id('component', c.ref) + id(id('footprint', c.ref), String(p.number))
       if (!checkPad(key, p, true, locked)) return false
     }
+  }
+  const vias=new Map(raw.vias??[])
+  if((raw.vias?.length??0)!==(board.vias?.length??0))return false
+  for(const via of board.vias??[]){
+    const v=vias.get(id('via',via.id))
+    if(!v||v.netName!==via.net||v.viaType!=='NORMAL'||!at(v.centerX,v.centerY,via)
+      ||!near(v.viaDiameter,via.diameter)||!near(v.holeDiameter,via.drill)||v.locked!==(via.locked??false))return false
   }
   let count = 0
   for (const { key, trace: t, x1, y1, x2, y2 } of segments(board.traces)) {
@@ -230,7 +244,8 @@ export function evaluateNative(board, raw) {
     ok, ercCount, drcCount, netsMatch, geometryMatch,
     ...(board.cornerRadiusMm!==undefined?{outlineMatch}:{}),
     ...(board.ground?{groundMatch,groundFills:fills[0]?.[2]??0}:{}),
-    componentCount: raw.components.length, pinCount: raw.pads.filter(p => p[5]).length,
+    componentCount: raw.components.length, pinCount: raw.pads.filter(p => p[5] || p[8]===1).length,
+    ...(board.vias?{viaCount:raw.vias?.length??0,smdCount:raw.pads.filter(p=>p[8]===1).length}:{}),
     traceSegments: raw.lines.length, drcState: drc?.state, failedItems: drc?.failedItems,
     runtime: raw.runtime, checkedAt: new Date().toISOString(),
     erc, violations: drc?.violations,

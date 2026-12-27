@@ -1,0 +1,53 @@
+// Only populated variants are candidates. The clock and memory limits are for the named part,
+// not for the whole STM32 family. Reference prices in CNY are engineering estimates.
+const st='https://www.st.com/resource/en/datasheet/'
+const f1=st+'stm32f103c8.pdf'
+const f0=st+'stm32f030c8.pdf'
+export const devices=[
+  {model:'STM32F030C8T6',series:'F030',core:'M0',flashKB:64,ramKB:8,maxMHz:48,hsiMaxMHz:48,price:6,lcsc:'C23922',url:f0},
+  {model:'STM32F103C8T6',series:'F103',core:'M3',flashKB:64,ramKB:20,maxMHz:72,hsiMaxMHz:64,price:12,lcsc:'C8734',url:f1},
+  {model:'STM32F103CBT6',series:'F103',core:'M3',flashKB:128,ramKB:20,maxMHz:72,hsiMaxMHz:64,price:17,lcsc:'C8304',url:f1}
+]
+export const byName=model=>devices.find(d=>d.model===model)
+
+const f103Pins=[
+  'VBAT PC13 PC14 PC15 PD0 PD1 NRST VSSA VDDA PA0 PA1 PA2',
+  'PA3 PA4 PA5 PA6 PA7 PB0 PB1 PB2 PB10 PB11 VSS_1 VDD_1',
+  'PB12 PB13 PB14 PB15 PA8 PA9 PA10 PA11 PA12 PA13 VSS_2 VDD_2',
+  'PA14 PA15 PB3 PB4 PB5 PB6 PB7 BOOT0 PB8 PB9 VSS_3 VDD_3'
+].join(' ').split(' ')
+// DS9773, LQFP48 x8 column. Identical outline does not mean pin-compatible.
+const f030Pins=f103Pins.map((name,i)=>({1:'VDD',5:'PF0',6:'PF1',35:'PF6',36:'PF7'}[i+1]??name))
+export function pinsFor(d){return [...(d.series==='F030'?f030Pins:f103Pins)]}
+
+export const releasedJtag=({device,pinout})=>device.series==='F103'?['PA15','PB3','PB4'].filter(p=>pinout[p]?.role==='GPIO'):[]
+
+export const part=(maker,mpn,fit,url,lcsc='')=>({maker,mpn,fit,url,lcsc})
+export const regulator=part('Diodes Incorporated','AP2112K-3.3TRG1','SOT-25，固定 3.3 V，EN 接输入，4 脚悬空',
+  'https://www.diodes.com/assets/Datasheets/AP2112.pdf','C51118')
+export const crystal=part('YXC','X32258MOB4SI','YSX321SL 3225，8 MHz，CL 12 pF，ESR ≤ 150 Ω，2 / 4 脚接地',
+  'https://datasheet.lcsc.com/datasheet/pdf/55cc440413c171e448b6351b146536e5.pdf?productCode=C2682775','C2682775')
+export const diode=part('Lite-On','LTST-C190KRKT','0603 红色，1 脚为阴极 K，低电平点亮',
+  'https://optoelectronics.liteon.com/upload/download/DS22-2000-023/LTST-C190KRKT.pdf')
+const yageo='https://www.yageogroup.com/download/specsheet/'
+const caps={
+  '100nF':['CC0603KRX7R9BB104','0603 / X7R / 50 V / ±10%'],
+  '10nF':['CC0603KRX7R9BB103','0603 / X7R / 50 V / ±10%'],
+  '1uF':['CC0603KRX7R7BB105','0603 / X7R / 16 V / ±10%'],
+  '4.7uF':['CC0805KKX7R8BB475','0805 / X7R / 25 V / ±10%，确认偏压下有效容量 ≥ 1 µF'],
+  '10uF':['CC1206KKX7R8BB106','1206 / X7R / 25 V / ±10%'],
+  '18pF':['CC0603JRNPO9BN180','0603 / C0G / 50 V / ±5%，按实测寄生微调']
+}
+export function passiveSource(kind,value){
+  if(kind==='resistor'){
+    const mpn='RC0603FR-07'+value.toUpperCase()+'L'
+    return part('YAGEO',mpn,'0603 / ±1% / 0.1 W',yageo+mpn)
+  }
+  if(kind==='led')return diode
+  const [mpn,fit]=caps[value]
+  return part('YAGEO',mpn,fit,yageo+mpn,value==='4.7uF'?'C354262':'')
+}
+export function headerSource(n){
+  return part('Samtec','TSW-1'+String(n).padStart(2,'0')+'-07-G-S','单排直针，2.54 mm 间距，0.635 mm 方针，成品孔径 1.02 mm',
+    'https://suddendocs.samtec.com/prints/tsw-1xx-xx-x-s-xx-xxx-xx-mkt.pdf')
+}

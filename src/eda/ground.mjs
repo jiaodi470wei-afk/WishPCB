@@ -24,7 +24,7 @@ export function readGround(record){
 
 const layoutKey=b=>({
   size:[b.widthMm,b.heightMm,b.cornerRadiusMm??0],holes:b.holes,ground:b.ground,
-  terminals:b.components.flatMap(c=>c.pads),
+  terminals:b.components.flatMap(c=>c.pads),vias:b.vias??[],
   traces:b.traces.map(({net,layer,width,points})=>({net,layer,width,points}))
 })
 
@@ -73,7 +73,7 @@ export async function prepareGround(board,files,{previous,priorFiles,enabled=tru
     return commit(readGround(row),'identical-geometry')
   }
   if(!enabled||!(await probeConnection()).local)return {filled:false,source:'outline',
-    detail:'底层已布显式地线和 GND 铜区边界，尚未实铺。连接本地专业版后用“优化原理图和PCB”生成带覆铜的版本再复验。'}
+    detail:board.stm32?'底层 GND 尚未实铺，地过孔之间可能断开。先在专业版重铺并通过 DRC，当前不能投板。':'底层已布显式地线和 GND 铜区边界，尚未实铺。连接本地专业版后用“优化原理图和PCB”生成带覆铜的版本再复验。'}
   const {base}=await clientDirectory()
   return commit(await rebuild(board,files,base),'lceda-pro')
 }

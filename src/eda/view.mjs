@@ -64,7 +64,7 @@ function sheetView(board,docs){
     g.bounds=[Math.min(...ends.map(p=>p[0])),Math.min(...ends.map(p=>p[1])),Math.max(...ends.map(p=>p[0])),Math.max(...ends.map(p=>p[1]))]
     g.nets=[...new Set(c.pads.map(p=>p.net).filter(Boolean))]
   }
-  return {width,height,groups}
+  return {width,height:height-border.dotY2,groups}
 }
 
 function legend(docs,board){
