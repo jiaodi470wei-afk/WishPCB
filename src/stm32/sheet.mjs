@@ -1,14 +1,16 @@
+import {surfaceSheet,surfaceBottom} from '../console/sheet.mjs'
+import {titleFor} from '../console/config.mjs'
 import {driveSheet} from '../drive/sheet.mjs'
 import {linkSheet} from '../auto/link-sheet.mjs'
 import {instrumentSheet,bankSheet} from '../auto/sheet.mjs'
 // All wires are actual EDA LINEs with one NET attribute per connected branch. Units are
 // 10 mil. The page grows by one column when the requested connectors outgrow the first.
 export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,muted,accent}){
-  const {device,clock,pinout,ports,inputV,drive}=board.stm32
+  const {device,clock,pinout,ports,inputV,drive,surface}=board.stm32
   const parts=new Map(board.components.map(c=>[c.ref,c]))
   const have=ref=>parts.has(ref)
   const bank=board.stm32.expander
-  const right=drive?ports.filter(p=>p.ref==='J2'):ports.filter(p=>!['J1','J3'].includes(p.ref)&&!(bank&&['J8','J12'].includes(p.ref)))
+  const right=drive||surface?ports.filter(p=>p.ref==='J2'):ports.filter(p=>!['J1','J3'].includes(p.ref)&&!(bank&&['J8','J12'].includes(p.ref)))
   const cellHeight=p=>p.signals.length*20+65+(p.ref==='J5'?125:0)
   const cols=right.reduce((n,p)=>n+cellHeight(p),0)>850?2:1
   const usb=board.stm32.usbLink
@@ -42,14 +44,14 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   }
   const aux=board.stm32.accessories
   const app=board.stm32.application
-  const extra=app?['U8','U5','U6','U3','U4','BZ1'].filter(have):[]
+  const extra=app&&!surface?['U8','U5','U6','U3','U4','BZ1'].filter(have):[]
   const base=app?-280*Math.ceil(extra.length/2):aux?-265:0
   const cells=Math.ceil(((ports.find(p=>p.ref==='J7')?.signals.length??1)-1)/2)
-  const footer=drive?-760:Math.min(base-(bank?550:0),usb?Math.min(0,170-145*cells):0)
+  const footer=surface?surfaceBottom(surface,w):drive?-760:Math.min(base-(bank?550:0),usb?Math.min(0,170-145*cells):0)
   frame(0,1090,w,footer,true)
   text(25,1053,'WISHPCB',25,accent,true)
   pen([[165,1070],[165,1038]],ink,1.35)
-  text(187,1054,drive?(drive.axes===2?'双轴':'单轴')+'直流闭环调速':usb?(aux?.records?'USB 环境记录器':'USB 采集与控制'):have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
+  text(187,1054,surface?titleFor(surface):drive?(drive.axes===2?'双轴':'单轴')+'直流闭环调速':usb?(aux?.records?'USB 环境记录器':'USB 采集与控制'):have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
   text(435,1053,device.model+'    /    Cortex-'+device.core+'    ·    '+device.flashKB+' KB Flash    ·    '+device.ramKB+' KB SRAM',14,muted)
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)
@@ -117,7 +119,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   tags('U1',80)
   text(770,681,device.series,18,accent,true,'CENTER_MIDDLE')
   text(770,651,clock.sysMHz+' MHz',12,muted,false,'CENTER_MIDDLE')
-  note(545,387,'交叉标记为未使用引脚。端口信号名与右侧排针对应。')
+  note(545,387,surface?'带叉引脚悬空。同名网络跨区相连，详见下方通道。':'交叉标记为未使用引脚。端口信号名与右侧排针对应。')
   block('06',525,350,1015,45,'默认电平与人机接口','3.3 V')
   const rows=[['R2'],['R3'],['R6','D1'],['R7','D2'],['R8','SW2']].filter(([ref])=>have(ref))
   for(const [i,[a,b]] of rows.entries()){
@@ -135,7 +137,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
       note(800,y,a==='R2'?'J3 开路时从 Flash 启动':'配合 BOOT0 选择启动模式')
     }
   }
-  if(rows.length<4)note(545,73,have('D1')?'PC13 输出低电平时 D1 点亮。':'默认 BOOT0 为低，下载时可保持跳帽断开。')
+  if(rows.length<4&&!surface?.i2c)note(545,73,have('D1')?'PC13 输出低电平时 D1 点亮。':'默认 BOOT0 为低，下载时可保持跳帽断开。')
   block('07',1030,1010,main-20,45,'下载与信号引出','3.3 V')
   const heads=Array(cols).fill(955)
   for(const p of right){
@@ -165,7 +167,9 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     if(i===4&&!have('J4')&&!have('J9')||i===5&&!have('J7'))continue
     ;(i?note:info)(1055+310*col,heads[col]-30-i*28,s)
   }
-  if(drive){
+  if(surface){
+    surfaceSheet(board,w,{block,put,tags,tag,pin,connect,pen,text,earth,ink,muted,accent,note,info,bus,ends})
+  }else if(drive){
     driveSheet(board,{block,put,tags,tag,pin,connect,pen,text,earth,ink,muted,accent,note,info,bus,ends})
   }else if(app){
     instrumentSheet({current:usb||!!board.stackup,w:main,low:base+45,extra,block,put,connect,tag,earth,key:ends,note,v:'3.3 V',alarm:board.stm32.alarm,a:aux,has:have})

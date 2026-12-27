@@ -11,6 +11,8 @@ import {assemblyGraphics} from './eda/artwork.mjs'
 
 import {stm32Plan} from './stm32/plan.mjs'
 import {checkStm} from './stm32/check.mjs'
+import {surfacePlan} from './console/plan.mjs'
+import {checkSurface} from './console/check.mjs'
 import {drivePlan} from './drive/plan.mjs'
 import {checkDrive} from './drive/check.mjs'
 import {autoPlan} from './auto/plan.mjs'
@@ -43,7 +45,7 @@ function applyLocks(intent,base,changes) {
   if(!base)throw new Conflict('锁定指定对象需要已生成的父版本。')
   const refs=intent.lockRefs
   if(Object.hasOwn(intent,'lockRefs')&&(!Array.isArray(refs)||!refs.length||
-      refs.some(ref=>typeof ref!=='string'||!/^(?:SW|BZ|[JURCDYQ])\d{1,3}$/.test(ref))))
+      refs.some(ref=>typeof ref!=='string'||!/^(?:RV|SW|BZ|[JURCDYQ])\d{1,3}$/.test(ref))))
     throw new Conflict('锁定列表需要有效位号。')
   if(Object.hasOwn(intent,'lockRoutes')&&intent.lockRoutes!==true)throw new Conflict('不能解除走线锁定。')
   const board=structuredClone(base.board)
@@ -158,6 +160,7 @@ function geometry(board,spec,before){
 export function checkDesign(board,spec,before) {
   if(radiusOf(board)!==radiusOf(spec))
     return [{id:'outline',label:'板框圆角',ok:false,detail:'实际板框圆角与设计约束不符。'}]
+  if(spec.surface||board.stm32?.surface)return checkSurface(board,spec,before)
   if(spec.drive||board.stm32?.drive)return checkDrive(board,spec,before)
   if(spec.auto)return checkAuto(board,spec,before)
   if(spec.stm32)return checkStm(board,spec,before)
@@ -302,7 +305,7 @@ export function plan(intent,base=null,{schema=designSchema}={}){
   const detail=change?'板框从'+outlineLabel(base.board)+'改为'+outlineLabel(profile)+'，外形尺寸和安装孔不变。':''
   // 纯机械改版不重新选型或布线，完整保留元件和走线标识。地铜另按新轮廓重铺。
   if(base&&explicit&&Object.entries(electrical).every(([k,v])=>k==='lockRefs'||k==='lockRoutes'||
-    k==='auto'&&v===true&&base.spec.auto||k==='stm32'&&v===true&&base.spec.stm32||k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
+    k==='auto'&&v===true&&base.spec.auto||k==='surface'&&v===true&&base.spec.surface||k==='stm32'&&v===true&&base.spec.stm32||k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
     const changes=[]
     const parent=applyLocks(electrical,base,changes)
     if(!change&&!changes.length)throw new Conflict('当前板框已是'+outlineLabel(profile)+'，无需重复改版。')
@@ -327,7 +330,8 @@ function planCircuit(intent,base,schema,profile) {
   if(intent.auto||base?.spec?.auto){
     if(schema<5)throw new Conflict('请使用新版工作台进行跨架构选型。')
     const changes=[],parent=applyLocks(intent,base,changes)
-    try{return (intent.drive||parent?.spec.drive?drivePlan:autoPlan)(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}
+    if(parent?.spec.surface&&intent.refine===true&&!intent.surface)intent={...intent,auto:true,surface:true}
+    try{return (intent.surface||parent?.spec.surface?surfacePlan:intent.drive||parent?.spec.drive?drivePlan:autoPlan)(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}
   }
   if(intent.stm32||base?.spec?.stm32){
     if(schema<5)throw new Conflict('此工作台版本不支持 STM32，请升级到新版。')

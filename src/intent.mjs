@@ -1,4 +1,5 @@
 import {readLayers} from './stack.mjs'
+import {surfaceRequest,parseSurface,surfacePrompt} from './console/intent.mjs'
 import {driveRequest,parseDrive,drivePrompt} from './drive/intent.mjs'
 import {stm32Request,normalizeStm32,parseStm32,verifyStm32Reply} from './stm32/intent.mjs'
 import {autoRequest,parseAuto} from './auto/intent.mjs'
@@ -13,7 +14,7 @@ import { modules,controllers,features } from './catalog.mjs'
 import { isDeepStrictEqual as same } from 'node:util'
 
 function normalizedWish(text,prior){
-  if(driveRequest(text,prior))return text.normalize('NFKC').replace(/\s/g,'')
+  if(surfaceRequest(text,prior)||driveRequest(text,prior))return text.normalize('NFKC').replace(/\s/g,'')
   // Do not concatenate a numeric model suffix, a port number and the next numeric constraint.
   if(stm32Request(text,prior)||autoRequest(text,prior))text=normalizeStm32(text)
   return normalizeInput(text,prior)
@@ -130,7 +131,7 @@ function readSensors(clause, put, isRevision) {
 }
 
 // 锁定只升级已有对象的保护等级。必须明确指向父版位号或全部既有走线。
-const refPattern=/(?:SW|BZ|[JURCDYQ])\d{1,3}/gi
+const refPattern=/(?:RV|SW|BZ|[JURCDYQ])\d{1,3}/gi
 const compactCue=/紧凑|袖珍|超小型|尽[量可]能?小(?:一点|点|型)?|越小越好|迷你(?:版|板|型)|最小面积|小尺寸/
 const blinkCue=/(?:tlc555(?:cp)?|(?<![\d.])555(?:定时器|芯片|闪|无稳态|电路|板)|(?<![\d.])555(?![\d.元套块片件张台]))|闪烁|闪灯|闪光灯|频闪|(?:周期性?|循环)亮灭|(?:每|一|1)秒.{0,5}闪|每[\d.一两二三四五六七八九十]+秒.{0,3}闪|闪.{1,5}次/i
 const everySecond=/(?:每(?:一|1)?秒|一秒|1秒)(?:钟)?(?:钟内)?(?:闪烁?|亮|亮灭)?([\d.]+|[一两二三四五六七八九十])次/g
@@ -150,7 +151,7 @@ function readLocks(raw,refs,issues,put,isRevision) {
     if(new RegExp(refPattern.source,'i').test(raw))issues.add('请先生成首版，再按实际位号锁定器件。')
     return
   }
-  const target='(?:SW|BZ|[JURCDYQ])\\d{1,3}'
+  const target='(?:RV|SW|BZ|[JURCDYQ])\\d{1,3}'
   const list=target+'(?:(?:、|和|与|及|\\+)'+target+')*'
   const expression=new RegExp('(?:锁定|锁住|固定)(?:位号|器件)?('+list+')|('+list+')(?:的?(?:位置|阻值|器件))?(?:锁定|锁住|固定)','gi')
   const before=refs.size
@@ -210,6 +211,7 @@ function localIntent(text, isRevision, guardOnly = false, prior) {
 function circuitIntent(text, isRevision, guardOnly, prior) {
   if(isRevision&&/^(?:请|帮我)?(?:优化|美化)(?:原理图|图纸)(?:和|与|、|及)(?:PCB|布线|走线)(?:设计)?[。!]?$/i.test(text))return {refine:true}
   text=text.replace(/(?<![\d.A-Z])(\d+)v(\d+)(?![\da-z]|[颗个套张件块路盏支粒只键枚片])/gi,'$1.$2V')
+  if(surfaceRequest(text,prior))return parseSurface(text,{readLocks,isRevision,prior})
   if(driveRequest(text,prior))return parseDrive(text,{readLocks,isRevision})
   if(autoRequest(text,prior))return parseAuto(text,{readNumbers,readLocks,isRevision,prior})
   if(stm32Request(text,prior))return parseStm32(text,{readNumbers,readLocks,isRevision,prior})
@@ -425,7 +427,7 @@ export function validateReply(reply, text, isRevision = false, prior) {
   text = normalizedWish(text,prior);
   const fail = () => { throw new Error('模型结果不符合需求字段规范，请重试或切换本地解析。'); };
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) fail();
-  if(driveRequest(text,prior)){
+  if(surfaceRequest(text,prior)||driveRequest(text,prior)){
     const actual=localIntent(text,isRevision,true,prior)
     if(!same(reply,actual))fail()
     return actual
@@ -525,7 +527,8 @@ export async function parseWish(text, {
     throw new Error('请选择 local、openai、deepseek 或 qwen。');
   }
   const motion=driveRequest(text,prior)
-  if(motion){
+  const surface=surfaceRequest(text,prior)
+  if(motion||surface){
     const issues=localIntent(normalized,isRevision,true,prior).unsupported
     if(issues?.length)throw Error(issues.join(' '))
   }
@@ -543,7 +546,7 @@ export async function parseWish(text, {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({
         model, ...config.options, response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: motion?drivePrompt(isRevision):prompt(isRevision) }, { role: 'user', content: text }],
+        messages: [{ role: 'system', content: surface?surfacePrompt(isRevision):motion?drivePrompt(isRevision):prompt(isRevision) }, { role: 'user', content: text }],
       }),
     });
   } catch {

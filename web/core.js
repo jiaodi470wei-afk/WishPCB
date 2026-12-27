@@ -1,4 +1,5 @@
 // Functional designs share these controls between the dry run and saved project.
+import {surfaceEdits,surfaceParts,surfacePanel} from './surface.js'
 import {driveEdits,driverPanel,motionPanel} from './drive.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const row=(k,v)=>`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`
@@ -18,6 +19,7 @@ export const newChips=[
   ['低成本控制','低成本，3.3 V 供电，I²C、SPI、串口、2 路 ADC、2 路 PWM。']
 ]
 export function autoChips(s){
+  if(s.surface)return surfaceEdits(s.surface)
   if(s.drive)return driveEdits(s)
   const t=s.alarm?.metric
   return [
@@ -185,6 +187,7 @@ export function routingPanel(d){
     <h3>实际布线</h3>${row('铜线总长',routing.length+' mm')+row('转角',routing.bends+' 处')+(routing.power!==undefined||routing.supply!==undefined?
       row('信号换层孔',routing.changes+' 个')+row('接地 / 供电过孔',routing.returns+' / '+((routing.power??0)+(routing.supply??0)))+
       (routing.entry?row('主控至供电平面',routing.entry+' mm 内'):''):row('地 / 其他过孔',routing.returns+' / '+routing.changes))+row('底层走线',routing.bottom+' mm')+(routing.feed?row('主控供电路径',routing.feed+' mm'):'')+(routing.complete>1?'<p>'+(routing.placements?'试排 '+routing.placements+' 组布局。':'')+'比较了 '+routing.complete+' 组可连通的布线。优先减少绕行、碎弯和信号换层。</p>':'')}
+    ${s.surface?.adc?row('模拟信号换层',routing.analogVias+' 个过孔'):''}
     ${/^v\d+-[a-f0-9]{12}$/.test(d.id??'')&&s.tidy&&!d.parent&&!d.invalid?'<a class="layout-link" href="/api/layout/'+encodeURIComponent(d.id)+'" target="_blank" rel="noopener">对照布局与布线 ↗</a>':''}
   `
 }
@@ -194,17 +197,19 @@ export function corePanel(d,current,replacement){
   const names=new Map(Object.entries(pinout).map(([n,p])=>[p.net,n]))
   const bank=d.board.components.find(c=>c.ref==='U7')
   function button(n,i){
+    if(!n)return '<small>'+esc(i)+' NC</small>'
     const p=['3V3','GND','5V'].includes(n)?'':names.get(n)
     const expanded=bank?.pads.find(q=>q.net===n&&n.startsWith('PWM'))
     const detail=expanded?'U7.'+expanded.number+' · '+expanded.name:p?'U1.'+pinout[p].number+' · '+p+' · '+pinout[p].role:n
     return `<button data-net="${esc(n)}" title="${esc(detail)}" aria-pressed="${current===n}"><small>${esc(i)}</small> ${esc(n)}${p&&n!==p?' · '+esc(p):''}</button>`
   }
   const signal=[['TX1','TX1'],['RX1','RX1'],...Array.from({length:s.usbLink?s.adc:0},(_,i)=>['AIN'+i,'滤波后']),['LED_N','状态灯'],['KEY_N',s.zeroKey?'校零键':'用户键'],['ACC_VS','测量电源'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>(s.usbLink||!['TX1','RX1'].includes(net))&&d.board.components.some(c=>c.pads.some(p=>p.net===net)))
-  const used=[['U9','USB 串口',(s.baud||9600)+' 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1',s.drive?'动力防反接':'低边驱动',''],['U11','驱动',''],['U12','许可锁存',''],['U13','动力检测',''],['U14','回路整形',''],['D3','续流','']].map(([ref,label,code])=>{
+  const used=(s.surface?surfaceParts(s.surface):[['U9','USB 串口',(s.baud||9600)+' 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1',s.drive?'动力防反接':'低边驱动',''],['U11','驱动',''],['U12','许可锁存',''],['U13','动力检测',''],['U14','回路整形',''],['D3','续流','']]).map(([ref,label,code])=>{
     const c=d.board.components.find(p=>p.ref===ref)
     return c?row(ref+' · '+label,c.value+(code?' · '+code:'')):''
   }).join('')
   return `<section class="measure-card stm-panel">
+    ${s.surface?surfacePanel(d,button,row):''}
     ${s.drive?motionPanel(d,current,button,row):''}
     <h3>自动选型 <small>${esc(s.stm32?'LQFP48':device.package.split('_')[0])}</small></h3>
     ${replacement?`<p class="firmware-note">这份历史工程在等于 ${esc(s.alarm.release)} ${qty[s.alarm.metric][1]} 时就解除报警。<a href="/#${esc(replacement)}">打开严格${s.alarm.direction==='low'?'高于':'低于'}该值才解除的新版 →</a></p>`:''}
@@ -219,7 +224,7 @@ export function corePanel(d,current,replacement){
     <p>接口电平 ${s.logicV} V，${s.drive?'J1 只供逻辑，J14 动力单供且共地。':'J1 唯一供电。'}${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
     ${used?'<h3>板载外设</h3>'+used:''}
     ${s.tilt?'<p>元件面向上为 0°。'+(s.zeroKey?'放稳后短按 SW2 校零，复位后清除。':'')+'仅测静态或缓慢变化的夹角。'+(s.usbLink?'J1 已有 USB 串口。':s.uart1||s.uart2||s.uart3?'电脑端需外接 3.3 V USB 转串口，9600 8N1。':'')+'</p>':''}
-    ${s.usbLink?'<p>J1 用 USB-B 数据线连接电脑。烧录走 J2，排针禁止反供。'+(s.adc?'J7 仅接共地 0 至 3.3 V 慢变信号，每路 1 kΩ 与 100 nF 低通滤波。':'')+'</p>':''}
+    ${s.usbLink&&!s.surface?'<p>J1 用 USB-B 数据线连接电脑。烧录走 J2，排针禁止反供。'+(s.adc?'J7 仅接共地 0 至 3.3 V 慢变信号，每路 1 kΩ 与 100 nF 低通滤波。':'')+'</p>':''}
     ${s.alarm?alarmBox(s.alarm,s):''}
     ${routingPanel(d)}
     ${s.expander?pwmBox(s,current):''}
@@ -233,7 +238,7 @@ export function corePanel(d,current,replacement){
     ${ports.map(p=>`<div class="stm-port"><strong>${esc(p.ref)} · ${esc(p.label)}</strong><div>${p.signals.map((net,i)=>button(net,i+1)).join('')}</div></div>`).join('')}
     ${d.firmwareUpdated?'<p class="firmware-note">此历史工程包内的程序已有更新。下方可按原参数下载新版源码。如需重新解释需求和报警边界，请从「按功能选型」新建。</p>':''}
     ${/^v\d+-[a-f0-9]{12}$/.test(d.id??'')?`<a class="firmware-link" download href="/api/firmware/${d.id}">下载引脚表与固件源码 ↓</a>`:'<p>生成工程后可下载引脚表与固件。</p>'}
-    ${!replacement&&d.imageBuild&&d.native?.ok&&d.native.manufacturing?.ok&&!d.invalid?'<button type="button" class="firmware-link" id="makeImage">编译并下载自检包 ↓</button>'+
+    ${!replacement&&d.imageBuild&&d.native?.ok&&d.native.manufacturing?.ok&&!d.invalid?'<button type="button" class="firmware-link" id="makeImage">'+(s.surface?'编译并下载运行固件':'编译并下载自检包')+' ↓</button>'+
         (a?.records&&!s.parameters&&!s.expander?'<button type="button" class="firmware-link" id="makeRecorder">编译并下载记录版 ↓</button><small>记录版烧录后会循环写入 U4，满片覆盖最早记录。请用专用空片或先备份。下载不会操作硬件。</small>':''):''}
     <small>${s.adc?'ADC 输入无过压保护。':''}${s.expander?'扩展输出复位为低电平。':s.pwm?'PWM 默认为高阻。':''}启用测试前先断开负载。尚未实物验证。</small>
     </section>`

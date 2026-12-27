@@ -63,8 +63,9 @@ export function linkParts(s,y){
 export function usbTraces(b){
   const j=b.components.find(c=>c.ref==='J1'),x=b.widthMm-11.25
   return ['USB_N','USB_P'].map((net,i)=>{
-    const sign=i?1:-1,edge=net+'|J1.'+(2+i)+'|U9.'+(2-i)
-    const points=[[1,1.25],[.325,1.925],[.325,5.75],[.95,6.375],[.95,11.875],[.635,12.19],[.635,13.55]]
+    const music=b.stm32?.surface?.host==='midi'
+    const sign=i?1:-1,edge=net+'|J1.'+(2+i)+'|U9.'+((music?7:2)-i)
+    const points=[[1,1.25],[.325,1.925],[.325,5.75],[.95,6.375],[.95,11.875],...(music?[[.325,12.5],[.325,13.7]]:[[.635,12.19],[.635,13.55]])]
       .map(([u,v])=>[mm(x+sign*u),mm(j.y+v)])
     return {id:edge+'-L1',net,edge,layer:'top',width:.3,points,locked:false}
   })
@@ -79,11 +80,13 @@ export function usbReport(b){
     return mm(p.slice(1).reduce((l,[x,y],i)=>l+Math.hypot(x-p[i][0],y-p[i][1]),0))
   }
   const n=length('USB_N'),p=length('USB_P')
+  const music=b.stm32?.surface?.host==='midi'
   const good=n>0&&n<16&&Math.abs(n-p)<.05&&traces.length===2&&
     usbTraces(b).every(t=>traces.some(a=>same({...a,locked:false},t)))&&!b.vias.some(v=>isPair(v.net))&&
-    wired('J1',...usbPort.signals)&&wired('U9','USB_P','USB_N','GND',null,'3V3','RX1','TX1','3V3')&&
+    wired('J1',...usbPort.signals)&&(music?wired('U9','GND',null,'MOUT','TX1','3V3','USB_P','USB_N','GND','USB_XI','USB_XO',
+      null,null,null,null,null,null,'GND',null,'3V3',null):wired('U9','USB_P','USB_N','GND',null,'3V3','RX1','TX1','3V3'))&&
     wired('D4','USB_N','GND','USB_P','USB_P','VBUS','USB_N')&&wired('U10','VBUS','GND','VBUS','RISE',null,'5V')&&
-    wired('C22','GND','3V3')&&wired('C23','3V3','GND')&&wired('C24','VBUS','GND')&&wired('C25','GND','VBUS')&&wired('C26','RISE','GND')&&
+    (music?wired('C22','3V3','GND')&&wired('C23','GND','3V3'):wired('C22','GND','3V3')&&wired('C23','3V3','GND'))&&wired('C24','VBUS','GND')&&wired('C25','GND','VBUS')&&wired('C26','RISE','GND')&&
     c('U1')?.pads[29].net==='TX1'&&c('U1')?.pads[30].net==='RX1'&&!c('J4')
   return {good,n,p,skew:mm(Math.abs(n-p))}
 }

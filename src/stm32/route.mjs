@@ -15,7 +15,7 @@ const widths={VBUS:.34,'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2,VM:.4,VM_
 const widthOf=net=>widths[net]??.18
 const layerName=['top','bottom']
 const ground='GND'
-const osc=net=>net==='OSC_IN'||net==='OSC_OUT'
+const osc=net=>net==='OSC_IN'||net==='OSC_OUT'||net==='USB_XI'||net==='USB_XO'
 const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const via=(id,net,edge,x,y)=>({id,net,edge,x,y,diameter:viaRadius*2,drill:.3,locked:false})
 
@@ -87,6 +87,7 @@ function navigator(board,variant=0,standard=false){
     return {net:p.net,kind:'lead',layers:1,r:widthOf(p.net)/2,x:p.x,y:p.y,u:p.x+dx*leadLength,v:p.y+dy*leadLength}
   })
   const resonator=board.components.find(c=>c.ref==='Y1')
+  const bridgeCrystal=board.components.find(c=>c.ref==='Y2'&&c.kind==='crystal')
   const initialTraces=board.traces.length,initialVias=board.vias.length
   // Copper is append-only within an attempt. Raster each primitive once per
   // trace width. A blocked cell can be reopened only if every obstruction on
@@ -151,12 +152,44 @@ function navigator(board,variant=0,standard=false){
     if(member)for(const i of member.sites){
       if(state.owners[i]===member.id)blocked[i%size]&=~(1<<Math.floor(i/size))
     }
+    if(bridgeCrystal&&!osc(net)&&net!==ground){
+      const {x,y}=bridgeCrystal
+      for(let j=grid(y-2.125);j<=grid(y+2.125);j++)for(let i=grid(x-2.5);i<=grid(x+2.5);i++)blocked[j*cols+i]|=7
+    }
     if(resonator&&!osc(net)&&net!==ground){
       // No digital crossings under the resonator. The underside is reserved for the GND return.
       const {x,y}=resonator
       for(let j=grid(y-2.875);j<=grid(y+1.875);j++)for(let i=grid(x-3.875);i<=grid(x+3.125);i++)
         blocked[j*cols+i]|=7
     }
+  }
+  // Some dense I/O assignments leave a destination land in a sealed
+  // pocket. A small reverse search can prove that it has no exit before
+  // we expand the entire plane. Reaching the limit proves nothing, so in
+  // that case keep the normal router and its original solution ordering.
+  const fringe=board.stm32?.surface?new Int32Array(1536):null
+  function sealed(ends,net){
+    let first=0,count=0
+    if(ends.size>=fringe.length)return false
+    for(const k of ends){
+      if(blocked[k%size]&(k<size?1:2))continue
+      if(flags[k]&2)return false
+      flags[k]|=8
+      fringe[count++]=k
+    }
+    const topOnly=osc(net)
+    while(first<count){
+      const k=fringe[first++],bottom=k>=size,layer=bottom?2:1,z=k%size
+      for(let i=0;i<=8;i++){
+        const step=i===8?(bottom?-size:size):steps[i],to=k+step
+        if(flags[to]&8)continue
+        if(i===8?(topOnly||blocked[z]&7):blocked[z+step]&layer)continue
+        if(flags[to]&2||count>=fringe.length)return false
+        flags[to]|=8
+        fringe[count++]=to
+      }
+    }
+    return true
   }
   function path(net,starts,ends,groundTap=false,reached){
     raster(net)
@@ -179,6 +212,7 @@ function navigator(board,variant=0,standard=false){
       flags[k]|=2;prev[k]=-1;cost[k]=0
       q.push(k,estimate(k))
     }
+    if(!groundTap&&fringe&&sealed(ends,net))return null
     let best=-1,score=Infinity
     while(q.ids.length){
       if(q.cost[0]>=score)break
@@ -328,6 +362,13 @@ function groundTaps(pads,nav,board,ground='GND'){
   const bypass={'U1.1':'C1','U1.9':'C5','U1.24':'C2','U1.36':'C3','U1.48':'C4'}
   if(local&&board.stm32.usbLink)Object.assign(bypass,{'U2.5':'C10','U3.8':'C13','U4.8':'C14',
     'U5.2':'C15','U6.3':'C16','U9.5':'C22','U9.8':'C23'})
+  if(local&&board.stm32.surface){
+    Object.assign(bypass,{'U11.24':'C40','U12.24':'C41','U13.5':'C43','U14.5':'C44','U15.1':'C42'})
+    if(board.stm32.surface.host==='midi'){
+      delete bypass['U9.8']
+      bypass['U9.19']='C23'
+    }
+  }
   if(local&&board.stm32?.drive)Object.assign(bypass,{'U11.20':'C43','U12.8':'C46','U14.5':'C47'})
   const rank=p=>p.key.startsWith('U1.')?2:local&&bypass[p.key]?1:0
   // Start from each local bypass capacitor; nearby ground pins can share its short return.
@@ -381,7 +422,7 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   board.traces=[];board.vias=[]
   retain(board,old,nets,lockedOnly)
   if(board.stm32?.usbLink)for(const t of usbTraces(board))if(!board.traces.some(c=>c.net===t.net))board.traces.push(t)
-  if(board.stm32?.usbLink)routeLink(board)
+  if(board.stm32?.usbLink||board.stm32?.surface)routeLink(board,mode)
   const nav=navigator(board,mode,standard)
   const todo=new Map()
   const power=planeNet(board)
@@ -393,6 +434,7 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   }
   groundTaps(nets.get(ground).filter(p=>p.key==='Y1.2'),nav,board)
   finish('OSC_IN');finish('OSC_OUT')
+  if(board.stm32?.surface){finish('USB_XI');finish('USB_XO')}
   const rail=board.core?.rail??'3V3'
   if(board.stm32?.drive)for(const net of ['VM_IN','MA1','MA2','MB2','MB1','B1_FREE','B2_FREE','VINT','PUMP','VM'])finish(net)
   if(!power)todo.get(rail)(3.2)
@@ -443,7 +485,11 @@ function compareRoutes(board,old,nets,report,refine){
     groups.splice(1,4,[...feedback,...bridge,...latch,...serial],[...bridge,...latch,...serial,...feedback],
       [...serial,...latch,...feedback,...bridge],[...latch,...bridge,...feedback,...serial])
   }
-  const offers=[[0,0],[1,7],[2,3],[0,5],[0,2],[3,7],[4,3],[0,7],[1,3]]
+  if(board.stm32?.surface){
+    const row=[...nets.keys()].filter(n=>/^(WAIT|STAT|KEY|BANK|SAVE)\d+$/.test(n))
+    groups.splice(1,4,[...row,...bus,...serial],[...bus,...row,...serial],[...serial,...bus,...row],[...row.reverse(),...serial,...bus])
+  }
+  const offers=board.stm32?.surface?[[0,0],[1,3],[2,0],[3,5],[4,4],[0,3]]:[[0,0],[1,7],[2,3],[0,5],[0,2],[3,7],[4,3],[0,7],[1,3]]
   // On the 48-pin base board also try lower bend penalties before smoothing.
   // Dense fanout can otherwise push a long supply branch onto the bottom.
   if(board.stm32&&!board.stm32.application)offers.push([0,1],[0,4],[0,6],[0,0,true],[0,2,true],[0,3,true],[0,7,true])
@@ -473,6 +519,7 @@ function compareRoutes(board,old,nets,report,refine){
       // In incremental mode preserve parent routing before changing the score.
       if(old&&!refine)break
     }catch(e){
+      if(board.stm32?.surface)report.issue??=e.message
       if(e.message.includes('锁线'))throw e
       if(!e.failed&&!/地回流|地平面|地铜|连通性/.test(e.message))throw e
     }
@@ -490,6 +537,10 @@ export function routeBoard(board,old,order=0,report={},refine=false){
   const nets=terminals(board)
   const tidy=board.core?.tidy||board.stm32?.tidy
   if(tidy&&!order&&compareRoutes(board,old,nets,report,refine))return board
+  // On a new automatic panel the outer solver also searches placements
+  // and stacks. Limit retries on the same exhausted two-layer geometry.
+  if(!old&&tidy&&!order&&!board.stackup&&board.stm32?.surface?.layerCount==='auto')
+    throw Error(report.issue||'当前试排未能兼顾走线与连续地铜。')
   let failure,best,solutions=0
   // A stitched return may pass electrical DRC but divide the bottom pour.
   // Reroute a conflicting bus first in that case and require one continuous pour.

@@ -5,7 +5,7 @@ const n=v=>+v.toFixed(5)
 const dark='#142b3a',blue='#145e78',quiet='#4a626d',faint='#beced3',copper='#ac542b'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const size=(s,max)=>Math.min(s,max)
-function drawing(board){
+function drawing(board,page){
   const {widthMm:w,heightMm:h,components,holes}=board
   const items=[]
   const path=(points,stroke=dark,width=.2)=>items.push({points,stroke,width})
@@ -15,14 +15,15 @@ function drawing(board){
   const pads=components.flatMap(c=>c.pads)
   const surface=pads.filter(p=>p.smd).length
   const padLabel=surface?(pads.length-surface)+' PTH + '+surface+' SMD':pads.length+' PTH'
-  const top=47+(100-h)*.17,left=(210-w)/2
+  const wide=page===420,layout=board.stm32?.surface
+  const top=layout?47:47+(100-h)*.17,left=(page-w)/2
   const legends=assemblyGraphics(board)
   text(15,18,'WISHPCB',5.7,blue,true)
   text(53,18,'Component fit check',5.4,dark,true,'器件与孔位核对')
-  text(158,18,'1 : 1    /    A4    /    mm',3.45,dark,true)
-  line(15,22,195,22,blue,.55)
+  text(page-52,18,'1 : 1    /    '+(wide?'A3':'A4')+'    /    mm',3.45,dark,true)
+  line(15,22,page-15,22,blue,.55)
   text(15,28,'TOP VIEW    |    '+components[0].value+'    |    '+w+' x '+h+' mm    |    '+padLabel+'    /    '+holes.length+' NPTH',3.25,quiet,true,
-    '元件面顶视     /     '+components[0].value+'     /     '+w+' × '+h+' mm     /     '+(surface?padLabel:pads.length+' 个焊孔')+'     /     '+holes.length+' 个安装孔')
+    '元件面顶视     /     '+components[0].value+'     /     '+w+' × '+h+' mm     /     '+(surface?padLabel:pads.length+' 个焊孔')+'     /     '+holes.length+(layout?' 个非金属化孔':' 个安装孔'))
   text(15,34,'Print at actual size (100%). Disable fit-to-page. Check the 50 mm scale before comparing parts.',3,quiet,false,
     '打印时选择实际大小（100%），关闭适应页面。先量下方 50 mm 标尺，再核对实物。')
   const rect=(x,y,w,h,stroke,width)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],stroke,width)
@@ -37,7 +38,7 @@ function drawing(board){
   }
   span(left,top-4,left+w,top-4)
   span(left-4,top,left-4,top+h)
-  text(105-String(w).length*.84,top-5.35,w,2.85,quiet)
+  text(page/2-String(w).length*.84,top-5.35,w,2.85,quiet)
   text(left-7-String(h).length*1.7,top+h/2+1,h,2.85,quiet)
   for(const hole of holes){
     const x=left+hole.x,y=top+hole.y
@@ -46,6 +47,12 @@ function drawing(board){
     line(x,y-1.8,x,y+1.8,quiet,.11)
   }
   for(const c of components){
+    if(layout&&c.kind==='pot'){
+      const x=left+c.x,y=top+c.y
+      circle(x,y,3,blue,.15)
+      line(x-1,y,x+1,y,blue,.15)
+      line(x,y-1,x,y+1,blue,.15)
+    }
     const g=legends.get(c.ref)
     for(const s of g.paths){
       if(s.circle)circle(left+s.circle[0],top+s.circle[1],s.circle[2],quiet,.12)
@@ -79,22 +86,48 @@ function drawing(board){
   text(117,ruler,'H1-H4    /    '+holes[0].drill+' mm    /    '+n(w-6)+' x '+n(h-6)+' mm',3,quiet,false,
     '安装孔    '+holes[0].drill+' mm    /    中心距    '+n(w-6)+' × '+n(h-6)+' mm')
   const rowY=ruler+14
-  const col=[15,29,65,118,138,157,174]
-  const head=['Ref','Part / port','Footprint','X','Y','Drill','Pin 1']
-  const zh=['位号','型号 / 端口','封装','X','Y','孔径','1 脚网络']
-  head.forEach((value,i)=>text(col[i],rowY,value,3,blue,true,zh[i]))
-  line(15,rowY+2,195,rowY+2,blue,.3)
-  const step=Math.min(7.4,(256-rowY)/(components.length+.4))
-  const instrument=components[0].feature==='instrument',panel=instrument||!!board.stm32||!!board.core||components[0].feature==='panel'
-  for(const [i,c] of components.entries()){
-    const y=rowY+step*(i+1)+.6
-    const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.mount==='SMD'?'SMD':c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
-    values.forEach((v,j)=>{
-      const w=(col[j+1]??196)-col[j]-1.5
-      text(col[j],y,v,panel?Math.min(2.86,step*.68,w/(String(v).length*.61)):size(2.86,w/(String(v).length*.61)),j===0?blue:dark,j===0)
-    })
-    const gap=panel?Math.min(1.66,step*.34):1.66
-    line(15,y+gap,195,y+gap,faint,.13)
+  const instrument=components[0].feature==='instrument'
+  const panel=instrument||!!board.stm32||!!board.core||components[0].feature==='panel'
+  if(layout){
+    const ports=components.filter(c=>/^(J|SW|RV)\d+$/.test(c.ref)).sort((a,b)=>a.y-b.y||a.x-b.x)
+    const columns=wide?3:1,span=(page-24)/columns,per=Math.ceil(ports.length/columns)
+    const step=Math.min(6.5,(255-rowY)/(per+.5))
+    for(let column=0;column<columns;column++){
+      const offset=15+column*span
+      const col=[0,13,46,66,86,102]
+      const labels=['位号','面板 / 端子','基准 X','基准 Y','孔径','首脚']
+      ;['Ref','Part / port','Origin X','Origin Y','Drill','Pin 1'].forEach((v,i)=>text(offset+col[i],rowY,v,2.7,blue,true,labels[i]))
+      line(offset,rowY+1.3,offset+span-6,rowY+1.3,blue,.28)
+      ports.slice(column*per,(column+1)*per).forEach((c,i)=>{
+        const y=rowY+step*(i+1)+.6
+        const name=c.kind==='button'?c.pads[0].net:c.value
+        const data=[c.ref,name,n(c.x),n(h-c.y),c.pads[0].drill,c.pads[0].net??'NC']
+        data.forEach((v,j)=>text(offset+col[j],y,v,Math.min(2.7,step*.67,((col[j+1]??span-6)-col[j]-1)/(String(v).length*.61)),j?dark:blue,!j))
+      })
+    }
+    if(wide){
+      text(216,28,'PANEL  /  1:1     +    Shaft center     /    Full component list in assembly-check.csv',3.3,blue,true,
+        '面板安装核对     /     十字为旋钮轴心     /     全部位号与 1 脚坐标见 assembly-check.csv')
+      text(216,34,'Do not use as a cutout drawing. Verify travel and connector access with parts fitted.',3,quiet,false,
+        '仅供位置核对。请用样件核实旋帽、按键行程、接口插拔和机壳开孔。')
+    }
+  }else{
+    const col=[15,29,65,118,138,157,174]
+    const head=['Ref','Part / port','Footprint','X','Y','Drill','Pin 1']
+    const zh=['位号','型号 / 端口','封装','X','Y','孔径','1 脚网络']
+    head.forEach((value,i)=>text(col[i],rowY,value,3,blue,true,zh[i]))
+    line(15,rowY+2,195,rowY+2,blue,.3)
+    const step=Math.min(7.4,(256-rowY)/(components.length+.4))
+    for(const [i,c] of components.entries()){
+      const y=rowY+step*(i+1)+.6
+      const values=[c.ref,c.value,c.footprint,n(c.x),n(h-c.y),c.mount==='SMD'?'SMD':c.pads[0].drill,c.pads[0].net??c.pads[0].name+' (NC)']
+      values.forEach((v,j)=>{
+        const w=(col[j+1]??196)-col[j]-1.5
+        text(col[j],y,v,panel?Math.min(2.86,step*.68,w/(String(v).length*.61)):size(2.86,w/(String(v).length*.61)),j===0?blue:dark,j===0)
+      })
+      const gap=panel?Math.min(1.66,step*.34):1.66
+      line(15,y+gap,195,y+gap,faint,.13)
+    }
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
@@ -135,13 +168,13 @@ function drawing(board){
     text(15,270,passive?'J0 host   /   GND, 3V3, SDA, SCL from top. Use 3.3 V only.':'U1 USB-C faces up. Verify the module pinout and clearances against the actual part.',2.85,dark,true,
       passive?'J0 外接主机，从上往下为 GND、3V3、SDA、SCL。只接 3.3 V。':'U1 的 USB-C 朝图上方。请按实物核对引脚定义及板边净空。')
   }
-  line(15,276,195,276,blue,.35)
+  line(15,276,page-15,276,blue,.35)
   text(15,282,'ASSEMBLY REFERENCE    /    Verify the physical parts before ordering. Use the checked Gerber for manufacturing.',2.83,blue,true,
     '仅供装配核对。下单前检查实物和板厂规则，制造使用已复验的原生光绘文件。')
   return items
 }
 
-function svg(items){
+function svg(items,page){
   const rows=items.map(t=>{
     if(t.en!=null)return '<text x="'+n(t.x)+'" y="'+n(t.y)+'" font-size="'+n(t.s)+'" font-weight="'+(t.bold?700:400)+'" fill="'+t.color+'">'+esc(t.cn)+'</text>'
     const style=' stroke="'+t.stroke+'" stroke-width="'+n(t.width)+'" fill="'+(t.fill??'none')+'"/>'
@@ -149,10 +182,10 @@ function svg(items){
     return t.points?'<polyline points="'+t.points.map(([x,y])=>n(x)+','+n(y)).join(' ')+'"'+style:
       '<circle cx="'+n(t.x)+'" cy="'+n(t.y)+'" r="'+n(t.r)+'"'+style
   })
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="Arial, Microsoft YaHei, sans-serif" stroke-linejoin="round">\n<title>愿板 · 1∶1 装配与孔位核对</title>\n<rect width="210" height="297" fill="white"/>\n'+rows.join('\n')+'\n</svg>\n'
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+page+'mm" height="297mm" viewBox="0 0 '+page+' 297" font-family="Arial, Microsoft YaHei, sans-serif" stroke-linejoin="round">\n<title>愿板 · 1∶1 装配与孔位核对</title>\n<rect width="'+page+'" height="297" fill="white"/>\n'+rows.join('\n')+'\n</svg>\n'
 }
 
-function pdf(items){
+function pdf(items,page){
   const pt=v=>n(v*72/25.4)
   const xy=(x,y)=>pt(x)+' '+pt(297-y)
   const rgb=color=>color.slice(1).match(/../g).map(s=>n(parseInt(s,16)/255)).join(' ')
@@ -186,7 +219,7 @@ function pdf(items){
   const objects=[
     '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>',
     '<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pt(210)+' '+pt(297)+'] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pt(page)+' '+pt(297)+'] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
     ...['Helvetica','Helvetica-Bold'].map(font=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+font+' >>'),
     '<< /Length '+content.length+' >>\nstream\n'+content+'endstream']
   let data='%PDF-1.4\n'
@@ -198,7 +231,12 @@ function pdf(items){
   return Buffer.from(data+'xref\n0 '+offsets.length+'\n'+offsets.join('\n')+'\ntrailer\n<< /Root 1 0 R /Size '+offsets.length+' >>\nstartxref\n'+data.length+'\n%%EOF\n','ascii')
 }
 
+export function fitWidth(board){
+  return board.stm32?.surface&&(board.widthMm>172||board.heightMm>100||
+    board.components.filter(c=>/^(J|SW|RV)\d+$/.test(c.ref)).length>18)?420:210
+}
 export function fitCheck(board){
-  const items=drawing(board)
-  return {'fit-check.svg':svg(items),'fit-check.pdf':pdf(items)}
+  const page=fitWidth(board)
+  const items=drawing(board,page)
+  return {'fit-check.svg':svg(items,page),'fit-check.pdf':pdf(items,page)}
 }

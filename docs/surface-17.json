@@ -1,0 +1,2972 @@
+[
+  {
+    "id": "v1-3254db951c4e",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给直播和现场演出做一台八路桌面调音控制台，每路一个音量旋钮和一个静音键，分别显示静音和等待接管。另加总音量和交叉淡化。用一根线连电脑供电，音乐软件能直接识别、双向同步，不装常驻转发程序。再单独接一台外部合成器，通道音量、静音和总音量同时发给它，交叉淡化只发给电脑。四个场景键，短按调用，长按 1.5 秒保存，断电保留。电脑回写或调用后，转到目标才接管，上电不自动发送。旋钮中心间距至少 20 mm，板框四角 R3，物料预算 220 元，自动选层并优化布局布线。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "layerCount": "auto",
+        "budgetCny": 220,
+        "pitchMm": 20,
+        "holdMs": 1500,
+        "tidy": true,
+        "host": "midi",
+        "master": true,
+        "crossfade": true,
+        "pickup": true,
+        "din": true,
+        "scenes": 4,
+        "keys": 8,
+        "indicators": 8,
+        "knobs": 10,
+        "cornerRadiusMm": 3
+      },
+      "name": "studio",
+      "title": "8 路音乐控制台",
+      "selected": {
+        "U1": "STM32F103C8T6",
+        "U9": "CH345T",
+        "U13": "SN74LVC1G14DBVR",
+        "J11": "SDS-50J",
+        "U14": "SN74LVC1G17DBVR",
+        "U4": "AT24C64D-SSHM-T",
+        "RV1": "PTV09A-4020F-B103",
+        "U11": "TCA9555PWR",
+        "U12": "TCA9555PWR"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true,
+        "ordered": true
+      },
+      "layers": 4,
+      "dimensions": [
+        202,
+        102,
+        3
+      ],
+      "unit": 147.97,
+      "parts": 135,
+      "terminals": {
+        "pins": 447,
+        "nc": 32,
+        "nets": 101
+      },
+      "routes": 275,
+      "segments": 524,
+      "quality": {
+        "entry": 3.41,
+        "length": 2760.05,
+        "bottom": 176.05,
+        "bends": 249,
+        "short": 13,
+        "sharp": 0,
+        "vias": 127,
+        "returns": 58,
+        "power": 44,
+        "supply": 2,
+        "changes": 23
+      },
+      "adcVias": 0,
+      "layouts": 5,
+      "attempts": 30,
+      "complete": 16,
+      "signals": 34,
+      "externalUsart": 3,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "analog",
+        "ui",
+        "bus",
+        "scene",
+        "usb",
+        "instrument",
+        "order"
+      ],
+      "variants": [
+        {
+          "offset": 0,
+          "center": 101,
+          "ordered": false,
+          "edge": false,
+          "score": 4104.59,
+          "length": 2873.42,
+          "bottom": 235.59,
+          "bends": 262,
+          "changes": 20,
+          "analogVias": 0
+        },
+        {
+          "offset": 4,
+          "center": 105,
+          "ordered": false,
+          "edge": false,
+          "score": 4120.179,
+          "length": 2892.78,
+          "bottom": 204.38,
+          "bends": 257,
+          "changes": 22,
+          "analogVias": 0
+        },
+        {
+          "offset": -4,
+          "center": 100,
+          "ordered": false,
+          "edge": false,
+          "score": 4107.628,
+          "length": 2862.47,
+          "bottom": 252.15,
+          "bends": 266,
+          "changes": 19,
+          "analogVias": 0
+        },
+        {
+          "offset": 0,
+          "center": 101,
+          "ordered": true,
+          "edge": false,
+          "score": 4087.559,
+          "length": 2851.59,
+          "bottom": 235.59,
+          "bends": 264,
+          "changes": 20,
+          "analogVias": 0
+        },
+        {
+          "offset": 0,
+          "center": 101,
+          "ordered": true,
+          "edge": true,
+          "score": 3942.503,
+          "length": 2760.05,
+          "bottom": 176.05,
+          "bends": 249,
+          "changes": 23,
+          "analogVias": 0,
+          "selected": true
+        }
+      ],
+      "stack": [
+        {
+          "count": 2,
+          "reason": "未能布通 EXT_TX 的 U1.21 到 U14.2。第二路发送占用 PA2，保留下载口只剩 9 路直连模拟输入"
+        },
+        {
+          "count": 4,
+          "mcu": "STM32F103C8T6",
+          "width": 202,
+          "height": 102,
+          "unit": 147.97,
+          "q": {
+            "entry": 3.41,
+            "length": 2760.05,
+            "bottom": 176.05,
+            "bends": 249,
+            "short": 13,
+            "sharp": 0,
+            "vias": 127,
+            "returns": 58,
+            "power": 44,
+            "supply": 2,
+            "changes": 23
+          },
+          "analogVias": 0,
+          "variants": [
+            {
+              "offset": 0,
+              "center": 101,
+              "ordered": false,
+              "edge": false,
+              "score": 4104.59,
+              "length": 2873.42,
+              "bottom": 235.59,
+              "bends": 262,
+              "changes": 20,
+              "analogVias": 0
+            },
+            {
+              "offset": 4,
+              "center": 105,
+              "ordered": false,
+              "edge": false,
+              "score": 4120.179,
+              "length": 2892.78,
+              "bottom": 204.38,
+              "bends": 257,
+              "changes": 22,
+              "analogVias": 0
+            },
+            {
+              "offset": -4,
+              "center": 100,
+              "ordered": false,
+              "edge": false,
+              "score": 4107.628,
+              "length": 2862.47,
+              "bottom": 252.15,
+              "bends": 266,
+              "changes": 19,
+              "analogVias": 0
+            },
+            {
+              "offset": 0,
+              "center": 101,
+              "ordered": true,
+              "edge": false,
+              "score": 4087.559,
+              "length": 2851.59,
+              "bottom": 235.59,
+              "bends": 264,
+              "changes": 20,
+              "analogVias": 0
+            },
+            {
+              "offset": 0,
+              "center": 101,
+              "ordered": true,
+              "edge": true,
+              "score": 3942.503,
+              "length": 2760.05,
+              "bottom": 176.05,
+              "bends": 249,
+              "changes": 23,
+              "analogVias": 0,
+              "selected": true
+            }
+          ]
+        }
+      ],
+      "comparison": {
+        "layout": {
+          "width": 202,
+          "height": 102,
+          "radius": 3,
+          "pins": 447,
+          "nc": 32,
+          "nets": 101,
+          "entry": 1.41,
+          "length": 2827.49,
+          "bottom": 294.69,
+          "bends": 307,
+          "short": 30,
+          "sharp": 0,
+          "vias": 159,
+          "returns": 58,
+          "power": 53,
+          "supply": 2,
+          "changes": 46
+        },
+        "routing": {
+          "width": 202,
+          "height": 102,
+          "radius": 3,
+          "pins": 447,
+          "nc": 32,
+          "nets": 101,
+          "entry": 1.41,
+          "length": 2780.94,
+          "bottom": 281.74,
+          "bends": 295,
+          "short": 24,
+          "sharp": 0,
+          "vias": 163,
+          "returns": 58,
+          "power": 52,
+          "supply": 2,
+          "changes": 51
+        },
+        "actual": {
+          "width": 202,
+          "height": 102,
+          "radius": 3,
+          "pins": 447,
+          "nc": 32,
+          "nets": 101,
+          "entry": 3.41,
+          "length": 2760.05,
+          "bottom": 176.05,
+          "bends": 249,
+          "short": 13,
+          "sharp": 0,
+          "vias": 127,
+          "returns": 58,
+          "power": 44,
+          "supply": 2,
+          "changes": 23
+        }
+      },
+      "copper": "cd74ba34b65312d4212e5a6611990b6a3c1ad24c0f43efd9533fc6a9931163ad",
+      "channels": "3ad6bddefe8ea862994062205e8b139a44f08719b46eabfda079b4270d8f92e6",
+      "firmware": "0523219a9fb1eb976e52ace72c984437bb0d6e78ff3ed4fd6ed9e656ac944b36"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T18:02:05.900Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 39
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 223,
+        "nonPlated": 6,
+        "segments": 524,
+        "ipcPins": 447,
+        "components": 135,
+        "smd": 351,
+        "paste": 351,
+        "vias": 127,
+        "ipcVias": 127,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 19549.72,
+          "regions": 1,
+          "thermalSpokes": 187,
+          "groundPads": 50,
+          "groundVias": 58,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 19477.56,
+          "regions": 1,
+          "thermalSpokes": 38,
+          "powerPads": 12,
+          "powerVias": 44,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 2951,
+          "textSegments": 6153,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "e3650e7c1864f366f616c69d28cc990be4154e8ced6874e913e70a75ad6bc559",
+      "ipcDataSha256": "afca3d25a6afad34ca4d28be7c4c2316f863aab806c494c6874c2bfc05fb2fa7",
+      "rejected": [
+        "missing-layer",
+        "extra-layer",
+        "swapped-planes",
+        "usb-return-cut"
+      ]
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 4664,
+      "staticRamBytes": 920,
+      "imageSha256": "227edbfbe5afd76c9a9c8d17c5e9b709860373af0891107b27d4266a6e885b6f"
+    },
+    "sourceSha256": "96ba31d97c9c9d6a85974dd82a65ed2d4ff9c6ca85a3a2199c0d34125b8a8e6f",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-3254db951c4e",
+      "mcu": "STM32F103C8T6",
+      "host": "midi",
+      "passed": true
+    }
+  },
+  {
+    "id": "v2-400a5927e57d",
+    "parent": "v1-3254db951c4e",
+    "source": "host",
+    "computed": {
+      "prompt": "锁定 J1、J11 和 RV1，锁定所有现有走线。场景保存长按改为 2 秒，音乐控制通道改为 3。",
+      "parent": "studio",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "lockRoutes": true,
+        "lockRefs": [
+          "J1",
+          "J11",
+          "RV1"
+        ],
+        "midiChannel": 3,
+        "holdMs": 2000
+      },
+      "name": "recall",
+      "title": "8 路音乐控制台",
+      "selected": {
+        "U1": "STM32F103C8T6",
+        "U9": "CH345T",
+        "U13": "SN74LVC1G14DBVR",
+        "J11": "SDS-50J",
+        "U14": "SN74LVC1G17DBVR",
+        "U4": "AT24C64D-SSHM-T",
+        "RV1": "PTV09A-4020F-B103",
+        "U11": "TCA9555PWR",
+        "U12": "TCA9555PWR"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true,
+        "ordered": true
+      },
+      "layers": 4,
+      "dimensions": [
+        202,
+        102,
+        3
+      ],
+      "unit": 147.97,
+      "parts": 135,
+      "terminals": {
+        "pins": 447,
+        "nc": 32,
+        "nets": 101
+      },
+      "routes": 275,
+      "segments": 524,
+      "quality": {
+        "entry": 3.41,
+        "length": 2760.05,
+        "bottom": 176.05,
+        "bends": 249,
+        "short": 13,
+        "sharp": 0,
+        "vias": 127,
+        "returns": 58,
+        "power": 44,
+        "supply": 2,
+        "changes": 23
+      },
+      "adcVias": 0,
+      "layouts": 1,
+      "attempts": 0,
+      "complete": 0,
+      "signals": 34,
+      "externalUsart": 3,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "locks",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "analog",
+        "ui",
+        "bus",
+        "scene",
+        "usb",
+        "instrument",
+        "order"
+      ],
+      "copper": "cd74ba34b65312d4212e5a6611990b6a3c1ad24c0f43efd9533fc6a9931163ad",
+      "channels": "3ad6bddefe8ea862994062205e8b139a44f08719b46eabfda079b4270d8f92e6",
+      "firmware": "332b29e76506b99686ec84d35a512bf67f3d0e1882d114073f84220d9a916db8"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T18:04:13.042Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 39
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 223,
+        "nonPlated": 6,
+        "segments": 524,
+        "ipcPins": 447,
+        "components": 135,
+        "smd": 351,
+        "paste": 351,
+        "vias": 127,
+        "ipcVias": 127,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 19549.72,
+          "regions": 1,
+          "thermalSpokes": 187,
+          "groundPads": 50,
+          "groundVias": 58,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 19477.56,
+          "regions": 1,
+          "thermalSpokes": 38,
+          "powerPads": 12,
+          "powerVias": 44,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 2951,
+          "textSegments": 6153,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "685a96f84e371e9b926a5aa8fb721cf9f0e619117520ffd0602220b656103bf3",
+      "ipcDataSha256": "afca3d25a6afad34ca4d28be7c4c2316f863aab806c494c6874c2bfc05fb2fa7",
+      "comparison": {
+        "files": 16,
+        "changed": [],
+        "match": true
+      }
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 4660,
+      "staticRamBytes": 920,
+      "imageSha256": "21689ce5bb4ba18ed2c687a4431c06d7248cbd2fe50796f6d2511972ddc17045"
+    },
+    "sourceSha256": "586e0711590eb0059619474ee92b4d053905adea673262417e4ece88d4758b99",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v2-400a5927e57d",
+      "mcu": "STM32F103C8T6",
+      "host": "midi",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-53088a14edd4",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "为产品测试工位做一张混合信号卡，用一根线连电脑供电。八路常开干接点输入各有一盏状态灯，电脑独立控制八路 3.3 V 逻辑输出，不跟随触点。再要四路模拟电压输出和四路模拟电压输入，0 至 3.3 V，共地高阻负载。逻辑输出上电全低，电脑断联 500 毫秒后输出清零，每 50 毫秒上报，自动记到电脑。物料预算 180 元，四角 R3，自动选层并优化布局布线。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "layerCount": "auto",
+        "budgetCny": 180,
+        "reportMs": 50,
+        "idleMs": 500,
+        "tidy": true,
+        "host": "serial",
+        "independent": true,
+        "analogInputs": 4,
+        "analogOutputs": 4,
+        "contacts": 8,
+        "logicOutputs": 8,
+        "indicators": 8,
+        "cornerRadiusMm": 3
+      },
+      "name": "rack",
+      "title": "电脑独立控制 · 混合信号工装",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH340N",
+        "U11": "TCA9555PWR",
+        "U15": "MCP4728-E/UN"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        218,
+        79,
+        3
+      ],
+      "unit": 56.69,
+      "parts": 126,
+      "terminals": {
+        "pins": 354,
+        "nc": 24,
+        "nets": 81
+      },
+      "routes": 244,
+      "segments": 393,
+      "quality": {
+        "entry": 3.41,
+        "length": 2527.69,
+        "bottom": 260.31,
+        "bends": 149,
+        "short": 11,
+        "sharp": 0,
+        "vias": 110,
+        "returns": 52,
+        "power": 30,
+        "supply": 2,
+        "changes": 26
+      },
+      "adcVias": 4,
+      "layouts": 4,
+      "attempts": 24,
+      "complete": 4,
+      "signals": 24,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "analog",
+        "ui",
+        "bus",
+        "outputs",
+        "usb",
+        "order"
+      ],
+      "copper": "b390a3d39bcb3b8bb76213258911c041e92c53ec54c89745ee8f5da44102a78f",
+      "channels": "0e8bea960d34a62d332f9efbc5a6bf5aa8c69f17d837c298a5b23fed64c1deb7",
+      "firmware": "b54c7b9f4a8c709f3ec947f4028bfa73dd5100fee8850689b1bb40b1392dc4f7"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T18:06:54.360Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 173,
+        "nonPlated": 4,
+        "segments": 393,
+        "ipcPins": 354,
+        "components": 126,
+        "smd": 291,
+        "paste": 291,
+        "vias": 110,
+        "ipcVias": 110,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 16490.99,
+          "regions": 1,
+          "thermalSpokes": 115,
+          "groundPads": 29,
+          "groundVias": 52,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 16438.12,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 30,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 947,
+          "textSegments": 5440,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "5892fcbb3f45a56657f552eedd6c02f9e01bead336adb4cf10755e1864eb35cb",
+      "ipcDataSha256": "e946b141c3efddaba79aa59558b427535e36bbff7cc4c504b283fe5e0e6a7da5"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 4500,
+      "staticRamBytes": 964,
+      "imageSha256": "3f52e4f7db69a9c18aa7430558be8afb40bc9cfafe53cd758906439516670d17"
+    },
+    "sourceSha256": "28b121f65e27863f0da826349d48eea995c489ce5f9cb32fe564c4118e78f3a6",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-53088a14edd4",
+      "mcu": "STM32F030C8T6",
+      "host": "serial",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-6167370edf89",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一块四路台式电压设定和回读工装，每路一个旋钮、一个按键、一盏状态灯，各有独立的模拟电压输出和模拟电压输入，接共地的 0 至 3.3 V 高阻设备。电脑一根线供电，能设定也能读回。两个场景键，保存后断电保留。回写后旋钮到位才接管。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "host": "serial",
+        "pickup": true,
+        "scenes": 2,
+        "keys": 4,
+        "indicators": 4,
+        "analogOutputs": 4,
+        "analogInputs": 4,
+        "knobs": 4
+      },
+      "name": "bench",
+      "title": "4 路电压设定与回读工装",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH340N",
+        "U4": "AT24C64D-SSHM-T",
+        "RV1": "PTV09A-4020F-B103",
+        "U11": "TCA9555PWR",
+        "U15": "MCP4728-E/UN"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true,
+        "ordered": true
+      },
+      "layers": 4,
+      "dimensions": [
+        121,
+        120,
+        2
+      ],
+      "unit": 89.65,
+      "parts": 94,
+      "terminals": {
+        "pins": 308,
+        "nc": 28,
+        "nets": 67
+      },
+      "routes": 196,
+      "segments": 362,
+      "quality": {
+        "entry": 3.41,
+        "length": 1734.15,
+        "bottom": 133.21,
+        "bends": 166,
+        "short": 14,
+        "sharp": 0,
+        "vias": 90,
+        "returns": 43,
+        "power": 25,
+        "supply": 2,
+        "changes": 20
+      },
+      "adcVias": 8,
+      "layouts": 4,
+      "attempts": 24,
+      "complete": 19,
+      "signals": 16,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "analog",
+        "ui",
+        "bus",
+        "scene",
+        "outputs",
+        "usb",
+        "order"
+      ],
+      "copper": "d55e82ac7e848e1a80b0165fbe57957b47a48c7aab8185ab1336f4030cb47927",
+      "channels": "78dccd77f75977d69d31748d65cb59a36bdcf999f47300f17d8e1d5b0d246fe2",
+      "firmware": "bf9d3e0f00d8a610bf5e8fae03e9370d4d019cb45a0b4c03cc0d12aa7bd52f50"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:38:08.839Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 21
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 153,
+        "nonPlated": 4,
+        "segments": 362,
+        "ipcPins": 308,
+        "components": 94,
+        "smd": 245,
+        "paste": 245,
+        "vias": 90,
+        "ipcVias": 90,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 13811.82,
+          "regions": 1,
+          "thermalSpokes": 119,
+          "groundPads": 31,
+          "groundVias": 43,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 13759.05,
+          "regions": 1,
+          "thermalSpokes": 20,
+          "powerPads": 6,
+          "powerVias": 25,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1668,
+          "textSegments": 4001,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "5624fe33d1b1fd8db5ada6b8519cd6693e04a81e5e7dfbb616b3222f96cdbb9f",
+      "ipcDataSha256": "7da8fc7a0a1aead4403ee437c2924831ea5fc7b72640a383f6971f915c79dc7c"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 5344,
+      "staticRamBytes": 964,
+      "imageSha256": "7639547bf8942f5bc2dc4698b013ed7b6cb779a5307732eac54341bc8146b024"
+    },
+    "sourceSha256": "a447cd68d0c76a4a3272c8faca3e66bec5028498e4a6e766e4938098ea77326c",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-6167370edf89",
+      "mcu": "STM32F030C8T6",
+      "host": "serial",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-5c3b4e9dcb52",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "演出时双手都在弹琴，需要接六个常开干接点脚踏开关，每路有一盏灯，踩下触发音符、松开停止，起始音符为 48，电脑音乐软件直接识别。接一台外部合成器。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "noteBase": 48,
+        "keyMode": "momentary",
+        "host": "midi",
+        "din": true,
+        "contacts": 6,
+        "indicators": 6
+      },
+      "name": "pedal",
+      "title": "6 路脚踏触发器",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH345T",
+        "U13": "SN74LVC1G14DBVR",
+        "J11": "SDS-50J",
+        "U14": "SN74LVC1G17DBVR"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        107,
+        78,
+        2
+      ],
+      "unit": 40.56,
+      "parts": 75,
+      "terminals": {
+        "pins": 247,
+        "nc": 35,
+        "nets": 46
+      },
+      "routes": 154,
+      "segments": 248,
+      "quality": {
+        "entry": 3.41,
+        "length": 1002.39,
+        "bottom": 7.77,
+        "bends": 94,
+        "short": 3,
+        "sharp": 0,
+        "vias": 74,
+        "returns": 41,
+        "power": 27,
+        "supply": 2,
+        "changes": 4
+      },
+      "adcVias": 0,
+      "layouts": 2,
+      "attempts": 12,
+      "complete": 9,
+      "signals": 12,
+      "externalUsart": 2,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "usb",
+        "instrument",
+        "order"
+      ],
+      "copper": "4ef62ea715e1e4f58121c35bf4cde93ca62e22a77cb5919a840dcdead9a31956",
+      "channels": "a5d4c7e032ea51579d1fbee6f4af26ece977de22f376432b2bfd280f68618858",
+      "firmware": "ee9b4b6d8cf39d0664f6d7e631d1d7c9845d11d5d41176c63b90e164c694e99d"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:40:05.872Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 108,
+        "nonPlated": 6,
+        "segments": 248,
+        "ipcPins": 247,
+        "components": 75,
+        "smd": 213,
+        "paste": 213,
+        "vias": 74,
+        "ipcVias": 74,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 7841.58,
+          "regions": 1,
+          "thermalSpokes": 53,
+          "groundPads": 14,
+          "groundVias": 41,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 7813.09,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 27,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 726,
+          "textSegments": 2937,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "06b8a5abce8c67eb05b896c40473c75ea08549618f810d3a95d7885d489c7aa4",
+      "ipcDataSha256": "515e1fef3d590ac28242a2699acbc284a8645863b88b4a9726c6ed9826f320a3"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2016,
+      "staticRamBytes": 908,
+      "imageSha256": "fe3ea40d6756dd9dd9e501ea763de895dddc3020ad5429c1c58027c70e9492d2"
+    },
+    "sourceSha256": "adf95d0600e6331a886d7db2276c1b9d3f26fbf5628ec9d4c7a531ba76f886b2",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-5c3b4e9dcb52",
+      "mcu": "STM32F030C8T6",
+      "host": "midi",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-254922a1264a",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "为线束检查做一块六路常开干接点通断测试板，每路一个状态灯，接电脑供电，自动记录变化，每 50 毫秒上报。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "reportMs": 50,
+        "host": "serial",
+        "contacts": 6,
+        "indicators": 6
+      },
+      "name": "contact",
+      "title": "6 路触点测试工装",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH340N"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        97,
+        74,
+        2
+      ],
+      "unit": 24.37,
+      "parts": 64,
+      "terminals": {
+        "pins": 200,
+        "nc": 24,
+        "nets": 39
+      },
+      "routes": 124,
+      "segments": 207,
+      "quality": {
+        "entry": 3.41,
+        "length": 878.32,
+        "bottom": 3.17,
+        "bends": 83,
+        "short": 10,
+        "sharp": 0,
+        "vias": 55,
+        "returns": 31,
+        "power": 22,
+        "supply": 2,
+        "changes": 0
+      },
+      "adcVias": 0,
+      "layouts": 2,
+      "attempts": 12,
+      "complete": 9,
+      "signals": 12,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "usb",
+        "order"
+      ],
+      "copper": "1b614c32c4559a817d91ed68146f0167baa34f0f3f2e781013814a2c93cf9a83",
+      "channels": "83b239bea08aaa6ca1dc920fadb021da89db352311584f3601c3e4d7197104f7",
+      "firmware": "5e9be461ae63cf7d378a22750b0ae56c346f0ebedb5bc2935495eea7b794f072"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:43:24.993Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 82,
+        "nonPlated": 4,
+        "segments": 207,
+        "ipcPins": 200,
+        "components": 64,
+        "smd": 173,
+        "paste": 173,
+        "vias": 55,
+        "ipcVias": 55,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 6765.44,
+          "regions": 1,
+          "thermalSpokes": 43,
+          "groundPads": 11,
+          "groundVias": 31,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 6745.5,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 22,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 677,
+          "textSegments": 2622,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "bd900babdc465968e6e7ebdb74771d72a7375f7db05fc6fd695bbf76cbac5afa",
+      "ipcDataSha256": "993d4f75c8f4ddc8f91733ca0e6bb6f426f81facbfeb20ae3a5f087329fe936c"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2504,
+      "staticRamBytes": 944,
+      "imageSha256": "55439dc259047fa8edbfc9b1dd054580125b3179ecc526c245e76d9e2e2b8232"
+    },
+    "sourceSha256": "44d9a430bc050a2aeecbb145a27a4ead31aca17ca33682f55ad3eb4be8ec629a",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-254922a1264a",
+      "mcu": "STM32F030C8T6",
+      "host": "serial",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-9a268d6e80fc",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给产线做六路电压合格判定工装，每路独立接输入，2.8 至 3.1 V 范围内亮灯并给出六路 3.3 V 逻辑输出。电脑供电，记录原始值，每 50 毫秒上报。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "reportMs": 50,
+        "windowLowMv": 2800,
+        "windowHighMv": 3100,
+        "host": "serial",
+        "logicOutputs": 6,
+        "indicators": 6,
+        "analogInputs": 6
+      },
+      "name": "window",
+      "title": "6 路电压窗口判定工装",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH340N"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        110,
+        74,
+        2
+      ],
+      "unit": 26.41,
+      "parts": 76,
+      "terminals": {
+        "pins": 224,
+        "nc": 18,
+        "nets": 51
+      },
+      "routes": 156,
+      "segments": 262,
+      "quality": {
+        "entry": 3.41,
+        "length": 1304.81,
+        "bottom": 70.93,
+        "bends": 106,
+        "short": 9,
+        "sharp": 0,
+        "vias": 75,
+        "returns": 37,
+        "power": 16,
+        "supply": 2,
+        "changes": 20
+      },
+      "adcVias": 10,
+      "layouts": 3,
+      "attempts": 18,
+      "complete": 3,
+      "signals": 12,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "analog",
+        "ui",
+        "outputs",
+        "usb",
+        "order"
+      ],
+      "copper": "af0ccc30c2e5d65ef5be2a99e6498826a71ed29eaf6daed34e599af442cd458a",
+      "channels": "299cc7842b5862335dc58033a2f874bcf0d0fbd60806e484a2dc47864abfa032",
+      "firmware": "b77e68408125002bb3054f6cddc57960a4030de70a1e8ba7f7d1044ea8e1698b"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:45:04.621Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 114,
+        "nonPlated": 4,
+        "segments": 262,
+        "ipcPins": 224,
+        "components": 76,
+        "smd": 185,
+        "paste": 185,
+        "vias": 75,
+        "ipcVias": 75,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 7654.52,
+          "regions": 1,
+          "thermalSpokes": 67,
+          "groundPads": 17,
+          "groundVias": 37,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 7615.66,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 16,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 731,
+          "textSegments": 3307,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "59b1e187bc61400d82e958bb958e502f764a4adeb08012babaf965973914ca10",
+      "ipcDataSha256": "8452f81dc7a8854116eb6be73506ab66db3cdd054e537adf66f52ee0523a10b9"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2880,
+      "staticRamBytes": 936,
+      "imageSha256": "e263b053df2515870bad935b855e696c7eb262bd8be604a1b074d78bb8cac319"
+    },
+    "sourceSha256": "417e086a73d1f13570c27cf9d7bae9b7b12248208d2bb633611a842d25b80b5c",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-9a268d6e80fc",
+      "mcu": "STM32F030C8T6",
+      "host": "serial",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-5c2362c7c8f2",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给教室做个八路抢答器，八个按键各有一盏指示灯，先按的锁定，复位后重新抢答。5V 独立供电。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "keyMode": "first",
+        "host": "none",
+        "keys": 8,
+        "indicators": 8
+      },
+      "name": "quiz",
+      "title": "8 路抢答器",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U11": "TCA9555PWR"
+      },
+      "location": {
+        "offset": -4,
+        "reverse": false
+      },
+      "layers": 4,
+      "dimensions": [
+        127,
+        66,
+        2
+      ],
+      "unit": 31.55,
+      "parts": 45,
+      "terminals": {
+        "pins": 164,
+        "nc": 37,
+        "nets": 33
+      },
+      "routes": 93,
+      "segments": 178,
+      "quality": {
+        "entry": 3.16,
+        "length": 810.69,
+        "bottom": 15.08,
+        "bends": 85,
+        "short": 9,
+        "sharp": 0,
+        "vias": 47,
+        "returns": 17,
+        "power": 20,
+        "supply": 0,
+        "changes": 10
+      },
+      "adcVias": 0,
+      "layouts": 3,
+      "attempts": 18,
+      "complete": 12,
+      "signals": 16,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "bus",
+        "order"
+      ],
+      "copper": "3e276513d0a042ac95a5486d721ab274ddeb4b89bbd2acedfdfa5a9909d00768",
+      "channels": "9ba6b8419c5abcaadde2fdf720254c2053fa7357a20673a9632e6aea1ecd5beb",
+      "firmware": "ccf23344cd08018b06dcac87474ab051cea22b026bdf1922b916dfd606aeccd5"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:46:35.409Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 74,
+        "nonPlated": 4,
+        "segments": 178,
+        "ipcPins": 164,
+        "components": 45,
+        "smd": 137,
+        "paste": 137,
+        "vias": 47,
+        "ipcVias": 47,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 7943.3,
+          "regions": 1,
+          "thermalSpokes": 44,
+          "groundPads": 11,
+          "groundVias": 17,
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 7936.94,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 20,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1070,
+          "textSegments": 1953,
+          "minMaskGapMm": 0.162
+        }
+      },
+      "gerberSha256": "542c69b74c65f58fc0cdad24be589bb59d0e5daf0993a04593cfcac7533dd42f",
+      "ipcDataSha256": "637909eaa26270a78d8f05853edcf2692ec4bc4b50a6171e7f3aae22622b5980"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2156,
+      "staticRamBytes": 388,
+      "imageSha256": "fd8afb48d1da1a9acf611f5929c6c233cb540989d5726abb6356d5467dabb7b4"
+    },
+    "sourceSha256": "3c76731f5a6d884e61c3047c05ed9c3b2d577cafa5e4a778dc7f52adee1d3b8e",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-5c2362c7c8f2",
+      "mcu": "STM32F030C8T6",
+      "host": "none",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-c7b655213b9f",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给音乐软件做十二键触发面板，按下亮灯并触发音符，松开就熄灭并停止音符，从 36 号开始。用一根线连电脑，音乐软件能识别，不装转发软件。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "noteBase": 36,
+        "keyMode": "momentary",
+        "host": "midi",
+        "keys": 12,
+        "indicators": 12
+      },
+      "name": "pads",
+      "title": "12 键音符触发器",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH345T",
+        "U13": "SN74LVC1G14DBVR",
+        "U11": "TCA9555PWR"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        187,
+        74,
+        2
+      ],
+      "unit": 55.52,
+      "parts": 73,
+      "terminals": {
+        "pins": 257,
+        "nc": 36,
+        "nets": 56
+      },
+      "routes": 176,
+      "segments": 337,
+      "quality": {
+        "entry": 3.41,
+        "length": 1882.32,
+        "bottom": 187.75,
+        "bends": 161,
+        "short": 15,
+        "sharp": 0,
+        "vias": 96,
+        "returns": 37,
+        "power": 27,
+        "supply": 2,
+        "changes": 30
+      },
+      "adcVias": 0,
+      "layouts": 4,
+      "attempts": 24,
+      "complete": 4,
+      "signals": 24,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "bus",
+        "usb",
+        "order"
+      ],
+      "copper": "c6d27da6f564cd05a0d9773fb5de15b7afdcbd331b03b96c88c2be07b8db4930",
+      "channels": "5422eb6443fcb85dad0505e5c6593ed427204dbcac3bc88567b80faae538c0ce",
+      "firmware": "072245c333b6c5a4a5f3c1d0217f9356aa980e1db84f6bd7221dfa3d82e49929"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:48:40.575Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 135,
+        "nonPlated": 4,
+        "segments": 337,
+        "ipcPins": 257,
+        "components": 73,
+        "smd": 218,
+        "paste": 218,
+        "vias": 96,
+        "ipcVias": 96,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 13234.59,
+          "regions": 1,
+          "thermalSpokes": 67,
+          "groundPads": 17,
+          "groundVias": 37,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 478,
+                "coveredMm": 11.897,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 13207.44,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 27,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1446,
+          "textSegments": 2897,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "c0d08a47e30c0e5a2f6746fbaecbb149fc7a6e8d90d103fa7a52266b4d019da2",
+      "ipcDataSha256": "080f053f0eb5bb136c4c5b4e762a0a3784cece071cd02e0482f0109449992df9"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2820,
+      "staticRamBytes": 920,
+      "imageSha256": "6746b7f1c146e5256d54ce5b96555116466fa4dc3f7cfc67e7694d14ecc8f5e1"
+    },
+    "sourceSha256": "94674e54b7c9de645c263081675df97d6a56eb87effffbaff7e3a975f6a618f6",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-c7b655213b9f",
+      "mcu": "STM32F030C8T6",
+      "host": "midi",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-27a7017f35d6",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一块独立运行的八键灯光提示面板，八路 3.3V 逻辑输出，每键配一盏状态灯，按一下反转状态，不接电脑，稳压 5V 供电。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "keyMode": "toggle",
+        "host": "none",
+        "logicOutputs": 8,
+        "keys": 8,
+        "indicators": 8
+      },
+      "name": "keys",
+      "title": "8 键操作面板",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U11": "TCA9555PWR"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        127,
+        88,
+        2
+      ],
+      "unit": 34.51,
+      "parts": 69,
+      "terminals": {
+        "pins": 212,
+        "nc": 29,
+        "nets": 49
+      },
+      "routes": 141,
+      "segments": 248,
+      "quality": {
+        "entry": 3.16,
+        "length": 1381.84,
+        "bottom": 98.8,
+        "bends": 107,
+        "short": 10,
+        "sharp": 0,
+        "vias": 71,
+        "returns": 25,
+        "power": 20,
+        "supply": 0,
+        "changes": 26
+      },
+      "adcVias": 0,
+      "layouts": 4,
+      "attempts": 24,
+      "complete": 14,
+      "signals": 24,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "bus",
+        "outputs",
+        "order"
+      ],
+      "copper": "9cfb3e132a3d71b146df42e48d54c8d0654dd56e1a4282f77510aec63a820257",
+      "channels": "0464ac8069cbd352e30938aaeb967ad1c12a48fc44e640132410d4b7167163e3",
+      "firmware": "7b8d0acb5d60d96c2e6dd85d52f8e7458bb374cdf710a8cb5c429237de43342b"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:50:32.004Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 114,
+        "nonPlated": 4,
+        "segments": 248,
+        "ipcPins": 212,
+        "components": 69,
+        "smd": 169,
+        "paste": 169,
+        "vias": 71,
+        "ipcVias": 71,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 10637.59,
+          "regions": 1,
+          "thermalSpokes": 76,
+          "groundPads": 19,
+          "groundVias": 25,
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 10614.32,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 20,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1174,
+          "textSegments": 3207,
+          "minMaskGapMm": 0.162
+        }
+      },
+      "gerberSha256": "63f505206d828bd5645452f85533e4cd066e41a5c71754e4dc32e6614c80b706",
+      "ipcDataSha256": "2dfca6abc59eb7bb19ecc51e0d253b3839b38ccf1550ab1b2840ff4320ff91ce"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2244,
+      "staticRamBytes": 388,
+      "imageSha256": "4d99241aaa5cb33ee823a805a9274d97bbe306f2beef1aa3d37eaf5304741834"
+    },
+    "sourceSha256": "e5f3dff3acd80acd6691b924ff73a24203def10eec9a235b5eb62ba300c14bda",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-27a7017f35d6",
+      "mcu": "STM32F030C8T6",
+      "host": "none",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-e6ad2ca57335",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一块台式偏置设定板，两个手调旋钮和两路模拟输出，接高阻输入，不要电脑，独立使用。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "host": "none",
+        "analogOutputs": 2,
+        "knobs": 2
+      },
+      "name": "dimmer",
+      "title": "2 路电压设定面板",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "RV1": "PTV09A-4020F-B103",
+        "U15": "MCP4728-E/UN"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false
+      },
+      "layers": 2,
+      "dimensions": [
+        72,
+        88,
+        2
+      ],
+      "unit": 45.75,
+      "parts": 31,
+      "terminals": {
+        "pins": 128,
+        "nc": 37,
+        "nets": 17
+      },
+      "routes": 71,
+      "segments": 132,
+      "quality": {
+        "feed": 56.12,
+        "detour": 31.46,
+        "length": 513.01,
+        "bottom": 57.12,
+        "bends": 61,
+        "short": 3,
+        "sharp": 0,
+        "vias": 25,
+        "returns": 18,
+        "changes": 7
+      },
+      "adcVias": 2,
+      "layouts": 2,
+      "attempts": 12,
+      "complete": 11,
+      "signals": 0,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "mixed-nets",
+        "io",
+        "analog",
+        "ui",
+        "bus",
+        "outputs",
+        "order"
+      ],
+      "copper": "9a8f6b099c9cce3728f06d08c47f2ddbe55f750c75accfd0c577d2cde1a37525",
+      "channels": "e8b42101c6984b0ad86b2220fa8e6aaf9ba1ec2fde54fb0c09317b5d3d13e84d",
+      "firmware": "f9b5cea76405ece77ace4061fe665b9c40284ed4a38f031f4bed4523afac24f6"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:51:41.394Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 50,
+        "nonPlated": 4,
+        "segments": 132,
+        "ipcPins": 128,
+        "components": 31,
+        "smd": 103,
+        "paste": 103,
+        "vias": 25,
+        "ipcVias": 25,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 2,
+          "areaMm2": 5899.21,
+          "regions": 1,
+          "thermalSpokes": 42,
+          "groundPads": 11,
+          "groundVias": 18,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 768,
+          "textSegments": 1411,
+          "minMaskGapMm": 0.162
+        }
+      },
+      "gerberSha256": "05fcdbb08512e66849e19d0b762268214b09bf08c031abe6391ab6e4a2aba447",
+      "ipcDataSha256": "9960aebf815d9149f672bbae0dc9b3a1e0222ee2e56b2b914e0c925b46c96364"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2244,
+      "staticRamBytes": 372,
+      "imageSha256": "9f70e40e0913390d645c26d8964532c59bca8e292312952f916c593192c9dfa0"
+    },
+    "sourceSha256": "8cf169fa88fc4e00cd97d1df9e38f5b262d693d744a460497b94b5edcf3a72b9",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-e6ad2ca57335",
+      "mcu": "STM32F030C8T6",
+      "host": "none",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-1fd4213a268b",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给工位做四路可编程模拟电压输出，电脑直接设置，接 3.3 V 高阻信号输入。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "host": "serial",
+        "analogOutputs": 4
+      },
+      "name": "signals",
+      "title": "4 路电压设定面板",
+      "selected": {
+        "U1": "STM32F030C8T6",
+        "U9": "CH340N",
+        "U15": "MCP4728-E/UN"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false
+      },
+      "layers": 2,
+      "dimensions": [
+        93,
+        64,
+        2
+      ],
+      "unit": 41.77,
+      "parts": 40,
+      "terminals": {
+        "pins": 160,
+        "nc": 35,
+        "nets": 25
+      },
+      "routes": 96,
+      "segments": 179,
+      "quality": {
+        "feed": 61.25,
+        "detour": 33.34,
+        "length": 615,
+        "bottom": 41.83,
+        "bends": 83,
+        "short": 7,
+        "sharp": 0,
+        "vias": 36,
+        "returns": 28,
+        "power": 5,
+        "supply": 2,
+        "changes": 1
+      },
+      "adcVias": 0,
+      "layouts": 1,
+      "attempts": 6,
+      "complete": 5,
+      "signals": 0,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "bus",
+        "outputs",
+        "usb",
+        "order"
+      ],
+      "copper": "44c296de5a2c3ed39ab28c73ddd548e35c3f69cc325a1d6449c05165f633cda5",
+      "channels": "3c082e997330952a2d72898693f06f3ca963e9053527cfef8c216a55e914194c",
+      "firmware": "fdc1750783a47a599d862338ce01d932284edbad69f5e7daf9816eb9a7cfde6c"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:53:07.515Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 59,
+        "nonPlated": 4,
+        "segments": 179,
+        "ipcPins": 160,
+        "components": 40,
+        "smd": 137,
+        "paste": 137,
+        "vias": 36,
+        "ipcVias": 36,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 2,
+          "areaMm2": 5561.97,
+          "regions": 1,
+          "thermalSpokes": 35,
+          "groundPads": 9,
+          "groundVias": 28,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 574,
+          "textSegments": 1705,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "bc54e344e3c2551ef0fab39c2824384ea841651dfd2f24b3e23552a0d32c925c",
+      "ipcDataSha256": "be0ab6680129082a5a9c54354733b1c2ace5ac9fb7ff7523d52f9c83d67eba57"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 2656,
+      "staticRamBytes": 940,
+      "imageSha256": "5c1870d9347f1a737ec237aa124c4ce60534af0ae78050b81b82de5dbc6b016b"
+    },
+    "sourceSha256": "b189f4237b33b347ff554c1977a71779fba4e57c71834474db146b2de9e9790f",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-1fd4213a268b",
+      "mcu": "STM32F030C8T6",
+      "host": "serial",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-1359df9c797c",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做一个给生产工位用的独立四通道选择盒，每路一个按键和一盏灯，只能选中一路。选中的那路输出高电平，其余为低，接共地3.3V逻辑。不要电脑。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "keyMode": "radio",
+        "host": "none",
+        "keys": 4,
+        "indicators": 4,
+        "logicOutputs": 4
+      },
+      "name": "radio",
+      "title": "4 路互斥选择器",
+      "selected": {
+        "U1": "STM32F030C8T6"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 2,
+      "dimensions": [
+        72,
+        83,
+        2
+      ],
+      "unit": 20.29,
+      "parts": 41,
+      "terminals": {
+        "pins": 134,
+        "nc": 26,
+        "nets": 27
+      },
+      "routes": 79,
+      "segments": 140,
+      "quality": {
+        "feed": 78.16,
+        "detour": 50.16,
+        "length": 783.26,
+        "bottom": 69.49,
+        "bends": 61,
+        "short": 1,
+        "sharp": 0,
+        "vias": 25,
+        "returns": 17,
+        "changes": 8
+      },
+      "adcVias": 0,
+      "layouts": 3,
+      "attempts": 18,
+      "complete": 10,
+      "signals": 12,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "outputs",
+        "order"
+      ],
+      "copper": "631bd1e92903bf91e91efb93fc360a2afaadba7337d27c54f78294433e916b77",
+      "channels": "722b8e5d1f9bc336a5811460a88217bdc11729835e315868350510989d26b5aa",
+      "firmware": "920d4d57a7e553f2a65c6c1648d2e0c1d66e290e78109faef2abd67aff138dc1"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:57:54.348Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 52,
+        "nonPlated": 4,
+        "segments": 140,
+        "ipcPins": 134,
+        "components": 41,
+        "smd": 107,
+        "paste": 107,
+        "vias": 25,
+        "ipcVias": 25,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 2,
+          "areaMm2": 5560.18,
+          "regions": 1,
+          "thermalSpokes": 44,
+          "groundPads": 11,
+          "groundVias": 17,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 809,
+          "textSegments": 1934,
+          "minMaskGapMm": 0.162
+        }
+      },
+      "gerberSha256": "69e08fbe0c23d9cbd3d4d05260cb3fffd93bbb90b14bf8dcb3f6d4bf051158f6",
+      "ipcDataSha256": "d7fc3a8858a3542220fc5faab0cb88ca1b877de5a0c72ea1ee1db8e2ed801b32"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 1380,
+      "staticRamBytes": 376,
+      "imageSha256": "6cf350dfcfa7ae58730f3833d908f4e47f44dce43e78ea77f8bfd8ba8c91ad87"
+    },
+    "sourceSha256": "6275c4c1bfe325956145d8ee3c527fe35343530ba95a625bebe019e81fd5141d",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-1359df9c797c",
+      "mcu": "STM32F030C8T6",
+      "host": "none",
+      "passed": true
+    }
+  },
+  {
+    "id": "v1-a2fc1f1857a7",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "工位上需要一块六键操作盒，每个按键输出一个 250 毫秒的脉冲，各带一盏指示灯，六路 3.3V 逻辑输出，5V 独立供电。",
+      "intent": {
+        "auto": true,
+        "surface": true,
+        "keyMode": "pulse",
+        "pulseMs": 250,
+        "host": "none",
+        "logicOutputs": 6,
+        "keys": 6,
+        "indicators": 6
+      },
+      "name": "pulse",
+      "title": "6 路脉冲发生面板",
+      "selected": {
+        "U1": "STM32F030C8T6"
+      },
+      "location": {
+        "offset": 0,
+        "reverse": false,
+        "edge": true
+      },
+      "layers": 4,
+      "dimensions": [
+        97,
+        83,
+        2
+      ],
+      "unit": 24.63,
+      "parts": 53,
+      "terminals": {
+        "pins": 158,
+        "nc": 20,
+        "nets": 37
+      },
+      "routes": 89,
+      "segments": 157,
+      "quality": {
+        "entry": 3.16,
+        "length": 1005,
+        "bottom": 53.69,
+        "bends": 68,
+        "short": 8,
+        "sharp": 0,
+        "vias": 37,
+        "returns": 19,
+        "power": 15,
+        "supply": 0,
+        "changes": 3
+      },
+      "adcVias": 0,
+      "layouts": 4,
+      "attempts": 24,
+      "complete": 9,
+      "signals": 18,
+      "externalUsart": 0,
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "io",
+        "ui",
+        "outputs",
+        "order"
+      ],
+      "copper": "166def87fd7ff78d42b6b45073176eff81c74283ab4fb26825ebb84d6c5796f5",
+      "channels": "a39225e60f3fbe8e6896c3d902cc6c27b78530425e2d21cc070ebbff7129e2d4",
+      "firmware": "75ca36b503f28d86bf04ee985176efcf42b76e1ec2b634c9280587a5cfb2fdf7"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T17:59:25.294Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 72,
+        "nonPlated": 4,
+        "segments": 157,
+        "ipcPins": 158,
+        "components": 53,
+        "smd": 123,
+        "paste": 123,
+        "vias": 37,
+        "ipcVias": 37,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 7613.44,
+          "regions": 1,
+          "thermalSpokes": 60,
+          "groundPads": 15,
+          "groundVias": 19,
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 7595.44,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 15,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 983,
+          "textSegments": 2512,
+          "minMaskGapMm": 0.162
+        }
+      },
+      "gerberSha256": "d30401a9b297f2a6f3845f384596c3af19b42e651bd47d44b64e148ee8cc4ff5",
+      "ipcDataSha256": "2faccb71b222a16b4eb3d933e91a2337d277dfdc4883bb7a1bb3e929fe44b137"
+    },
+    "build": {
+      "mode": "default",
+      "flashBytes": 1508,
+      "staticRamBytes": 376,
+      "imageSha256": "ecc0ef9041c548d249fa7c4bc9bb23d779c3ccfa2eec216762401cf4973e4a25"
+    },
+    "sourceSha256": "0e51d0a284b7f96b0108075c69854566aed468b1a66cf43c50820b787e9bbbe6",
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "test": {
+      "id": "v1-a2fc1f1857a7",
+      "mcu": "STM32F030C8T6",
+      "host": "none",
+      "passed": true
+    }
+  }
+]

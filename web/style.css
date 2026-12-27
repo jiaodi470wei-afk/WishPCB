@@ -412,3 +412,34 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .motion-replay:hover{background:#d3eddf;text-decoration:underline}
 
 .motion-build{display:block;width:100%;height:auto;padding:8px 10px;font-size:12px;color:#146655;margin:6px 0 12px}
+
+#verifyOption{justify-content:space-between;flex-wrap:wrap}
+#verifyOption label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+
+.surface-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.surface-totals span{display:flex;flex-direction:column;align-items:start;gap:1px;padding:8px 10px;background:#f0f7f6;border-radius:6px;font-size:11px;color:#446966}
+.surface-totals b{font-size:18px;color:#134c49;font-variant-numeric:tabular-nums}
+.surface-lanes{margin:12px 0 18px}.surface-lanes summary{font-size:13px;cursor:pointer;font-weight:600;color:#25655f}
+
+#shortcuts{font-size:12px;margin:13px 0 3px;color:#456360}
+#shortcuts summary{cursor:pointer;font-weight:600}
+#understood{margin:0 0 12px}
+#understood>div{display:flex;flex-wrap:wrap;gap:4px}
+#understood span{display:inline-block;color:#0f6555;background:#eaf6f2;border-radius:4px;font-size:11px;padding:3px 6px}
+#understood p{font-size:12px;line-height:1.6;color:#88520e;background:#fff6e5;border-radius:6px;padding:9px;margin:7px 0 0}
+.estimate{max-height:100%;width:min(98%,820px);position:absolute;color:#1c4843;display:flex;flex-direction:column}
+.estimate-title,.estimate-terms{display:flex;gap:7px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.estimate-title{margin:0 0 18px;font-size:18px}
+.estimate-title span{font-size:12px;padding:4px 8px;background:#e5f2ef;border-radius:5px;color:#206a5b}
+.estimate-terms{font-size:13px;line-height:1.8}
+.estimate-terms span,.estimate p{color:#496463}
+.estimate svg{display:block;width:100%;min-height:0;max-height:48vh;margin:0 auto 18px;filter:drop-shadow(0 10px 9px #0a39311c)}
+.estimate p{font-size:12px;line-height:1.6;border-top:1px solid #bccfcd;padding-top:9px}
+@media(max-width:760px),(max-height:700px){.estimate p{display:none}.estimate-title{margin-bottom:5px;font-size:14px}.estimate-terms{font-size:11px}}
+
+.forecast {padding:8px 0}
+.forecast strong {font-size:13px;line-height:1.55;color:#164b42}
+#content .forecast p {font-size:12px;line-height:1.65;margin:2px 0 0}
+.forecast+.forecast {border-top:1px solid #e9efef}
+.compare-chips {font-size:12px;padding:12px 0 0;color:#145d51}
+.compare-chips summary {cursor:pointer}

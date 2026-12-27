@@ -1,5 +1,15 @@
 # 用 Codex 宿主生成愿板工程
 
+## 直接描述面板和测试工装
+
+在空白工作台直接写功能，或在本机仓库根目录运行 `node scripts/wish.mjs "需求原文"`。宿主也可以按下例通过 UTF-8 标准输入调用 `node scripts/wish.mjs --host --open`，自动完成解析校验、生成、原生复验、导出和打开副本。省略 `--open` 可保留后台处理。`--host` 的改版父版由 JSON 提供。本地原文模式另用 `--parent 版本号`。可选 `--firmware` 需要已配置的交叉编译器，不执行烧录。仅需生成时仍可调用 `node scripts/agent.mjs`。
+
+```json
+{"prompt":"给产线做六路电压合格判定工装，每路独立接输入，2.8 至 3.1 V 范围内亮灯并给出六路 3.3 V 逻辑输出。电脑供电，记录原始值，每 50 毫秒上报。","intent":{"auto":true,"surface":true,"reportMs":50,"windowLowMv":2800,"windowHighMv":3100,"host":"serial","logicOutputs":6,"indicators":6,"analogInputs":6}}
+```
+
+用户不必写 JSON、位号或料号。宿主只提取明确约束，根据每路描述换算通道总数。针对面板和低压工装的规则见 [WishPCB Skill](../.agents/skills/wishpcb/SKILL.md) 和[功能边界](engineering-17.md)。操作面板的程序会按功能输出信号，有场景时长按会写非易失存储。只读串口采集与输出命令需区分。工程和程序由版本号、文件摘要绑定，切勿跨版本使用。
+
 ## 从有刷直流电机的功能和负载开始
 
 下面的 JSON 可由 `node scripts/agent.mjs` 从标准输入读取。需求没有限定主控或电桥。

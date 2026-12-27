@@ -10,9 +10,14 @@ const slash = path => path.replaceAll('\\', '/')
 const cliOptions = { windowsHide: true, timeout: 95000, maxBuffer: 12 * 1024 * 1024 }
 
 export async function call(...args) {
+  // The invoke deadline must always expire before the wrapper's deadline.
+  const index=args.indexOf('--timeout')
+  const deadline=args[0]==='invoke'&&index>0?Number(args[index+1]):0
+  const limits=Number.isSafeInteger(deadline)&&deadline>80000
+    ?{...cliOptions,timeout:deadline+20000,maxBuffer:32*1024*1024}:cliOptions
   let stdout
   try {
-    stdout = (await exec('lceda-pro', args, cliOptions)).stdout
+    stdout = (await exec('lceda-pro', args, limits)).stdout
   } catch (e) {
     if (!e.stdout) throw new Error('请检查 lceda-pro 的安装路径和运行状态')
     stdout = e.stdout
@@ -46,7 +51,7 @@ export async function probeConnection(cli=call) {
 
 function invokeEditor(cli,sessionId,args) {
   return cli('invoke','--session',String(sessionId),'--args',JSON.stringify(args),
-    '--timeout','80000','--code','return await (' + inspectEditor.toString() + ')(eda, __CLI__.args)')
+    '--timeout',args.manufacturing?'230000':args.rebuildOnly?'175000':args.path&&!args.viewOnly?'150000':'80000','--code','return await (' + inspectEditor.toString() + ')(eda, __CLI__.args)')
 }
 
 // 以会话编号、来源和隐藏标志确定归属，绝不复用或关闭已存在的编辑器。

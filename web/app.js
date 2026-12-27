@@ -1,3 +1,4 @@
+import {shortSurface,outlinePreview,previewPanel} from './surface.js'
 import {driveExamples} from './drive.js'
 import {copperLayers,planeKey,stackPanel,reliefPanel,reliefList} from './ground.js'
 import {readCommand,parseReply,exampleReply} from './rtu.js'
@@ -27,7 +28,7 @@ let original=false,design=null, comparison=null, mode='pcb', panel='overview', s
 const hasCurrentRules=()=>data.designSchema===5&&$('release').textContent==='WishPCB '+data.release
 const updateNotice='后台仍在运行另一版愿板，设计规则不一致。请双击 WishPCB.cmd 打开和当前页面匹配的工作台。'
 let data={versions:[],examples:[]}, busy=false, ticket=0, loading=false, checking=false
-let connection=null, probing=false
+let connection=null, probing=false,preview=null,explainTimer,previewTicket=0
 const drafts=new Map()
 async function request(path,body){
   const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:JSON.stringify(body)}:{})
@@ -39,12 +40,36 @@ function feedback(message=''){
   $('feedback').hidden=!message
   $('feedback').textContent=message
 }
+function refreshMeaning(){
+  clearTimeout(explainTimer)
+  const stamp=++previewTicket,parent=design?.id??null
+  const box=$('understood'),prompt=$('prompt').value.trim()
+  box.hidden=true
+  if(preview&&!design){preview=null;draw();inspect()}
+  preview=null
+  if(!prompt||$('provider').value!=='local')return
+  explainTimer=setTimeout(async()=>{
+    try{
+      const result=await request('understand',{prompt,parent})
+      if(stamp!==previewTicket||parent!==(design?.id??null)||busy||loading||checking)return
+      const tags=(result.labels??[]).map(v=>'<span>'+esc(v)+'</span>').join('')
+      if(!tags&&!result.issue)return
+      box.hidden=false
+      box.innerHTML=(tags?'<div>'+tags+'</div>':'')+(result.issue?'<p>'+esc(result.issue)+'</p>':'')
+      if(result.layout&&!design){
+        preview=result.layout
+        zoom(1);draw();inspect()
+      }
+    }catch{ /* The final build independently validates the full request. */ }
+  },360)
+}
 function prompt(s) {
   $('prompt').value=s
   $('count').textContent=s.length+' / 2000'
+  refreshMeaning()
 }
 const locked = c => c.locked ?? c.ref!=='J2'
-const typeNames={accelerometer:'三轴加速度计',als:'照度传感器',nmos:'低边开关',schottky:'续流二极管',buzzer:'蜂鸣器',isp:'下载排针',soic:'板载芯片',mcu:'微控制器',crystal:'高速晶体',ldo:'线性稳压器',transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
+const typeNames={'io-bank':'输入输出扩展','usb-midi':'音乐控制接口',pot:'线性旋钮',inverter:'反相器',buffer:'缓冲器',dac:'数模转换器',din:'五针乐器接口',accelerometer:'三轴加速度计',als:'照度传感器',nmos:'低边开关',schottky:'续流二极管',buzzer:'蜂鸣器',isp:'下载排针',soic:'板载芯片',mcu:'微控制器',crystal:'高速晶体',ldo:'线性稳压器',transceiver:'半双工收发器',converter:'模数转换器',sink:'风扇驱动',memory:'存储器',humidity:'温湿度传感器',terminal:'接线端口',comparator:'双比较器',thermistor:'热敏电阻',timer:'定时器',power:'电源输入',polar:'电解电容',controller:'主控',upstream:'上游接口',header:'外接模块',led:'指示灯',button:'按键',resistor:'电阻',photoresistor:'光敏电阻',capacitor:'电容',thermometer:'板载温度计'}
 const titleOf=projectTitle
 function providers(){
   const select=$('provider')
@@ -95,7 +120,7 @@ function draw(){
     return
   }
   if (!board) {
-    g.innerHTML='<div class="empty"><img src="/icon.svg" width="55" alt=""><h2>从一句需求开始</h2><p>写下想要的功能、尺寸和预算，或选择示例生成第一版电路。</p></div>'
+    g.innerHTML=preview?outlinePreview(preview):'<div class="empty"><img src="/icon.svg" width="55" alt=""><h2>从一句需求开始</h2><p>写下要解决的问题和输入输出。愿板会拆解功能，选择器件并计算所需空间。</p></div>'
     $('legend').innerHTML=''
     return
   }
@@ -156,7 +181,7 @@ function fitLinks(d){
     '<a href="/api/fit-pdf/'+d.id+'" target="_blank" rel="noopener">1∶1 打印 PDF</a></div>'+
     '<a class="guide" href="/api/guide/'+d.id+'" target="_blank" rel="noopener">装配与接线对照表</a>'+
     (d.files['procurement.csv']?'<a class="guide" href="/api/procurement/'+d.id+'" download>按料号合并的备料表 CSV</a>':'')+
-    '<small>A4 实际大小打印。先测 50 mm 标尺，再比对孔位与引脚。</small></section>'
+    '<small>按图中纸张尺寸和 100% 比例打印。先测 50 mm 标尺，再比对孔位与引脚。</small></section>'
 }
 function netList(d,nets){
   if(mode==='diff')return ''
@@ -274,8 +299,11 @@ function exportLabel(){
 function inspect(){
   const el=$('content'), d=design
   exportLabel()
+  if(!d&&preview){el.innerHTML=previewPanel(preview);return}
   if(!d) {
     el.innerHTML=`<section><h3>一句话设计电路板</h3><p>描述功能、供电和板框。愿板在下列电路和器件范围内选型，生成可编辑的嘉立创原理图和 PCB。自动选型和 STM32 核心板支持双层、四层或自动选层。新板默认四角 R2 mm，也可以写“板框圆角 R3 mm”或“板框直角”。</p></section>
+      <section><h3>控制台与测试工装</h3><p>按用途组合旋钮、按键、状态灯、干接点、模拟电压输入与输出、逻辑输出、电脑回写、场景记忆和音乐控制。</p>
+      <p>输入后先看本地解析结果和摆放草图。勾选“通过后打开 EDA”，生成时将自动复验，成功后在嘉立创专业版打开新副本。</p></section>
       <section><h3>数据采集与控制</h3><p>描述要测的量、量程、采样间隔和保存时长。可组合板载温湿度、1–4 路独立量程的直流输入、两线风扇、存储和外接显示。</p>
       <p>先用本地试排比较物料、引脚与布线。正式工程附对应的 MicroPython 采集程序。</p></section>
       <section><h3>可组合功能</h3>${row('板载器件','测温、明暗、红灯、按键')+row('外接监测','温湿度、气压、光照')+row('外接功能','姿态、时钟、OLED')+row('连接方式','主控或无主控扩展')}</section>
@@ -549,8 +577,10 @@ function render(previous) {
   $('locks').hidden=!d
   $('lockRows').innerHTML=d?lockRows(d):''
   const chips=suggestions(d)
-  prompt(drafts.get(d?.id??null)??(d?'':chips[0]?.[1]||''))
-  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'直接写用途和约束。调速板请写轴数、动力电压、额定和堵转电流、每转脉冲和最高转速。'
+  $('shortcuts').open=!!d
+  $('shortcuts').querySelector('summary').textContent=d?'常用改版':'参考写法'
+  prompt(drafts.get(d?.id??null)??'')
+  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'直接写功能、路数和供电方式，器件由愿板选择。例如做个六路线束通断测试板，每路亮灯提示，插上电脑自动记录。'
   $('summaryPrompt').hidden=!d
   $('summaryPrompt').innerHTML=!d?'':d.prompt.length>140
     ?'<details><summary><b>本版需求 · '+d.prompt.length+' 字</b></summary>'+esc(d.prompt)+'</details>'
@@ -571,6 +601,7 @@ function render(previous) {
 }
 function stmSummary(s){
   if(!s.stm32&&!s.auto)return ''
+  if(s.surface)return shortSurface(s.surface)
   if(s.drive)return s.drive.driver+' · '+s.drive.maxRpm+' rpm · '+s.drive.motorV+' V'
   const memory=s.accessories?.capacityKB, hours=s.accessories?.historyHours
   const duration=hours&&(hours%24?hours+' 小时':hours/24+' 天')
@@ -661,6 +692,7 @@ function pending(value) {
   $('reload').disabled=value
   $('findProject').disabled=$('switchProject').disabled=value
   $('autoCheck').disabled=value||checking
+  $('autoOpen').disabled=value||checking
   for(const b of $('quick').children)b.disabled=value
 }
 async function select(id) {
@@ -681,6 +713,8 @@ async function select(id) {
   } catch(e){if(myTicket===ticket)feedback(e.message)}
   finally {if(myTicket===ticket){loading=false;pending(false)}}
 }
+$('autoOpen').onchange=()=>{if($('autoOpen').checked)$('autoCheck').checked=true}
+$('autoCheck').onchange=()=>{if(!$('autoCheck').checked)$('autoOpen').checked=false}
 $('run').onclick=async()=>{
   if(!hasCurrentRules())return feedback(updateNotice)
   if (busy||loading||checking||probing) return
@@ -705,7 +739,8 @@ $('run').onclick=async()=>{
   finally {busy=false; pending(false)}
   if(verify){
     document.querySelector('.tabs [data-panel=checks]').click()
-    await verifyNative()
+    const verified=await verifyNative()
+    if(verified&&$('autoOpen').checked)await openCopy()
   }
 }
 $('export').onclick=async e=>{
@@ -756,11 +791,12 @@ async function downloadImage(button){
     a.download='WishPCB-'+v.id+'-'+v.spec.mcu+'-'+kind+'.zip'
     a.click()
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
-    feedback('已生成 '+v.spec.mcu+(record?' 环境记录版。烧录后会写入 U4，请先备份。':' 默认自检程序。')+'未操作硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
+    feedback('已生成 '+v.spec.mcu+(record?' 环境记录版。烧录后会写入 U4，请先备份。':v.spec.surface?' 运行固件。':' 默认自检程序。')+'未操作硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
   }catch(err){feedback(err.message)}
   finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
 }
-$('editCopy').onclick=async()=>{
+$('editCopy').onclick=openCopy
+async function openCopy(){
   if(!design||checking||busy||loading||probing)return
   const version=design
   checking=true; feedback();pending(true)
@@ -791,6 +827,9 @@ async function verifyNative(){
   try{
     selectedVersion.native=await request('native/'+selectedVersion.id,{})
     connection=null
+    const ok=selectedVersion===design&&selectedVersion.native?.ok&&selectedVersion.native.manufacturing?.ok
+    if(!ok&&$('autoOpen').checked)feedback('复验尚未全部通过，已保留工程和检查明细，未自动打开副本。')
+    return !!ok
   } catch(e){connection=e.connection??null;feedback(e.message)}
   finally{checking=false;pending(loading||busy);draw();inspect()}
 }
@@ -824,8 +863,8 @@ $('reload').onclick=async()=>{
 $('new').onclick=()=>{select(null);$('prompt').focus()}
 $('versions').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
 $('content').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) select(b.dataset.id)}
-$('prompt').oninput=()=>{$('count').textContent=$('prompt').value.length+' / 2000';feedback()}
-$('provider').onchange=providers
+$('prompt').oninput=()=>{$('count').textContent=$('prompt').value.length+' / 2000';feedback();refreshMeaning()}
+$('provider').onchange=()=>{providers();refreshMeaning()}
 $('original').onclick=()=>{original=!original;zoom(1);draw();followChannel();inspect()}
 $('layer').onchange=()=>{
   const key=planeKey(design,$('layer').value)
@@ -993,9 +1032,17 @@ try {
       $('prompt').focus()
       if(entry.name!==sampleName)feedback('请先生成这份父版，再从实例页选择后续改版。')
     }
+  }else if(target==='new'){
+    const together=new URLSearchParams(location.search).get('flow')==='eda'
+    await select(null)
+    if(together){
+      $('autoOpen').checked=$('autoCheck').checked=true
+      feedback('写下用途和要求后点「生成工程」。复验全部通过会在嘉立创打开新副本。')
+    }
+    $('prompt').focus()
   }else await select(data.versions.some(v=>v.id===target)?target:data.versions[0]?.id)
   if(!hasCurrentRules())feedback(updateNotice)
-  window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(data.versions.some(v=>v.id===id))select(id)})
+  window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id==='new')return select(null);if(data.versions.some(v=>v.id===id))select(id)})
 } catch(e){feedback(e.message)}
 
 function instrumentPanel(d){

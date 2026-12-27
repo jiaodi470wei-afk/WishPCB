@@ -16,7 +16,7 @@ export async function inspectEditor(eda, args) {
   const project = eda.dmt_Project
   const normalized = path => path?.replaceAll(String.fromCharCode(92), '/')
   const matches = info => normalized(info?.uuid) === args.path
-  const end = Date.now() + 20000
+  const end = Date.now() + (args.viewOnly ? 20000 : 45000)
   let board
   let projectId
   let attempted = false
@@ -62,7 +62,7 @@ export async function inspectEditor(eda, args) {
   async function openDoc(uuid) {
     const editor = eda.dmt_EditorControl
     const tab = await editor.openDocument(uuid)
-    if (!tab || !await editor.waitForDocumentReady(tab, 12000)) throw new Error('画布未就绪')
+    if (!tab || !await editor.waitForDocumentReady(tab, args.viewOnly ? 16000 : 30000)) throw new Error('画布未就绪')
     return tab
   }
   if (args.viewOnly) {
@@ -105,18 +105,28 @@ export async function inspectEditor(eda, args) {
     if(state.pours.length!==expected.length||expected.some(([net,layer])=>!state.pours.some(r=>r[1]===net&&r[2]===layer&&r[3]===false)))
       throw new Error('铺铜网络、层别或孤岛设置不符')
     await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
-    await sleep(450)
-    const source=await eda.sys_FileManager.getDocumentSource()
-    const rows=source.split('\n').filter(s=>s.startsWith('{"type":"POURED"'))
-    if(rows.length!==expected.length)throw new Error('专业版未能重建全部铜区')
-    return {...await copper(),...(args.planes?{records:rows,stack:await eda.pcb_Layer.getStackup()}:{record:rows[0]})}
+    // Rebuild may settle after the first document update, especially
+    // on large inner pours. Require complete source and live geometry
+    // from the same temporary project before leaving the session.
+    const deadline=Date.now()+22000
+    do{
+      await sleep(350)
+      if((await project.getCurrentProjectInfo())?.uuid!==projectId)throw new Error('铺铜期间验证副本已切换')
+      const source=await eda.sys_FileManager.getDocumentSource()
+      const rows=source.split('\n').filter(s=>s.startsWith('{"type":"POURED"'))
+      if(rows.length!==expected.length)continue
+      const live=await copper()
+      if(!expected.every(([,layer])=>live.fills.some(([,l,n])=>l===layer&&n>0)))continue
+      return {...live,...(args.planes?{records:rows,stack:await eda.pcb_Layer.getStackup()}:{record:rows[0]})}
+    }while(Date.now()<deadline)
+    throw new Error('专业版未能重建全部铜区')
   }
   const outputs={}
   async function capture(name,produce){
     if(!args.manufacturing)return
     try {
       const file=await produce()
-      if(!file||file.size>1500000)return
+      if(!file||file.size>4*1024*1024)return
       const bytes=new Uint8Array(await file.arrayBuffer())
       let data=''
       for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
@@ -124,7 +134,7 @@ export async function inspectEditor(eda, args) {
     }catch{outputs[name]=null}
   }
   await openDoc(page)
-  const stable = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 12000 })
+  const stable = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 28000 })
   if (!stable.ok) throw new Error('原理图尚未完成同步')
   const sch = await netlist(eda.sch_ManufactureData)
   const erc = await eda.sch_Drc.check(true, false, true)

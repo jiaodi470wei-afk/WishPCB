@@ -25,7 +25,10 @@ export function checkMixed(board,placementOnly=false){
   const l=board.traces,v=board.vias
   const actual=new Set(pads.map(p=>p.net).filter(Boolean))
   function expect(ok,reason){if(!ok&&failures.length<3)failures.push(reason)}
-  expect(!!board.ground&&board.holes.length===4&&board.holes.every(p=>mountingDrills.includes(p.drill)&&p.drill===board.holes[0].drill),'缺少地铜区或安装孔')
+  const fixtures=board.holes.filter(p=>!p.owner),pegs=board.holes.filter(p=>p.owner)
+  const jack=board.components.find(c=>c.kind==='din')
+  expect(board.stm32?.surface?.din?jack?.ref==='J11'&&pegs.length===2&&pegs.every((h,i)=>h.owner===jack.ref&&h.x===jack.x+(i?7.5:-7.5)&&h.y===7&&h.drill===2.4):!pegs.length,'定位孔需与 DIN 插座匹配')
+  expect(!!board.ground&&fixtures.length===4&&fixtures.every(p=>mountingDrills.includes(p.drill)&&p.drill===board.holes[0].drill),'缺少地铜区或安装孔')
   expect(!duplicate([...l,...v].map(t=>t.id))&&!duplicate(board.components.map(c=>c.ref)),'标识重复')
   expect(pads.every(p=>p.smd?p.drill===0&&p.width>=.3&&p.height>=.3:p.drill>=.3&&p.diameter>=p.drill+.34),'焊盘尺寸无效')
   expect(v.every(p=>actual.has(p.net)&&p.drill===.3&&p.diameter===.65),'过孔网络、钻径或铜环无效')
@@ -42,7 +45,9 @@ export function checkMixed(board,placementOnly=false){
     const a=c.body
     const nose=c.kind==='usb-b'&&c.ref==='J1'&&c.footprint==='USB-B01_SOF-G006_E'
     if(nose)expect(Math.abs(a.x+a.width-board.widthMm-2.81)<.001,'J1 插拔面必须在右板边外 2.81 mm')
-    expect(boxDistance(board,a.x,a.y,nose?board.widthMm-.5:a.x+a.width,a.y+a.height)>=.3,c.ref+' 的本体过于靠近板边')
+    const din=c.kind==='din'&&c.footprint==='SDS-50J_N'&&c.ref==='J11'
+    if(din)expect(a.y===-.5&&c.locked,'J11 插拔面外伸 0.5 mm，须与定位孔一起锁定')
+    expect(boxDistance(board,a.x,din?.5:a.y,nose?board.widthMm-.5:a.x+a.width,a.y+a.height)>=.3,c.ref+' 的本体过于靠近板边')
     for(const q of board.components.slice(i+1)){
       const b=q.body
       const dx=Math.max(a.x-b.x-b.width,b.x-a.x-a.width,0)
@@ -50,6 +55,7 @@ export function checkMixed(board,placementOnly=false){
       expect(Math.hypot(dx,dy)>=.2-1e-8,c.ref+' 与 '+q.ref+' 本体间距不足')
     }
     for(const h of board.holes){
+      if(h.owner===c.ref&&din)continue
       const dx=Math.max(a.x-h.x,h.x-a.x-a.width,0),dy=Math.max(a.y-h.y,h.y-a.y-a.height,0)
       expect(Math.hypot(dx,dy)>=(h.drill>2.7?3:2.5),c.ref+' 侵入 '+h.id+' 装配空间')
     }

@@ -27,7 +27,7 @@ const selection=process.argv.indexOf('--design')
 const design=selection<0?null:process.argv[selection+1]
 if(selection>=0&&!/^v[1-9]\d{0,5}-[a-f0-9]{12}$/.test(design??''))throw new Error('请指定有效的工程版本号。')
 const base=await workbench(Number(process.env.WISH_PORT||4173))
-const url=base+(design?'/#'+design:process.argv.includes('--auto')?'/auto.html#new':'')
+const url=base+(design?'/#'+design:process.argv.includes('--new')?'/?flow=eda#new':process.argv.includes('--auto')?'/auto.html#new':'')
 console.log(url)
 if (process.platform === 'win32')
   execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},

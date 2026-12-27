@@ -57,18 +57,23 @@ export function cardData(v,proof=v.native){
   const b=v.board,s=v.spec,{device,ports}=b.core??b.stm32
   const m=proof?.manufacturing
   const verified=!!(proof?.ok&&m?.ok)
-  const a=s.accessories
+  const a=s.accessories,t=s.surface
   const lead=v.selection.candidates.find(c=>c.state==='selected')
-  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback'].includes(c.id))
+  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback',...(t?['io','analog','scene','ui','outputs','instrument']:[])].includes(c.id))
   const serial=[s.uart1,s.uart2,s.uart3].filter(Boolean).length
   const features=[
     b.stackup&&'四层 · L2 GND / L3 '+s.rail,s.usbLink&&'USB-B 供电与通信',
+    t?.host==='midi'&&'USB MIDI · 通道 '+t.midiChannel,t?.din&&'独立乐器输出',
+    t?.knobs&&t.knobs+' 个旋钮',t?.keys&&t.keys+' 个按键',t?.indicators&&t.indicators+' 盏状态灯',
+    t?.contacts&&t.contacts+' 路触点',t?.analogOutputs&&t.analogOutputs+' 路电压输出',
+    t?.logicOutputs&&t.logicOutputs+' 路逻辑输出',t?.independent&&'电脑独立控制',t?.idleMs&&'断联 '+t.idleMs+' ms 清零',
+    t?.scenes&&t.scenes+' 组场景',t?.pickup&&'软接管',t?.windowHighMv&&t.windowLowMv+'–'+t.windowHighMv+' mV 窗口',
     s.drive&&s.drive.axes+' 轴闭环 · '+s.drive.driver,s.drive&&'独立动力 '+s.drive.motorV+' V',
     s.drive&&s.drive.maxRpm+' rpm · '+s.drive.pwmHz/1000+' kHz',s.drive&&'常闭停机回路',
     s.tilt&&s.tiltPart,s.humidity?s.humidityPart:a?.thermometer?'板载测温':'',s.light&&'照度',
     s.adc&&s.adc+' 路 '+(s.stm32?12:10)+' 位 ADC · 0～'+s.logicV+' V',
     s.pwm&&s.pwm+' 路 PWM'+(s.expander?' · 约 '+s.expander.actualHz+' Hz':''),
-    s.gpio&&s.gpio+' 路 GPIO',s.spi&&'SPI',s.i2c&&'I²C',serial&&serial+' 路串口 · '+s.baud,
+    s.gpio&&s.gpio+' 路 GPIO',s.spi&&'SPI',s.i2c&&'I²C',serial&&!t&&serial+' 路串口 · '+s.baud,
     s.zeroKey?'按键校零':s.userKey&&s.buzzer&&s.alarm?'按键静音':s.userKey?'用户键':'',s.buzzer&&'蜂鸣器',s.statusLed&&'状态灯',
     a?.records&&a.records+' 条 / '+a.historyHours+' 小时',s.parameters?.bytes&&s.parameters.bytes+' B 参数'
   ].filter(Boolean)
@@ -80,7 +85,7 @@ export function cardData(v,proof=v.native){
     unit:v.bom.unit,delta:v.delta??0,modelNote:v.selection.reason,
     ...(s.layerCount?{layers:s.layerCount,usb:!!s.usbLink}:{}),
     ...(s.drive?{drivers:v.selection.drivers,drive:s.drive}:{}),
-    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)||s.drive&&/^(U1[1-4]|D5|C45)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
+    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)||s.drive&&/^(U1[1-4]|D5|C45)$/.test(c.ref)||t&&/^(U1[1-5]|J11|RV1)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
     candidates:v.selection.candidates,climate:v.selection.humidity,
     ...(s.tilt?{accelerometers:v.selection.accelerometers}:{}),...(v.selection.routing?{routing:v.selection.routing}:{}),changes:v.parent||v.delta?v.changes:[],
     ports:ports.map(p=>[p.ref,p.label,p.signals]),tips:checks.map(c=>[c.label,c.detail]),

@@ -1,3 +1,4 @@
+import {marks as surfaceMarks} from '../console/silk.mjs'
 import {land,segment,gap as copperGap} from '../stm32/geometry.mjs'
 import {edgeDistance} from '../outline.mjs'
 
@@ -288,10 +289,11 @@ export function checkInk(board,text){
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
-    if(['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||
+    const panel=board.stm32?.surface&&surfaceMarks[c.kind]
+    if(panel||['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||
       board.stm32?.drive&&['bridge','latch','opto','schmitt','pmos','tvs','screw'].includes(c.kind)){
       const left=c.pads.length===24?-4.15:-2.85
-      const [sx,sy,from,to]={
+      const [sx,sy,from,to]=panel||{
         bridge:[-1,1,[left,3.1],[left,3.75]],latch:[-1,-1,[-2.49,-1.94],[-1.91,-1.94]],
         opto:[-1,-1,[-2.18,-1.68],[-2.18,-1.04]],schmitt:[-1,1,[-1.72,1.05],[-1.72,1.65]],
         pmos:[1,-1,[1.72,-1.05],[1.72,-1.65]],tvs:[-1,0,[-3.64,-1.32],[-3.64,1.32]],

@@ -14,6 +14,7 @@ import { configuredModels,parseWish } from './intent.mjs'
 import { Conflict,plan,designSchema } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import {compareLayout,comparisonPage} from './auto/layout-compare.mjs'
+import { understand } from './requirements.mjs'
 import { interactivePlan } from './drive/job.mjs'
 import { readReplay, replayPage, replayPolicy } from './drive/replay.mjs'
 import { guide } from './guide.mjs'
@@ -31,7 +32,7 @@ const assets = new Map([
   ['/example-eight.svg',['../docs/eight-13.svg','image/svg+xml']],
   ['/example-hybrid.svg',['../docs/hybrid-13.svg','image/svg+xml']],
   ['/auto.html',['auto.html','text/html']],['/gallery.css',['gallery.css','text/css']],['/gallery.js',['gallery.js','text/javascript']],['/examples.js',['examples.js','text/javascript']],
-  ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
+  ['/surface.js',['surface.js','text/javascript']], ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
   ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],
   ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
@@ -161,7 +162,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             if(!v.spec.drive)return send({error:'当前工程没有运动控制器。'},422)
             const files=await readFiles(v,dir)
             const script=fileURLToPath(new URL('../scripts/drive-replay.mjs',import.meta.url))
-            await run(process.execPath,[script,v.id],{windowsHide:true,timeout:90000})
+            await run(process.execPath,[script,v.id],{windowsHide:true,timeout:330000})
             const rows=await readReplay(v,files,dir)
             if(!rows)return send({error:'没有与当前工程匹配的回放。'},422)
             return send({id:v.id,stopMs:rows.map(r=>r.find(t=>t[8])[0])})
@@ -213,7 +214,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             return send(next)
           } finally { checking = false }
         }
-        if (path !== '/api/design'&&path !== '/api/trial') return send({error:'找不到内容'},404)
+        if (path !== '/api/design'&&path !== '/api/trial'&&path!=='/api/understand') return send({error:'找不到内容'},404)
         let raw = ''
         req.setEncoding('utf8')
         for await (const part of req) {
@@ -221,6 +222,12 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           if (raw.length > 12000) return send({error:'输入过长'},413)
         }
         const {prompt, parent, provider, sample} = JSON.parse(raw)
+        if(path==='/api/understand'){
+          if(provider!==undefined&&provider!=='local')return send({error:'输入预览只使用本地解析。'},422)
+          const previous=parent==null?null:await loadDesign(parent,dir)
+          try{return send(await understand(prompt,previous))}
+          catch(e){return send({issue:e.message})}
+        }
         if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
         checking=true
         try{

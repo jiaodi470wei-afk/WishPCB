@@ -1,3 +1,4 @@
+import {surfaceInk,faceplate} from '../console/silk.mjs'
 import {driveInk} from '../drive/silk.mjs'
 import {gap,land,segment,copper} from './geometry.mjs'
 import {edgeDistance,boxDistance} from '../outline.mjs'
@@ -20,6 +21,7 @@ export function makeSilk(board){
     reserved.push(glyph(x,y,value,size))
   }
   for(const hole of board.holes){
+    if(hole.owner)continue
     base.paths.push({circle:[hole.x,hole.y,1.92],width:.15})
     reserved.push(box(hole.x,hole.y,4.1,4.1))
   }
@@ -34,6 +36,7 @@ export function makeSilk(board){
       reserved.push(...segments)
     }
     function line(points,width){draw(points.map(([a,d])=>[x+a,y+d]),width)}
+    if(info.surface&&surfaceInk(c,board,g,{line,text,free,glyph}))continue
     if(info.drive&&driveInk(c,info.drive,g,{line,text}))continue
     if(kind==='header'||kind==='button'){
       const a=b.width/2+(kind==='button'?.75:.04),d=b.height/2+(kind==='button'?.17:.04),k=.32
@@ -186,8 +189,8 @@ export function makeSilk(board){
   // On an assembled board these labels remain visible outside the switches.
   // Reserve a clean patch of laminate, not a position across bus traces.
   const traces=copper(board).filter(p=>p.kind==='via'||p.kind==='track')
-  let branded=false
-  if(info.usbLink){
+  let branded=info.surface?faceplate(board,result,base,{text,free,box,glyph,reserved}):false
+  if(info.usbLink&&!info.surface){
     for(const g of result.values())for(const p of g.paths)if(p.circle){
       const [x,y,r]=p.circle
       reserved.push(segment(x,y,x,y,r+p.width/2))

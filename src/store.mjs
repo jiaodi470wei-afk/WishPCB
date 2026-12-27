@@ -14,7 +14,7 @@ import {panelFiles,panelMetrics} from './panel.mjs'
 import {purchasing} from './sourcing.mjs'
 import {thresholdMetrics} from './threshold.mjs'
 import {instrumentReport} from './instrument-kit.mjs'
-import { fitCheck } from './fit.mjs'
+import { fitCheck, fitWidth } from './fit.mjs'
 
 export const root = resolve('workspace')
 export const examples = [
@@ -116,7 +116,7 @@ function report(v) {
     '', '## 复验', '', ...v.checks.map(c => '- ' + (c.ok ? '通过' : '待处理') + ' · ' + c.label + '　' + c.detail),
     '', '## 嘉立创 EDA', '', v.eda.detail, '', v.copper?.detail??'', '',
     '打开 WishPCB/WishPCB.eprj3 时请保留相邻子目录。请在副本中编辑，原版本用于增量对比。',
-    'fit-check.svg 为中文孔位图，fit-check.pdf 为 A4 矢量打印页。打印时选实际大小 100%，先复测 50 mm 标尺，再核对采购批次实物。孔径是设计值，须预留加工公差。',
+    'fit-check.svg 为中文孔位图，fit-check.pdf 为 '+(fitWidth(v.board)===420?'A3 横向':'A4')+' 矢量打印页。打印时选实际大小 100%，先复测 50 mm 标尺，再核对采购批次实物。孔径是设计值，须预留加工公差。',
     '下单前须复核电路、原厂封装、供电和板厂规则。尚未完成实物验证。fab/ 仅供装配和裸走线预览，复验后请核对 native 目录中光绘压缩包的实铺铜和丝印。',
     ...(v.spec.auto?coreReport(v):v.spec.stm32?stmReport(v):v.spec.instrument?instrumentReport(v):panel?panelReport(v):analog?analogReport(v):timer?['','## 上电与测量','',
       'J1 的 1 脚为稳压直流 5 V，2 脚接地。没有反接保护。断电核对 U1 缺口、C4 正负极、D1 平边和电源极性，确认电源与地无短路后再用限流电源测试。',
@@ -195,7 +195,7 @@ export async function generate({ prompt, parent = null, provider = 'local', host
     try{v.copper=await prepareGround(v.board,files,{previous,priorFiles,enabled:copper})}
     catch(e){
       throw new Conflict('专业版重建地铜失败，未发布新版本。请检查本地工程目录、外部交互权限及独立会话状态。'+
-        (/^(?:地铜|专业版的铺铜|没有与底层|铺铜副本|铺铜目录)/.test(e.message)?e.message:''))
+        (/^(?:地铜|专业版的铺铜|没有与底层|铺铜副本|铺铜目录|铺铜期间|画布未就绪|铺铜网络|验证工程树未就绪|专业版未能重建全部铜区|实铺铜区的数量|内层物理顺序)/.test(e.message)?e.message:''))
     }
   }
   await mkdir(dir, {recursive:true})

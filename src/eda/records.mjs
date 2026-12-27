@@ -3,7 +3,14 @@ import { createHash } from 'node:crypto';
 
 // 固定的语义键让改版前后的元件、引脚、焊盘和网络可以逐一对照。
 export function id(...keys) {
-  return createHash('sha256').update(JSON.stringify(['WishPCB', ...keys])).digest('hex').slice(0, 16);
+  // The editor interprets a letter followed only by digits as a native
+  // channel prefix. An opaque schematic ID must never enter that grammar.
+  // Keep existing IDs stable everywhere else, including PCB pads and UIDs.
+  for(let attempt=0;;attempt++){
+    const seed=attempt?['WishPCB','opaque',attempt,...keys]:['WishPCB',...keys]
+    const token=createHash('sha256').update(JSON.stringify(seed)).digest('hex').slice(0,16)
+    if(keys[0]!=='schematic'||!/^.[0-9]+$/.test(token))return token
+  }
 }
 
 // 旧快照没有锁定字段，当时固定 U1、J1 和第一组扇出走线。

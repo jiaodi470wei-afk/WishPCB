@@ -28,7 +28,7 @@ export function compareLayout(v,files){
   }
   const actual=preview('actual','本版工程',v.board,v.spec,files)
   const refs=[]
-  if(v.board.core?.row||v.spec.usbLink){
+  if(v.board.core?.row||v.spec.usbLink||v.spec.surface){
     try{
       const a=plan({...v.parsed.intent,...(v.spec.layerCount?{layerCount:v.spec.layerCount}:{}),tidy:false,refine:false})
       if(same(a.board.stackup,v.board.stackup)&&same(sameParts(a.board),sameParts(v.board))&&a.bom.unit===v.bom.unit){

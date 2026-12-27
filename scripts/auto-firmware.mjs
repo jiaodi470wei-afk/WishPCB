@@ -114,7 +114,7 @@ export async function compile(v,provided,{image=false,record=false}={}){
     const builds=[]
     let artifact
     // The record image must never inherit factory-test PWM or parameter-write flags.
-    for(const extra of image?[record?['-DENABLE_LOG=1']:[]]:[[],spec.drive?['-DENABLE_DRIVE=1']:switches]){
+    for(const extra of image||spec.surface?[record?['-DENABLE_LOG=1']:[]]:[[],spec.drive?['-DENABLE_DRIVE=1']:switches]){
       tools.run('gcc',[...tools.flags,...extra,...flags,'-o','app.elf'])
       tools.run('objcopy',['-O','binary',...(chip.family==='avr'?['-R','.eeprom']:[]),'app.elf','image.bin'])
       const bin=await readFile(join(cwd,'image.bin'))

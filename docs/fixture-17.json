@@ -1,0 +1,178 @@
+{
+  "id": "v1-f91a02e6d090",
+  "source": "local",
+  "computed": {
+    "prompt": "给维修台做个多功能测试夹具，用一根线连电脑供电，5 路常开干接点各带一盏状态灯，电脑单独控制 6 路 3.3V 逻辑输出，另外 3 路模拟电压输入、2 路模拟电压输出，0 至 3.3V 共地高阻。每 80 毫秒上报，断联 750 毫秒清零输出。板框圆角 R4，单板预算 90 元。",
+    "intent": {
+      "auto": true,
+      "surface": true,
+      "budgetCny": 90,
+      "reportMs": 80,
+      "idleMs": 750,
+      "host": "serial",
+      "independent": true,
+      "analogInputs": 3,
+      "analogOutputs": 2,
+      "contacts": 5,
+      "logicOutputs": 6,
+      "indicators": 5,
+      "cornerRadiusMm": 4
+    },
+    "selected": "STM32F030C8T6",
+    "layers": 4,
+    "parts": 93,
+    "dimensions": [
+      154,
+      74,
+      4
+    ],
+    "unit": 47.57,
+    "terminals": {
+      "pins": 266,
+      "nc": 18,
+      "nets": 59
+    },
+    "quality": {
+      "entry": 3.41,
+      "length": 1643.43,
+      "bottom": 93.22,
+      "bends": 102,
+      "short": 5,
+      "sharp": 0,
+      "vias": 86,
+      "returns": 42,
+      "power": 23,
+      "supply": 2,
+      "changes": 19
+    },
+    "channels": "11a2358e9047d1235cce4f45183c81b0ce35f9b43a3c26ef697de6696b762634"
+  },
+  "native": {
+    "version": "4.1.126.e878aa07",
+    "checkedAt": "2026-12-27T18:09:55.933Z",
+    "erc": 0,
+    "drc": 0,
+    "nets": true,
+    "geometry": true,
+    "ground": true,
+    "stack": {
+      "copperLayers": 4,
+      "thicknessMm": 1.5862,
+      "layers": [
+        [
+          1,
+          "TOP",
+          0.035
+        ],
+        [
+          361,
+          "PP 7628 A",
+          0.2104
+        ],
+        [
+          15,
+          "L2 GND",
+          0.0152
+        ],
+        [
+          362,
+          "FR4 CORE",
+          1.065
+        ],
+        [
+          16,
+          "L3 3V3",
+          0.0152
+        ],
+        [
+          363,
+          "PP 7628 B",
+          0.2104
+        ],
+        [
+          2,
+          "BOTTOM",
+          0.035
+        ]
+      ],
+      "powerFills": 9
+    },
+    "stackMatch": true,
+    "manufacturing": {
+      "ok": true,
+      "plated": 133,
+      "nonPlated": 4,
+      "segments": 287,
+      "ipcPins": 266,
+      "components": 93,
+      "smd": 219,
+      "paste": 219,
+      "vias": 86,
+      "ipcVias": 86,
+      "outline": {
+        "cornerRadiusMm": 4,
+        "arcs": 4,
+        "lines": 4,
+        "closed": true
+      },
+      "plane": {
+        "net": "GND",
+        "layer": 15,
+        "areaMm2": 10819.21,
+        "regions": 1,
+        "thermalSpokes": 83,
+        "groundPads": 21,
+        "groundVias": 42,
+        "usbReturn": {
+          "launchMm": 1.35,
+          "checks": [
+            {
+              "net": "USB_N",
+              "stations": 467,
+              "coveredMm": 11.619,
+              "widthMm": 0.3
+            },
+            {
+              "net": "USB_P",
+              "stations": 467,
+              "coveredMm": 11.619,
+              "widthMm": 0.3
+            }
+          ]
+        },
+        "gridMm": 0.025
+      },
+      "powerPlane": {
+        "net": "3V3",
+        "layer": 16,
+        "areaMm2": 10778.23,
+        "regions": 1,
+        "thermalSpokes": 8,
+        "powerPads": 2,
+        "powerVias": 23,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 803,
+        "textSegments": 3966,
+        "minMaskGapMm": 0.1
+      }
+    },
+    "gerberSha256": "d16c598059e554b01a0add9c5342b4ee7a2917f69bf83464218019685b00d3e4",
+    "ipcDataSha256": "2aa43ee3e7aa1ec47e8baa5f332cb9dd353c32feac9eaea96f8356677bb45628"
+  },
+  "build": {
+    "mode": "default",
+    "flashBytes": 4060,
+    "staticRamBytes": 952,
+    "imageSha256": "2abe77b8c9bd2fe904e15c379945ac808dcd430f71e67c0e0c3ea93fb6cb3b42"
+  },
+  "compiler": "arm-none-eabi-gcc 14.3.1",
+  "sourceSha256": "ce58db62160765b85b1d3d521ffed7c47878bb471eb1e5aec6d5882b91c92dc6",
+  "test": {
+    "id": "v1-f91a02e6d090",
+    "mcu": "STM32F030C8T6",
+    "host": "serial",
+    "passed": true
+  }
+}

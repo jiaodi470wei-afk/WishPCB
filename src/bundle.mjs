@@ -9,6 +9,7 @@ import { pcbName, readGround,readPlanes } from './eda/ground.mjs'
 import { segments } from './eda/records.mjs'
 import { Conflict } from './planner.mjs'
 import { comparison } from './metrics.mjs'
+import { inspectionPage } from './eda/review.mjs'
 
 export async function review(v,dir=root) {
   let parent
@@ -111,6 +112,7 @@ export async function bundle(v, {dir=root, requireNative=false}={}) {
         if(!same(metrics,inspectFabrication(v.board,raw)))throw new Error('原生复验数据与光绘不符')
       }
       Object.assign(files,production)
+      if(v.spec.surface)files['review.html']=Buffer.from(inspectionPage(v,files))
     }
     catch{throw new Conflict('原生制造资料有变化，请先复验。')}
   }

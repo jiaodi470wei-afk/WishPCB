@@ -26,8 +26,18 @@ export function readMounting(text,put,issues){
   return s
 }
 
+// The circular keepout is larger than the drill. At a rounded corner
+// the closest point lies on the diagonal, not on either straight edge.
+// Round inward to the routing grid and never reduce the normal clearance.
+export function cornerInset(drill,radius){
+  const ordinary=drill>2.7?3.25:3
+  const required=drill/2+.93+.32
+  if(radius<=ordinary||radius-Math.SQRT2*(radius-ordinary)>=required-1e-7)return ordinary
+  return Math.ceil((radius-(radius-required)/Math.SQRT2)*8-1e-8)/8
+}
+
 export function mounting(spec){
   const drill=spec.drillMm??2.7
   // Keep the first SWD pin clear of the larger mounting hardware.
-  return {drill,inset:drill>2.7?3.25:3,swd:drill>2.7?8:7.5}
+  return {drill,inset:spec.surface&&spec.mountingInsetMm!=null?spec.mountingInsetMm:drill>2.7?3.25:3,swd:drill>2.7?8:7.5}
 }

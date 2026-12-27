@@ -1,0 +1,37 @@
+{
+  "vectors": 438,
+  "layerCount": 4,
+  "compiled": 438,
+  "host": {
+    "midi": 160,
+    "none": 134,
+    "serial": 144
+  },
+  "mcu": {
+    "STM32F030C8T6": 432,
+    "STM32F103C8T6": 2,
+    "STM32F103CBT6": 4
+  },
+  "parts": [
+    20,
+    135
+  ],
+  "nets": [
+    10,
+    101
+  ],
+  "pins": [
+    92,
+    447
+  ],
+  "checks": [
+    14,
+    19
+  ],
+  "retryWithOptimization": [
+    55,
+    276
+  ],
+  "vectorsSha256": "75c35a6dddd4771bd8b3dbab70ea427485c29fdfdbbc0c731c63b048936f3bcd",
+  "resultsSha256": "9f16a572660a498f084bdb61a649becf6d60215440b6df2d21c38f9a86884f38"
+}

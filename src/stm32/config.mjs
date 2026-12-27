@@ -1,3 +1,4 @@
+import {surfacePins} from '../console/resources.mjs'
 import {drivePins} from '../drive/pins.mjs'
 import {usbPort} from '../auto/usb.mjs'
 import {chooseLayers} from '../stack.mjs'
@@ -128,6 +129,10 @@ export function assignPins(spec){
     bind('PA10','RX1','USART1_RX')
     bind('PA9','TX1','USART1_TX')
   }else if(spec.uart1)port('J4','USART1',['GND',bind('PA10','RX1','USART1_RX'),bind('PA9','TX1','USART1_TX')])
+  if(spec.surface){
+    surfacePins(spec,bind,port)
+    return {map,ports}
+  }
   if(spec.uart2)port('J9','USART2',[bind('PA2','TX2','USART2_TX'),bind('PA3','RX2','USART2_RX'),'GND'])
   if(spec.uart3){
     if(d.series!=='F103')throw new Error('USART3 需要 F103。')

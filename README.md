@@ -2,7 +2,31 @@
 
 **用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 只给功能，让愿板决定电路
+
+双击 [WishPCB-New.cmd](WishPCB-New.cmd) 直接进入空白输入框。写下用途、通道、外部设备、供电和目标动作，点一次「生成工程」。输入过程中可以看本地解析、器件位置草图和预计成本。这个入口默认勾选自动复验和通过后打开 EDA。需要本机嘉立创 EDA 专业版与同版本 CLI 已连接，允许操作本地工程。愿板在独立副本打开原理图和 PCB。
+
+> 给直播和现场演出做一台八路桌面调音控制台，每路一个音量旋钮和一个静音键，分别显示静音和等待接管。另加总音量和交叉淡化。用一根线连电脑供电，音乐软件能直接识别、双向同步，不装常驻转发程序。再单独接一台外部合成器，通道音量、静音和总音量同时发给它，交叉淡化只发给电脑。四个场景键，短按调用，长按 1.5 秒保存，断电保留。电脑回写或调用后，转到目标才接管，上电不自动发送。旋钮中心间距至少 20 mm，板框四角 R3，物料预算 220 元，自动选层并优化布局布线。
+
+愿板为这台音乐控制器选出 STM32F103C8T6、USB MIDI 接口、独立乐器输出、两片 I/O 扩展与掉电存储。202 × 102 mm，四角 R3，四层。直连 10 路模拟输入，全程不换层。整板 135 个器件、101 个网络，单板物料估价 147.97 元。这里控制音乐软件，不传输或混合音频。
+
+[原理图](docs/sheet-17.svg) · [PCB 布线](docs/board-17.svg) · [第二个任务的测试卡](docs/rack-17.svg) · [功能边界和接线](docs/engineering-17.md) · [嘉立创复验记录](docs/surface-17.json) · [438 组软件验证](docs/matrix-17.json)
+
+![八路演出控制台的布线与元件标识](docs/board-17.svg)
+
+> 为产品测试工位做一张混合信号卡，用一根线连电脑供电。八路常开干接点输入各有一盏状态灯，电脑独立控制八路 3.3 V 逻辑输出，不跟随触点。再要四路模拟电压输出和四路模拟电压输入，0 至 3.3 V，共地高阻负载。逻辑输出上电全低，电脑断联 500 毫秒后输出清零，每 50 毫秒上报，自动记到电脑。物料预算 180 元，四角 R3，自动选层并优化布局布线。
+
+同一个求解器为测试卡选择 STM32F030C8T6、串口、四路数模转换和一片 I/O 扩展。数字输出由电脑独立控制，输入灯只显示触点。还可按用途组合电压窗口合格判断、手调输出、音符触发、抢答锁定、互斥选择和定时脉冲。接线限低压、短线、共地，高阻负载。程序和电路尚未实物验证，通信超时处理不能用于安全保护。
+
+在仓库根目录也可以直接运行下列命令。默认本地解析，不调用计费接口。输出包含版本、原生检查和工程 ZIP。省略 `--open` 可只生成和复验，另加 `--firmware` 可为支持的自动选型主板编译独立程序包。
+
+```sh
+node scripts/wish.mjs --open "为线束检查做一块六路常开干接点通断测试板，每路一个状态灯，接电脑供电，自动记录变化，每 50 毫秒上报。"
+```
+
+可用 `node scripts/surface-audit.mjs` 离线复算 13 个首版、一次约束改版和一份[仅输入自然语言的额外工装](docs/fixture-17.json)。在本机新生成并复验后，解压面板与工装工程包中的 `review.html`，点击网络或位号即可左右联查原理图和 PCB。器件库、原理图符号、封装、布线和程序都有适用范围，无法承诺任意需求一次成功。
 
 ## 从电机负载选择主控、电桥和层数
 

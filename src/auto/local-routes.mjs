@@ -1,10 +1,11 @@
+import {surfaceLanes} from '../console/lanes.mjs'
 import {motorLanes} from '../drive/lanes.mjs'
 import {copper,obstacles,clear} from '../stm32/geometry.mjs'
 
 // Reserve short lanes before A*. A group is accepted atomically, and only
 // if both ends still refer to the selected pads, have the same net, and
 // every segment clears the filled geometry. Do not replace inherited copper.
-export function routeLink(b){
+export function routeLink(b,mode=0){
   const byId=new Map(b.components.map(c=>[c.ref,c]))
   const kept=new Set(b.traces.map(t=>t.net))
   const round=n=>Math.round(n*8)/8
@@ -53,6 +54,8 @@ export function routeLink(b){
     return true
   }
 
+  if(b.stm32.surface)surfaceLanes(b,{lane,pad,point},mode)
+  if(b.stm32.surface&&!b.stm32.usbLink)return
   if(b.stm32.drive)motorLanes(b,{lane,pad,point,kept,occupied})
   for(const id of ['U10','U2']){
     const [x,y]=point(pad(id+'.1')),[,v]=point(pad(id+'.3'))
@@ -63,7 +66,7 @@ export function routeLink(b){
   const [cx,cy]=point(pad('C24.1'))
   // The local bypass reaches the TVS without routing between the USB pads.
   lane('D4.5','C24.1',[[x,y-1.25,1],[x-.875,y-1.25],[x-2.5,cy+1,1],[cx+1,cy+1]],.34)
-  if(!b.stm32.tidy)return
+  if(b.stm32.surface||!b.stm32.tidy)return
   if(b.stackup&&pad('BZ1.1')){
     // A single backside trunk feeds the sounder without a pair of UART
     // detours through the switching loop. Its positive pin is plated.

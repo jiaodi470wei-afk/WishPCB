@@ -22,13 +22,15 @@
         <option value="local">本地规则</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option>
       </select><small id="count"></small></div>
     </div>
+    <div id="understood" hidden aria-live="polite"></div>
     <small id="privacy" hidden></small>
     <div class="build-actions"><button id="trial" title="先看本地选型和布线，不写入版本">本地试排</button>
       <button class="primary full" id="run"><span>生成工程</span><i data-icon="right"></i></button></div>
-    <label id="verifyOption"><input id="autoCheck" type="checkbox">生成后用本机 EDA 自动复验</label>
+    <div id="verifyOption"><label><input id="autoCheck" type="checkbox">自动复验</label>
+      <label title="开通本机嘉立创专业版连接后，复验通过将打开新的本地可编辑副本"><input id="autoOpen" type="checkbox">通过后打开 EDA</label></div>
     <div role="status" id="feedback" hidden></div>
     <a class="sample-link" href="/auto.html#new" target="_blank" rel="noopener"><span>按功能选型</span>写需求或查看实例 ↗</a>
-    <div class="quick" id="quick"></div>
+    <details id="shortcuts"><summary>参考写法</summary><div class="quick" id="quick"></div></details>
   </section>
   <section id="locks" hidden>
     <h3>锁定约束 <i data-icon="lock"></i></h3>
@@ -61,7 +63,7 @@
   <div id="content"></div>
 </aside>
 </main>
-<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span id="release">WishPCB 0.16.0</span></footer>
+<footer><span><em></em>本地工作台</span><span id="eda"></span><span id="versionId"></span><span id="release">WishPCB 0.17.0</span></footer>
 <dialog id="trialDialog" aria-labelledby="trialTitle">
   <div class="trial-head"><h2 id="trialTitle">本地试排</h2><button id="trialClose" aria-label="关闭试排">×</button></div>
   <div class="trial-body">
