@@ -1,8 +1,20 @@
 # 愿板 WishPCB
 
-**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
+**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+
+## 从电机负载选择主控、电桥和层数
+
+> 给桌面模型做一块双轴调速板，两台有刷直流减速电机独立闭环正反转，动力单独供 6 V，每轴额定 0.30 A、堵转最多 0.65 A。每轴有两相开集电极反馈，每相每圈 60 个脉冲，最高 120 转/分，驱动频率 20 kHz。一根线连电脑给控制部分供电并下发转速，每 100 ms 回传两轴实测转速。上电停机，按键确认后才能运行，换向先减速，断联 300 ms 或丢失反馈要停机，外接常闭停机回路断开直接禁用驱动，接回不能自动重启。板框四角 R3，物料预算 120 元，自动选层并优化布局布线。
+
+在「新建设计」点「双轴调速」后可修改需求，再点「本地试排」。当前方案在 6 款主控、2 款电桥的适配范围内检查资源和负载。双层、四层分别比较 6 组布局与许可引脚分配。双轴主板选择 STM32F103C8T6、TB6612FNG，82 × 72 mm、四角 R3，四层，71 个器件，物料估价 47.57 元。改成 5 V、150 / 350 mA 的单轴任务，会选择 STM32F030C8T6 和 DRV8833PWR。
+
+[原理图](docs/sheet-16.svg) · [PCB](docs/board-16.svg) · [五版实布与复验](docs/motion-16.json) · [复现与接线边界](docs/engineering-16.md)
+
+![有刷直流双轴调速板](docs/board-16.svg)
+
+`node scripts/drive-audit.mjs` 离线复算五版设计。已有工程可用 `node scripts/drive-replay.mjs <版本号>` 编译主机测试并回放换向、断联、触点断开和反馈丢失。回放使用合成计数，默认固件只读。尚未上板验证，限低压小模型，常闭链不能替代安全急停。
 
 ## 让愿板选主控、外围和层数
 

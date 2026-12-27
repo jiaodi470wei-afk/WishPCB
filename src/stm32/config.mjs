@@ -1,3 +1,4 @@
+import {drivePins} from '../drive/pins.mjs'
 import {usbPort} from '../auto/usb.mjs'
 import {chooseLayers} from '../stack.mjs'
 import {extraPorts} from '../auto/pwm.mjs'
@@ -98,6 +99,7 @@ export function candidates(intent,base,profile,expanded=false){
   return {choices,rows}
 }
 
+
 export function assignPins(spec){
   const d=byName(spec.mcu)
   const names=pinsFor(d)
@@ -138,6 +140,7 @@ export function assignPins(spec){
   }
   if(spec.statusLed)bind('PC13','LED_N')
   if(spec.userKey)bind('PB5','KEY_N')
+  if(spec.drive)drivePins(spec,bind)
   if(spec.application&&spec.buzzer)bind(spec.uart3?'PA12':'PB10','BEEP')
   if(spec.expander)bind(spec.uart3?['PA12','PB5','PB12','PB13','PA11'].find(p=>!map[p]):'PB11','OE_N')
   function allocate(n,options,which,net){

@@ -98,7 +98,11 @@ function drawing(board){
   }
   text(15,264,'XY = footprint origin from bottom left. Drill sizes are nominal. Compare actual outlines and lead pitch.',2.85,quiet,false,
     '表中坐标取板框左下角为原点，Y 向上。孔径为设计值。请核对实物外形、引脚跨距和线束顺序。')
-  if(board.stm32?.usbLink){
+  if(board.stm32?.drive){
+    const d=board.stm32.drive
+    text(15,270,'J1 logic only. J13 dry NC loop. J14 +'+d.motorV+'V / GND. J15 A1 / A2.'+(d.axes===2?' J16 B2 / B1.':'')+' C45 negative stripe up.',2.85,dark,true,
+      'J1 只供逻辑。J13 接常闭触点。J14 左 +'+d.motorV+' V 右 GND。J15 左 A1 右 A2。'+(d.axes===2?'J16 左 B2 右 B1。':'')+'C45 负极带朝上。')
+  }else if(board.stm32?.usbLink){
     text(15,270,'J1 USB-B faces right, pin 1 = VBUS, 2 = D-, 3 = D+, 4 = GND. SWD pin 1 = VTref only. J3 open for Flash boot.',2.85,dark,true,
       'J1 USB-B 右出，1 脚 VBUS、2 脚 D-、3 脚 D+、4 脚地。J2 首脚仅供电压参考，正常启动时 J3 断开。')
   }else if(board.core){

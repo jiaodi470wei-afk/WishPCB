@@ -1,4 +1,5 @@
 // Functional designs share these controls between the dry run and saved project.
+import {driveEdits,driverPanel,motionPanel} from './drive.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const row=(k,v)=>`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`
 const money=n=>Number.isFinite(n)?'¥'+n.toFixed(2):''
@@ -17,6 +18,7 @@ export const newChips=[
   ['低成本控制','低成本，3.3 V 供电，I²C、SPI、串口、2 路 ADC、2 路 PWM。']
 ]
 export function autoChips(s){
+  if(s.drive)return driveEdits(s)
   const t=s.alarm?.metric
   return [
     t==='tilt'&&['改角度和延时','倾角超过 '+(s.alarm.trip===25?20:25)+'° 持续 '+(s.holdMs===3000?2:3)+' 秒报警，回落到 15° 解除，锁定全部走线。'],
@@ -74,7 +76,7 @@ export function candidatePanel(selection,brief=false){
     <p><b>${({selected:'已布通',eligible:'备选',rejected:'排除'})[c.state]}</b> ${esc(c.reason)}</p></article>`)
   return `<section class="cpu-compare"><h3>主控比较 <small>${list.length} 款 · ${count} 备选</small></h3>${items[0]}
     <details ${brief?'':'open'}><summary>查看其他 ${items.length-1} 款</summary>${items.slice(1).join('')}</details>
-    <small>价格为整板物料估算。备选只检查了资源与摆放空间。</small></section>`+humidityPanel(selection,brief)+accelerationPanel(selection,brief)
+    <small>价格为整板物料估算。备选只检查了资源与摆放空间。</small></section>`+humidityPanel(selection,brief)+accelerationPanel(selection,brief)+driverPanel(selection)
 }
 
 export function triggered(a,value,was=false){
@@ -198,11 +200,12 @@ export function corePanel(d,current,replacement){
     return `<button data-net="${esc(n)}" title="${esc(detail)}" aria-pressed="${current===n}"><small>${esc(i)}</small> ${esc(n)}${p&&n!==p?' · '+esc(p):''}</button>`
   }
   const signal=[['TX1','TX1'],['RX1','RX1'],...Array.from({length:s.usbLink?s.adc:0},(_,i)=>['AIN'+i,'滤波后']),['LED_N','状态灯'],['KEY_N',s.zeroKey?'校零键':'用户键'],['ACC_VS','测量电源'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>(s.usbLink||!['TX1','RX1'].includes(net))&&d.board.components.some(c=>c.pads.some(p=>p.net===net)))
-  const used=[['U9','USB 串口','9600 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1','低边驱动',''],['D3','续流','']].map(([ref,label,code])=>{
+  const used=[['U9','USB 串口',(s.baud||9600)+' 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1',s.drive?'动力防反接':'低边驱动',''],['U11','驱动',''],['U12','许可锁存',''],['U13','动力检测',''],['U14','回路整形',''],['D3','续流','']].map(([ref,label,code])=>{
     const c=d.board.components.find(p=>p.ref===ref)
     return c?row(ref+' · '+label,c.value+(code?' · '+code:'')):''
   }).join('')
   return `<section class="measure-card stm-panel">
+    ${s.drive?motionPanel(d,current,button,row):''}
     <h3>自动选型 <small>${esc(s.stm32?'LQFP48':device.package.split('_')[0])}</small></h3>
     ${replacement?`<p class="firmware-note">这份历史工程在等于 ${esc(s.alarm.release)} ${qty[s.alarm.metric][1]} 时就解除报警。<a href="/#${esc(replacement)}">打开严格${s.alarm.direction==='low'?'高于':'低于'}该值才解除的新版 →</a></p>`:''}
     ${row('主控',device.model)}${row('架构',s.stm32?'Cortex-'+device.core:device.core)}
@@ -213,7 +216,7 @@ export function corePanel(d,current,replacement){
     ${row('目标主频',clock.sysMHz+' MHz · '+(clock.source==='HSE'?'外部晶体':'片内 RC'))}
     ${row('供电',s.inputV===s.logicV?s.logicV+' V 直供':'5 V → AP2112K → 3.3 V')}
     ${row('下载',s.stm32?'J2 · SWD':device.family==='avr'?'J2 · AVR ISP':'J2 · WCH SWIO')}
-    <p>接口电平 ${s.logicV} V，J1 唯一供电。${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
+    <p>接口电平 ${s.logicV} V，${s.drive?'J1 只供逻辑，J14 动力单供且共地。':'J1 唯一供电。'}${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
     ${used?'<h3>板载外设</h3>'+used:''}
     ${s.tilt?'<p>元件面向上为 0°。'+(s.zeroKey?'放稳后短按 SW2 校零，复位后清除。':'')+'仅测静态或缓慢变化的夹角。'+(s.usbLink?'J1 已有 USB 串口。':s.uart1||s.uart2||s.uart3?'电脑端需外接 3.3 V USB 转串口，9600 8N1。':'')+'</p>':''}
     ${s.usbLink?'<p>J1 用 USB-B 数据线连接电脑。烧录走 J2，排针禁止反供。'+(s.adc?'J7 仅接共地 0 至 3.3 V 慢变信号，每路 1 kΩ 与 100 nF 低通滤波。':'')+'</p>':''}

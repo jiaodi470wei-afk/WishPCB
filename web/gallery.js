@@ -98,6 +98,11 @@
       cpu+=tag('section',tag('h2','三轴加速度计怎么选')+table(['结果','器件','立创编号','单颗估价','整板估价','判断依据'],acc)+
         tag('p','两款均为 LGA-14，地址 0x53。限静态或缓慢变化的倾角，测量精度需在实物上标定。'))
     }
+    if(e.drivers){
+      const rows=sorted(e.drivers.map(d=>[d.selected?'selected':d.eligible?'eligible':'rejected',d.model,d.pkg,d.rated+' / '+d.stall+' mA',money(d.unit),d.reason]))
+      cpu+=tag('section',tag('h2','电机驱动怎么选')+table(['结果','器件','封装','额定 / 堵转上限','整板估价','判断依据'],rows)+
+        tag('p','这里使用本电路的每轴设计筛选上限，需按实际散热条件复核。程序默认只读，未做实物验证。'))
+    }
     if(!e.climate)return cpu
     const sensors=sorted(e.climate.map(p=>[p.selected?'selected':p.eligible?'eligible':'rejected',p.model,p.mount==='smd'?'贴片':'直插',
       money(p.unit),p.reason||'典型 ±'+p.rh+' %RH / ±'+p.temp+' °C，读取间隔至少 '+p.period+' 秒']))
@@ -146,6 +151,7 @@ function render(e){
       (e.tips.length?tag('div',e.tips.map(([k,t])=>tag('div',groupTitle(k)+tag('p',esc(t)))).join(''),'tips'):'')):''
     const guide=tag('section',tag('h2','接口与上电前检查')+
       tag('div',e.ports.map(([k,l,s])=>tag('div',groupTitle(k+' · '+l)+tag('p',esc(s.join('　'))))).join(''),'tips')+
+      (e.drive?tag('p','J14 接 '+esc(e.drive.motorV)+' V 独立限流电源，与控制共地。J13 只接常闭干接点。上电前核对接线并先断开电机。'):'')+
       tag('p','按 1 脚起列出。'+(e.usb?'J1 使用 USB-B 数据线供电，禁止排针反供':'J1 接稳压 '+e.input+' V')+'，逻辑电平为 '+e.logic+' V。先核对极性与下载器接线，断开外部负载，再限流上电。')+
       tag('p',(e.proof?'':'生成并通过原生复验后，')+'解压工程包，在嘉立创 EDA 专业版的本地工程模式打开 WishPCB/WishPCB.eprj3。自检见 firmware/BUILD.md。原生光绘包在 native/gerber.zip。'))
     const footer=tag('footer','本地生成，尚未实物验证。请先复核料号、引脚方向、尺寸与供电。'+

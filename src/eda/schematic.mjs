@@ -16,6 +16,8 @@ function attr(doc, parentId, key, value, position = {}) {
   });
 }
 
+import {driveSymbol,driveBody} from '../drive/symbols.mjs'
+
 function pinLayout(component) {
   const n = component.pads.length;
   if(component.feature==='stm32'||component.feature==='core'){
@@ -23,6 +25,10 @@ function pinLayout(component) {
       const [side,y]=map(i)
       return {...pad,x:side*(radius+20),side,y}
     })})
+    if(component.feature==='stm32'){
+      const custom=driveSymbol(component,symbol)
+      if(custom)return custom
+    }
     if(component.feature==='core'&&component.kind==='mcu'){
       const left=component.pads.map((p,i)=>[p,i]).filter(([p])=>/^(V|GND|AVCC|AREF)/.test(p.name)||/^(SWIO|NRST|MOSI|MISO|SCK)$/.test(p.net)).map(([,i])=>i)
       const rest=component.pads.map((_,i)=>i).filter(i=>!left.includes(i))
@@ -135,7 +141,8 @@ function symbolBody(doc, { partId, kind, polarized }, { radius, top, discrete, v
       points: points.map(([x, y]) => vertical ? {x:['thermistor','photoresistor'].includes(kind)?-y:y,y:-x} : { x, y }),
     });
   }
-  if(vertical && kind==='resistor'){
+  if(discrete&&['pmos','tvs'].includes(kind))driveBody(path,kind)
+  else if(vertical && kind==='resistor'){
     path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true)
   } else if(discrete&&kind==='schottky'){
     path('anode',[[10,-11],[10,11],[-10,0]],true)
@@ -226,7 +233,7 @@ function makeSymbol(c, layout) {
     });
     const label = discrete
       ? (['led','buzzer','schottky'].includes(c.kind) ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
-      : { x: x - side * 26, y, align: side > 0 ? 'RIGHT_MIDDLE' : 'LEFT_MIDDLE' };
+      : { x: x - side * (c.kind==='latch'&&name==='CLK'?39:26), y, align: side > 0 ? 'RIGHT_MIDDLE' : 'LEFT_MIDDLE' };
     attr(doc, pinId, 'Pin Name', name || number, { partId, ...label });
     attr(doc, pinId, 'Pin Type', 'Undefined', { partId });
     if (!net) attr(doc, pinId, 'NO_CONNECT', 'yes', { partId });
@@ -292,6 +299,10 @@ export function schematic(components, ids, board) {
     if(['stm32','core'].includes(c.feature)&&c.kind==='capacitor'){
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.net==='GND'?1:-1,y:p.net==='GND'?-40:40}))
+    }
+    if(board?.stm32?.drive&&(c.kind==='polar'||c.kind==='tvs'||c.ref==='R42'||c.ref==='C42')){
+      layout.vertical=true
+      layout.pins=layout.pins.map(p=>({...p,x:0,side:p.number==='1'?-1:1,y:p.number==='1'?40:-40}))
     }
     if(board?.artwork&&((c.feature==='instrument'&&(/^(C|R[1-4]2$|R5[01]$|R[567]$)/.test(c.ref)))||(c.feature==='panel'&&c.ref==='C1')||c.feature==='pullups'||(c.feature==='ambient'&&['R4','C1'].includes(c.ref))||
       (c.feature==='thermometer'&&['R5','C2'].includes(c.ref))||

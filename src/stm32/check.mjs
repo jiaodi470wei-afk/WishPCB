@@ -29,7 +29,8 @@ export function checkMixed(board,placementOnly=false){
   expect(!duplicate([...l,...v].map(t=>t.id))&&!duplicate(board.components.map(c=>c.ref)),'标识重复')
   expect(pads.every(p=>p.smd?p.drill===0&&p.width>=.3&&p.height>=.3:p.drill>=.3&&p.diameter>=p.drill+.34),'焊盘尺寸无效')
   expect(v.every(p=>actual.has(p.net)&&p.drill===.3&&p.diameter===.65),'过孔网络、钻径或铜环无效')
-  expect(l.every(t=>actual.has(t.net)&&['top','bottom'].includes(t.layer)&&Number.isFinite(t.width)&&t.width>=.18&&t.width<=.5&&
+  expect(l.every(t=>actual.has(t.net)&&['top','bottom'].includes(t.layer)&&Number.isFinite(t.width)&&t.width>=.18&&
+    t.width<=(board.stm32?.drive&&/^(VM(_IN)?|M[AB][12])$/.test(t.net)?1:.5)&&
     t.points.length>1&&t.points.every((p,i)=>{
       if(!validPoint(p))return false
       if(!i)return true

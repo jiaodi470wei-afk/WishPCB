@@ -1,3 +1,4 @@
+import {arrangeDrive} from '../drive/layout.mjs'
 import {linkOrigin,arrangeLink} from '../auto/link-layout.mjs'
 import {innerStack} from '../stack.mjs'
 import {part,byName,pinsFor,crystal} from './catalog.mjs'
@@ -83,6 +84,7 @@ export function place(spec){
   }
   if(spec.usbLink)arrangeLink(spec,localH,components,ports)
   else for(const p of ports)add(header(p,...anchors[p.ref]))
+  if(spec.drive)arrangeDrive(spec,components,ports)
   if(spec.usbLink||spec.tilt)matchCodes(components)
   for(const c of components){
     c.locked=c.ref==='J1'
@@ -90,7 +92,7 @@ export function place(spec){
     c.mount=c.pads[0].smd?'SMD':'THT'
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:spec.cornerRadiusMm,artwork:{version:1},
-    stm32:{device:d,pinout:map,ports,clock:spec.clock,inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
+    stm32:{device:d,pinout:map,ports,clock:spec.clock,...(spec.drive?{drive:spec.drive}:{}),inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
       ...(!spec.application&&spec.tidy?{tidy:true}:{}),
       ...(spec.application?{application:true,...(spec.tidy?{tidy:true}:{}),...(spec.tilt?{tiltPart:spec.tiltPart,zeroKey:spec.zeroKey,holdMs:spec.holdMs}:{}),rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}

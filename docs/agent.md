@@ -1,5 +1,17 @@
 # 用 Codex 宿主生成愿板工程
 
+## 从有刷直流电机的功能和负载开始
+
+下面的 JSON 可由 `node scripts/agent.mjs` 从标准输入读取。需求没有限定主控或电桥。
+
+```json
+{"prompt":"给展示架做一块单轴有刷直流电机闭环控制板，动力 5 V，额定 150 mA，堵转 350 mA，每圈 48 脉冲，最高 150 转/分，电脑控制，四层板。","intent":{"auto":true,"drive":true,"layerCount":4,"axes":1,"motorV":5,"ratedMa":150,"stallMa":350,"ppr":48,"maxRpm":150}}
+```
+
+使用 `auto`、`drive` 进入运动控制。必填 `axes`、`motorV`、`ratedMa`、`stallMa`、`ppr`、`maxRpm`。电流按每轴 mA，PPR 是输出轴每转每相的原始脉冲数。可指定 `pwmHz`、`reportMs`、`timeoutMs`、`feedbackMs`、叠层、圆角、尺寸、整板物料预算和数量。缺少负载数据时保留缺项并说明，切勿猜测堵转电流。只接受适配的有刷低压速度闭环，不能静默忽略其他电机、位置控制、额外接口或不适用的安全要求。
+
+改版携带 `parent`、`auto:true`、`drive:true` 和明示变化。例如「把最高转速改为 90 转/分，断联 200 ms 停机，每 50 ms 上报一次，保留板框和全部走线，其他不变。」对应 `{"auto":true,"drive":true,"lockRoutes":true,"maxRpm":90,"timeoutMs":200,"reportMs":50}`。使用 `selection.drivers` 看电桥比较，`selection.stack.trials` 看自动选层记录。`node scripts/drive-replay.mjs <id>` 在主机执行控制代码并回放合成反馈，绝不代替样板实测。见[设计与验证记录](engineering-16.md)。
+
 ## 用全新的功能描述试排两种层数
 
 > 做一块展柜环境记录器，只用一根线连电脑供电并读取数据。每秒上报温湿度、照度和 4 路 12 位模拟输入。温湿度和照度每 5 分钟记录一次，断电保留至少 14 天。湿度超过 65% 或照度超过 150 lx 就声光报警，湿度回落到 60%、照度回落到 120 lx 分别解除，按键静音。板框四角 R3，物料预算 120 元，自动选层并优化布局和布线。

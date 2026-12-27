@@ -2,6 +2,7 @@ import {isDeepStrictEqual as same} from 'node:util'
 import {checkDesign,Conflict,plan} from '../planner.mjs'
 import {checkFab} from '../fab.mjs'
 import {routeBoard} from '../stm32/route.mjs'
+import {repeatDriveTrial} from '../drive/plan.mjs'
 import {routeQuality} from './quality.mjs'
 import {buildEda} from '../eda/index.mjs'
 import {projectView} from '../eda/view.mjs'
@@ -46,7 +47,8 @@ export function compareLayout(v,files){
   // Build the alternative from the same intent. Do not copy an inner
   // plane or a native result from the selected design onto a trial.
   if(other)try{
-    const alt=plan({...v.parsed.intent,layerCount:other.count})
+    const repeated=v.spec.drive?repeatDriveTrial(v,other):undefined
+    const alt=repeated??plan({...v.parsed.intent,layerCount:other.count})
     const q=routeQuality(alt.board)
     if(alt.spec.layerCount===other.count&&alt.spec.mcu===v.spec.mcu&&alt.bom.unit===v.bom.unit&&
       same(sameParts(alt.board),sameParts(v.board))&&['length','bends','vias'].every(k=>q[k]===other.q[k]))

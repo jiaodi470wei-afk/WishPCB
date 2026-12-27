@@ -176,7 +176,7 @@ export async function listDesigns(dir = root) {
   return {versions, invalid}
 }
 
-export async function generate({ prompt, parent = null, provider = 'local', hostIntent }, {dir = root, verify = verifyEda, copper=verify===verifyEda} = {}) {
+export async function generate({ prompt, parent = null, provider = 'local', hostIntent }, {dir = root, verify = verifyEda, copper=verify===verifyEda, solve=plan} = {}) {
   const previous = parent === null ? null : await loadDesign(parent, dir)
   const priorFiles=previous?await readFiles(previous,dir):null
   let parsed
@@ -185,7 +185,7 @@ export async function generate({ prompt, parent = null, provider = 'local', host
       ? {intent: validateReply(hostIntent, prompt, !!previous,previous?.spec), source: 'host'}
       : await parseWish(prompt, {isRevision: !!previous, provider,prior:previous?.spec})
   } catch (e) { throw new Conflict(e.message) }
-  const result = plan(parsed.intent, previous)
+  const result = await solve(parsed.intent, previous)
   const revision = (previous?.revision ?? 0) + 1
   const id = 'v' + revision + '-' + randomBytes(6).toString('hex')
   const draft = join(dir, '.' + id)

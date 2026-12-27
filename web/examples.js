@@ -59,10 +59,12 @@ export function cardData(v,proof=v.native){
   const verified=!!(proof?.ok&&m?.ok)
   const a=s.accessories
   const lead=v.selection.candidates.find(c=>c.state==='selected')
-  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters'].includes(c.id))
+  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback'].includes(c.id))
   const serial=[s.uart1,s.uart2,s.uart3].filter(Boolean).length
   const features=[
     b.stackup&&'四层 · L2 GND / L3 '+s.rail,s.usbLink&&'USB-B 供电与通信',
+    s.drive&&s.drive.axes+' 轴闭环 · '+s.drive.driver,s.drive&&'独立动力 '+s.drive.motorV+' V',
+    s.drive&&s.drive.maxRpm+' rpm · '+s.drive.pwmHz/1000+' kHz',s.drive&&'常闭停机回路',
     s.tilt&&s.tiltPart,s.humidity?s.humidityPart:a?.thermometer?'板载测温':'',s.light&&'照度',
     s.adc&&s.adc+' 路 '+(s.stm32?12:10)+' 位 ADC · 0～'+s.logicV+' V',
     s.pwm&&s.pwm+' 路 PWM'+(s.expander?' · 约 '+s.expander.actualHz+' Hz':''),
@@ -77,7 +79,8 @@ export function cardData(v,proof=v.native){
     traces:b.traces.length,locked:b.traces.filter(t=>t.locked).length,
     unit:v.bom.unit,delta:v.delta??0,modelNote:v.selection.reason,
     ...(s.layerCount?{layers:s.layerCount,usb:!!s.usbLink}:{}),
-    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
+    ...(s.drive?{drivers:v.selection.drivers,drive:s.drive}:{}),
+    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)||s.drive&&/^(U1[1-4]|D5|C45)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
     candidates:v.selection.candidates,climate:v.selection.humidity,
     ...(s.tilt?{accelerometers:v.selection.accelerometers}:{}),...(v.selection.routing?{routing:v.selection.routing}:{}),changes:v.parent||v.delta?v.changes:[],
     ports:ports.map(p=>[p.ref,p.label,p.signals]),tips:checks.map(c=>[c.label,c.detail]),

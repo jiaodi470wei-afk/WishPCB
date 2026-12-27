@@ -1,3 +1,4 @@
+import {driveFirmware} from '../drive/firmware.mjs'
 import {readFileSync} from 'node:fs'
 import {stmRuntime} from '../stm32/firmware.mjs'
 import {isSht} from './climate.mjs'
@@ -105,6 +106,7 @@ export function toolchain(s){
 }
 
 export function coreFirmware(board,s){
+  if(s.drive)return driveFirmware(board,s,toolchain(s))
   const avr=s.controller==='avr',a=s.accessories
   const {prefix,flags,format,file}=toolchain(s)
   const steps=[

@@ -19,7 +19,7 @@ export function routeQuality(b,{separatePower=!!(b.stackup||b.stm32?.usbLink)}={
   // On a 5 V MCU the logic rail and the input must not be counted twice.
   const rail=b.core?.rail??'3V3'
   const power=separatePower?b.vias.filter(v=>v.net===rail).length:0
-  const supply=separatePower?b.vias.filter(v=>v.net!==rail&&['VBUS','5V','3V3'].includes(v.net)).length:0
+  const supply=separatePower?b.vias.filter(v=>v.net!==rail&&['VBUS','5V','3V3','VM','VM_IN'].includes(v.net)).length:0
   const mm=n=>Math.round(n*100)/100
   return {...coreFeed(b),length:mm(length),bottom:mm(bottom),bends,short,sharp,vias,returns,
     ...(separatePower?{power,supply}:{}),changes:vias-returns-power-supply}

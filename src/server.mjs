@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { join, resolve } from 'node:path'
+import { join, resolve, isAbsolute } from 'node:path'
 import { generate, loadDesign, listDesigns, readFiles, examples, root } from './store.mjs'
 import { nativeReport, bundle, review } from './bundle.mjs'
 import { readFabrication } from './eda/manufacture.mjs'
@@ -14,6 +14,8 @@ import { configuredModels,parseWish } from './intent.mjs'
 import { Conflict,plan,designSchema } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import {compareLayout,comparisonPage} from './auto/layout-compare.mjs'
+import { interactivePlan } from './drive/job.mjs'
+import { readReplay, replayPage, replayPolicy } from './drive/replay.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
 import {examples as publicExamples} from '../web/examples.js'
@@ -29,7 +31,7 @@ const assets = new Map([
   ['/example-eight.svg',['../docs/eight-13.svg','image/svg+xml']],
   ['/example-hybrid.svg',['../docs/hybrid-13.svg','image/svg+xml']],
   ['/auto.html',['auto.html','text/html']],['/gallery.css',['gallery.css','text/css']],['/gallery.js',['gallery.js','text/javascript']],['/examples.js',['examples.js','text/javascript']],
-  ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
+  ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
   ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],
   ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
@@ -40,6 +42,8 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
   // Compilation from the UI is opt-in, restricted to the configured local
   // toolchain and the current, verified board. Never accept sources or flags.
   const imageBuild=s=>!!(dir===root&&s.auto&&process.env[s.stm32?'WISH_ARM_BIN':s.controller==='avr'?'WISH_AVR_BIN':'WISH_WCH_BIN'])
+  // Explicit local tool paths enable the optional, offline host tests.
+  const motionBuild=dir===root&&[process.env.WISH_HOST_CC,process.env.WISH_PYTHON].every(p=>p&&isAbsolute(p))
   async function describe(v){
     let files
     try{files=await readFiles(v,dir)}
@@ -48,7 +52,8 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
     const firmwareUpdated=v.spec.auto
       ?Object.entries(bringup(v.board,v.spec)).some(([name,value])=>name.startsWith('firmware/')&&!files[name]?.equals(Buffer.from(value)))
       :!!v.spec.instrument&&!files['firmware/main.py']?.equals(Buffer.from(bringup(v.board,v.spec)['firmware/main.py']))
-    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view,firmwareUpdated,imageBuild:imageBuild(v.spec)&&!firmwareUpdated}
+    return {...v,metrics:await review(v,dir),native:await nativeReport(v,dir),view,firmwareUpdated,
+      motionBuild:!!(motionBuild&&v.spec.drive&&!firmwareUpdated),motionReplay:!!(v.spec.drive&&!firmwareUpdated&&await readReplay(v,files,dir)),imageBuild:imageBuild(v.spec)&&!firmwareUpdated}
   }
   const connection=()=>pendingProbe??=probe().finally(()=>{pendingProbe=undefined})
   const app = createServer(async (req, res) => {
@@ -73,10 +78,17 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
+          if(match[1]==='motion'){
+            const files=await readFiles(v,dir)
+            const rows=await readReplay(v,files,dir)
+            if(!rows)return send({error:'本版没有匹配的控制测试记录。'},404)
+            res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':replayPolicy})
+            return res.end(replayPage(v,rows))
+          }
           if(match[1]==='firmware'){
             if(!v.spec.instrument&&!v.spec.stm32&&!v.spec.auto)return send({error:'本版没有可单独下载的程序。'},404)
             // 保留通过验收的历史 ZIP。只按已核验的快照重新生成当前程序，不读取用户的本地网络配置。
@@ -140,6 +152,22 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
         if (req.headers['content-type'] !== 'application/json' || req.headers['x-wishpcb'] !== '1')
           return send({error:'需要本地工作台请求'},403)
         if(path==='/api/eda-status')return send(await connection())
+        const replay=path.match(/^\/api\/motion\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
+        if(replay&&motionBuild){
+          if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
+          checking=true
+          try{
+            const v=await loadDesign(replay[1],dir)
+            if(!v.spec.drive)return send({error:'当前工程没有运动控制器。'},422)
+            const files=await readFiles(v,dir)
+            const script=fileURLToPath(new URL('../scripts/drive-replay.mjs',import.meta.url))
+            await run(process.execPath,[script,v.id],{windowsHide:true,timeout:90000})
+            const rows=await readReplay(v,files,dir)
+            if(!rows)return send({error:'没有与当前工程匹配的回放。'},422)
+            return send({id:v.id,stopMs:rows.map(r=>r.find(t=>t[8])[0])})
+          }catch{return send({error:'未能完成回放，请检查本机 C 编译器、Python 和固件版本。若反馈太稀疏，先在命令行检查各状态。'},422)}
+          finally{checking=false}
+        }
         const image=path.match(/^\/api\/(selftest|recorder)\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
         if(image&&dir===root){
           if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
@@ -216,10 +244,10 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             let parsed
             try{parsed=await parseWish(prompt,{provider:'local',isRevision:!!previous,prior:previous?.spec})}
             catch(e){throw new Conflict(e.message)}
-            const v=plan(parsed.intent,previous)
+            const v=await interactivePlan(parsed.intent,previous)
             return send({...v,metrics:comparison(v,previous),view:projectView(v.board,buildEda(v.board))})
           }
-          const design=await generate({prompt,parent,provider},{dir})
+          const design=await generate({prompt,parent,provider},{dir,solve:interactivePlan})
           return send(await describe(design),201)
         }finally{checking=false}
       }

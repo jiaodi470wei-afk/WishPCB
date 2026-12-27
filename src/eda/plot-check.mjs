@@ -283,18 +283,25 @@ export function checkInk(board,text){
       const stroke=(u,v)=>polygon.some(({a,b})=>distance(xy(u),a)<.002&&distance(xy(v),b)<.002||
         distance(xy(u),b)<.002&&distance(xy(v),a)<.002)
       if(c.polarized)assert(c.pads[0].name==='+'&&c.pads[0].y>c.y&&
-        stroke([-.51,3.23],[.51,3.23])&&stroke([0,2.72],[0,3.74]),c.ref+' 正极丝印标记缺失')
+        (board.stm32?.drive?stroke([-2.31,2.55],[-1.29,2.55])&&stroke([-1.8,2.04],[-1.8,3.06]):
+        stroke([-.51,3.23],[.51,3.23])&&stroke([0,2.72],[0,3.74])),c.ref+' 正极丝印标记缺失')
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
-    if(['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)){
+    if(['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||
+      board.stm32?.drive&&['bridge','latch','opto','schmitt','pmos','tvs','screw'].includes(c.kind)){
+      const left=c.pads.length===24?-4.15:-2.85
       const [sx,sy,from,to]={
+        bridge:[-1,1,[left,3.1],[left,3.75]],latch:[-1,-1,[-2.49,-1.94],[-1.91,-1.94]],
+        opto:[-1,-1,[-2.18,-1.68],[-2.18,-1.04]],schmitt:[-1,1,[-1.72,1.05],[-1.72,1.65]],
+        pmos:[1,-1,[1.72,-1.05],[1.72,-1.65]],tvs:[-1,0,[-3.64,-1.32],[-3.64,1.32]],
+        screw:[-1,0,[-5.3,-3.4],[-4.6,-4.1]],
         'usb-b':[-1,-1,[-7.55,-2.6],[-7.15,-2.2]],'usb-uart':[1,-1,[2.64,-3.17],[3.18,-2.82]],
         'usb-esd':[-1,1,[-1.68,1.75],[-1.68,2.1]],'load-switch':[1,1,[1.94,1.57],[1.94,1.96]]
       }[c.kind]
       const [one]=c.pads
       const pos=([x,y])=>[c.x+x,board.heightMm-c.y-y]
-      assert(one.number==='1'&&(one.x-c.x)*sx>0&&(one.y-c.y)*sy>0&&polygon.some(({a,b})=>
+      assert(one.number==='1'&&(one.x-c.x)*sx>0&&(sy?(one.y-c.y)*sy>0:one.y===c.y)&&polygon.some(({a,b})=>
         distance(pos(from),a)<.002&&distance(pos(to),b)<.002||distance(pos(from),b)<.002&&distance(pos(to),a)<.002),
         c.ref+' 的 1 脚丝印方向有误')
     }

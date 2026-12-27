@@ -1,3 +1,4 @@
+import {motorLanes} from '../drive/lanes.mjs'
 import {copper,obstacles,clear} from '../stm32/geometry.mjs'
 
 // Reserve short lanes before A*. A group is accepted atomically, and only
@@ -13,16 +14,24 @@ export function routeLink(b){
     return byId.get(id)?.pads[i-1]
   }
   const occupied=obstacles(b)
-  function lane(a,z,bends=[],width=.18){
+  function lane(a,z,bends=[],width=.18,end){
     const p=pad(a),q=pad(z),net=p?.net
     if(!net||net!==q?.net||kept.has(net))return
     const edge=[net,a,z].join('|')
     const traces=[],vias=[]
+    // A branch may terminate at an existing node of the same pad.
+    if(end&&!b.traces.some(t=>t.net===net&&t.edge.split('|').includes(z)&&t.layer==='top'&&
+      t.points.some(([x,y])=>end[0]===x&&end[1]===y)))return
     let points=[point(p)],layer='top'
-    for(const [x,y,turn] of [...bends,point(q)]){
+    for(const [x,y,turn,widen] of [...bends,end??point(q)]){
       const [u,v]=points.at(-1)
       if(x!==u&&y!==v&&Math.abs(x-u)!==Math.abs(y-v))return
       if(x!==u||y!==v)points.push([x,y])
+      if(widen){
+        finish()
+        width=widen
+        points=[[x,y]]
+      }
       if(turn){
         const id=edge+'-V'+(vias.length+1)
         vias.push({id,edge,net,x,y,diameter:.65,drill:.3,locked:false})
@@ -44,6 +53,7 @@ export function routeLink(b){
     return true
   }
 
+  if(b.stm32.drive)motorLanes(b,{lane,pad,point,kept,occupied})
   for(const id of ['U10','U2']){
     const [x,y]=point(pad(id+'.1')),[,v]=point(pad(id+'.3'))
     const z=x+(id==='U2'?.875:1)

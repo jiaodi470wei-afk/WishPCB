@@ -1,3 +1,4 @@
+import {driveExamples} from './drive.js'
 import {copperLayers,planeKey,stackPanel,reliefPanel,reliefList} from './ground.js'
 import {readCommand,parseReply,exampleReply} from './rtu.js'
 import {localVersions,strictReplacement} from './examples.js'
@@ -337,7 +338,7 @@ function inspect(){
     return
   }
   const nets=netsOf(board)
-  const power=s.usbLink?'J1 · USB-B 5 V':s.stm32||s.auto?'J1 · '+s.inputV+' V 输入':s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
+  const power=s.drive?'USB 5 V + 动力 '+s.drive.motorV+' V':s.usbLink?'J1 · USB-B 5 V':s.stm32||s.auto?'J1 · '+s.inputV+' V 输入':s.instrument&&s.fan?'USB-C + 外供 5 V':['tlc555','lm393','panel'].includes(s.controller)?'J1 · DC 5 V':s.controller==='passive'?'上游接口 · 3.3 V':'主控 USB-C'
   const hasBus=['SDA','SCL'].every(n=>nets.includes(n))
   el.innerHTML=`<section><h3>设计参数</h3>${row('板框尺寸',s.widthMm+' × '+s.heightMm+' mm')}${row('板框层',corners(board))}${row('叠层',board.stackup?'四层 · FR-4 · 1.6 mm':'双层 · FR-4')}${row('供电接口',power)}${hasBus?row(s.rs485?'外设总线':'通信总线',board.core?'I²C · '+s.logicV+' V':s.stm32?'I²C1 · 3.3 V':'I²C · 100 kHz'):''}${s.rs485?row('有线通信','RS-485 · '+(s.stations?s.stations.length+' 台':s.station+' 号站')):''}${s.blinkHz?row('闪烁目标',s.blinkHz+' Hz')+row('按住常亮',s.button?'已配置':'未配置'):''}${row('连接规模',nets.length+' 个网络 · '+board.traces.length+' 条走线')}${row('计划数量',s.quantity+' 套')}${d.copper?row(board.stackup?'内层 GND / '+board.stackup.layers[4].net:'底层 GND',d.copper.filled?'已实铺':s.stm32||s.auto?'待实铺':'仅有边界与地线'):''}
     ${hasBus&&!s.instrument&&!s.stm32&&!s.auto?'<p>外设使用 3.3 V 线束连接。按信号逐一接线，检查上拉电阻和地址设置。</p>':''}
@@ -363,7 +364,7 @@ function inspect(){
 function suggestions(d){
   const samples=data.examples
   if(!d)return [
-    ...newChips,
+    ...driveExamples,...newChips,
     ['STM32 核心板','做一块 STM32 最小系统板，5 V 输入，主频 72 MHz，外接 8 MHz 晶振，带 SWD、串口、I²C、用户按键和 LED，板框四角 R2。'],
     ['低成本 STM32','低成本 STM32 最小系统板，3.3 V 直供，内部时钟，48 MHz，2 路 ADC，4 个 GPIO，不要 LED。'],
     ['多接口 STM32','做一块 STM32 最小系统板，128 KB Flash，5 V 输入，两个串口，SPI、I2C、4 路 PWM、4 路 ADC、用户按键、LED 和电源指示灯，65 × 50 mm。'],
@@ -549,7 +550,7 @@ function render(previous) {
   $('lockRows').innerHTML=d?lockRows(d):''
   const chips=suggestions(d)
   prompt(drafts.get(d?.id??null)??(d?'':chips[0]?.[1]||''))
-  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'直接写用途，无需指定主控。例如温室测温湿度，超过 35 ℃ 蜂鸣，32 ℃ 恢复。'
+  $('prompt').placeholder=d?'输入希望改动的内容，或点选下方示例。':'直接写用途和约束。调速板请写轴数、动力电压、额定和堵转电流、每转脉冲和最高转速。'
   $('summaryPrompt').hidden=!d
   $('summaryPrompt').innerHTML=!d?'':d.prompt.length>140
     ?'<details><summary><b>本版需求 · '+d.prompt.length+' 字</b></summary>'+esc(d.prompt)+'</details>'
@@ -570,6 +571,7 @@ function render(previous) {
 }
 function stmSummary(s){
   if(!s.stm32&&!s.auto)return ''
+  if(s.drive)return s.drive.driver+' · '+s.drive.maxRpm+' rpm · '+s.drive.motorV+' V'
   const memory=s.accessories?.capacityKB, hours=s.accessories?.historyHours
   const duration=hours&&(hours%24?hours+' 小时':hours/24+' 天')
   const selected=[s.uart1&&1,s.uart2&&2,s.uart3&&3].filter(Boolean)
@@ -720,6 +722,23 @@ $('export').onclick=async e=>{
     a.click()
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
   }catch(err){feedback('导出失败。'+err.message)}
+}
+async function motionTest(button){
+  if(!design?.motionBuild||busy||checking||loading||probing)return
+  const v=design,label=button.textContent
+  checking=true;pending(true);feedback()
+  button.disabled=true;button.textContent='编译控制代码并回放…'
+  try{
+    const r=await request('motion/'+v.id,{})
+    if(v!==design||r.id!==v.id)return
+    v.motionReplay=true
+    const offset=$('content').scrollTop
+    inspect()
+    $('content').scrollTop=offset
+    $('content').querySelector('.motion-replay')?.focus()
+    feedback('三组离线测试均结束，已生成控制回放。测试使用合成反馈，未连接设备。')
+  }catch(e){feedback(e.message)}
+  finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
 }
 async function downloadImage(button){
   const label=button.textContent,record=button.id==='makeRecorder'
@@ -907,6 +926,7 @@ document.addEventListener('click',e=>{
     return
   }
   if(e.target.closest('[data-ground-locate]'))return focusGround()
+  if(e.target.id==='makeMotion')return motionTest(e.target)
   if(e.target.id==='makeImage'||e.target.id==='makeRecorder')return downloadImage(e.target)
   if(e.target.id==='probe')return detectConnection()
   if($('trialDialog').contains(e.target))return

@@ -75,7 +75,7 @@ async function solve(prompt,base,compare){
 
 const ipcData=raw=>raw['test.ipc'].toString().replace(/^C  (?:Date|Time):.*$/gm,'')
 
-async function native(v,dir,first,test){
+export async function native(v,dir,first,test){
   const proof=await nativeReport(v,dir)
   assert.ok(proof?.ok&&proof.manufacturing?.ok)
   const {hashes,...m}=proof.manufacturing

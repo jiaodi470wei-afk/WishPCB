@@ -1,0 +1,1784 @@
+[
+  {
+    "id": "v1-5b80ccd659e3",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给桌面模型做一块双轴调速板，两台有刷直流减速电机独立闭环正反转，动力单独供 6 V，每轴额定 0.30 A、堵转最多 0.65 A。每轴有两相开集电极反馈，每相每圈 60 个脉冲，最高 120 转/分，驱动频率 20 kHz。一根线连电脑给控制部分供电并下发转速，每 100 ms 回传两轴实测转速。上电停机，按键确认后才能运行，换向先减速，断联 300 ms 或丢失反馈要停机，外接常闭停机回路断开直接禁用驱动，接回不能自动重启。板框四角 R3，物料预算 120 元，自动选层并优化布局布线。",
+      "intent": {
+        "auto": true,
+        "drive": true,
+        "layerCount": "auto",
+        "axes": 2,
+        "motorV": 6,
+        "ratedMa": 300,
+        "stallMa": 650,
+        "ppr": 60,
+        "maxRpm": 120,
+        "pwmHz": 20000,
+        "reportMs": 100,
+        "timeoutMs": 300,
+        "budgetCny": 120,
+        "tidy": true,
+        "cornerRadiusMm": 3
+      },
+      "mcu": "STM32F103C8T6",
+      "drive": {
+        "axes": 2,
+        "motorV": 6,
+        "ratedMa": 300,
+        "stallMa": 650,
+        "driver": "TB6612FNG",
+        "ppr": 60,
+        "cpr": 240,
+        "maxRpm": 120,
+        "pwmHz": 20000,
+        "top": 3199,
+        "pwmTimer": 3,
+        "encoderTimers": [
+          2,
+          4
+        ],
+        "maxEdgesPerS": 480,
+        "timeoutMs": 300,
+        "feedbackMs": 400,
+        "reportMs": 100
+      },
+      "estimatedCny": 47.57,
+      "layers": 4,
+      "boardMm": [
+        82,
+        72,
+        3
+      ],
+      "parts": 71,
+      "terminals": {
+        "pins": 250,
+        "nc": 22,
+        "nets": 46
+      },
+      "ports": {
+        "J11": [
+          "GND",
+          "H1A",
+          "H1B",
+          "3V3"
+        ],
+        "J12": [
+          "GND",
+          "H2A",
+          "H2B",
+          "3V3"
+        ],
+        "J13": [
+          "LOOP_O",
+          "STOP_IN"
+        ],
+        "J14": [
+          "VM_IN",
+          "GND"
+        ],
+        "J15": [
+          "MA1",
+          "MA2"
+        ],
+        "J16": [
+          "MB2",
+          "MB1"
+        ]
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "usb",
+        "drive-timers",
+        "feedback",
+        "interlock",
+        "motor-supply",
+        "terminal-silk",
+        "motor-copper"
+      ],
+      "traces": 178,
+      "quality": {
+        "entry": 3.36,
+        "length": 873.27,
+        "bottom": 50.3,
+        "bends": 116,
+        "short": 10,
+        "sharp": 0,
+        "vias": 80,
+        "returns": 50,
+        "power": 23,
+        "supply": 2,
+        "changes": 5
+      },
+      "variants": [
+        {
+          "controls": 2,
+          "offset": 0,
+          "south": 0,
+          "score": 1359.817,
+          "length": 870.35,
+          "bottom": 78.54,
+          "bends": 110,
+          "changes": 6
+        },
+        {
+          "controls": 5,
+          "offset": 1,
+          "south": 0,
+          "score": 1340.485,
+          "length": 873.27,
+          "bottom": 50.3,
+          "bends": 116,
+          "changes": 5,
+          "selected": true
+        },
+        {
+          "controls": 3,
+          "offset": 0,
+          "south": 1,
+          "score": 1371.151,
+          "length": 877.96,
+          "bottom": 67.23,
+          "bends": 114,
+          "changes": 6
+        },
+        {
+          "controls": 0,
+          "offset": 0,
+          "south": 0,
+          "score": 1400.446,
+          "length": 872.56,
+          "bottom": 71.32,
+          "bends": 120,
+          "changes": 7
+        },
+        {
+          "controls": 1,
+          "offset": 1,
+          "south": 0,
+          "score": 1367.223,
+          "length": 865.65,
+          "bottom": 78.07,
+          "bends": 114,
+          "changes": 6
+        },
+        {
+          "controls": 4,
+          "offset": 0,
+          "south": 1,
+          "score": 1390.668,
+          "length": 880.13,
+          "bottom": 83.75,
+          "bends": 114,
+          "changes": 6
+        }
+      ],
+      "trials": [
+        {
+          "count": 2,
+          "mcu": "STM32F103C8T6",
+          "width": 82,
+          "height": 72,
+          "unit": 47.57,
+          "q": {
+            "feed": 38.56,
+            "detour": 19.23,
+            "length": 1074.82,
+            "bottom": 74.23,
+            "bends": 147,
+            "short": 13,
+            "sharp": 0,
+            "vias": 65,
+            "returns": 50,
+            "power": 8,
+            "supply": 2,
+            "changes": 5
+          },
+          "variants": [
+            {
+              "controls": 2,
+              "offset": 0,
+              "south": 0,
+              "score": 1760.406,
+              "length": 1074.82,
+              "bottom": 74.23,
+              "bends": 147,
+              "changes": 5,
+              "selected": true
+            },
+            {
+              "controls": 5,
+              "offset": 1,
+              "south": 0,
+              "score": 1805.171,
+              "length": 1090.27,
+              "bottom": 57.42,
+              "bends": 156,
+              "changes": 5
+            },
+            {
+              "controls": 3,
+              "offset": 0,
+              "south": 1,
+              "score": 1812.312,
+              "length": 1091.21,
+              "bottom": 81.34,
+              "bends": 160,
+              "changes": 5
+            },
+            {
+              "controls": 0,
+              "offset": 0,
+              "south": 0,
+              "score": 1848.781,
+              "length": 1081.23,
+              "bottom": 71.72,
+              "bends": 161,
+              "changes": 6
+            },
+            {
+              "controls": 1,
+              "offset": 1,
+              "south": 0,
+              "score": 1829.176,
+              "length": 1087.25,
+              "bottom": 71.92,
+              "bends": 158,
+              "changes": 5
+            },
+            {
+              "controls": 4,
+              "offset": 0,
+              "south": 1,
+              "score": 1798.101,
+              "length": 1095.31,
+              "bottom": 83.33,
+              "bends": 154,
+              "changes": 5
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "mcu": "STM32F103C8T6",
+          "width": 82,
+          "height": 72,
+          "unit": 47.57,
+          "q": {
+            "entry": 3.36,
+            "length": 873.27,
+            "bottom": 50.3,
+            "bends": 116,
+            "short": 10,
+            "sharp": 0,
+            "vias": 80,
+            "returns": 50,
+            "power": 23,
+            "supply": 2,
+            "changes": 5
+          },
+          "variants": [
+            {
+              "controls": 2,
+              "offset": 0,
+              "south": 0,
+              "score": 1359.817,
+              "length": 870.35,
+              "bottom": 78.54,
+              "bends": 110,
+              "changes": 6
+            },
+            {
+              "controls": 5,
+              "offset": 1,
+              "south": 0,
+              "score": 1340.485,
+              "length": 873.27,
+              "bottom": 50.3,
+              "bends": 116,
+              "changes": 5,
+              "selected": true
+            },
+            {
+              "controls": 3,
+              "offset": 0,
+              "south": 1,
+              "score": 1371.151,
+              "length": 877.96,
+              "bottom": 67.23,
+              "bends": 114,
+              "changes": 6
+            },
+            {
+              "controls": 0,
+              "offset": 0,
+              "south": 0,
+              "score": 1400.446,
+              "length": 872.56,
+              "bottom": 71.32,
+              "bends": 120,
+              "changes": 7
+            },
+            {
+              "controls": 1,
+              "offset": 1,
+              "south": 0,
+              "score": 1367.223,
+              "length": 865.65,
+              "bottom": 78.07,
+              "bends": 114,
+              "changes": 6
+            },
+            {
+              "controls": 4,
+              "offset": 0,
+              "south": 1,
+              "score": 1390.668,
+              "length": 880.13,
+              "bottom": 83.75,
+              "bends": 114,
+              "changes": 6
+            }
+          ]
+        }
+      ],
+      "comparison": {
+        "layout": {
+          "width": 82,
+          "height": 72,
+          "radius": 3,
+          "pins": 250,
+          "nc": 22,
+          "nets": 46,
+          "layers": 4,
+          "entry": 1.46,
+          "length": 889.55,
+          "bottom": 51.51,
+          "bends": 157,
+          "short": 18,
+          "sharp": 0,
+          "vias": 91,
+          "returns": 49,
+          "power": 31,
+          "supply": 2,
+          "changes": 9
+        },
+        "routing": {
+          "width": 82,
+          "height": 72,
+          "radius": 3,
+          "pins": 250,
+          "nc": 22,
+          "nets": 46,
+          "layers": 4,
+          "entry": 1.46,
+          "length": 861.74,
+          "bottom": 10.07,
+          "bends": 149,
+          "short": 17,
+          "sharp": 0,
+          "vias": 86,
+          "returns": 49,
+          "power": 31,
+          "supply": 2,
+          "changes": 4
+        },
+        "stack": {
+          "width": 82,
+          "height": 72,
+          "radius": 3,
+          "pins": 250,
+          "nc": 22,
+          "nets": 46,
+          "layers": 2,
+          "feed": 38.56,
+          "detour": 19.23,
+          "length": 1074.82,
+          "bottom": 74.23,
+          "bends": 147,
+          "short": 13,
+          "sharp": 0,
+          "vias": 65,
+          "returns": 50,
+          "power": 8,
+          "supply": 2,
+          "changes": 5
+        },
+        "actual": {
+          "width": 82,
+          "height": 72,
+          "radius": 3,
+          "pins": 250,
+          "nc": 22,
+          "nets": 46,
+          "layers": 4,
+          "entry": 3.36,
+          "length": 873.27,
+          "bottom": 50.3,
+          "bends": 116,
+          "short": 10,
+          "sharp": 0,
+          "vias": 80,
+          "returns": 50,
+          "power": 23,
+          "supply": 2,
+          "changes": 5
+        }
+      },
+      "netlistAndLayout": "aeae25767666deb065dab134b7c79bfb915be271fab3ab77ddda72eaec010528",
+      "pinout": "87e058391a8b1a2377ac6bee9205dde318d46b1d48006310ece81437d2cea4b5",
+      "firmware": "62af6f59bd23d1da989e4c757d329e7513e09005bb0b98840bfc0948b1a249c4"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T14:58:47.602Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 17
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 119,
+        "nonPlated": 4,
+        "segments": 294,
+        "ipcPins": 250,
+        "components": 71,
+        "smd": 211,
+        "paste": 211,
+        "vias": 80,
+        "ipcVias": 80,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5433.7,
+          "regions": 1,
+          "thermalSpokes": 43,
+          "groundPads": 11,
+          "groundVias": 50,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5396.59,
+          "regions": 1,
+          "thermalSpokes": 16,
+          "powerPads": 4,
+          "powerVias": 23,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1001,
+          "textSegments": 3259,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "6b1bf867daf8c6629a498c134c5de92bda2136fc7c5f92dcc27508439f7ef61e",
+      "ipcDataSha256": "fd4319cb54b77fa4e0ea90a357e953fb88a85398adf25623a2d4b43522eb0dc7",
+      "rejected": [
+        "missing-layer",
+        "extra-layer",
+        "swapped-planes",
+        "usb-return-cut",
+        "thin-output-plot",
+        "wrong-gate-ipc"
+      ]
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "4328873beb619a272edd5763533dc3b69981b216c8d03035dc90811ec23836f7",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 1760,
+        "staticRamBytes": 192,
+        "imageSha256": "5a8257517ce2ec18c6db7b7ad5fdc636c55bdea1d50c3612802986df05ceda97"
+      },
+      {
+        "mode": "bench",
+        "flashBytes": 3380,
+        "staticRamBytes": 192,
+        "imageSha256": "9d1303bc66f404d765c0a7c90eeb7941d890b50bb339c34d6a9f8c65e9ab2135"
+      }
+    ],
+    "test": {
+      "passed": [
+        "monitor",
+        "bench"
+      ],
+      "reasons": [
+        2,
+        5,
+        8
+      ],
+      "tripMs": [
+        4260,
+        1800,
+        2196
+      ],
+      "samplesSha256": "8549bcdf18db5706d08d7f5947f9f39d2a1432aa795e59d6a853db9911e09179"
+    }
+  },
+  {
+    "id": "v2-ecbe2c2eb9cf",
+    "parent": "v1-5b80ccd659e3",
+    "source": "host",
+    "computed": {
+      "prompt": "把最高转速改为 90 转/分，断联 200 ms 停机，每 50 ms 上报一次，保留板框和全部走线，其他不变。",
+      "intent": {
+        "auto": true,
+        "drive": true,
+        "lockRoutes": true,
+        "maxRpm": 90,
+        "timeoutMs": 200,
+        "reportMs": 50
+      },
+      "mcu": "STM32F103C8T6",
+      "drive": {
+        "axes": 2,
+        "motorV": 6,
+        "ratedMa": 300,
+        "stallMa": 650,
+        "driver": "TB6612FNG",
+        "ppr": 60,
+        "cpr": 240,
+        "maxRpm": 90,
+        "pwmHz": 20000,
+        "top": 3199,
+        "pwmTimer": 3,
+        "encoderTimers": [
+          2,
+          4
+        ],
+        "maxEdgesPerS": 360,
+        "timeoutMs": 200,
+        "feedbackMs": 400,
+        "reportMs": 50
+      },
+      "estimatedCny": 47.57,
+      "layers": 4,
+      "boardMm": [
+        82,
+        72,
+        3
+      ],
+      "parts": 71,
+      "terminals": {
+        "pins": 250,
+        "nc": 22,
+        "nets": 46
+      },
+      "ports": {
+        "J11": [
+          "GND",
+          "H1A",
+          "H1B",
+          "3V3"
+        ],
+        "J12": [
+          "GND",
+          "H2A",
+          "H2B",
+          "3V3"
+        ],
+        "J13": [
+          "LOOP_O",
+          "STOP_IN"
+        ],
+        "J14": [
+          "VM_IN",
+          "GND"
+        ],
+        "J15": [
+          "MA1",
+          "MA2"
+        ],
+        "J16": [
+          "MB2",
+          "MB1"
+        ]
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "locks",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "usb",
+        "drive-timers",
+        "feedback",
+        "interlock",
+        "motor-supply",
+        "terminal-silk",
+        "motor-copper"
+      ],
+      "traces": 178,
+      "quality": {
+        "entry": 3.36,
+        "length": 873.27,
+        "bottom": 50.3,
+        "bends": 116,
+        "short": 10,
+        "sharp": 0,
+        "vias": 80,
+        "returns": 50,
+        "power": 23,
+        "supply": 2,
+        "changes": 5
+      },
+      "variants": [
+        {
+          "controls": 5,
+          "offset": 1,
+          "south": 0,
+          "score": 1340.485,
+          "length": 873.27,
+          "bottom": 50.3,
+          "bends": 116,
+          "changes": 5,
+          "selected": true
+        }
+      ],
+      "netlistAndLayout": "a66ed8964c697c819260610310dbed0f321020d3e576efa11f7484fe73e6a4fb",
+      "pinout": "87e058391a8b1a2377ac6bee9205dde318d46b1d48006310ece81437d2cea4b5",
+      "firmware": "37fb97693478336ab644c4c4078d04121da47aed93d71a20acfc97f0f615429d"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T15:00:59.042Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 17
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 119,
+        "nonPlated": 4,
+        "segments": 294,
+        "ipcPins": 250,
+        "components": 71,
+        "smd": 211,
+        "paste": 211,
+        "vias": 80,
+        "ipcVias": 80,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5433.7,
+          "regions": 1,
+          "thermalSpokes": 43,
+          "groundPads": 11,
+          "groundVias": 50,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5396.59,
+          "regions": 1,
+          "thermalSpokes": 16,
+          "powerPads": 4,
+          "powerVias": 23,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1001,
+          "textSegments": 3259,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "e87b5354618974e4feb898651bcc9e94217c74887b1ba8ab0cebee70e3050cab",
+      "ipcDataSha256": "fd4319cb54b77fa4e0ea90a357e953fb88a85398adf25623a2d4b43522eb0dc7",
+      "comparison": {
+        "files": 16,
+        "changed": [],
+        "match": true
+      }
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "b009167b5c801195e3f8bd6e627525ea7c260f2d2a375f5852d0ff9fe3c36cc7",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 1760,
+        "staticRamBytes": 192,
+        "imageSha256": "951aea3880305ea531af776a32c6799052503509a40210182ab04feeb5feb94d"
+      },
+      {
+        "mode": "bench",
+        "flashBytes": 3376,
+        "staticRamBytes": 192,
+        "imageSha256": "211f4f8ba971bebe488f75e05d28045ef048f714257f3ff44e3350347caea7b7"
+      }
+    ],
+    "test": {
+      "passed": [
+        "monitor",
+        "bench"
+      ],
+      "reasons": [
+        2,
+        5,
+        8
+      ],
+      "tripMs": [
+        4160,
+        1800,
+        2195
+      ],
+      "samplesSha256": "0b17ca94c916352a4feec91bb0745ea1ef51f2f5becf6bd495a590e114285a5b"
+    }
+  },
+  {
+    "id": "v1-6196c1ede6d8",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "给展示架做一块单轴有刷直流电机闭环控制板，动力 5 V，额定 150 mA，堵转 350 mA，每圈 48 脉冲，最高 150 转/分，电脑控制，四层板。",
+      "intent": {
+        "auto": true,
+        "drive": true,
+        "layerCount": 4,
+        "axes": 1,
+        "motorV": 5,
+        "ratedMa": 150,
+        "stallMa": 350,
+        "ppr": 48,
+        "maxRpm": 150
+      },
+      "mcu": "STM32F030C8T6",
+      "drive": {
+        "axes": 1,
+        "motorV": 5,
+        "ratedMa": 150,
+        "stallMa": 350,
+        "driver": "DRV8833PWR",
+        "ppr": 48,
+        "cpr": 192,
+        "maxRpm": 150,
+        "pwmHz": 20000,
+        "top": 2399,
+        "pwmTimer": 1,
+        "encoderTimers": [
+          3
+        ],
+        "maxEdgesPerS": 480,
+        "timeoutMs": 300,
+        "feedbackMs": 400,
+        "reportMs": 100
+      },
+      "estimatedCny": 38.41,
+      "layers": 4,
+      "boardMm": [
+        78,
+        70,
+        2
+      ],
+      "parts": 62,
+      "terminals": {
+        "pins": 222,
+        "nc": 32,
+        "nets": 38
+      },
+      "ports": {
+        "J11": [
+          "GND",
+          "H1A",
+          "H1B",
+          "3V3"
+        ],
+        "J13": [
+          "LOOP_O",
+          "STOP_IN"
+        ],
+        "J14": [
+          "VM_IN",
+          "GND"
+        ],
+        "J15": [
+          "MA1",
+          "MA2"
+        ]
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "usb",
+        "drive-timers",
+        "feedback",
+        "interlock",
+        "motor-supply",
+        "terminal-silk",
+        "motor-copper"
+      ],
+      "traces": 151,
+      "quality": {
+        "entry": 3.36,
+        "length": 758,
+        "bottom": 70.71,
+        "bends": 115,
+        "short": 14,
+        "sharp": 0,
+        "vias": 73,
+        "returns": 43,
+        "power": 19,
+        "supply": 2,
+        "changes": 9
+      },
+      "variants": [
+        {
+          "controls": 2,
+          "offset": 0,
+          "south": 0,
+          "score": 1322.924,
+          "length": 751.67,
+          "bottom": 91.48,
+          "bends": 108,
+          "changes": 11
+        },
+        {
+          "controls": 5,
+          "offset": 1,
+          "south": 0,
+          "score": 1304.245,
+          "length": 758,
+          "bottom": 70.71,
+          "bends": 115,
+          "changes": 9,
+          "selected": true
+        },
+        {
+          "controls": 0,
+          "offset": 0,
+          "south": 1,
+          "score": 1370.655,
+          "length": 769.49,
+          "bottom": 89.3,
+          "bends": 116,
+          "changes": 12
+        },
+        {
+          "controls": 3,
+          "offset": 0,
+          "south": 0,
+          "score": 1356.535,
+          "length": 756.51,
+          "bottom": 78.31,
+          "bends": 122,
+          "changes": 11
+        },
+        {
+          "controls": 1,
+          "offset": 1,
+          "south": 0,
+          "score": 1358.551,
+          "length": 754.49,
+          "bottom": 89.01,
+          "bends": 119,
+          "changes": 11
+        },
+        {
+          "controls": 4,
+          "offset": 0,
+          "south": 1,
+          "score": 1321.423,
+          "length": 760.75,
+          "bottom": 60.26,
+          "bends": 116,
+          "changes": 11
+        }
+      ],
+      "netlistAndLayout": "27e61199bd5966d29b295757d248c877bee972e942cf813360a82957c54a8e3f",
+      "pinout": "ef5469ea6a25477c150376b3e4a9e154a06b6167c9a77ee752d7287d735c9dda",
+      "firmware": "31a830366e8fe4d8c4c74d4db646495030615343c7217a34dd8f3a80e27b0951"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T15:03:06.282Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 13
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 106,
+        "nonPlated": 4,
+        "segments": 266,
+        "ipcPins": 222,
+        "components": 62,
+        "smd": 189,
+        "paste": 189,
+        "vias": 73,
+        "ipcVias": 73,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5026.42,
+          "regions": 1,
+          "thermalSpokes": 39,
+          "groundPads": 10,
+          "groundVias": 43,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 4992.28,
+          "regions": 1,
+          "thermalSpokes": 12,
+          "powerPads": 3,
+          "powerVias": 19,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 951,
+          "textSegments": 2820,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "80fc2513aaec80d237b25e3a2fac99665dd15005dd7c4a9d69c8070e41cf1256",
+      "ipcDataSha256": "dd43d6309fb33aafdf5ad8071cf0e90febe71af22fe804cadfbae18054b54d09"
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "6c5d52a3c0159cea4aac9ddc756006b6c92f2a842e333caee93d75c834a60db0",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 2344,
+        "staticRamBytes": 192,
+        "imageSha256": "95913e2faec04ef3097697720191e0307c728353ef5d31c36f51ec5ecfedff88"
+      },
+      {
+        "mode": "bench",
+        "flashBytes": 4216,
+        "staticRamBytes": 192,
+        "imageSha256": "9165505d61fed27ed08cb07dc321aeae43a0402fc84aeba3b396e4d7cc17c7c1"
+      }
+    ],
+    "test": {
+      "passed": [
+        "monitor",
+        "bench"
+      ],
+      "reasons": [
+        2,
+        5,
+        7
+      ],
+      "tripMs": [
+        4260,
+        1800,
+        2199
+      ],
+      "samplesSha256": "b75434d53e304abbb18667cb58228193dbcaee9937efa8cc2dd3bfd4efeb407c"
+    }
+  },
+  {
+    "id": "v1-852e77ae6627",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做块两路直流有刷调速器，动力 5V，每路额定 180mA，堵转不超过400mA，每转 100 个脉冲，最高80rpm，电脑独立闭环正反转，四层板。",
+      "intent": {
+        "auto": true,
+        "drive": true,
+        "layerCount": 4,
+        "axes": 2,
+        "motorV": 5,
+        "ratedMa": 180,
+        "stallMa": 400,
+        "ppr": 100,
+        "maxRpm": 80
+      },
+      "mcu": "STM32F103C8T6",
+      "drive": {
+        "axes": 2,
+        "motorV": 5,
+        "ratedMa": 180,
+        "stallMa": 400,
+        "driver": "DRV8833PWR",
+        "ppr": 100,
+        "cpr": 400,
+        "maxRpm": 80,
+        "pwmHz": 20000,
+        "top": 3199,
+        "pwmTimer": 3,
+        "encoderTimers": [
+          2,
+          4
+        ],
+        "maxEdgesPerS": 533.333,
+        "timeoutMs": 300,
+        "feedbackMs": 400,
+        "reportMs": 100
+      },
+      "estimatedCny": 46.12,
+      "layers": 4,
+      "boardMm": [
+        82,
+        72,
+        2
+      ],
+      "parts": 72,
+      "terminals": {
+        "pins": 244,
+        "nc": 23,
+        "nets": 47
+      },
+      "ports": {
+        "J11": [
+          "GND",
+          "H1A",
+          "H1B",
+          "3V3"
+        ],
+        "J12": [
+          "GND",
+          "H2A",
+          "H2B",
+          "3V3"
+        ],
+        "J13": [
+          "LOOP_O",
+          "STOP_IN"
+        ],
+        "J14": [
+          "VM_IN",
+          "GND"
+        ],
+        "J15": [
+          "MA1",
+          "MA2"
+        ],
+        "J16": [
+          "MB2",
+          "MB1"
+        ]
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "usb",
+        "drive-timers",
+        "feedback",
+        "interlock",
+        "motor-supply",
+        "terminal-silk",
+        "motor-copper"
+      ],
+      "traces": 171,
+      "quality": {
+        "entry": 3.36,
+        "length": 882.83,
+        "bottom": 49.36,
+        "bends": 133,
+        "short": 13,
+        "sharp": 0,
+        "vias": 78,
+        "returns": 47,
+        "power": 22,
+        "supply": 2,
+        "changes": 7
+      },
+      "variants": [
+        {
+          "controls": 2,
+          "offset": 0,
+          "south": 0,
+          "score": 1433.849,
+          "length": 879.79,
+          "bottom": 49.77,
+          "bends": 137,
+          "changes": 7
+        },
+        {
+          "controls": 5,
+          "offset": 1,
+          "south": 0,
+          "score": 1426.928,
+          "length": 882.9,
+          "bottom": 49.36,
+          "bends": 133,
+          "changes": 7
+        },
+        {
+          "controls": 3,
+          "offset": 0,
+          "south": 1,
+          "score": 1440.849,
+          "length": 884.62,
+          "bottom": 48.98,
+          "bends": 137,
+          "changes": 7
+        },
+        {
+          "controls": 0,
+          "offset": 0,
+          "south": 0,
+          "score": 1459.875,
+          "length": 879.78,
+          "bottom": 75.9,
+          "bends": 131,
+          "changes": 8
+        },
+        {
+          "controls": 1,
+          "offset": 1,
+          "south": 0,
+          "score": 1423.858,
+          "length": 882.83,
+          "bottom": 49.36,
+          "bends": 133,
+          "changes": 7,
+          "selected": true
+        },
+        {
+          "controls": 4,
+          "offset": 0,
+          "south": 1,
+          "score": 1463.296,
+          "length": 884.73,
+          "bottom": 76.73,
+          "bends": 130,
+          "changes": 8
+        }
+      ],
+      "netlistAndLayout": "218ad2cc137da704cc8934b805bce5ba8c9774c86e1f8fb0f2885f35f314e1af",
+      "pinout": "be8392b25b0108fac4e6d9a5ddfbd32f986a86a471af3952644aa89a7cb6134a",
+      "firmware": "37b26e8114431b0f43c88deda4786192c701d4361be06711424fc5deddb38017"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T15:05:36.988Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 17
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 117,
+        "nonPlated": 4,
+        "segments": 304,
+        "ipcPins": 244,
+        "components": 72,
+        "smd": 205,
+        "paste": 205,
+        "vias": 78,
+        "ipcVias": 78,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5432.78,
+          "regions": 1,
+          "thermalSpokes": 43,
+          "groundPads": 11,
+          "groundVias": 47,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5397.77,
+          "regions": 1,
+          "thermalSpokes": 16,
+          "powerPads": 4,
+          "powerVias": 22,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 1005,
+          "textSegments": 3307,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "4699b851e281e84ec29fe7be480b74b8e301064e27e32418c57b017e3655c050",
+      "ipcDataSha256": "9190314df4035b469931e0484b4d4bc9d4681eb3aba5b4c883762d854d53c381"
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "b2017b144072f5484e4ee2e77e6a05c9039e132439858ffd8dc250f2b17f97fe",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 1812,
+        "staticRamBytes": 192,
+        "imageSha256": "6c04086d95691ae563c46076b97551f49763115d9825b0c0e14bb00c8c9f2c50"
+      },
+      {
+        "mode": "bench",
+        "flashBytes": 3364,
+        "staticRamBytes": 192,
+        "imageSha256": "0209e7879aaf2e375eaf2b55b872231b5572fd5b8642b9638502581425565ed3"
+      }
+    ],
+    "test": {
+      "passed": [
+        "monitor",
+        "bench"
+      ],
+      "reasons": [
+        2,
+        5,
+        8
+      ],
+      "tripMs": [
+        4260,
+        1800,
+        2196
+      ],
+      "samplesSha256": "621cfdeb65ac7eb6b301958906cb707d709374fed9dc3e184fc3e3af4041ef30"
+    }
+  },
+  {
+    "id": "v1-02587f2d3dd2",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "prompt": "做个单轴有刷直流调速板，电机6V，额定300mA，堵转650mA，编码器每圈50个脉冲，最高180转/分钟，双层板。",
+      "intent": {
+        "auto": true,
+        "drive": true,
+        "layerCount": 2,
+        "axes": 1,
+        "motorV": 6,
+        "ratedMa": 300,
+        "stallMa": 650,
+        "ppr": 50,
+        "maxRpm": 180
+      },
+      "mcu": "STM32F030C8T6",
+      "drive": {
+        "axes": 1,
+        "motorV": 6,
+        "ratedMa": 300,
+        "stallMa": 650,
+        "driver": "TB6612FNG",
+        "ppr": 50,
+        "cpr": 200,
+        "maxRpm": 180,
+        "pwmHz": 20000,
+        "top": 2399,
+        "pwmTimer": 1,
+        "encoderTimers": [
+          3
+        ],
+        "maxEdgesPerS": 600,
+        "timeoutMs": 300,
+        "feedbackMs": 400,
+        "reportMs": 100
+      },
+      "estimatedCny": 39.86,
+      "layers": 2,
+      "boardMm": [
+        78,
+        70,
+        2
+      ],
+      "parts": 61,
+      "terminals": {
+        "pins": 228,
+        "nc": 30,
+        "nets": 38
+      },
+      "ports": {
+        "J11": [
+          "GND",
+          "H1A",
+          "H1B",
+          "3V3"
+        ],
+        "J13": [
+          "LOOP_O",
+          "STOP_IN"
+        ],
+        "J14": [
+          "VM_IN",
+          "GND"
+        ],
+        "J15": [
+          "MA1",
+          "MA2"
+        ]
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "mixed-nets",
+        "usb",
+        "drive-timers",
+        "feedback",
+        "interlock",
+        "motor-supply",
+        "terminal-silk",
+        "motor-copper"
+      ],
+      "traces": 171,
+      "quality": {
+        "feed": 37.43,
+        "detour": 16.91,
+        "length": 896.28,
+        "bottom": 87.04,
+        "bends": 136,
+        "short": 13,
+        "sharp": 0,
+        "vias": 65,
+        "returns": 45,
+        "power": 9,
+        "supply": 2,
+        "changes": 9
+      },
+      "variants": [
+        {
+          "controls": 2,
+          "offset": 0,
+          "south": 0,
+          "score": 1630.437,
+          "length": 896.28,
+          "bottom": 87.04,
+          "bends": 136,
+          "changes": 9,
+          "selected": true
+        },
+        {
+          "controls": 5,
+          "offset": 1,
+          "south": 0,
+          "score": 1682.756,
+          "length": 911.15,
+          "bottom": 75.62,
+          "bends": 139,
+          "changes": 10
+        },
+        {
+          "controls": 0,
+          "offset": 0,
+          "south": 1,
+          "score": 1720.758,
+          "length": 940.05,
+          "bottom": 75.85,
+          "bends": 145,
+          "changes": 12
+        },
+        {
+          "controls": 3,
+          "offset": 0,
+          "south": 0,
+          "score": 1669.582,
+          "length": 906.24,
+          "bottom": 80.55,
+          "bends": 142,
+          "changes": 13
+        },
+        {
+          "controls": 1,
+          "offset": 1,
+          "south": 0,
+          "score": 1686.035,
+          "length": 906.32,
+          "bottom": 72.8,
+          "bends": 146,
+          "changes": 10
+        },
+        {
+          "controls": 4,
+          "offset": 0,
+          "south": 1,
+          "score": 1679.659,
+          "length": 942.54,
+          "bottom": 63.28,
+          "bends": 145,
+          "changes": 9
+        }
+      ],
+      "netlistAndLayout": "3b4362602250703d6b668fe78a9c7f8a6b10e805e5592f07780f4af608e62689",
+      "pinout": "ad7a13357b171ff9b47a9bbd27e421503b6f7735eed655d9d786e994d135c9b5",
+      "firmware": "3ee1fabd8e94180ba99def9ec922a556a38dc9c382d1672b765b47cb47d9d171"
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-27T15:08:14.416Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 98,
+        "nonPlated": 4,
+        "segments": 307,
+        "ipcPins": 228,
+        "components": 61,
+        "smd": 195,
+        "paste": 195,
+        "vias": 65,
+        "ipcVias": 65,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 2,
+          "areaMm2": 4984.87,
+          "regions": 1,
+          "thermalSpokes": 39,
+          "groundPads": 10,
+          "groundVias": 45,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 858,
+          "textSegments": 2805,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "8a78714ca01b774ac17a03c6b70eff9a17c69b63c56efe32fb5b6458d2157c51",
+      "ipcDataSha256": "962a8d853da7aae7187a450504a9e07db25d04319948d43c7efcd0c46e6715e8"
+    },
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "f99249bf246d9631788f9b983477a505fa5416016a8e33201d1a415ee1b8d53d",
+    "builds": [
+      {
+        "mode": "default",
+        "flashBytes": 2320,
+        "staticRamBytes": 192,
+        "imageSha256": "44153e7ac948d393b4188d55c0e46706231e84b4638fbbc29ba00240939fa95b"
+      },
+      {
+        "mode": "bench",
+        "flashBytes": 4156,
+        "staticRamBytes": 192,
+        "imageSha256": "d7055c75d2862d5f75e1e1b772807906f15f36fdd2c6efd6452ce0c9625c9b82"
+      }
+    ],
+    "test": {
+      "passed": [
+        "monitor",
+        "bench"
+      ],
+      "reasons": [
+        2,
+        5,
+        7
+      ],
+      "tripMs": [
+        4260,
+        1800,
+        2198
+      ],
+      "samplesSha256": "57bc4929edbe9177975fff194653a09787b084de77c61554c231ce820b102725"
+    }
+  }
+]

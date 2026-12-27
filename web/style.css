@@ -399,3 +399,16 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .candidate-foil.chosen{border-color:#8fcaba;background:#eefaf5;color:#12664e}
 .candidate-foil.chosen b{color:#086348}
 .stack-trials>small{display:block;line-height:1.65}
+
+/* A compact motor and feedback summary above the trace controls. */
+.motion-summary{margin-bottom:18px}
+.motion-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid #cfe3df;border-radius:10px;background:#cfe3df;overflow:hidden;margin:9px 0 12px}
+.motion-data>div{background:#f1f8f6;padding:10px 12px;color:#526e69;font-size:12px}
+.motion-data strong{display:block;color:#0e554f;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.45}
+.motion-data strong small{font-size:11px;color:#436c65}
+.motion-summary .stm-port{margin-top:12px}
+
+.motion-replay{display:block;font-weight:600;font-size:12px;color:#116955;background:#e4f4eb;border:1px solid #bfdfd1;border-radius:8px;padding:9px 10px;text-decoration:none;margin:8px 0 12px}
+.motion-replay:hover{background:#d3eddf;text-decoration:underline}
+
+.motion-build{display:block;width:100%;height:auto;padding:8px 10px;font-size:12px;color:#146655;margin:6px 0 12px}

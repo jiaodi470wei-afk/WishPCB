@@ -1,6 +1,6 @@
 {
   "name": "wishpcb",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "description": "愿板 · 支持约束锁定与增量改版的硬件设计智能体",
@@ -16,6 +16,9 @@
     "auto:recorder": "node scripts/recorder-test.mjs",
     "auto:record-image": "node scripts/record-image.mjs",
     "auto:recorder-audit": "node scripts/recorder-audit.mjs",
+    "auto:motion": "node scripts/drive-test.mjs",
+    "auto:motion-replay": "node scripts/drive-replay.mjs",
+    "auto:motion-audit": "node scripts/drive-audit.mjs",
     "auto:tilt": "node scripts/tilt-test.mjs",
     "auto:host": "node scripts/auto-host.mjs",
     "auto:firmware": "node scripts/auto-firmware.mjs",

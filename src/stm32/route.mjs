@@ -11,7 +11,7 @@ import {edgeDistance} from '../outline.mjs'
 // Eight-direction routing at 1/8 mm. Only PTH pins and explicit drilled vias can change layer.
 // A clearance halo accounts for the worst deviation between diagonal samples on the grid.
 const scale=8,grid=mm=>Math.round(mm*scale),viaRadius=.325
-const widths={VBUS:.34,'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2}
+const widths={VBUS:.34,'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2,VM:.4,VM_IN:.6,MA1:.4,MA2:.4,MB1:.4,MB2:.4}
 const widthOf=net=>widths[net]??.18
 const layerName=['top','bottom']
 const ground='GND'
@@ -134,7 +134,7 @@ function navigator(board,variant=0,standard=false){
     const width=widthOf(net)
     let state=masks.get(width)
     if(!state){
-      const shared=width===.18||width===.2
+      const shared=width===.18||width===.2||width===.4
       state={mask:rim.slice(),owners:shared?new Int16Array(size*3):null,netList:new Map(),radius:width/2,
         only:shared?'':net,traces:initialTraces,vias:initialVias}
       for(const o of fixed)paint(state,o)
@@ -328,6 +328,7 @@ function groundTaps(pads,nav,board,ground='GND'){
   const bypass={'U1.1':'C1','U1.9':'C5','U1.24':'C2','U1.36':'C3','U1.48':'C4'}
   if(local&&board.stm32.usbLink)Object.assign(bypass,{'U2.5':'C10','U3.8':'C13','U4.8':'C14',
     'U5.2':'C15','U6.3':'C16','U9.5':'C22','U9.8':'C23'})
+  if(local&&board.stm32?.drive)Object.assign(bypass,{'U11.20':'C43','U12.8':'C46','U14.5':'C47'})
   const rank=p=>p.key.startsWith('U1.')?2:local&&bypass[p.key]?1:0
   // Start from each local bypass capacitor; nearby ground pins can share its short return.
   for(const p of pads.filter(p=>p.smd).sort((a,b)=>rank(a)-rank(b))){
@@ -393,6 +394,7 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   groundTaps(nets.get(ground).filter(p=>p.key==='Y1.2'),nav,board)
   finish('OSC_IN');finish('OSC_OUT')
   const rail=board.core?.rail??'3V3'
+  if(board.stm32?.drive)for(const net of ['VM_IN','MA1','MA2','MB2','MB1','B1_FREE','B2_FREE','VINT','PUMP','VM'])finish(net)
   if(!power)todo.get(rail)(3.2)
   finish('VBUS');finish('RISE')
   if(rail!=='5V')finish('5V')
@@ -434,6 +436,13 @@ function compareRoutes(board,old,nets,report,refine){
   const controls=['KEY_N','BEEP','NRST']
   const groups=[[],[...local,...serial,...controls,...bus],[...local,...bus,...serial,...controls],
     [...local,...controls,...serial,...bus],['NRST',...controls.slice(0,-1),'3V3',...serial]]
+  if(board.stm32?.drive){
+    const feedback=['E1A','E1B','E2A','E2B','H1A','H1B','H2A','H2B']
+    const bridge=['PWM_A','DA2','DA1','DB1','DB2','PWM_B','FAULT_N']
+    const latch=['DRIVE_GO','PERMIT','ARM_CLK','CLEAR_N','STOP_IN','LOOP_O']
+    groups.splice(1,4,[...feedback,...bridge,...latch,...serial],[...bridge,...latch,...serial,...feedback],
+      [...serial,...latch,...feedback,...bridge],[...latch,...bridge,...feedback,...serial])
+  }
   const offers=[[0,0],[1,7],[2,3],[0,5],[0,2],[3,7],[4,3],[0,7],[1,3]]
   // On the 48-pin base board also try lower bend penalties before smoothing.
   // Dense fanout can otherwise push a long supply branch onto the bottom.

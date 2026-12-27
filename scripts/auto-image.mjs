@@ -35,11 +35,13 @@ async function packageImage(v,record){
     (record?'本包只开启 ENABLE_LOG=1。烧录运行后会写入 U4，满片后覆盖最老记录。请先用只读自检包检查硬件，确认 U4 专用、空白或已有备份。':'本包只含默认配置的用户程序映像。')+'核对 manifest.json 中版本、料号和 fileSha256，再阅读 BUILD.md。不要跨版本或跨主控使用。','',
     '- J1 稳压 '+v.spec.inputV+' V，逻辑 '+v.spec.logicV+' V。断开外设、负载及下载器供电，检查短路和极性后独立限流上电。不同目标的引脚顺序可能不同。',
     '- 不包含擦写脚本。请先备份目标程序，核对设备和 Flash 起始地址。勿更改熔丝、选项字节或写入主控内部 EEPROM。',
+    v.spec.drive?'- 只读固件保持驱动禁用，仅上报反馈、按键和许可状态。J1 只供逻辑，请断开 J14 和负载。电脑端 drive.py 默认只读，使用 115200 8N1。':
     record?'- 通电后先扫描 U4，每 '+a.intervalS+' 秒写入一次环境读数和报警位，共 '+a.slots+' 个槽。时间为相对开机秒，不包含关机时间。'+(v.spec.adc?'模拟量只实时上报，不占存储槽。':'')+'掉电时最后一次写入可能丢失，读写异常后停止记录。':
     '- 默认不写入参数或环境日志，不生成上电测试 PWM。若有串口 PWM 控制，发指令前断开负载。按需求修改时请从原工程源码重新编译。',
     '- 文件 SHA-256 为 '+manifest.fileSha256+'。AVR 的 fileSha256 对应 HEX 文本，imageSha256 对应解码后的程序字节。',''
   ].join('\n')
   const packed=archive({[name]:payload,
+    ...(v.spec.drive?{'drive.py':files['firmware/drive.py']}:{}),
     ...(record?Object.fromEntries(['readlog.py','read_usb.py'].filter(f=>files['firmware/'+f]).map(f=>[f,files['firmware/'+f]])):{}),'README.md':Buffer.from(notes),
     'manifest.json':Buffer.from(JSON.stringify(manifest,null,2)+'\n'),
     'pinout.csv':files['pinout.csv'],'mcu-pins.csv':files['mcu-pins.csv'],'BUILD.md':files['firmware/BUILD.md']})

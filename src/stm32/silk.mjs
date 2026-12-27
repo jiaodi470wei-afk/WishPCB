@@ -1,3 +1,4 @@
+import {driveInk} from '../drive/silk.mjs'
 import {gap,land,segment,copper} from './geometry.mjs'
 import {edgeDistance,boxDistance} from '../outline.mjs'
 
@@ -33,6 +34,7 @@ export function makeSilk(board){
       reserved.push(...segments)
     }
     function line(points,width){draw(points.map(([a,d])=>[x+a,y+d]),width)}
+    if(info.drive&&driveInk(c,info.drive,g,{line,text}))continue
     if(kind==='header'||kind==='button'){
       const a=b.width/2+(kind==='button'?.75:.04),d=b.height/2+(kind==='button'?.17:.04),k=.32
       const reverse=c.footprint.endsWith('_R180')&&kind==='header'
@@ -41,7 +43,7 @@ export function makeSilk(board){
       if(kind==='button'){
         paths.push({circle:[x,y,1.28],width:.15})
         if(info.usbLink){
-          const label=c.ref==='SW1'?'RESET':info.zeroKey?'ZERO':info.alarm?'MUTE':'KEY'
+          const label=c.ref==='SW1'?'RESET':info.drive?'ARM':info.zeroKey?'ZERO':info.alarm?'MUTE':'KEY'
           const places=c.ref==='SW1'?[[0,-4.36],[0,4.36]]:[[-.48,4.4],[0,-4.4],[0,4.4]]
           for(const [u,v] of places)if(free(glyph(x+u,y+v,label,.95))){text(g,x+u,y+v,label,.95,.15);break}
           g.label={x,y}
@@ -59,6 +61,11 @@ export function makeSilk(board){
             text(g,x+1.24,5.75,title,.85,.14)
           }
         }
+        const encoder=info.drive&&/^ENC/.test(c.value)
+        if(encoder){
+          const dx=vertical?1.42:0,dy=vertical?-6.45:2.5
+          text(g,x+dx,y+dy,c.ref==='J11'?'ENC A':'ENC B',.84,.14)
+        }
         const local=info.usbLink&&c.ref==='J3'&&y>6
         if(info.usbLink&&!vertical&&['J2','J5'].includes(c.ref)&&y<6){
           const caption=c.ref==='J2'?'SWD':'I2C'
@@ -71,7 +78,7 @@ export function makeSilk(board){
         for(const p of c.pads){
           const u=vertical?(x<w/2?1.04:w-6.25):p.x
           const v=vertical?p.y:local?y-2.32:(y<h/2?1.02:h-1.02)
-          const pin=info.usbLink&&/^IN\d+$/.test(p.net)?'A'+p.net.slice(2):row?({TX1:'TX',RX1:'RX',SWIO:'IO',GND:'GND'}[p.net]??short(p.net)):short(p.net)
+          const pin=encoder?['G','A','B',vertical?'V':'3V3'][+p.number-1]:info.usbLink&&/^IN\d+$/.test(p.net)?'A'+p.net.slice(2):row?({TX1:'TX',RX1:'RX',SWIO:'IO',GND:'GND'}[p.net]??short(p.net)):short(p.net)
           text(g,u,v,pin,vertical?.83:row?.76:info.usbLink?.74:.79,.13)
         }
       }
@@ -196,6 +203,10 @@ export function makeSilk(board){
       if(place)text(base,...place,label,size,.148)
     }
     mark('J1','USB   /   5V',[[-4.15,-9.1],[-4.15,-9.7],[0,-8.6]],.96)
+    if(info.drive){
+      mark('J11','3V3',[[2.58,6.6],[2.58,7.1],[2.9,4.6]],.82)
+      mark('J14','MOTOR IN',[[8.75,-9.45],[9,-8],[8.25,-7.25],[9.55,-10.5]],.97)
+    }
     mark('D1',info.alarm?'ALERT':'LED',[[0,2.8],[0,-4.5],[-.4,-4.7]])
     mark('U6','RH',[[0,2.65],[-.25,3.15],[0,-2.45]])
     mark('U5','LX',[[0,-2.67],[0,5.2],[-1,-2.66]])
@@ -213,8 +224,9 @@ export function makeSilk(board){
     }
     const u=part('U1')
     const badge=board.stackup?'4L':'2L'
-    const model=info.accessories?.records?'ENV LOG':info.alarm?'ALERT':info.device.series
-    for(const y of [h-5.4,h-4.8,h-6.6,h-7.25,h-8.5])for(const x of [u.x-4,u.x-2,u.x-6,u.x+2,w-12]){
+    const model=info.drive?(info.drive.axes===2?'DUAL':'SOLO'):info.accessories?.records?'ENV LOG':info.alarm?'ALERT':info.device.series
+    const top=info.drive?[h-30.75,h-31.6,h-32,h-29.5,23.5,22,21,17]:[h-5.4,h-4.8,h-6.6,h-7.25,h-8.5]
+    for(const y of top)for(const x of info.drive?[w-12,w-13,w-14,w-25,14,12]:[u.x-4,u.x-2,u.x-6,u.x+2,w-12]){
       const patch=box(x,y,17.5,6.9)
       if(branded||!free(patch,.18)||traces.some(p=>gap(p,patch)<.14))continue
       const draw=(points,width)=>base.paths.push({points:points.map(([a,b])=>[x+a,y+b]),width})
@@ -255,6 +267,11 @@ export function makeSilk(board){
     const {x,y,kind,body}=c
     const dx=(body.width+c.ref.length*.8)/2+.68,dy=body.height/2+1.05
     const options=[]
+    if(info.drive){
+      const preferred={C46:[[0,-1.55],[-.8,-1.98]],C47:[[3.32,0],[3.15,.625]],R43:[[3.07,0],[3.86,0]],
+        R42:[[3.1,0],[-3.1,0]],C48:[[3.1,0],[-3.1,0]],C8:[[0,-2.25],[-.5,-2.75]],C43:[[-2.35,0]],R2:[[-.4,-1.73],[.5,-1.73]]}
+      for(const [u,v] of preferred[c.ref]??[])options.push([x+u,y+v])
+    }
     if(row){
       const pin={U8:[3.55,0],C19:[0,-2.25],C20:[0,-3.35],C21:[0,2.25],R13:[0,1.65],
         C9:[-2.2,0],C10:[2.52,0],R4:[-2.42,0],R5:[-2.42,0],Q1:[-2.7,0],R10:[2.8,0],R11:[2.8,0],

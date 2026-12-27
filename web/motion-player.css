@@ -1,0 +1,68 @@
+:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#132f34;background:#f4f6f3;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+main{max-width:1060px;margin:auto;padding:0 28px 24px}
+header,.brand,.intro,.panel-top,.legend,.play,nav,.legend b,.legend span,.mark{display:flex;align-items:center}
+header,.intro,.panel-top{justify-content:space-between}
+header{height:64px;border-bottom:1px solid #d8dfdc;font-size:14px}
+.brand{gap:12px;font-weight:700}.brand span{color:#afbdba}
+.brand i{width:19px;height:19px;border:5px solid #167562;border-radius:4px;box-shadow:inset 0 0 0 2px #f4f6f3;background:#167562;transform:rotate(45deg)}
+.mark{color:#2f685b;background:#e1eee8;font-size:12px;font-weight:600;border-radius:20px;padding:6px 13px;gap:8px}
+.mark:before{content:"";width:6px;height:6px;border-radius:50%;background:#278a74}
+.intro{margin:25px 0 20px;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,32px);letter-spacing:.04em;line-height:1.35}
+.intro p{font-size:12px;color:#546c6c;margin-top:7px}
+button,input{font:inherit;cursor:pointer}
+button{border:0;border-radius:8px;padding:9px 15px;font-weight:600;font-size:13px;background:transparent;color:inherit}
+button:hover{filter:brightness(.94);background:#e3ece7}
+button:focus-visible,input:focus-visible{outline:3px solid #df925e;outline-offset:2px}
+nav{border-radius:11px;background:#e6ebe7;padding:4px;gap:2px}
+nav button{color:#546561}
+nav button[aria-pressed=true]{background:#fff;color:#155747;box-shadow:0 2px 5px #18291f15}
+.panel{background:#112d31;color:#f4faf6;border-radius:18px;padding:18px 25px;box-shadow:0 5px 15px #183c3610}
+.legend{font-size:12px;color:#bbd2d0;gap:23px;flex-wrap:wrap}
+.legend b,.legend span{gap:7px}.legend b{color:white}
+.legend i{height:9px;width:9px;background:#55e1bf;border-radius:50%}.legend b+b i{background:#ffb580}
+.legend u{width:21px;border-top:2px dashed #b1cdca}.legend span+span u{border-top-style:solid}
+#clock{font:600 17px/1.5 Consolas,monospace;color:white;white-space:nowrap}
+#scope{height:clamp(250px,36vh,420px);margin:9px 0}
+canvas{display:block;height:100%;width:100%;cursor:crosshair;touch-action:pan-y}
+.play{gap:20px}
+#play{background:#88efd4;color:#183b39;min-width:74px}
+#seek{accent-color:#7ce2c9;flex:auto;height:24px;min-width:0}
+#rate{width:63px;background:#28494d;color:#e0f5ef;padding:8px 0}
+.readouts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin:14px 0}
+.reading,.log{background:white;border:1px solid #e1e7e3;border-radius:14px;padding:16px 21px}
+.reading{font-size:13px;color:#476365;line-height:1.6}
+.reading b{font-weight:600;color:#1b3c40}
+.reading strong{display:block;font-size:27px;color:#143338;line-height:1.4;margin:4px 0}
+.reading small{font-size:12px}.reading span{margin:0 3px}
+.ax0 strong{color:#007357}.ax1 strong{color:#b85923}
+#state{font-size:22px;line-height:38px}
+#state.fault{color:#b9412c}
+h2{font-size:17px;line-height:1.5}
+.log p{font-size:14px;color:#456163;line-height:1.8;margin:4px 0 13px}
+#events{display:flex;flex-wrap:wrap;gap:7px}
+#events button{display:flex;align-items:center;gap:6px;border:1px solid #dbe6e2;font-size:12px;padding:7px 7px}
+#events small{font:12px Consolas,monospace;color:#53726f}
+#events button[aria-current=true]{background:#e2f3ed;border-color:#90c6b6}
+footer{color:#5b7273;font-size:12px;line-height:1.9;margin-top:16px}
+@media(max-width:720px){
+main{padding:0 14px 22px}
+header{height:54px}.intro{margin:17px 0;gap:12px}
+.brand{gap:8px}.brand i{margin-left:3px}
+.brand,.mark{font-size:12px}
+nav{width:100%}nav button{flex:auto;font-size:12px;padding:9px 3px}
+.panel{border-radius:12px;padding:12px}
+.legend{gap:6px 11px;font-size:11px}.legend span,.legend b{gap:5px}
+.legend u{width:15px}#clock{font-size:14px}
+.play{gap:9px}#play{min-width:56px}#rate{width:45px}
+.readouts{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.readouts .ax1+.reading{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;justify-content:space-between}
+.reading{font-size:11px;padding:12px}
+.reading strong{font-size:23px}
+#state{font-size:17px;line-height:32px}
+.log{padding:14px}.log p{font-size:13px}
+#events button{padding:6px 8px;font-size:11px}
+}
+@media(max-width:470px){.legend{max-width:180px}.reading span{margin:0}.play input{width:40%}.intro p{font-size:11px}.mark{padding:6px 8px}}

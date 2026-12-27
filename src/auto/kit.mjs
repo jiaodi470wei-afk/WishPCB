@@ -1,3 +1,4 @@
+import {driveTips,drivePort} from '../drive/kit.mjs'
 import {busSummary} from './bus.mjs'
 import {describeTilt} from './tilt.mjs'
 import {describeHumidity,isSht} from './climate.mjs'
@@ -28,6 +29,10 @@ function usage(s,ref,net){
 function pinTable(board,s){
   return [['接口','用途','序号','网络','信号源引脚','封装脚号','实际功能','接线说明'],
     ...(board.core??board.stm32).ports.flatMap(({ref,label,signals})=>signals.map((net,index)=>{
+      if(s.drive){
+        const row=drivePort(board,s,ref,label,net,index+1)
+        if(row)return row
+      }
       if(s.expander&&net.startsWith('PWM')){
         const pad=board.components.find(c=>c.ref==='U7').pads.find(q=>q.net===net)
         return [ref,label,index+1,net,'U7.'+pad.name,pad.number,'12 位 PWM',usage(s,ref,net)]
@@ -47,6 +52,7 @@ export function coreTips(board,s){
       '内部 24 MHz RC'+(s.clock.pll?' 经 PLL 倍频至 48 MHz。':'，无需外接晶振。')+'串口偏差和温漂需用样板复测。']
   ]
   if(board.stackup)list.push(['四层结构','元件面为 L1，L2 为 GND，L3 为 '+s.rail+'，L4 为底层信号。按 '+board.stackup.reference+' 名义 1.6 mm 叠层，投板前由板厂确认实际叠层和线宽。'])
+  if(s.drive)return [...list,...driveTips(s)]
   if(s.usbLink)list.push(['USB 数据','普通 USB-B 打印机数据线接电脑，选择 CH340 对应串口，9600 8N1。U9 的 TXD 到 PA10，RXD 到 PA9。J1 只作电源和数据，烧录仍走 J2。'],
     ['方向与接口','J1 两个外壳脚焊接到 GND。D4 的 1 脚在左下，U9 右上，U10 与 U2 右下。插头从右侧伸出板边。先试插并核对外壳，再测枚举、断连重连与电源瞬态。'])
   if(s.tilt)list.push(['U8 三轴倾角',describeTilt(s)+'限静态或缓慢变化的角度，器件面朝上为默认基准。封装无外露引脚，建议钢网回流并检查底部焊点。'],
@@ -84,7 +90,7 @@ export function coreReport({board,spec}){
     '','## 排针接线','',
     ...pinTable(board,spec).flatMap((r,i)=>['| '+r.map(v=>v??'—').join(' | ')+' |',...(!i?['|---|---|---|---|---|---|---|---|']:[])]),
     '','## 器件依据','',
-    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','schottky','isp','accelerometer','usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||c.polarized)
+    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','schottky','isp','accelerometer','usb-b','usb-uart','usb-esd','load-switch','bridge','latch','opto','schmitt','pmos','tvs','screw'].includes(c.kind)||c.polarized)
       .map(c=>'- '+c.ref+'　['+c.source.mpn+']('+c.source.url+')。'+c.source.fit+'。'),
     '','pinout.csv 按排针列出接线，mcu-pins.csv 覆盖 U1 全部引脚。核对 procurement.csv 的料号、来料规格、库存及焊接方向。']
 }
@@ -92,7 +98,8 @@ function assemblyCheck(board){
   const mm=n=>n.toFixed(3)
   const rows=board.components.map(c=>{
     const p=c.pads.find(q=>q.number==='1')
-    const mark=['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)?c.source.fit:
+    const mark=board.stm32?.drive&&['bridge','opto','latch','schmitt','pmos','tvs','screw','polar'].includes(c.kind)?c.source.fit:
+      ['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)?c.source.fit:
       c.kind==='accelerometer'?'1 脚在左上方三角标记处，LGA 回流':
       c.polarized?'正极色带朝下，对准 + 号':c.kind==='led'||c.kind==='schottky'?'1 脚为阴极，找丝印横杠':
       c.kind==='nmos'?'1 脚为栅极，3 脚为漏极':c.kind==='buzzer'?'1 脚为正，朝向 + 号':
