@@ -114,7 +114,7 @@ export function checkStm(board,spec,old){
   const checks=[]
   const check=(...args)=>checks.push(result(...args))
   const ref=s=>board.components.find(c=>c.ref===s)
-  const d=byName(spec.mcu,!!(spec.capture||spec.meter))
+  const d=byName(spec.mcu,!!(spec.capture||spec.meter),!!spec.hub)
   if(!d||!board.stm32||!ref('U1'))return [bad('mcu','主控型号','缺少可核验的 STM32 芯片。')]
   const pins=ref('U1').pads
   const on=(n,net)=>pins.find(p=>+p.number===n)?.net===net

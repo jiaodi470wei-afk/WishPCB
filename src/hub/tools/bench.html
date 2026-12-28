@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>首板联调 · 愿板 WishPCB</title>
+<style>
+:root{color-scheme:light;--ink:#122f37;--muted:#547077;--accent:#007c6e;--line:#d4e1e1;--warn:#9b431a;--pale:#ecf7f3;--bg:#f3f6f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div,nav{max-width:1200px;margin:auto;padding:0 32px}main{padding-bottom:42px}
+header{background:#0e343b;color:white;padding:25px 0 28px}header p{color:#bcd7d6;font-size:14px;margin:.45em 0 0}
+hr{height:1px;border:0;background:var(--line);margin:18px 0}
+.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{font-size:16px;letter-spacing:.03em;font-weight:650}.logo strong{color:#79ebc5}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.25;letter-spacing:.025em;margin-top:17px}
+h2{font-size:19px;margin-bottom:6px}h3{font-size:16px}p,small,.note{color:var(--muted)}small{font-size:13px}
+code,.num,output,input[type=number]{font:600 14px "Cascadia Mono",Consolas,monospace}
+button,input,select{font:inherit}button,select,input{color:var(--ink);background:white;border:1px solid #bdd0d0;border-radius:7px;padding:7px 11px;max-width:100%}
+button,select,input[type=checkbox],summary{cursor:pointer}button:hover,a:hover{color:var(--accent);border-color:var(--accent)}
+a{color:#006860;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:3px solid #df8a37;outline-offset:3px}
+.subnav{background:white;border-bottom:1px solid var(--line)}
+nav{display:flex;gap:22px;overflow:auto}nav button{background:none;border:0;border-bottom:3px solid transparent;white-space:nowrap;border-radius:0;font-weight:600;padding:15px 2px 12px}
+nav [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.alert,.warn{padding:13px 17px;border:1px solid #f0d6ac;color:#75410d;background:#fff7e9;border-radius:11px;font-size:14px}.alert{margin:22px 0}
+.box,.port,.gauge{background:white;border:1px solid var(--line);border-radius:13px;padding:21px;margin:16px 0;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid>*{margin:0}.ports{display:flex;gap:10px;flex-wrap:wrap;padding:17px 0 4px}
+.ports button{background:var(--pale);border-color:#b1dcd1;flex:1 1 115px;color:#005b52;text-align:left;font-weight:650;border-top:3px solid var(--accent)}
+.ports button span{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.port>.flex strong{font-size:22px}.port>.flex strong em{font:600 16px Consolas,monospace;font-style:normal;color:var(--accent)}
+.port p{font-size:14px;margin:11px 0}.port .link{margin-bottom:0;padding-top:12px;border-top:1px solid var(--line)}
+.sockets{display:flex;gap:6px;margin:14px 0}
+.pad{min-width:0;flex:1 1 48px;border-radius:8px;background:#163f47;color:white;text-align:center;padding:6px}
+.pad small{color:#bce2da;font-size:12px}.pad b{display:block;font:600 15px Consolas,monospace}
+.pad:before{content:'';display:block;width:12px;height:12px;background:#12333b;box-shadow:inset 0 0 0 3px #ffc970;margin:3px auto;border-radius:50%}
+.pad:first-child:before{border-radius:1px}.pill{font-size:13px;color:#026957;background:var(--pale);border-radius:20px;padding:4px 12px}
+.scroll{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}td,th{border-bottom:1px solid #e3eaea;padding:12px 10px;text-align:left}
+th{font-weight:600;color:var(--muted);white-space:nowrap;background:#f4f8f8}td:first-child{font-weight:600}
+input[type=number]{min-width:76px;width:98px;padding:8px}input:invalid{border-color:#ad3806}
+.gauge b{font-size:23px;font-weight:650;color:var(--accent)}.gauge span{display:block}.track{display:block;height:8px;background:#e1ebea;overflow:hidden;margin:11px 0 6px;border-radius:8px}
+.track i{display:block;height:100%;background:var(--accent)}.over{color:var(--warn)!important}.track i.over{background:var(--warn)}
+.quiet{background:var(--pale);border:1px solid #cae9df;color:#0a5e51;font-size:14px;padding:13px 17px;border-radius:11px}
+.calcs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(198px,1fr));padding:16px 0}
+.calcs label{display:flex;flex-direction:column;gap:6px;font-size:14px}.calcs input{width:100%;font-weight:500}
+.calcs input::placeholder{color:#84969b}.check{display:flex;align-items:flex-start;border-top:1px solid var(--line);padding:15px 0 8px;gap:12px;cursor:pointer}
+.check input{flex:none;width:18px;height:18px;margin:4px 0 0;accent-color:var(--accent)}.check:has(:checked) strong{color:var(--accent)}
+.check small{display:block;font-size:14px}.bar{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}.primary{background:var(--accent);color:white;border-color:transparent;font-weight:600}.primary:hover{background:#075a51;color:white}
+#tasks{margin-top:15px}details{margin-top:16px;font-size:14px}summary{color:#096d60;font-weight:600}details p{margin:.55em 0}
+footer{padding:18px 0;font-size:13px;color:var(--muted)}section[hidden]{display:none}
+@media(max-width:760px){main,header>div,nav{padding-left:14px;padding-right:14px}.grid{grid-template-columns:minmax(0,1fr)}.box,.port,.gauge{padding:15px}nav{gap:16px}nav button{font-size:14px}.alert{margin:14px 0}body{font-size:14px}.ports{gap:6px}.ports button{padding:7px}.pad{padding:4px}.flex{gap:6px}td,th{padding:9px}.calcs{grid-template-columns:repeat(2,minmax(0,1fr))}#stock{min-width:650px}}
+@media print{body{background:white;font-size:11pt}.subnav,button,.bar,footer{display:none}header{background:white;color:black;padding:0}header p,.logo strong{color:black}main,header>div{padding:0}section[hidden]{display:block}.port,.gauge,.check,.calcs,tr{break-inside:avoid}section+section{break-before:page}.scroll{overflow:visible}td,th{padding:4px;font-size:10pt}input[type=number]{min-width:0;width:80px}.calcs{grid-template-columns:repeat(3,minmax(0,1fr))}.pad{border:1px solid gray;color:black}.pad small{color:black}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ports{display:none}}
+</style>
+<body>
+<header><div>
+<div class="flex"><div class="logo">愿板 <strong>WishPCB</strong></div><code id="version"></code></div>
+<h1 id="title">首板联调</h1><p id="desc"></p>
+</div></header>
+<div class="subnav"><nav aria-label="首板联调步骤"><button aria-pressed="true" data-page="wiring">01　接线与跳帽</button><button aria-pressed="false" data-page="traffic">02　吞吐试算</button><button aria-pressed="false" data-page="bringup">03　首板记录</button></nav></div>
+<main>
+<div class="alert">限共地、短线、低压研发台架。断电后先核对地电位，再接信号。请勿接入汽车、工业现场或非共地系统。此工具只做离线核对，不会操作硬件。</div>
+<section id="wiring">
+<div class="box"><h2>从板子左侧开始找接口</h2><p>元件面向上，USB-B 插座朝右。下列 P 编号对应板框底边丝印，从左到右按实际位置排列。方焊盘为 1 脚。</p><div class="ports" id="strip"></div></div>
+<div class="grid" id="cards"></div>
+<div class="box"><h2>供电、下载与许可</h2><p id="setup"></p><p id="arm"></p>
+<details open><summary>另备辅件</summary><p>下表按一套板计算，尚未计入单板贴装物料估价。需另备已知状态的协议对端和测试设备。</p>
+<div class="scroll"><table id="stock"><thead><tr><th>物品</th><th>规格建议</th><th>数量</th><th>位置</th><th>说明</th></tr></thead><tbody></tbody></table></div></details>
+</div></section>
+<section hidden id="traffic">
+<div class="box"><div class="flex"><h2>估算每秒链路负载</h2><button id="reset">恢复示例流量</button></div>
+<p>初值为假设流量。串口按固件实际分包计数，每个事件 1 至 32 字节。CAN 每个数据帧 0 至 8 字节。收发方向均以本板为准。</p>
+<div class="scroll"><table><thead><tr><th>接口</th><th>每次字节</th><th>接收次数 / 秒</th><th>发送次数 / 秒</th><th>帧格式</th><th>物理口占用</th></tr></thead><tbody id="rates"></tbody></table></div>
+<div class="grid">
+<div class="gauge"><h3>板卡 → 电脑</h3><div id="up"></div><small>接收数据、发送完成回执和心跳回复</small></div>
+<div class="gauge"><h3>电脑 → 板卡</h3><div id="down"></div><small>发送指令和心跳</small></div>
+</div>
+<div id="result" role="status" style="margin-top:15px"></div>
+<details open><summary>计算口径与适用范围</summary><p id="explain"></p>
+<p>串口按 8N1 的 10 位或其他支持格式的 11 位计算。半双工收发相加，全双工取较忙方向。经典 CAN 用数据帧保守位填充上界，包含帧间隔。未计错误、仲裁重试、转向等待、其他节点流量与操作系统调度。</p>
+<p>像 <code>AA 55</code> 这样的同一串口字节流可能被切成多包。请用实际事件数复核，突发流量可能超过缓存。这里只估算线路时间，未验证固件的持续转发上限。</p></details>
+</div></section>
+<section hidden id="bringup">
+<div class="box"><h2>供电与热检查</h2><p>首次上电先做下方逐项检查。请填入仪器实测的各项读数。USB 配置描述符的 bMaxPower 需换算为 mA。运行电流和 3V3 负载请取同一稳定工况。</p>
+<div id="readings" class="calcs"></div><div id="heat" role="status"></div>
+<details><summary>估算依据和注意事项</summary>
+<p>USB 2.0 配置前按一个单位负载 100 mA 检查。配置后以实际声明与主机允许值为限。请独立检查上电浪涌、挂起与断电行为。TPS22918 用于缓启动，请另用具有限流保护的测试电源。</p>
+<p>AP2112K 损耗近似为 (输入电压 − 输出电压) × 输出电流，忽略静态耗流。采用数据表 SOT25 的 184 ℃/W 作粗估，实际散热取决于铜皮、气流和环境。100 ℃ 为本页的提前预警值。稳态估算不能代替测温。</p>
+<p><a href="https://www.diodes.com/datasheet/download/AP2112.pdf" rel="noreferrer" target="_blank">AP2112 数据表</a>　<a href="https://www.ti.com/product/TPS22918" rel="noreferrer" target="_blank">TPS22918</a>　<a href="https://compliance.usb.org/index.asp?UpdateFile=Electrical" rel="noreferrer" target="_blank">USB-IF 电气要求</a></p></details>
+</div>
+<div class="box"><div class="flex"><h2>逐项确认</h2><span class="pill" id="count"></span></div>
+<p>仅勾选已人工实测合格的项目。刷新会清空本页输入，请先导出。导出的内容包括本页记录和试算参数。</p>
+<div id="tasks"></div>
+<div class="bar"><button class="primary" id="download">导出记录 CSV</button><button id="print">打印全部 / 保存为 PDF</button></div></div>
+</section>
+<footer>愿板 · 首板联调　所有数值估算、人工勾选和离线示例均不能代替原生审图、供应商确认或真实测试。</footer>
+</main>
+<script>
+'use strict'
+const model=/*MODEL*/
+/*CALC*/
+/*UI*/
+</script>
+</body></html>

@@ -1,0 +1,264 @@
+import {isDeepStrictEqual as same} from 'node:util'
+import {readLayers} from '../stack.mjs'
+import {readMounting} from '../stm32/mechanics.mjs'
+import {canon} from '../rail/quantities.mjs'
+import {ids,jumper} from './catalog.mjs'
+import {parameters} from './config.mjs'
+import {phrasing,applySettings} from './phrases.mjs'
+
+// Separate a port number from a consecutive baud value before removing
+// spaces, including the "RS-485 115200" form common in bench requests.
+const tidy=s=>phrasing(canon(s).replace(/[‐‑−–—]/g,'-').replace(/RS-?(232|422|485)/g,'RS$1'))
+  .replace(/(?<![\d.])([123])V([835])(?!\d)/g,'$1.$2V').replace(/伏特?/g,'V')
+  .replace(/(?<=\d)欧(?:姆)?/g,'Ω').replace(/串行通信/g,'串口通信').replace(/TTL(?:电平)?(?:串口|UART)|UART(?:TTL|串口)/g,'TTL')
+  .replace(/(UART|TTL)(\d+(?:\.\d+)?V)(?:电平)?串口/g,'TTL$2')
+  .replace(/(\d+(?:\.\d+)?V)(?:电平)?串口(?!调试)/g,'$1TTL')
+  .replace(/(RS485|RS422|RS232|TTL|CAN|UART)[×*X]([1-9])(?!\d)/g,'$2路$1')
+  .replace(/(\d+)(?:条|组)(?=独立|经典CAN|RS|UART|TTL|CAN)/g,'$1路')
+export function hubRequest(raw,prior){
+  if(prior)return !!prior.hub
+  const s=tidy(raw)
+  if(/波形|测时序|抓时序|测脉宽|占空比|逻辑采样/.test(s)&&!/USB转|通信调试台|多协议通信|串口调试台|RS232|RS422|CAN总线/.test(s))return false
+  if(/逻辑分析|时序分析|电机|马达|温湿|温度|电流|风扇|记录仪|采集板|传感器/.test(s)&&!/通信调试台|多协议通信|串口调试台/.test(s))return false
+  if(/USB(?:[-_]?B)?(?:[1-9](?:路|个|条)|双|多路)?(?:独立|经典)?(?:RS485|UART|TTL|CAN)/.test(s))return true
+  if(/USB(?:[-_]?C|[-_]?B)?(?:转|到|接|连|调试)|TYPE-?C转/.test(s)&&/RS485|TTL|UART|CAN|RS422|RS232/.test(s))return true
+  return /(?:经典)?CAN(?:总线|FD|接口|收发|转|调试|报文|帧|联调|[0-9]|、|口|卡)|RS(?:232|422)|通讯调试|通信调试|串口(?:调试|转换|转接)|多协议(?:板|调试|通信|接口)|USB(?:转|接|连接)(?:\d+路|双|单)?(?:TTL|UART|CAN|RS485)|(?:TTL|UART|RS485|CAN)转USB/.test(s)||
+    /RS485|TTL|UART|CAN/.test(s)&&/转接|收发|调试器|调试板|调试台|适配器|转换器|调试工具|联调|串口板/.test(s)
+}
+const baud=/(\d+(?:\.\d+)?)([KM])?(?:BIT\/S|BPS|B\/S|波特|BAUD)?/g
+const protocol=/RS(?:485|232|422)|CAN|UART|TTL/g
+function rates(s){
+  const text=s.replace(/8[ENO][12]|\d+(?:\.\d+)?(?:V|MS|秒|元|Ω|路|MM|KI?B(?!IT|PS)|个|毫秒)|(?:^|[^0-9])P\d\b/g,' ')
+  return [...text.matchAll(baud)].filter(m=>m[2]||Number(m[1])>=1200)
+    .map(m=>Math.round(Number(m[1])*(m[2]==='K'?1000:m[2]==='M'?1e6:1)))
+}
+function readLinks(text,old,put,issues){
+  const ports=old?structuredClone(old.links):[]
+  let touched=false
+  const edit=(n,e)=>{
+    if(n<0||n>=ports.length)return issues.add('找不到要修改的端口 P'+(n+1)+'。')
+    ports[n]=e;touched=true
+  }
+  const totals=[],settings=[],detached=[]
+  text=text.replace(/(?:不需要|不装|不用|不要|无需|取消|去掉|移除)(?:隔离|指示灯|灯|按键|按钮|硬件流控|活动灯|许可键|终端电阻|终端|硬件静默)/g,',')
+  text=text.replace(/(\d+)(?:个口|路|个接口)(?:的)?(?:速率|波特率)?分别(?:跑|使用|用|设为|设成|需要|要)?(?=\d{4,6}[、,和及与])/g,(_,v)=>{
+    totals.push({count:+v,serial:false});return '分别为'
+  })
+  if(/(?:[2-9]|\d{2,})台(?:独立)?RS485/.test(text)&&!/\d+路(?:独立)?RS485/.test(text))
+    issues.add('多台 RS-485 设备可以共用一条总线，请明确需要几路独立 RS-485 接口。')
+  text=text.replace(/(\d+)(?:个|路|口)(?:独立)?(?:串口|异步口|接口|端口)?(?:分别(?:为|是)|包括|包含|依次(?:是|为)|从左到右(?:是|为)|:)/g,(raw,count)=>{
+    totals.push({count:Number(count),serial:/串口|异步口/.test(raw)})
+    return ','
+  })
+  const parts=[]
+  // Apply a list of rates to the preceding named ports, not just the last
+  // token. "两路 485 分别为 …" is expanded by the per-port logic below.
+  let distributed
+  if(!old)text=text.replace(/(?:[,;]?(?:各路|各口|串口)?(?:速率|波特率)?分别(?:为|是|设为)?)(\d{4,6}(?:[、,和及与]\d{4,6}){1,3})(?!\d)/g,(all,numbers,i)=>{
+    if([...text.slice(0,i).matchAll(protocol)].length<2)return all
+    if(distributed)issues.add('多个速率列表，请分别写在对应端口之后。')
+    distributed={rates:rates(numbers),serial:/串口|波特率/.test(all)}
+    return ','
+  })
+  const shared=text.match(/(?:所有|全部|各|每)(?:路)?(?:串口|异步口)(?:波特率)?(?:都|均|统一)?(?:改成|改为|为|用)?(\d{4,6})|(?:串口)?(?:波特率)?(?:都|均|统一|共用|全部)(?:是|为|设为|使用|改为|用)?(\d{4,6})/)
+  const globalRate=Number(shared?.[1]??shared?.[2])
+  const common=text.match(/(?:各(?:路|口)|每(?:路|口)|全部|所有)(?:串口|异步口)?(?:均|使用|采用|都|用|改为|为)?(8[NEO][12]|偶校验|奇校验|无校验)|(?:都|均|统一|共用)(?:是|为|设为|采用|使用|用)?(?:\d{4,6}[、,]?)?(8[NEO][12]|偶校验|奇校验|无校验)/)
+  const commonFormat=common?.[1]??common?.[2]
+  for(const group of text.split(/[,;。\n]+/)){
+    if(!group)continue
+    if(parts.length&&/RS(?:485|232|422)|CAN|UART|TTL|P[1-9]/.test(parts.at(-1))&&
+      !/RS(?:485|232|422)|CAN|UART|TTL|P[1-9]/.test(group)&&
+      /^(?:每路|各路|分别|配置|电平|逻辑电平|(?:串口)?波特率|速率|奇校验|偶校验|8[NEO][12]|[\d.]+V|\d{3}|\d+(?:\.\d+)?[KM](?!M)|跟随|VREF)/.test(group)){
+      parts[parts.length-1]+='、'+group
+    }else parts.push(group)
+  }
+  if(old&&globalRate&&!/RS(?:485|232|422)|UART|TTL/.test(text)){
+    for(const [k,e]of ports.entries())if(e.type!=='can')edit(k,{...e,rate:globalRate})
+  }
+  const levelOf=value=>{
+    value=value.replace(/(?:USB)?5V(?:直流)?供电/g,'')
+    if(/跟随|外部参考|目标板参考|VREF|自适应/.test(value))return 'ref'
+    const volts=[...value.matchAll(/(\d+(?:\.\d+)?)V/g)].map(m=>+m[1])
+    if(new Set(volts).size>1||/\d[\/~至-]+\d+(?:\.\d+)?V/.test(value))issues.add('TTL 电平有多种取值，请指定各口电平或跟随外部参考。')
+    return volts[0]
+  }
+  const formatOf=value=>{
+    const list=[...value.matchAll(/8[NEO][12]|偶校验|奇校验|无校验/g)].map(m=>({偶校验:'8E1',奇校验:'8O1',无校验:'8N1'})[m[0]]||m[0])
+    if(new Set(list).size>1)issues.add('一个串口指定了不同的字符格式，请分口描述。')
+    return list[0]
+  }
+  for(const line of parts){
+    const items=[...line.matchAll(protocol)]
+    const target=line.match(/(?:P(\d+)|第(\d+)(?:路|口))/)
+    const index=target?Number(target[1]??target[2])-1:null
+    if(old&&target&&(index<0||index>=ports.length)){issues.add('找不到要修改的端口 P'+(index+1)+'。');continue}
+    if(!items.length&&/\d+路(?:独立)?(?:串口|异步口)/.test(line)&&rates(line).length&&!globalRate)issues.add('还需明确各路串口的物理接口和电平。')
+    if(!items.length&&!target&&!globalRate&&!commonFormat&&!distributed){
+      const numbers=rates(line),format=formatOf(line)
+      if(numbers.length||format){
+        if(numbers.length>1)issues.add('有未标明端口的多个速率。')
+        else detached.push({rate:numbers[0],format})
+      }
+      if(/(?:速率|波特率)(?:改为|设为|为|是|用)?\d/.test(line)&&!numbers.length)
+        issues.add('请明确端口速率和单位。')
+    }
+    if(!items.length&&!old&&target){
+      const rate=rates(line),format=formatOf(line),level=levelOf(line)
+      if(rate.length>1)issues.add('同一端口给出了多个速率。')
+      if(rate.length||format||level!=null)settings.push({index,rate:rate[0],format,level})
+      else if(/速率|波特率|校验|电平|\d{2,}/.test(line))issues.add('请明确端口速率和单位。')
+    }
+    if(!items.length&&old&&target){
+      const rate=rates(line),format=formatOf(line),level=levelOf(line)
+      const other=line.replace(/P\d+|第\d+(?:路|口)|8[NEO][12]|\d+(?:\.\d+)?V|120Ω/g,'')
+      if(!rate.length&&/\d{2,}|\d(?:BPS|BAUD|波特|BIT)/.test(other))issues.add('请明确端口速率和单位。')
+      if(rate.length>1)issues.add('同一端口给出了多个速率。')
+      if(rate.length===1||format||level!=null)edit(index,{...ports[index],...(rate.length?{rate:rate[0]}:{}),...(format?{format}:{}),...(level!=null?{level}: {})})
+      else if(/去掉|删掉|移除|取消/.test(line)){
+        if(!ports[index])issues.add('无法移除不存在的端口。')
+        else{ports.splice(index,1);touched=true}
+      }
+    }
+    for(const [i,token] of items.entries()){
+      const type=token[0]==='CAN'?'can':token[0].startsWith('RS')?token[0].slice(2):'uart'
+      const prefix=line.slice(i?items[i-1].index+items[i-1][0].length:0,token.index)
+      const rawAfter=line.slice(token.index+token[0].length,items[i+1]?.index)
+      const after=items[i+1]?rawAfter.replace(/[、和与及+](?:另|还|再|加|要|一路|\d+(?:个|路|条)|独立|固定|跟随|外部|参考|电平|目标板|VREF|电源|[\d.V\/])*$/,''):rawAfter
+      const prev=i?prefix.split(/[、和与及+]/).at(-1):prefix
+      const number=prev.match(/(\d+)(?:个|路|口)(?!.*(?:口|路))/)?.[1]??(prev.endsWith('双')?2:1)
+      if(old&&/不要|不需要|无需|不用|不再要|去掉|删掉|移除|取消/.test(prev)){
+        if(!ports.some(e=>e.type===type))issues.add('没有匹配的端口可移除。')
+        else{for(let k=ports.length-1;k>=0;k--)if(ports[k].type===type)ports.splice(k,1);touched=true}
+        continue
+      }
+      if(/不要|不需要|无需|不用/.test(prev))continue
+      const fmt=formatOf(after),list=rates(after)
+      const voltsText=prev.replace(/(?:USB)?5V供电/g,'')+' '+after
+      const levels=type==='uart'&&+number>1&&/分别|依次/.test(voltsText)&&!/跟随|外部参考|VREF|自适应/.test(voltsText)?
+        [...voltsText.matchAll(/(\d+(?:\.\d+)?)V/g)].map(m=>+m[1]):[]
+      if(levels.length>1&&levels.length!==+number)issues.add('请核对 TTL 口数量及各口的电平。')
+      const level=type==='uart'&&levels.length<2?levelOf(voltsText):null
+      const indices=ports.flatMap((p,j)=>p.type===type?[j]:[])
+      const assigned=old&&target?index:old&&indices.length===1&&!/再加|追加|新增/.test(prev)?indices[0]:null
+      const current=assigned!=null?ports[assigned]:null
+      if(!list.length&&/支持|静默|只听|监听|上电|终端|活动灯|标准帧|扩展帧/.test(after)&&!fmt&&
+        (ports.some(p=>p.type===type)||items.some(v=>v!==token&&v[0]===token[0])))continue
+      if(!list.length&&globalRate&&type!=='can')list.push(globalRate)
+      if(!list.length){
+        if(!i&&!prev.match(/路|口/) && ports.some(p=>p.type===type)&&/^(?:支持|终端|只听|跳帽|速率不变)/.test(after))continue
+        const residual=after.replace(/(?:USB)?5V(?:直流)?供电|(?:\d+(?:\.\d+)?)V|8[NEO][12]|120Ω|2\.0[AB]|\d+路/g,'')
+        if(/(?:\d{2,}|\d*[.]\d+|\d(?:BPS|BAUD|波特|BIT))|(?:波特率|速率)(?:改为|设为|为|是|用)?(?:高|低|中|可调|自选|可配)/.test(residual)){
+          issues.add('请明确 '+token[0]+' 的速率及单位。')
+          continue
+        }
+      }
+      if(!list.length&&current&&(current.type===type||current.type!=='can'&&type!=='can'))list.push(current.rate)
+      if(assigned!==null&&+number>1){issues.add('指定端口后请逐一修改。');continue}
+      if(+number>4||+number<1||list.length>1&&list.length!==+number){issues.add('请核对端口数与各口速率。');continue}
+      if(old&&assigned===null&&indices.length>1&&!/增加|再加|追加|新增/.test(prev)){
+        issues.add('有多个同类接口，请用 P1、P2 等端口号指定修改对象。');continue
+      }
+      for(let k=0;k<+number;k++){
+        const format=fmt??(type!=='can'&&current?.format)
+        const volts=levels[k]??level??current?.level
+        const entry={type,...(list.length?{rate:list[k]??list[0]}:{}),...(format?{format}:{}),...(type==='uart'&&volts!=null?{level:volts}:{})}
+        if(assigned!==null)edit(assigned,entry)
+        else{ports.push(entry);touched=true}
+      }
+    }
+  }
+  if(distributed){
+    const targets=ports.filter(e=>!distributed.serial||e.type!=='can')
+    if(targets.length!==distributed.rates.length)issues.add('请按端口顺序逐个给出速率。')
+    for(const [i,e]of targets.entries()){
+      if(e.rate&&e.rate!==distributed.rates[i])issues.add('同一端口存在两个不同的速率。')
+      e.rate=distributed.rates[i]
+    }
+  }
+  for(const {rate,format} of detached){
+    if(ports.length!==1){issues.add('请把速率或字符格式写在对应端口后面。');continue}
+    if(old)edit(0,{...ports[0],...(rate?{rate}:{}),...(format?{format}:{})})
+    else settings.push({index:0,rate,format})
+  }
+  applySettings(ports,settings,issues)
+  if(commonFormat||globalRate){
+    const format=formatOf(commonFormat??'')
+    for(const [i,e]of ports.entries())if(e.type!=='can'){
+      if(!old&&(format&&e.format&&format!==e.format||globalRate&&e.rate&&globalRate!==e.rate))
+        issues.add('串口通用设置与个别端口不一致。')
+      edit(i,{...e,...(format?{format}:{}),...(globalRate?{rate:globalRate}:{})})
+    }
+  }
+  for(const {count,serial}of totals){
+    if((serial?ports.filter(e=>e.type!=='can'):ports).length!==count)issues.add('声明的端口总数与逐路需求不一致。')
+  }
+  if(touched)put('links',ports)
+}
+export function parseHub(raw,{readLocks,isRevision,prior}){
+  const t=tidy(raw),out={auto:true,hub:true},issues=new Set(),refs=new Set()
+  const put=(k,v)=>{
+    if(Object.hasOwn(out,k)&&!same(out[k],v))issues.add('条件矛盾，请核对 '+k+'。')
+    out[k]=v;return ''
+  }
+  let locks=t.replace(/固定(?=[\d.]+V)/g,'')
+  if(prior?.hub){
+    const endpoints=prior.hub.io.map(e=>ids(e.i).j)
+    const connectors=['J1','J2','J3',...endpoints,...prior.hub.io.filter(jumper).map(e=>ids(e.i).link)]
+    locks=locks.replace(/(?:锁定|固定|锁住|保留|保持)(?:全部|所有)(接口|接插件|端口)(?:位置)?(?:和|与|、|及)(走线|布线|铜线)|(?:全部|所有)(接口|接插件|端口)(?:位置)?(?:和|与|、|及)(走线|布线|铜线)(?:锁定|固定|锁住|不动|不变)/g,
+      (_,a,b,c,d)=>'锁定所有'+(a||c)+',锁定所有'+(b||d))
+      .replace(/(?:保留|保持)(?:父版)?(?=(?:全部|所有)(?:原有|已有|现有)?(?:走线|布线|铜线|端口|接插件|接口))/g,'锁定')
+      .replace(/(?:所有|全部|各)?(通信|信号|对外)?(端口|接插件|接口)(?:位置)?/g,(_,specific,what)=>(specific||what==='端口'?endpoints:connectors).join('、'))
+      .replace(/(锁定|固定|锁住)主控/g,'$1U1')
+  }
+  readLocks(locks.replace(/(?:优化|美化|规整)(?:布局(?:和|与|、)?)?(?:布线|走线)/g,''),refs,issues,put,isRevision)
+  if(refs.size)out.lockRefs=[...refs].sort()
+  let clean=readMounting(readLayers(t,put,issues),put,issues)
+  const take=(re,fn)=>{clean=clean.replace(re,(...m)=>{fn(...m);return ','})}
+  take(/(\d+(?:\.\d+)?)(MM|CM)?[X×*乘](\d+(?:\.\d+)?)(MM|CM)/g,(_,a,u,b,v)=>{
+    put('widthMm',+a*((u??v)==='CM'?10:1));put('heightMm',+b*(v==='CM'?10:1))
+  })
+  take(/(?:预算|成本|单板物料)(?:不超过|低于|在|控制在|上限|不高于|最多|改为|改到|为|≤|<=|:)?[¥￥]?(\d+(?:\.\d+)?)(?:元|CNY)?|(\d+(?:\.\d+)?)(?:元|CNY)/g,(_,a,b)=>put('budgetCny',+(a??b)))
+  take(/(\d+)(?:片板|套|块板|PCS)/g,(_,a)=>put('quantity',+a))
+  take(/(FLASH|SRAM|RAM|接收缓冲|接收缓存|缓存)(?:区|容量|至少|不少于|改为|增至|加到|改成|不低于|为|:|=)*(\d+)(KI?B|K|B|字节)/g,
+    (_,type,n,unit)=>{const ram=/RAM|FLASH/.test(type);put(ram?type==='FLASH'?'flashKB':'ramKB':'bufferBytes',+n*(unit[0]==='K'?1024:1)/(ram?1024:1))})
+  take(/(?:失联|断联|超时|断开|掉线|无心跳|心跳超时)(?:后|时间|改为|改到|为|超过|设为|:|=)*(\d+(?:\.\d+)?)(MS|S|秒)/g,(_,n,u)=>put('idleMs',+n*(u==='MS'?1:1000)))
+  const no='(?:不需要|不装|不用|不带|不要|无需|无|取消|移除|去掉|关掉|关闭|不接|禁用)(?:所有|全部|任何)?'
+  for(const [k,words] of [['armKey','许可键|按键|按钮'],['indicator','状态灯|许可灯|状态指示灯'],
+    ['activity','(?:独立)?活动灯|收发指示灯|每口指示灯|每路指示灯'],['termination','(?:可跳选|可选|跳帽|独立)?(?:120Ω)?终端(?:电阻)?|120Ω端接'],['silent','硬件静默|硬件只听']]){
+    for(const m of t.matchAll(new RegExp('('+no+')?(?:每口|每路|各口)?(?:'+words+')','g')))put(k,!m[1])
+  }
+  if(/高阻|三态|自动断开(?:串口|发送|TX)|自动关断(?:串口|发送|TX)|独立(?:门控|禁用|关闭)(?:TX|发送)/.test(t)){
+    if(/高阻(?:接收|输入)|(?:RX|接收|输入)(?:口|脚|端)?(?:为|要|需|保持)?高阻|(?:RS(?:485|422|232)|CAN)(?:口|总线)?(?:发送|TX)?(?:要|需|必须)?高阻/.test(t))
+      issues.add('独立高阻选项仅针对 TTL 发送脚，接收常开。')
+    else put('txHiZ',!/(?:取消|去掉|不要|不需要|不用|关闭)(?:TTL|UART|逻辑串口)?(?:发送|TX)?(?:自动)?(?:高阻|三态|独立门控)/.test(t))
+  }
+  if(/按(?:照)?(?:上述|给定|输入|需求|原文|原有)?顺序|从左(?:到|至)右/.test(t))put('ordered',true)
+  if(new RegExp(no+'(?:指示)?灯').test(t)){put('indicator',false);put('activity',false)}
+  if(/常规布局|不优化|普通布线/.test(t))put('tidy',false)
+  else if(/优化|美化|整齐|规整|对齐/.test(t)){put('tidy',true);if(isRevision)put('refine',true)}
+  const rest=t.replace(new RegExp(no+'(?:隔离|CANFD|屏幕|无线|蓝牙|电池|硬件流控)','g'),'')
+  for(const m of rest.matchAll(/(\d+(?:\.\d+)?)V(?:直流)?(?:输入供电|供电|电源输入)|(?:输入电源|电源输入|供电电压|输入电压|电源|供电)(?:是|为|用|改为|改到)?(\d+(?:\.\d+)?)V/g))
+    if(+(m[1]??m[2])!==5)issues.add('通信板需要 USB 5 V 供电。')
+  if(/(?:^|[^\d.])(?:[6-9]|[1-9]\d+)(?:\.\d+)?V(?:电源|输入|输出|转|转为|直流|交流|接入|供电|电平|[,。;、]|$)/.test(rest))
+    issues.add('仅支持 USB 5 V 供电。目标板参考电压为 1.8 至 5 V。')
+  if([...rest.matchAll(/(\d+(?:\.\d+)?)V/g)].some(m=>Number(m[1])>5))
+    issues.add('通信板只接 USB 5 V，目标逻辑参考电压不得超过 5 V。')
+  if(/(?:逻辑电平|电平转换)/.test(rest)&&!/TTL|UART/.test(rest)&&!prior?.hub?.io?.some(p=>p.type==='uart'))
+    issues.add('请明确需要转换逻辑电平的 TTL 端口。')
+  if(/ESD保护|静电保护|防静电|瞬态抑制|外置TVS/.test(rest))issues.add('仅 USB 和 CAN 口配置专用外置 ESD 器件，其他接口与系统级防护尚未验证。')
+  if(/收发灯(?:分开|独立|各|分别)|分开发送和接收|收发分开(?:的)?(?:灯|指示)|(?:收发|TX和RX|TX、RX)(?:各|分别)(?:有|带|一|1|个|盏|单独|独立|两|2)*(?:灯|指示灯)|只监听不发|监听不发|不允许发送|禁止发送|永不发|[4-9]路(?:独立)?串口|[5679]个?数据位|1\.5个?停止位|双工切换|信号发生|电平自动识别|波特率自适应|波特率可调|动态改速|动态设置|任意波特率|示波器|波形|硬件采样|过流保护|过压保护|限流保护|自动波特率|CAN-?FD|CANXL|CANOPEN|J1939|LIN(?!K)|FLEXRAY|GPIB|ETHERCAT|PROFIBUS|RS449|RS423|RS530|隔离|不共地|非共地|独立地|高压|市电|车载|车规|OBD|汽车|工业现场|浪涌|防雷|保护等级|热插拔|供电输出|给目标板供电|外接电源|电池|USB[-_]?C|TYPE-?C|原生USB|USB主机|USBHID|虚拟串口|免驱|蓝牙|无线|WI-?FI|以太网|MODBUS|转发|路由|网关|互转|自动桥接|透明桥接|自动应答|硬件流控|RTS|CTS|总线互联|菊花链|端口桥接|RS422半双工|半双工RS422|全双工RS485|RS485全双工|RS485四线|四线RS485|总线供电|板载存储|掉电|板载显示|屏幕|SD卡|无损|不丢|满速|满载|自动识别波特率|自动检测波特率|硬件时间戳|纳秒|微秒精度|远程帧|只收不发|永久只读|只接收|[5679][NEO][12]|8[MS][12]|SPI|I2C|ADC|PWM|继电器|逻辑分析仪|电机|传感器/.test(rest))
+    issues.add('仅支持共地低压研发台架的 USB-B 分口调试。不能省略未支持的电气、协议或吞吐条件。')
+  if(/STM32|ESP32|ATMEGA|CH32|CH34\d|TCAN\d|THVD\d|MAX\d|MCP\d|SP32\d|SN65HVD|ISO\d|TRS\d|TXU\d/.test(t))issues.add('通信台按功能约束自动选型，暂不接受固定芯片。')
+  if([...t.matchAll(/(\d+(?:\.\d+)?)Ω/g)].some(m=>+m[1]!==120))issues.add('差分端接仅支持跳选 120 Ω。')
+  if(/(?:无|不要|取消|移除|去掉|不用|不接)(?:USB|电脑|供电|共地)/.test(t))issues.add('需要 USB 连接电脑并供电，全板共地。')
+  readLinks(clean,prior?.hub,put,issues)
+  if(!issues.size)try{parameters(out,prior?.hub?{spec:prior}:null)}catch(e){issues.add(e.message)}
+  return issues.size?{unsupported:[...issues]}:out
+}
+export function hubPrompt(revision){
+  return ['只返回 JSON。USB 串行调试台用 auto:true, hub:true。links 按输入顺序展开为 {type,rate}，type 为 can、485、422、232、uart 字符串。未写速率时不传 rate，明示则换成 bit/s。',
+    '串口按原文给 format，8N1、8N2、8E1、8O1。仅明确 TTL 电平时给 level 数字 1.8、2.5、3.3、5 或 ref（外部参考）。不猜器件或默认值。',
+    'TTL 发送按许可独立高阻、接收常开用 txHiZ:true。',
+    '按需给 ordered、activity、armKey、indicator、termination、silent、idleMs、bufferBytes、flashKB、ramKB、budgetCny、quantity、layerCount、widthMm、heightMm、drillMm、cornerRadiusMm、tidy、refine、lockRefs、lockRoutes。',
+    revision?'只提取改动，改变端口时给出完整端口数组。':'仅给明示字段。','不支持的要求放 unsupported。'].join('\n')
+}

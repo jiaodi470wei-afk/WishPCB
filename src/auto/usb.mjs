@@ -8,6 +8,8 @@ const bridge=part('WCH','CH340N','SOP8，内置时钟，3.3 V 模式下 V3 和 V
   'https://www.wch.cn/downloads/CH340DS1_PDF.html','C2977777')
 const clamp=part('STMicroelectronics','USBLC6-2SC6','SOT23-6，1/6 脚接 D−，3/4 脚接 D+，5 脚接原始 VBUS，1 脚在左下',
   'https://www.st.com/resource/en/datasheet/usblc6-2.pdf','C7519')
+const dataClamp=part('Texas Instruments','TPD2E2U06QDBZRQ1','DBZ SOT-23，1 脚在左下，D−、D+ 各一路，3 脚接地。只保护数据线，VBUS 不经过此器件',
+  'https://www.ti.com/lit/ds/symlink/tpd2e2u06-q1.pdf','C488151')
 const limit=part('Texas Instruments','TPS22918DBVR','DBV 6 脚，ON 接输入，CT 外接 1 nF，QOD 悬空。上电斜率控制，不提供过流保护',
   'https://www.ti.com/lit/ds/symlink/tps22918.pdf','C131941')
 
@@ -36,7 +38,15 @@ function serial(x,y){
     passive('C23','100nF',x+3.875,y+2.625,'3V3','GND')]
 }
 
-function protect(x,y){
+function protect(x,y,mpn){
+  // On two layers the supply of a 6-pin flow-through TVS would cut the
+  // USB return path. DBZ0003A is a shunt on the data pair only.
+  if(mpn===dataClamp.mpn){
+    const pins=[['IO1','USB_N',-.95,1.05],['IO2','USB_P',.95,1.05],['GND','GND',0,-1.05]]
+    return {ref:'D4',kind:'usb-esd',value:'TPD2E2U06-Q1',source:dataClamp,x,y,price:1.85,
+      footprint:'DBZ0003A_P0.95_S',body:body(x,y,3.04,1.75),
+      pads:pins.map(([name,net,u,v],i)=>smd(i+1,name,net,x+u,y+v,.60,1.30))}
+  }
   const pins=[['IO1','USB_N'],['GND','GND'],['IO2','USB_P'],['IO2','USB_P'],['VBUS','VBUS'],['IO1','USB_N']]
   return {ref:'D4',kind:'usb-esd',value:'USBLC6-2',source:clamp,x,y,price:1.32,
     footprint:'SOT23-6_P0.95_S',body:body(x,y,3,1.75),
@@ -54,7 +64,7 @@ function softStart(x,y){
 
 export function linkParts(s,y){
   const w=s.widthMm,mid=mm(w-11.25)
-  return [entry(w,y),protect(mid,mm(y+9.25)),...serial(mm(mid-1.27),mm(y+16.25)),
+  return [entry(w,y),protect(mid,mm(y+9.25),s.usbProtector),...serial(mm(mid-1.27),mm(y+16.25)),
     passive('C24','100nF',w-15.25,y+5,'VBUS','GND',true),...softStart(w-19,y-2.5)]
 }
 
@@ -85,7 +95,8 @@ export function usbReport(b){
     usbTraces(b).every(t=>traces.some(a=>same({...a,locked:false},t)))&&!b.vias.some(v=>isPair(v.net))&&
     wired('J1',...usbPort.signals)&&(music?wired('U9','GND',null,'MOUT','TX1','3V3','USB_P','USB_N','GND','USB_XI','USB_XO',
       null,null,null,null,null,null,'GND',null,'3V3',null):wired('U9','USB_P','USB_N','GND',null,'3V3','RX1','TX1','3V3'))&&
-    wired('D4','USB_N','GND','USB_P','USB_P','VBUS','USB_N')&&wired('U10','VBUS','GND','VBUS','RISE',null,'5V')&&
+    (c('D4').source?.mpn===dataClamp.mpn?wired('D4','USB_N','USB_P','GND'):
+      wired('D4','USB_N','GND','USB_P','USB_P','VBUS','USB_N'))&&wired('U10','VBUS','GND','VBUS','RISE',null,'5V')&&
     (music?wired('C22','3V3','GND')&&wired('C23','GND','3V3'):wired('C22','GND','3V3')&&wired('C23','3V3','GND'))&&wired('C24','VBUS','GND')&&wired('C25','GND','VBUS')&&wired('C26','RISE','GND')&&
     c('U1')?.pads[29].net==='TX1'&&c('U1')?.pads[30].net==='RX1'&&!c('J4')
   return {good,n,p,skew:mm(Math.abs(n-p))}

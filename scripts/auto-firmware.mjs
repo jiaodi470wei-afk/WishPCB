@@ -9,6 +9,7 @@ import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {loadDesign,readFiles} from '../src/store.mjs'
 import {coreFirmware,toolchain} from '../src/auto/firmware.mjs'
+import {families as hubFamilies} from '../src/hub/catalog.mjs'
 import {families,captureFamilies} from '../src/auto/catalog.mjs'
 import {cases,examples} from './auto-benchmark.mjs'
 
@@ -97,7 +98,7 @@ export async function compile(v,provided,{image=false,record=false}={}){
   const {spec,board}=v
   if(record)assert.ok(image&&spec.accessories?.records&&!spec.parameters&&!spec.expander,'记录版仅支持独立环境日志存储，无参数区或输出扩展。')
   assert.ok(spec.auto&&v.checks.every(c=>c.ok))
-  const chip=(spec.capture||spec.meter?captureFamilies:families).find(d=>d.model===spec.mcu)
+  const chip=(spec.hub?hubFamilies:spec.capture||spec.meter?captureFamilies:families).find(d=>d.model===spec.mcu)
   assert.ok(chip,'未知器件')
   const {prefix,flags}=toolchain(spec)
   const generated=coreFirmware(board,spec)
@@ -116,11 +117,15 @@ export async function compile(v,provided,{image=false,record=false}={}){
     const builds=[]
     let artifact
     // The record image must never inherit factory-test PWM or parameter-write flags.
-    for(const extra of image||spec.surface||spec.capture||spec.meter?[record?['-DENABLE_LOG=1']:[]]:[[],spec.drive?['-DENABLE_DRIVE=1']:switches]){
+    for(const extra of image||spec.hub||spec.surface||spec.capture||spec.meter?[record?['-DENABLE_LOG=1']:[]]:[[],spec.drive?['-DENABLE_DRIVE=1']:switches]){
       tools.run('gcc',[...tools.flags,...extra,...flags,'-o','app.elf'])
       tools.run('objcopy',['-O','binary',...(chip.family==='avr'?['-R','.eeprom']:[]),'app.elf','image.bin'])
       const bin=await readFile(join(cwd,'image.bin'))
       const stats=inspectImage(await readFile(join(cwd,'app.elf')),bin,chip)
+      if(spec.hub){
+        assert.ok(stats.staticRamBytes>=spec.hub.need*spec.hub.rxSize,'串口环形缓冲区没有完整链接')
+        assert.ok(stats.staticRamBytes+2048<=spec.hub.ram,'通信固件超过选型时的 SRAM 预算')
+      }
       if(spec.meter){
         if(spec.meter.record)assert.ok(stats.staticRamBytes>=spec.meter.payload,'故障采样区未完整链接')
         assert.ok(chip.ramKB*1024-stats.staticRamBytes>=2048,'功耗仪固件可用栈空间不足 2 KiB')

@@ -14,7 +14,13 @@ export const devices=[
 export const timingDevices=[
   {model:'STM32F303CCT6',series:'F303',core:'M4',flashKB:256,ramKB:40,ccmKB:8,maxMHz:72,hsiMaxMHz:64,price:29.5,lcsc:'C81523',url:st+'stm32f303cc.pdf'}
 ]
-export const byName=(model,timing=false)=>devices.find(d=>d.model===model)??(timing?timingDevices.find(d=>d.model===model):undefined)
+// DS9826 LQFP48. USART4 uses PA0 / PA1, pin 36 is VDDIO2.
+export const communicationDevices=['C8','CB'].map((part,i)=>({
+  model:'STM32F072'+part+'T6',series:'F072',core:'M0',flashKB:i?128:64,ramKB:16,maxMHz:48,hsiMaxMHz:48,
+  price:i?19.3:15.7,lcsc:i?'C81720':'C80488',url:st+'stm32f072'+part.toLowerCase()+'.pdf'
+}))
+export const byName=(model,timing=false,hub=false)=>devices.find(d=>d.model===model)??
+  (timing?timingDevices.find(d=>d.model===model):undefined)??(hub?communicationDevices.find(d=>d.model===model):undefined)
 
 const f103Pins=[
   'VBAT PC13 PC14 PC15 PD0 PD1 NRST VSSA VDDA PA0 PA1 PA2',
@@ -25,7 +31,8 @@ const f103Pins=[
 // DS9773, LQFP48 x8 column. Identical outline does not mean pin-compatible.
 const f030Pins=f103Pins.map((name,i)=>({1:'VDD',5:'PF0',6:'PF1',35:'PF6',36:'PF7'}[i+1]??name))
 const f303Pins=f103Pins.map((name,i)=>({5:'PF0',6:'PF1'}[i+1]??name))
-export function pinsFor(d){return [...(d.series==='F030'?f030Pins:d.series==='F303'?f303Pins:f103Pins)]}
+const f072Pins=f303Pins.map((name,i)=>i===35?'VDDIO2':name)
+export function pinsFor(d){return [...(d.series==='F072'?f072Pins:d.series==='F030'?f030Pins:d.series==='F303'?f303Pins:f103Pins)]}
 
 export const releasedJtag=({device,pinout})=>device.series==='F103'?['PA15','PB3','PB4'].filter(p=>pinout[p]?.role==='GPIO'):[]
 

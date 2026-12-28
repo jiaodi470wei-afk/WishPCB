@@ -1,3 +1,4 @@
+import {hubPreview} from './hub.js'
 import {meterPreview} from './meter.js'
 import {analyzerPreview} from './capture.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -87,9 +88,10 @@ export function outlinePreview(v){
     const n=Number(c.ref.replace(/^\D+/,''))
     const label=(s,cy,size=2.2,ink='#def9f3')=>'<text x="'+x+'" y="'+cy+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+size+'" font-weight="600" fill="'+ink+'">'+esc(s)+'</text>'
     if(k==='pot')art+=label(t.crossfade&&n===t.knobs?'XF':t.master&&n===t.knobs-Number(!!t.crossfade)?'M':n,y+.9,2.7,'#133e3b')
-    if(k==='button')art+=label(n===1?'R':v.capture||v.meter?'A':n>=21?'S'+(n-20):n-2,y+.56,1.55)
+    if(k==='button')art+=label(n===1?'R':v.capture||v.meter||v.hub?'A':n>=21?'S'+(n-20):n-2,y+.56,1.55)
     if(k==='screw'&&v.meter)art+=label('CH'+(n-10),y+.7,2.1,'#123c3c')+label('OUT+ IN+',y+2.85,1.38,'#123c3c')
-    if(k==='header'&&v.capture&&n>=20)art+=label('D'+(n-20),y-2.5,1.65)
+    if(k==='header'&&v.hub&&n>=11)art+=label(n>=21?(c.value==='TX LINK'?'TX':'120R'):'P'+(n-10),y-2.45,1.55)
+    else if(k==='header'&&v.capture&&n>=20)art+=label('D'+(n-20),y-2.5,1.65)
     else if(k==='header'&&n>=20)art+=label((n<30?'IN':n<40?'C':n<50?'V':'Q')+(n%10+1),y-2.1,1.55)
     if(k==='mcu')art+=label('U1',y+.6,1.7)
     if(k==='usb-b'||k==='din')art+=label(k==='din'?'MIDI':'USB',y+.8,1.95,'#193c3a')
@@ -109,6 +111,7 @@ export function previewPanel(v){
   const n=(val,unit)=>val+' '+unit
   const row=(a,b)=>'<div class="row"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>'
   const line=(a,b)=>'<div class="forecast"><strong>'+esc(a)+'</strong><p>'+esc(b)+'</p></div>'
+  if(v.hub)return hubPreview(v,row,line)
   if(v.meter)return meterPreview(v,row,line)
   if(v.capture)return analyzerPreview(v,row,line)
   const music=t.host==='midi'||t.din

@@ -1,0 +1,115 @@
+import {ids,label} from './catalog.mjs'
+import {slotCenter} from './layout.mjs'
+
+export function hubMark(c){
+  if(c.kind==='can-esd')return [-1,1,[-1.68,.78],[-1.68,1.38]]
+  if(c.kind!=='interface')return
+  if(c.footprint.includes('DBV'))return c.footprint.endsWith('R90')?[1,-1,[.63,-2.23],[1.27,-2.23]]:[-1,1,[-1.27,2.23],[-.63,2.23]]
+  if(c.footprint.includes('DCU'))return [1,1,[1.29,1.32],[1.84,1.32]]
+  if(c.footprint.includes('PW'))return [-1,1,[-2.95,2.52],[-2.95,3.18]]
+  const u=c.pads.length===14?3.81:1.905
+  return [1,-1,[u-.32,-3.98],[u+.32,-3.98]]
+}
+export function hubInk(c,b,g,{line,text,glyph,reserved}){
+  const {kind,x,y,body}=c
+  const mark=hubMark(c)
+  if(mark){
+    const [sx,,a,z]=mark
+    if(c.footprint.includes('DBV'))line([a,z,[(a[0]+z[0])/2,Math.sign(a[1])*2.56],a])
+    else if(c.footprint.includes('DCU'))line([a,z,[1.565,1.68],a])
+    else if(a[1]===z[1])line([a,z,[(a[0]+z[0])/2,-4.39],a])
+    else line([a,z,[a[0]+sx*.3,(a[1]+z[1])/2],a])
+    if(kind==='can-esd'){
+      line([[-1.54,-.75],[-1.54,-.1],[1.54,-.1],[1.54,-.75]])
+    }else{
+      for(const sign of [-1,1]){
+        if(c.footprint.includes('DCU'))line([[-.75,sign*1.22],[0,sign*1.22],[.75,sign*1.22]])
+        else{
+          const w=body.width/2+.15,h=body.height/2-.25
+          line([[sign*w,-h],[sign*w,0],[sign*w,h]])
+        }
+      }
+      if(!c.footprint.includes('DCU'))g.label={x,y}
+    }
+    return true
+  }
+  if(kind!=='header'||!/^J[12][1-4]$/.test(c.ref))return false
+  const end=body.width/2+.04,h=1.31
+  line([[-end+.45,-h],[end,-h],[end,h],[-end,h],[-end,-h+.45],[-end+.45,-h]])
+  line([[-end+2.58,-h],[-end+2.58,h]])
+  if(c.ref[1]==='1'){
+    const names={GND:'G',REF:'REF',TX:'TX',RX:'RX'}
+    for(const p of c.pads){
+      const k=p.net.split('_').at(-1)
+      text(g,p.x,y+2.23,names[k]??k,k==='REF'?.73:.84,.14)
+    }
+    g.label={x:x-end-2.1,y}
+  }else{
+    const tx=c.value==='TX LINK'
+    text(g,x,y-2.35,tx?'TX ON':'120R',.87,.145)
+    g.label={x,y:y+2.44}
+  }
+  reserved.push(glyph(g.label.x,g.label.y,c.ref,.82))
+  return true
+}
+
+export function hubLegend(b,result,base,{text,free,box,glyph,reserved}){
+  const {widthMm:w,heightMm:h,stm32:{hub:t}}=b
+  const seek=ref=>b.components.find(p=>p.ref===ref)
+  const mark=(x,y,str,size=.98,stroke=.16)=>{
+    if(!free(glyph(x,y,str,size),.08))return false
+    text(base,x,y,str,size,stroke)
+    return true
+  }
+  const draw=(points,width=.155)=>base.paths.push({points,width})
+  const center=i=>slotCenter(w,t.io.length,i)
+  const start=h-34
+  for(const e of t.io){
+    const x=center(e.slot),ref=ids(e.i),title='P'+(e.i+1)+'   '+label[e.type].replace('-','')
+    // The large port ID is a stable wire-side legend, independent of
+    // whether MCU pin assignment permutes the connector order.
+    text(base,x,h-33,title,1.14,.18)
+    if(e.slot){
+      const sep=(center(e.slot-1)+x)/2
+      draw([[sep,start],[sep,h-1.5]])
+      reserved.push(box(sep,(start+h-1.5)/2,.35,h-1.5-start))
+    }
+    const left=x-9.25,right=x+9.25
+    draw([[left,h-33.95],[left,h-32.05],[left+1.12,h-32.05]],.2)
+    draw([[right,h-33.95],[right,h-32.05],[right-1.12,h-32.05]],.2)
+    const led=seek(ref.led)
+    if(led?.y===6.125){
+      // A column of designators sits to the left of each light. The port ID
+      // between those two rows stays clear of the LED polarity stripe.
+      const u=led.x-2.25
+      for(const c of [led,seek(ref.limit)]){
+        if(!free(glyph(u,c.y,c.ref,.82),.1))continue
+        result.get(c.ref).label={x:u,y:c.y}
+        reserved.push(glyph(u,c.y,c.ref,.82))
+      }
+      mark(u,4.5625,'P'+(e.i+1),.96,.175)
+    }else if(led&&led.y<10)mark(led.x,led.y+2.65,'P'+(e.i+1),.94,.15)
+    if(e.type==='uart')mark(x+3.5,h-10.1,e.level==='ref'?'VREF IN':String(e.level).replace('.','V')+(Number.isInteger(e.level)?'V':''),.91)
+    if(e.type==='422')mark(x-6.7,h-9.6,'Y+ Z-',.85)
+    if(e.type==='485')mark(x,h-8.4,'A+   B-',.91)
+    if(e.type==='232')mark(x,h-8.4,'RS232',.91)
+    if(e.type==='can')mark(x+6.3,h-8.4,'CAN',.91)
+  }
+  if(t.indicator){const d=seek('D1');mark(d.x,d.y+2.4,'TX EN',.9)}
+  mark(w-15.8,3.16,'USB   /   5V',.98)
+  for(const [x,y] of [[18,27.5],[18,29.5],[19.5,12],[21,26],[w-30.5,32]]){
+    const patch=box(x,y,22,6.5)
+    if(!free(patch,.15))continue
+    const line=(points,width)=>draw(points.map(([u,v])=>[x+u,y+v]),width)
+    for(const dir of [-1,1]){
+      const a=dir*1.15
+      line([[-9.8,-a],[-5.65,-a],[-5.65-dir*.8,-a-.76]],.225)
+      line([[-5.65,-a],[-5.65-dir*.8,-a+.76]],.225)
+    }
+    text(base,x+3,y-1.3,'WISHPCB',1.4,.223)
+    text(base,x+3,y+1.38,'LINK   /   0'+t.io.length,.99,.16)
+    reserved.push(patch)
+    return true
+  }
+  return false
+}

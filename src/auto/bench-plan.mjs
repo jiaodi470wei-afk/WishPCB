@@ -1,15 +1,15 @@
 import {isDeepStrictEqual as same} from 'node:util'
-import {captureFamilies as families} from '../auto/catalog.mjs'
+import {captureFamilies} from '../auto/catalog.mjs'
 import {routeQuality} from '../auto/quality.mjs'
 import {place} from '../stm32/layout.mjs'
-import {checkMixed,costing} from '../stm32/check.mjs'
+import {checkMixed,costing,sameLocks} from '../stm32/check.mjs'
 import {routeBoard} from '../stm32/route.mjs'
 
 // Shared placement → clearance → budget → routing → post-route checks
 // for bench instruments. A compatible locked parent always wins over a
 // cheaper clean-sheet solution. The domain supplies electrical checks,
 // placement variants and additional terms for route scoring.
-export function benchSearch({key,parameters,poses,makeSpec,budgetFor,preference,compatible,titleFor,check,pathQuality,scoreBoard}){
+export function benchSearch({key,families=captureFamilies,parameters,poses,makeSpec,budgetFor,preference,compatible,titleFor,check,pathQuality,scoreBoard}){
   function candidates(r,base,count,profile,refine){
     return families.map(d=>{
       const row={d,layouts:[]}
@@ -69,6 +69,10 @@ export function benchSearch({key,parameters,poses,makeSpec,budgetFor,preference,
       variants.push(pose)
       try{
         if(old)for(const c of board.components)if(old.components.some(t=>t.ref===c.ref&&t.locked))c.locked=true
+        // Check component locks before routing, with the same geometry rules
+        // as the final comparison. Copper is checked after the actual route.
+        if(old&&spec.hub&&!sameLocks({...old,traces:[],vias:[]},board))
+          throw Error('试排会改动已锁定的器件位置、封装或焊盘。')
         if(old&&!refine&&same(board.components,old.components)){
           board.traces=structuredClone(old.traces)
           board.vias=structuredClone(old.vias)

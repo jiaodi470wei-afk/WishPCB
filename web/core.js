@@ -1,4 +1,5 @@
 // Functional designs share these controls between the dry run and saved project.
+import {hubEdits,hubPanel,hubParts} from './hub.js'
 import {meterEdits,meterPanel,meterParts} from './meter.js'
 import {analyzerEdits,analyzerPanel,analyzerParts,receiverPanel} from './capture.js'
 import {surfaceEdits,surfaceParts,surfacePanel} from './surface.js'
@@ -21,6 +22,7 @@ export const newChips=[
   ['低成本控制','低成本，3.3 V 供电，I²C、SPI、串口、2 路 ADC、2 路 PWM。']
 ]
 export function autoChips(s){
+  if(s.hub)return hubEdits(s.hub)
   if(s.meter)return meterEdits(s.meter)
   if(s.capture)return analyzerEdits(s.capture)
   if(s.surface)return surfaceEdits(s.surface)
@@ -191,6 +193,7 @@ export function routingPanel(d){
     <h3>实际布线</h3>${row('铜线总长',routing.length+' mm')+row('转角',routing.bends+' 处')+(routing.power!==undefined||routing.supply!==undefined?
       row('信号换层孔',routing.changes+' 个')+row('接地 / 供电过孔',routing.returns+' / '+((routing.power??0)+(routing.supply??0)))+
       (routing.entry?row('主控至供电平面',routing.entry+' mm 内'):''):row('地 / 其他过孔',routing.returns+' / '+routing.changes))+row('底层走线',routing.bottom+' mm')+(routing.feed?row('主控供电路径',routing.feed+' mm'):'')+(routing.complete>1?'<p>'+(routing.placements?'试排 '+routing.placements+' 组布局。':'')+'比较了 '+routing.complete+' 组可连通的布线。优先减少绕行、碎弯和信号换层。</p>':'')}
+    ${s.hub?row('外部差分线过孔',routing.busVias+' 个')+row('晶振走线',routing.crystal+' mm')+(routing.pump?row('最长电荷泵线',routing.pump+' mm'):''):''}
     ${s.meter?row('载流直线',routing.forceTracks+' 条 · 2 mm')+row('取样换层',routing.kelvinVias+' 个过孔')+row('最长取样线',routing.longest+' mm')+row('总线长度',routing.busLength+' mm'):''}
     ${s.capture?row('探头换层',routing.probeVias+' 个过孔')+row('最长采样路径',routing.longest+' mm')+row('晶振走线',routing.crystal+' mm'):''}
     ${s.surface?.adc?row('模拟信号换层',routing.analogVias+' 个过孔'):''}
@@ -205,18 +208,19 @@ export function corePanel(d,current,replacement){
   function button(n,i){
     if(!n)return '<small>'+esc(i)+' NC</small>'
     if(/^通道 CH[1-8]$/.test(n))return '<button data-net="'+n+'" aria-pressed="'+(current===n)+'">整路 '+n.slice(-3)+'</button>'
-    if(/^通道 D[0-7]$/.test(n))return '<button data-net="'+n+'" aria-pressed="'+(current===n)+'">整路 '+n.slice(-2)+'</button>'
+    if(/^通道 (?:D[0-7]|P[1-4])$/.test(n))return '<button data-net="'+n+'" aria-pressed="'+(current===n)+'">整路 '+n.slice(-2)+'</button>'
     const p=['3V3','GND','5V'].includes(n)?'':names.get(n)
     const expanded=bank?.pads.find(q=>q.net===n&&n.startsWith('PWM'))
     const detail=expanded?'U7.'+expanded.number+' · '+expanded.name:p?'U1.'+pinout[p].number+' · '+p+' · '+pinout[p].role:n
     return `<button data-net="${esc(n)}" title="${esc(detail)}" aria-pressed="${current===n}"><small>${esc(i)}</small> ${esc(n)}${p&&n!==p?' · '+esc(p):''}</button>`
   }
   const signal=[['TX1','TX1'],['RX1','RX1'],...Array.from({length:s.usbLink?s.adc:0},(_,i)=>['AIN'+i,'滤波后']),['LED_N','状态灯'],['KEY_N',s.zeroKey?'校零键':'用户键'],['ACC_VS','测量电源'],['BEEP','蜂鸣'],['GATE','栅极'],['BZ_N','负极'],['OE_N','PWM 使能']].filter(([net])=>(s.usbLink||!['TX1','RX1'].includes(net))&&d.board.components.some(c=>c.pads.some(p=>p.net===net)))
-  const used=(s.meter?meterParts(s.meter):s.capture?analyzerParts(s.capture):s.surface?surfaceParts(s.surface):[['U9','USB 串口',(s.baud||9600)+' 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1',s.drive?'动力防反接':'低边驱动',''],['U11','驱动',''],['U12','许可锁存',''],['U13','动力检测',''],['U14','回路整形',''],['D3','续流','']]).map(([ref,label,code])=>{
+  const used=(s.hub?hubParts(s.hub):s.meter?meterParts(s.meter):s.capture?analyzerParts(s.capture):s.surface?surfaceParts(s.surface):[['U9','USB 串口',(s.baud||9600)+' 8N1'],['U10','缓启动','5 V'],['D4','静电保护',''],['U8','倾角','0x53'],['U7','PWM','0x40'],['U5','照度','0x10'],['U6','温湿度',s.humidityPart?.startsWith('SHT')?'0x44':'0x38'],['U3','测温','0x48'],['U4','存储','0x50'],['BZ1','蜂鸣','5 V'],['Q1',s.drive?'动力防反接':'低边驱动',''],['U11','驱动',''],['U12','许可锁存',''],['U13','动力检测',''],['U14','回路整形',''],['D3','续流','']]).map(([ref,label,code])=>{
     const c=d.board.components.find(p=>p.ref===ref)
     return c?row(ref+' · '+label,c.value+(code?' · '+code:'')):''
   }).join('')
   return `<section class="measure-card stm-panel">
+    ${s.hub?hubPanel(d,button,row):''}
     ${s.meter?meterPanel(d,button,row):''}
     ${s.capture?analyzerPanel(d,button,row):''}
     ${s.surface?surfacePanel(d,button,row):''}
@@ -231,7 +235,7 @@ export function corePanel(d,current,replacement){
     ${row('目标主频',clock.sysMHz+' MHz · '+(clock.source==='HSE'?'外部晶体':'片内 RC'))}
     ${row('供电',s.inputV===s.logicV?s.logicV+' V 直供':'5 V → AP2112K → 3.3 V')}
     ${row('下载',s.stm32?'J2 · SWD':device.family==='avr'?'J2 · AVR ISP':'J2 · WCH SWIO')}
-    <p>${s.capture||s.meter?'主控电平':'接口电平'} ${s.logicV} V，${s.meter?'J1 只给仪表供电，各路负载由外部供电。':s.drive?'J1 只供逻辑，J14 动力单供且共地。':'J1 唯一供电。'}${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
+    <p>${s.capture||s.meter||s.hub?'主控电平':'接口电平'} ${s.logicV} V，${s.meter?'J1 只给仪表供电，各路负载由外部供电。':s.drive?'J1 只供逻辑，J14 动力单供且共地。':s.hub?.io.some(p=>p.type==='uart'&&p.level!==3.3)?'J1 供本板，REF 由目标板提供，仅供转换器 B 侧。':'J1 唯一供电。'}${device.family==='avr'?'J2 奇数脚在左，下载前断开 SPI 外设。':'J2 首脚为目标电压参考，勿接下载器供电输出。'}</p>
     ${used?'<h3>板载外设</h3>'+used:''}
     ${s.tilt?'<p>元件面向上为 0°。'+(s.zeroKey?'放稳后短按 SW2 校零，复位后清除。':'')+'仅测静态或缓慢变化的夹角。'+(s.usbLink?'J1 已有 USB 串口。':s.uart1||s.uart2||s.uart3?'电脑端需外接 3.3 V USB 转串口，9600 8N1。':'')+'</p>':''}
     ${s.usbLink&&!s.surface?'<p>J1 用 USB-B 数据线连接电脑。烧录走 J2，排针禁止反供。'+(s.adc?'J7 仅接共地 0 至 3.3 V 慢变信号，每路 1 kΩ 与 100 nF 低通滤波。':'')+'</p>':''}
@@ -248,7 +252,7 @@ export function corePanel(d,current,replacement){
     ${ports.map(p=>`<div class="stm-port"><strong>${esc(p.ref)} · ${esc(p.label)}</strong><div>${p.signals.map((net,i)=>button(net,i+1)).join('')}</div></div>`).join('')}
     ${d.firmwareUpdated?'<p class="firmware-note">此历史工程包内的程序已有更新。下方可按原参数下载新版源码。如需重新解释需求和报警边界，请从「按功能选型」新建。</p>':''}
     ${/^v\d+-[a-f0-9]{12}$/.test(d.id??'')?`<a class="firmware-link" download href="/api/firmware/${d.id}">下载引脚表与固件源码 ↓</a>`:'<p>生成工程后可下载引脚表与固件。</p>'}
-    ${!replacement&&d.imageBuild&&d.native?.ok&&d.native.manufacturing?.ok&&!d.invalid?'<button type="button" class="firmware-link" id="makeImage">'+(s.meter?'编译并下载功耗仪固件与曲线工具':s.capture?'编译并下载采样固件与查看器':s.surface?'编译并下载运行固件':'编译并下载自检包')+' ↓</button>'+
+    ${!replacement&&d.imageBuild&&d.native?.ok&&d.native.manufacturing?.ok&&!d.invalid?'<button type="button" class="firmware-link" id="makeImage">'+(s.hub?'编译并下载固件与通信调试页':s.meter?'编译并下载功耗仪固件与曲线工具':s.capture?'编译并下载采样固件与查看器':s.surface?'编译并下载运行固件':'编译并下载自检包')+' ↓</button>'+
         (a?.records&&!s.parameters&&!s.expander?'<button type="button" class="firmware-link" id="makeRecorder">编译并下载记录版 ↓</button><small>记录版烧录后会循环写入 U4，满片覆盖最早记录。请用专用空片或先备份。下载不会操作硬件。</small>':''):''}
     <small>${s.adc?'ADC 输入无过压保护。':''}${s.expander?'扩展输出复位为低电平。':s.pwm?'PWM 默认为高阻。':''}启用测试前先断开负载。尚未实物验证。</small>
     </section>`

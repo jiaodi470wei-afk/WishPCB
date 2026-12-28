@@ -20,7 +20,8 @@ export function arrangeBench(s,parts,ports,t){
   move(ref('C1'),x-6,y-4.5)
   move(ref('C5'),x-7.125,y+(s.tidy?1:.875))
   move(ref('C6'),x-11.375,y+1.75)
-  move(ref('C7'),x-5.5,y-9.25)
+  const row=s.hub&&s.placement.fan>=5
+  move(ref('C7'),row?x-10:x-5.5,row?y-8.625:y-9.25)
   const reset=y+(s.meter ? .25 : .125)
   if(s.tidy){
     move(ref('C8'),x-15.75,reset+.75)
@@ -31,22 +32,34 @@ export function arrangeBench(s,parts,ports,t){
     move(ref('C8'),x-15.75,y+3.25)
     move(ref('R1'),x-18,y+3.25)
   }
-  move(ref('R2'),x-1.875,y-9.25,true)
+  move(ref('R2'),row?x-6.25:x-1.875,row?y-8.625:y-9.25,true)
   if(ref('R3'))Object.assign(ref('R3'),passive('R3','10K',x+1.375,y+8.125,'BOOT1','GND',true))
-  if(s.meter&&s.placement.split){
+  if(s.meter&&s.placement.split||s.hub&&s.tidy){
     // Widen the escape on both sides of PB2. U1.24 remains within
     // 2 mm of its supply capacitor. PB2 has no strap on the F030.
     move(ref('C2'),x+4,y+6.125)
     if(ref('R3'))move(ref('R3'),x+.75,y+9.375)
   }
   move(ref('SW1'),s.tidy?6.25:7,s.tidy?reset:12.5,s.tidy)
-  const swd=header(port('J2'),x+4,3.25)
-  add(move(swd,swd.x,swd.y,true),header(port('J3'),x-12,3.25),...linkParts(s,12.5))
+  const swd=header(port('J2'),x+(row?10.17:4),3.25)
+  add(move(swd,swd.x,swd.y,true),header(port('J3'),x-(row?16.5:12),3.25),...linkParts(s,12.5))
   move(ref('U2'),w-28,10,true)
   move(ref('C9'),w-24.75,10,true)
   move(ref('C10'),w-31.25,10,true)
   if(t.armKey)add(button('SW2',w-27,24,'ARM_N'),s.meter&&s.tidy?
     passive('R8','10K',w-32,21.5,'3V3','ARM_N'):passive('R8','10K',w-29.5,19.25,'3V3','ARM_N',true))
   if(t.indicator)add(passive('D1','RED',w-37,24,'RUN_N','LED_A'),passive('R6','2K2',w-37,21.5,'3V3','LED_A'))
+  if(row){
+    const plus=s.placement.fan===6
+    const keyX=plus?w-27:w-29,keyY=plus?26.25:25
+    if(t.armKey){
+      move(ref('SW2'),keyX,keyY)
+      move(ref('R8'),keyX-2.5,keyY-4.75)
+    }
+    if(t.indicator){
+      move(ref('D1'),w-34,plus?29:28.5)
+      move(ref('R6'),w-34,plus?26.5:26)
+    }
+  }
   for(const c of parts)if(c.source.mpn==='CC0603JRNPO9BN180')c.source={...c.source,lcsc:'C107040'}
 }

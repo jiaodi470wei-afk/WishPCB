@@ -51,12 +51,32 @@ function links(page){
   return {nodes,occupied}
 }
 
+// Lines and symbol pins in our generated sheets are orthogonal. Use the
+// actual pin endpoints and drawn body, excluding the crosses on NC pins.
+// It is legal to meet a pin on the perimeter, never to run through a body.
+function checkSymbolClearance(ref,at,rows,wires){
+  const points=[]
+  for(const r of rows){
+    if(r.kind==='PIN')points.push([r.x,r.y])
+    if(r.kind==='POLY')for(const p of r.points)points.push([p.x,p.y])
+    if(r.kind==='RECT')points.push([r.dotX1,r.dotY1],[r.dotX2,r.dotY2])
+  }
+  if(!points.length)return
+  const xs=points.map(p=>at.x+p[0]),ys=points.map(p=>at.y+p[1])
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.max(...ys),bottom=Math.min(...ys)
+  for(const {startX:x,startY:y,endX:a,endY:b} of wires){
+    ensure(Math.max(x,a)<=left||Math.min(x,a)>=right||Math.max(y,b)<=bottom||Math.min(y,b)>=top,
+      ref+' 的原理图符号被连线穿过，请分开符号和连线')
+  }
+}
+
 export function auditTerminals(board,sch,pcb){
   const page=sch.get(id('sheet')),layout=pcb.get(id('pcb'))
   ensure(page&&layout,'缺少 P1 或 PCB1')
   if(board.cornerRadiusMm!==undefined)
     ensure(matchesOutline(board,layout.filter(r=>r.polyType==='BOARD_OUTLINE'||r.kind==='POLY'&&r.layerId===11)),'板框层尺寸、锁定状态或圆角与设计不符')
   const {nodes,occupied}=links(page)
+  const wires=board.stm32?.hub?byKind(page,'LINE'):null
   const symbols=indexed(page),parts=indexed(layout)
   const refs=new Set(),nets=new Set(),locations=new Set()
   let nc=0,pins=0
@@ -75,6 +95,7 @@ export function auditTerminals(board,sch,pcb){
       c.ref+' 的位号、器件值、符号或封装引用不匹配')
     for(const [key,value] of Object.entries(supplyFields(c)))ensure(field(page,a,key)===value&&field(layout,b,key)===value,c.ref+' 的选型字段 '+key+' 不一致')
     refs.add(c.ref)
+    if(wires)checkSymbolClearance(c.ref,at,sch.get(sym),wires)
     const lib=indexed(sch.get(sym)),pads=indexed(pcb.get(foot))
     ensure(byKind(sch.get(sym),'PIN').length===c.pads.length&&byKind(pcb.get(foot),'PAD').length===c.pads.length,
       c.ref+' 引脚或焊盘数不匹配')

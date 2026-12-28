@@ -1,0 +1,2894 @@
+[
+  {
+    "id": 1,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 44,
+    "unit": 39.09,
+    "schemes": [
+      "TCAN330DR"
+    ],
+    "pins": 168,
+    "nc": 27,
+    "nets": 27,
+    "mm": 542.67,
+    "bends": 77,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 2,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485"
+    ],
+    "mcu": "STM32F030C8T6",
+    "parts": 41,
+    "unit": 28.33,
+    "schemes": [
+      "THVD1410DR"
+    ],
+    "pins": 161,
+    "nc": 30,
+    "nets": 26,
+    "mm": 504.62,
+    "bends": 67,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 3,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 53,
+    "unit": 44.82,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR"
+    ],
+    "pins": 193,
+    "nc": 23,
+    "nets": 35,
+    "mm": 728.05,
+    "bends": 102,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 4,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-485 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "485"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 52,
+    "unit": 40.17,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1410DR"
+    ],
+    "pins": 190,
+    "nc": 23,
+    "nets": 35,
+    "mm": 690.34,
+    "bends": 90,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 5,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-485 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "485"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 62,
+    "unit": 50.55,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1410DR"
+    ],
+    "pins": 218,
+    "nc": 19,
+    "nets": 43,
+    "mm": 875.3,
+    "bends": 112,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 6,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-485 57600、RS-485 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "485",
+      "485"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 49.6,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1410DR",
+      "THVD1410DR"
+    ],
+    "pins": 215,
+    "nc": 19,
+    "nets": 43,
+    "mm": 863.87,
+    "bends": 107,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 7,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-485 57600、RS-485 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "485",
+      "485"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 59.98,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1410DR",
+      "THVD1410DR"
+    ],
+    "pins": 243,
+    "nc": 15,
+    "nets": 51,
+    "mm": 1203.84,
+    "bends": 133,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 8,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-485 57600、RS-422 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "485",
+      "422"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 53.46,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1410DR",
+      "THVD1452DR"
+    ],
+    "pins": 223,
+    "nc": 21,
+    "nets": 45,
+    "mm": 916.81,
+    "bends": 132,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 9,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-485 57600、RS-422 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "485",
+      "422"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 63.84,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1410DR",
+      "THVD1452DR"
+    ],
+    "pins": 251,
+    "nc": 17,
+    "nets": 53,
+    "mm": 1253.61,
+    "bends": 143,
+    "signalVias": 4,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 10,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-485 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "485",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 52.27,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1410DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 227,
+    "nc": 20,
+    "nets": 48,
+    "mm": 894.9,
+    "bends": 117,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 11,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-485 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "485",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 62.65,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1410DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 255,
+    "nc": 16,
+    "nets": 56,
+    "mm": 1206.97,
+    "bends": 141,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 12,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-485 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "485",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 59,
+    "unit": 44.81,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1410DR",
+      "3V3"
+    ],
+    "pins": 205,
+    "nc": 20,
+    "nets": 42,
+    "mm": 824.66,
+    "bends": 99,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 13,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-485 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "485",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 55.19,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1410DR",
+      "3V3"
+    ],
+    "pins": 233,
+    "nc": 16,
+    "nets": 50,
+    "mm": 1115.82,
+    "bends": 123,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 14,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-485 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "485",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 48.73,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1410DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 220,
+    "nc": 20,
+    "nets": 45,
+    "mm": 860.68,
+    "bends": 104,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 15,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-485 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "485",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 59.11,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1410DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 248,
+    "nc": 16,
+    "nets": 53,
+    "mm": 1152.34,
+    "bends": 127,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 16,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-422 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "422"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 52,
+    "unit": 44.03,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1452DR"
+    ],
+    "pins": 198,
+    "nc": 25,
+    "nets": 37,
+    "mm": 746.9,
+    "bends": 101,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 17,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-422 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "422"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 62,
+    "unit": 54.41,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1452DR"
+    ],
+    "pins": 226,
+    "nc": 21,
+    "nets": 45,
+    "mm": 926.22,
+    "bends": 124,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 18,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-422 57600、RS-422 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "422",
+      "422"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 57.32,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1452DR",
+      "THVD1452DR"
+    ],
+    "pins": 231,
+    "nc": 23,
+    "nets": 47,
+    "mm": 970.24,
+    "bends": 143,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 19,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-422 57600、RS-422 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "422",
+      "422"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 67.7,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1452DR",
+      "THVD1452DR"
+    ],
+    "pins": 259,
+    "nc": 19,
+    "nets": 55,
+    "mm": 1319.35,
+    "bends": 160,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 20,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-422 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "422",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 56.13,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1452DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 235,
+    "nc": 22,
+    "nets": 50,
+    "mm": 949,
+    "bends": 130,
+    "signalVias": 4,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 21,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-422 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "422",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 66.51,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1452DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 263,
+    "nc": 18,
+    "nets": 58,
+    "mm": 1251.56,
+    "bends": 156,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 22,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-422 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "422",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 59,
+    "unit": 48.67,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1452DR",
+      "3V3"
+    ],
+    "pins": 213,
+    "nc": 22,
+    "nets": 44,
+    "mm": 861.34,
+    "bends": 116,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 23,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-422 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "422",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 59.05,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1452DR",
+      "3V3"
+    ],
+    "pins": 241,
+    "nc": 18,
+    "nets": 52,
+    "mm": 1170.58,
+    "bends": 135,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 24,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-422 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "422",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 52.59,
+    "schemes": [
+      "THVD1410DR",
+      "THVD1452DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 228,
+    "nc": 22,
+    "nets": 47,
+    "mm": 897.36,
+    "bends": 121,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 25,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-422 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "422",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 62.97,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "THVD1452DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 256,
+    "nc": 18,
+    "nets": 55,
+    "mm": 1207.1,
+    "bends": 139,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 26,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-232 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 54,
+    "unit": 42.84,
+    "schemes": [
+      "THVD1410DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 202,
+    "nc": 24,
+    "nets": 40,
+    "mm": 715.51,
+    "bends": 102,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 27,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-232 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 64,
+    "unit": 53.22,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 230,
+    "nc": 20,
+    "nets": 48,
+    "mm": 892.14,
+    "bends": 117,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 28,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-232 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 54.94,
+    "schemes": [
+      "THVD1410DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 239,
+    "nc": 21,
+    "nets": 53,
+    "mm": 928.01,
+    "bends": 139,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 29,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-232 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 65.32,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 267,
+    "nc": 17,
+    "nets": 61,
+    "mm": 1216.74,
+    "bends": 149,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 30,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-232 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 47.48,
+    "schemes": [
+      "THVD1410DR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 217,
+    "nc": 21,
+    "nets": 47,
+    "mm": 855.72,
+    "bends": 121,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 31,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-232 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 57.86,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 245,
+    "nc": 17,
+    "nets": 55,
+    "mm": 1135.76,
+    "bends": 128,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 32,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、RS-232 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 51.4,
+    "schemes": [
+      "THVD1410DR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 232,
+    "nc": 21,
+    "nets": 50,
+    "mm": 891.74,
+    "bends": 126,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 33,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、RS-232 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 61.78,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 260,
+    "nc": 17,
+    "nets": 58,
+    "mm": 1172.29,
+    "bends": 132,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 34,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 50,
+    "unit": 35.38,
+    "schemes": [
+      "THVD1410DR",
+      "3V3"
+    ],
+    "pins": 180,
+    "nc": 24,
+    "nets": 34,
+    "mm": 639.66,
+    "bends": 80,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 35,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 60,
+    "unit": 45.76,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "3V3"
+    ],
+    "pins": 208,
+    "nc": 20,
+    "nets": 42,
+    "mm": 856.62,
+    "bends": 103,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 36,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 57,
+    "unit": 40.02,
+    "schemes": [
+      "THVD1410DR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 195,
+    "nc": 21,
+    "nets": 41,
+    "mm": 777.52,
+    "bends": 90,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 37,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 50.4,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 223,
+    "nc": 17,
+    "nets": 49,
+    "mm": 1072.94,
+    "bends": 108,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 38,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 43.94,
+    "schemes": [
+      "THVD1410DR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 210,
+    "nc": 21,
+    "nets": 44,
+    "mm": 813.54,
+    "bends": 95,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 39,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 54.32,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 238,
+    "nc": 17,
+    "nets": 52,
+    "mm": 1109.46,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 40,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 54,
+    "unit": 39.3,
+    "schemes": [
+      "THVD1410DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 195,
+    "nc": 24,
+    "nets": 37,
+    "mm": 677.23,
+    "bends": 84,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 41,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 64,
+    "unit": 49.68,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 223,
+    "nc": 20,
+    "nets": 45,
+    "mm": 883.54,
+    "bends": 105,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 42,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 47.86,
+    "schemes": [
+      "THVD1410DR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 225,
+    "nc": 21,
+    "nets": 47,
+    "mm": 827.94,
+    "bends": 97,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 43,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 58.24,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 253,
+    "nc": 17,
+    "nets": 55,
+    "mm": 1145.38,
+    "bends": 117,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 44,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422"
+    ],
+    "mcu": "STM32F030C8T6",
+    "parts": 41,
+    "unit": 32.19,
+    "schemes": [
+      "THVD1452DR"
+    ],
+    "pins": 169,
+    "nc": 32,
+    "nets": 28,
+    "mm": 559.41,
+    "bends": 84,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 45,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 53,
+    "unit": 48.68,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR"
+    ],
+    "pins": 201,
+    "nc": 25,
+    "nets": 37,
+    "mm": 781.93,
+    "bends": 114,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 46,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-422 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "422"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 52,
+    "unit": 47.89,
+    "schemes": [
+      "THVD1452DR",
+      "THVD1452DR"
+    ],
+    "pins": 206,
+    "nc": 27,
+    "nets": 39,
+    "mm": 799.6,
+    "bends": 113,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 47,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-422 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "422"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 62,
+    "unit": 58.27,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "THVD1452DR"
+    ],
+    "pins": 234,
+    "nc": 23,
+    "nets": 47,
+    "mm": 981.91,
+    "bends": 136,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 48,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-422 57600、RS-422 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "422",
+      "422"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 61.18,
+    "schemes": [
+      "THVD1452DR",
+      "THVD1452DR",
+      "THVD1452DR"
+    ],
+    "pins": 239,
+    "nc": 25,
+    "nets": 49,
+    "mm": 1022.95,
+    "bends": 146,
+    "signalVias": 4,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 49,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-422 57600、RS-422 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "422",
+      "422"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 71.56,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "THVD1452DR",
+      "THVD1452DR"
+    ],
+    "pins": 267,
+    "nc": 21,
+    "nets": 57,
+    "mm": 1339.51,
+    "bends": 175,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 50,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-422 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "422",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 59.99,
+    "schemes": [
+      "THVD1452DR",
+      "THVD1452DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 243,
+    "nc": 24,
+    "nets": 52,
+    "mm": 1003.07,
+    "bends": 144,
+    "signalVias": 4,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 51,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-422 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "422",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 70.37,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "THVD1452DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 271,
+    "nc": 20,
+    "nets": 60,
+    "mm": 1304.7,
+    "bends": 168,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 52,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-422 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "422",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 59,
+    "unit": 52.53,
+    "schemes": [
+      "THVD1452DR",
+      "THVD1452DR",
+      "3V3"
+    ],
+    "pins": 221,
+    "nc": 24,
+    "nets": 46,
+    "mm": 915.41,
+    "bends": 130,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 53,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-422 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "422",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 62.91,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "THVD1452DR",
+      "3V3"
+    ],
+    "pins": 249,
+    "nc": 20,
+    "nets": 54,
+    "mm": 1221.27,
+    "bends": 147,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 54,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-422 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "422",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 56.45,
+    "schemes": [
+      "THVD1452DR",
+      "THVD1452DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 236,
+    "nc": 24,
+    "nets": 49,
+    "mm": 951.43,
+    "bends": 135,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 55,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-422 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "422",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 66.83,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "THVD1452DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 264,
+    "nc": 20,
+    "nets": 57,
+    "mm": 1257.79,
+    "bends": 151,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 56,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-232 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 54,
+    "unit": 46.7,
+    "schemes": [
+      "THVD1452DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 210,
+    "nc": 26,
+    "nets": 42,
+    "mm": 768.2,
+    "bends": 114,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 57,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-232 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 64,
+    "unit": 57.08,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 238,
+    "nc": 22,
+    "nets": 50,
+    "mm": 943.06,
+    "bends": 129,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 58,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-232 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 58.8,
+    "schemes": [
+      "THVD1452DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 247,
+    "nc": 23,
+    "nets": 55,
+    "mm": 982.08,
+    "bends": 153,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 59,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-232 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 69.18,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 275,
+    "nc": 19,
+    "nets": 63,
+    "mm": 1267.44,
+    "bends": 161,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 60,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-232 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 51.34,
+    "schemes": [
+      "THVD1452DR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 225,
+    "nc": 23,
+    "nets": 49,
+    "mm": 909.79,
+    "bends": 135,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 61,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-232 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 61.72,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 253,
+    "nc": 19,
+    "nets": 57,
+    "mm": 1186.46,
+    "bends": 140,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 62,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、RS-232 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 55.26,
+    "schemes": [
+      "THVD1452DR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 240,
+    "nc": 23,
+    "nets": 52,
+    "mm": 945.81,
+    "bends": 140,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 63,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、RS-232 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 65.64,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 268,
+    "nc": 19,
+    "nets": 60,
+    "mm": 1222.98,
+    "bends": 144,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 64,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 50,
+    "unit": 39.24,
+    "schemes": [
+      "THVD1452DR",
+      "3V3"
+    ],
+    "pins": 188,
+    "nc": 26,
+    "nets": 36,
+    "mm": 692.13,
+    "bends": 92,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 65,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 60,
+    "unit": 49.62,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "3V3"
+    ],
+    "pins": 216,
+    "nc": 22,
+    "nets": 44,
+    "mm": 931.77,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 66,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 57,
+    "unit": 43.88,
+    "schemes": [
+      "THVD1452DR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 203,
+    "nc": 23,
+    "nets": 43,
+    "mm": 831.59,
+    "bends": 104,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 67,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 54.26,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 231,
+    "nc": 19,
+    "nets": 51,
+    "mm": 1123.63,
+    "bends": 120,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 68,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 61,
+    "unit": 47.8,
+    "schemes": [
+      "THVD1452DR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 218,
+    "nc": 23,
+    "nets": 46,
+    "mm": 867.61,
+    "bends": 109,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 69,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 58.18,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 246,
+    "nc": 19,
+    "nets": 54,
+    "mm": 1160.15,
+    "bends": 124,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 70,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 54,
+    "unit": 43.16,
+    "schemes": [
+      "THVD1452DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 203,
+    "nc": 26,
+    "nets": 39,
+    "mm": 729.93,
+    "bends": 96,
+    "signalVias": 1,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 71,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 64,
+    "unit": 53.54,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 231,
+    "nc": 22,
+    "nets": 47,
+    "mm": 940,
+    "bends": 117,
+    "signalVias": 5,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 72,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "422",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 51.72,
+    "schemes": [
+      "THVD1452DR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 233,
+    "nc": 23,
+    "nets": 49,
+    "mm": 882.01,
+    "bends": 111,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 73,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "422",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 62.1,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 261,
+    "nc": 19,
+    "nets": 57,
+    "mm": 1196.07,
+    "bends": 129,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 74,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232"
+    ],
+    "mcu": "STM32F030C8T6",
+    "parts": 43,
+    "unit": 31,
+    "schemes": [
+      "TRS3221EIPWR"
+    ],
+    "pins": 173,
+    "nc": 31,
+    "nets": 31,
+    "mm": 526.78,
+    "bends": 78,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 75,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 55,
+    "unit": 47.49,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 205,
+    "nc": 24,
+    "nets": 40,
+    "mm": 752.23,
+    "bends": 110,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 76,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、RS-232 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 56,
+    "unit": 45.51,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 214,
+    "nc": 25,
+    "nets": 45,
+    "mm": 739.69,
+    "bends": 110,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 77,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、RS-232 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 66,
+    "unit": 55.89,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 242,
+    "nc": 21,
+    "nets": 53,
+    "mm": 932.68,
+    "bends": 124,
+    "signalVias": 7,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 78,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、RS-232 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 57.61,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 251,
+    "nc": 22,
+    "nets": 58,
+    "mm": 951.05,
+    "bends": 150,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 79,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、RS-232 57600、RS-232 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "232",
+      "232"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 67.99,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR"
+    ],
+    "pins": 279,
+    "nc": 18,
+    "nets": 66,
+    "mm": 1240.93,
+    "bends": 157,
+    "signalVias": 7,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 80,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、RS-232 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 50.15,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 229,
+    "nc": 22,
+    "nets": 52,
+    "mm": 879.02,
+    "bends": 132,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 81,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、RS-232 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 60.53,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 257,
+    "nc": 18,
+    "nets": 60,
+    "mm": 1159.95,
+    "bends": 136,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 82,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、RS-232 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 54.07,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 244,
+    "nc": 22,
+    "nets": 55,
+    "mm": 915.04,
+    "bends": 137,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 83,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、RS-232 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 64.45,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 272,
+    "nc": 18,
+    "nets": 63,
+    "mm": 1196.47,
+    "bends": 140,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 84,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 52,
+    "unit": 38.05,
+    "schemes": [
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 192,
+    "nc": 25,
+    "nets": 39,
+    "mm": 691.74,
+    "bends": 92,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 85,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 62,
+    "unit": 48.43,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "3V3"
+    ],
+    "pins": 220,
+    "nc": 21,
+    "nets": 47,
+    "mm": 867.26,
+    "bends": 105,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 86,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 59,
+    "unit": 42.69,
+    "schemes": [
+      "TRS3221EIPWR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 207,
+    "nc": 22,
+    "nets": 46,
+    "mm": 800.66,
+    "bends": 101,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 87,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 53.07,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 235,
+    "nc": 18,
+    "nets": 54,
+    "mm": 1097.13,
+    "bends": 116,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 88,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 46.61,
+    "schemes": [
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 222,
+    "nc": 22,
+    "nets": 49,
+    "mm": 836.68,
+    "bends": 106,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 89,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 56.99,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 250,
+    "nc": 18,
+    "nets": 57,
+    "mm": 1133.65,
+    "bends": 120,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 90,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 56,
+    "unit": 41.97,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 207,
+    "nc": 25,
+    "nets": 42,
+    "mm": 727.98,
+    "bends": 98,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 91,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 66,
+    "unit": 52.35,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR"
+    ],
+    "pins": 235,
+    "nc": 21,
+    "nets": 50,
+    "mm": 903.28,
+    "bends": 110,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 92,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 50.53,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 237,
+    "nc": 22,
+    "nets": 52,
+    "mm": 851.03,
+    "bends": 108,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 93,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 60.91,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 265,
+    "nc": 18,
+    "nets": 60,
+    "mm": 1169.56,
+    "bends": 125,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 94,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "direct"
+    ],
+    "mcu": "STM32F030C8T6",
+    "parts": 39,
+    "unit": 23.54,
+    "schemes": [
+      "3V3"
+    ],
+    "pins": 151,
+    "nc": 31,
+    "nets": 25,
+    "mm": 465.89,
+    "bends": 60,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 95,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 51,
+    "unit": 40.03,
+    "schemes": [
+      "TCAN330DR",
+      "3V3"
+    ],
+    "pins": 183,
+    "nc": 24,
+    "nets": 34,
+    "mm": 695.74,
+    "bends": 93,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 96,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 48,
+    "unit": 30.59,
+    "schemes": [
+      "3V3",
+      "3V3"
+    ],
+    "pins": 170,
+    "nc": 25,
+    "nets": 33,
+    "mm": 606.3,
+    "bends": 71,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 97,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 58,
+    "unit": 40.97,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 198,
+    "nc": 21,
+    "nets": 41,
+    "mm": 816.17,
+    "bends": 94,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 98,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 55,
+    "unit": 35.23,
+    "schemes": [
+      "3V3",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 185,
+    "nc": 22,
+    "nets": 40,
+    "mm": 742.03,
+    "bends": 82,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 99,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 45.61,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 213,
+    "nc": 18,
+    "nets": 48,
+    "mm": 1037.35,
+    "bends": 99,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 100,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 59,
+    "unit": 39.15,
+    "schemes": [
+      "3V3",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 200,
+    "nc": 22,
+    "nets": 43,
+    "mm": 778.05,
+    "bends": 87,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 101,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 49.53,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 228,
+    "nc": 18,
+    "nets": 51,
+    "mm": 1073.88,
+    "bends": 103,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 102,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 52,
+    "unit": 34.51,
+    "schemes": [
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 185,
+    "nc": 25,
+    "nets": 36,
+    "mm": 644.1,
+    "bends": 75,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 103,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "direct",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 62,
+    "unit": 44.89,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 213,
+    "nc": 21,
+    "nets": 44,
+    "mm": 852.19,
+    "bends": 99,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 104,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 43.07,
+    "schemes": [
+      "3V3",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 215,
+    "nc": 22,
+    "nets": 46,
+    "mm": 792.34,
+    "bends": 88,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 105,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 53.45,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 243,
+    "nc": 18,
+    "nets": 54,
+    "mm": 1109.79,
+    "bends": 108,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 106,
+    "prompt": "研发台架做 USB 通信调试板，共地，1.8 V TTL 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "shifted"
+    ],
+    "mcu": "STM32F030C8T6",
+    "parts": 43,
+    "unit": 27.46,
+    "schemes": [
+      "TXU0202DCUR"
+    ],
+    "pins": 166,
+    "nc": 31,
+    "nets": 28,
+    "mm": 506.05,
+    "bends": 68,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 107,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、1.8 V TTL 115200。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 55,
+    "unit": 43.95,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0202DCUR"
+    ],
+    "pins": 198,
+    "nc": 24,
+    "nets": 37,
+    "mm": 732.76,
+    "bends": 98,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 108,
+    "prompt": "研发台架做 USB 通信调试板，共地，1.8 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 56,
+    "unit": 38.43,
+    "schemes": [
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 200,
+    "nc": 25,
+    "nets": 39,
+    "mm": 681.12,
+    "bends": 80,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 109,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 66,
+    "unit": 48.81,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 228,
+    "nc": 21,
+    "nets": 47,
+    "mm": 897.14,
+    "bends": 101,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 110,
+    "prompt": "研发台架做 USB 通信调试板，共地，1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 46.99,
+    "schemes": [
+      "TXU0202DCUR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 230,
+    "nc": 22,
+    "nets": 49,
+    "mm": 828.36,
+    "bends": 93,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 111,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 57.37,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0202DCUR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 258,
+    "nc": 18,
+    "nets": 57,
+    "mm": 1145.81,
+    "bends": 113,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  }
+]

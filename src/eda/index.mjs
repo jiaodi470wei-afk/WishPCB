@@ -1,3 +1,4 @@
+import {verifyLand} from '../hub/lands.mjs'
 import { describe, id } from './records.mjs';
 import { pcb } from './pcb.mjs';
 import { records, auditTerminals } from './terminals.mjs';
@@ -23,6 +24,7 @@ function project() {
 
 /** 生成独立的嘉立创 EDA 文件夹工程。只返回文件映射，不写磁盘或打开编辑器。 */
 export function buildEda(board) {
+  if (board.stm32?.hub) for (const c of board.components) verifyLand(c)
   const components = board.components.map(describe);
   const { config, symbols, sheet } = schematic(components, ids, board);
   const { footprints, pcb: layout } = pcb(board, components, ids);

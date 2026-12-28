@@ -1,3 +1,5 @@
+import {assemblyFile} from './hub/assembly.mjs'
+import {benchFiles} from './hub/bench.mjs'
 import { createServer } from 'node:http'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -15,7 +17,7 @@ import { Conflict,plan,designSchema } from './planner.mjs'
 import { projectView } from './eda/view.mjs'
 import {compareLayout,comparisonPage} from './auto/layout-compare.mjs'
 import { understand } from './requirements.mjs'
-import { interactivePlan } from './drive/job.mjs'
+import { trialPlanner } from './hub/preview.mjs'
 import { readReplay, replayPage, replayPolicy } from './drive/replay.mjs'
 import { guide } from './guide.mjs'
 import { panelPreview } from './panel-preview.mjs'
@@ -32,7 +34,7 @@ const assets = new Map([
   ['/example-eight.svg',['../docs/eight-13.svg','image/svg+xml']],
   ['/example-hybrid.svg',['../docs/hybrid-13.svg','image/svg+xml']],
   ['/auto.html',['auto.html','text/html']],['/gallery.css',['gallery.css','text/css']],['/gallery.js',['gallery.js','text/javascript']],['/examples.js',['examples.js','text/javascript']],
-  ['/meter.js',['meter.js','text/javascript']], ['/capture.js',['capture.js','text/javascript']], ['/surface.js',['surface.js','text/javascript']], ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
+  ['/hub.js',['hub.js','text/javascript']], ['/meter.js',['meter.js','text/javascript']], ['/capture.js',['capture.js','text/javascript']], ['/surface.js',['surface.js','text/javascript']], ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
   ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],
   ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
@@ -40,6 +42,7 @@ const assets = new Map([
 export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
   let checking = false
   let pendingProbe
+  const trials=trialPlanner()
   // Compilation from the UI is opt-in, restricted to the configured local
   // toolchain and the current, verified board. Never accept sources or flags.
   const imageBuild=s=>!!(dir===root&&s.auto&&process.env[s.stm32?'WISH_ARM_BIN':s.controller==='avr'?'WISH_AVR_BIN':'WISH_WCH_BIN'])
@@ -79,14 +82,25 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail|link|bench|assembly)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
-          if(match[1]==='logic'||match[1]==='rail'){
+          if(['bench','assembly'].includes(match[1])){
+            if(!v.spec.hub)return send({error:'本版没有该配套工具。'},404)
+            const proof=await nativeReport(v,dir)
+            if(!proof?.ok||!proof.manufacturing?.ok)return send({error:'请先复验本版制造文件。'},409)
+            const tool=match[1]
+            const data=tool==='bench'?benchFiles(v)['bench.html']:
+              assemblyFile(v,(await readFabrication(join(dir,'..','artifacts'),v.id,proof))['native/pick.tsv'])
+            res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
+              'Content-Disposition':'attachment; filename="'+v.id+'-'+tool+'.html"'})
+            return res.end(data)
+          }
+          if(['logic','rail','link'].includes(match[1])){
             const page=match[1]+'.html'
-            const data=(match[1]==='logic'?v.spec.capture:v.spec.meter)&&(await readFiles(v,dir))['firmware/'+page]
-            if(!data)return send({error:'本版没有配套的波形查看器。'},404)
+            const data=(match[1]==='link'?v.spec.hub:match[1]==='logic'?v.spec.capture:v.spec.meter)&&(await readFiles(v,dir))['firmware/'+page]
+            if(!data)return send({error:'本版没有该配套工具。'},404)
             res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
               'Content-Disposition':'attachment; filename="'+v.id+'-'+page+'"'})
             return res.end(data)
@@ -259,10 +273,10 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             let parsed
             try{parsed=await parseWish(prompt,{provider:'local',isRevision:!!previous,prior:previous?.spec})}
             catch(e){throw new Conflict(e.message)}
-            const v=await interactivePlan(parsed.intent,previous)
+            const v=await trials.preview(parsed.intent,previous)
             return send({...v,metrics:comparison(v,previous),view:projectView(v.board,buildEda(v.board))})
           }
-          const design=await generate({prompt,parent,provider},{dir,solve:interactivePlan})
+          const design=await generate({prompt,parent,provider},{dir,solve:trials.commit})
           return send(await describe(design),201)
         }finally{checking=false}
       }

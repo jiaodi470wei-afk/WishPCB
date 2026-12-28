@@ -12,21 +12,32 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
     musicSheet(board,l,end,{block,put,tag,connect,earth,note,info})
     n++
   }else{
-  block(n++,l,1010,end,615,'USB 数据通道与静电防护','USB-B    /    UART  '+(m.drive||m.surface||m.capture||m.meter?115200:9600)+'  8N1')
+  block(n++,l,1010,end,615,'USB 数据通道与静电防护','USB-B    /    UART  '+(m.hub?921600:m.drive||m.surface||m.capture||m.meter?115200:9600)+'  8N1')
   put('J1',x(80),855)
-  put('D4',x(305),855)
+  const shunt=board.components.find(c=>c.ref==='D4').pads.length===3
+  put('D4',x(305),shunt?760:855)
   put('U9',x(550),855)
   const line=(a,b,u,y)=>connect(a,[[a,b]],[x(u),y])
-  line('J1.1','D4.5',185,915)
-  line('J1.2','D4.6',185,880)
-  line('J1.3','D4.4',185,850)
-  line('D4.1','U9.2',425,880)
-  line('D4.3','U9.1',425,850)
+  if(shunt){
+    tag('J1.1',80)
+    connect('J1.2',[['J1.2',[x(220),880],'U9.2'],[[x(220),880],[x(220),775],'D4.1']],[x(390),880])
+    connect('J1.3',[['J1.3',[x(195),850],'U9.1'],[[x(195),850],[x(195),745],'D4.2']],[x(390),850])
+  }else{
+    line('J1.1','D4.5',185,915)
+    line('J1.2','D4.6',185,880)
+    line('J1.3','D4.4',185,850)
+    line('D4.1','U9.2',425,880)
+    line('D4.3','U9.1',425,850)
+  }
   connect('J1.4',[['J1.4',[x(175),820],[x(175),795],[x(175),770],[x(175),760]],
     ['J1.5',[x(175),795]],['J1.6',[x(175),770]]],[x(165),820])
   earth(x(175),760)
-  connect('D4.2',[['D4.2',[x(425),820],'U9.3'],[[x(425),820],[x(425),785]]],[x(417),820])
-  earth(x(425),785)
+  if(shunt){
+    connect('D4.3',[['D4.3',[x(425),760],[x(425),720]]],[x(402),760])
+    connect('U9.3',[['U9.3',[x(455),820],[x(455),780]]],[x(455),820])
+    earth(x(455),780)
+  }else connect('D4.2',[['D4.2',[x(425),820],'U9.3'],[[x(425),820],[x(425),785]]],[x(417),820])
+  earth(x(425),shunt?720:785)
   tag('U9.5',95);tag('U9.8',70);tag('U9.6',95);tag('U9.7',95)
   put('C24',x(90),690)
   put('C22',x(515),690)
@@ -39,8 +50,8 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
       ['C22.'+(3-pad),[x(515),y]],['C23.'+pad,[x(635),y]]],[x(680),y])
     if(pad===2)earth(x(710),640)
   }
-  info(x(205),701,'TXD → PA10     /     RXD ← PA9')
-  note(x(205),672,'U9 使用片内时钟，V3 与 VCC 接 3V3。')
+  info(x(205),shunt?683:701,'TXD → PA10     /     RXD ← PA9')
+  note(x(205),shunt?650:672,'U9 使用片内时钟，V3 与 VCC 接 3V3。')
   }
   block(n++,l,600,end,305,'上电斜率控制','VBUS    →    5V    /    CT  1 nF')
   put('U10',x(310),465)
@@ -58,7 +69,7 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
   note(x(535),431,'QOD 不接，停用快速放电。')
   note(x(535),398,'输出 5V 供给 U2'+(board.components.some(c=>c.ref==='BZ1')?' 和 BZ1':'')+'。')
   note(x(535),365,'上电前检查极性和短路。')
-  if(m.drive||m.surface||m.capture||m.meter)return
+  if(m.drive||m.surface||m.capture||m.meter||m.hub)return
   const pins=Object.entries(m.pinout).filter(([,q])=>q.net.startsWith('AIN'))
     .sort((a,b)=>+a[1].net.slice(3)-Number(b[1].net.slice(3)))
   let top=290

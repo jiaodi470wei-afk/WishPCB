@@ -1,5 +1,29 @@
 # 用 Codex 宿主生成愿板工程
 
+## 从需要调试的设备开始
+
+用户可以只说「做一块共地 USB 通信调试板，帮我同时调试一条经典 CAN、两路 RS-485 和目标板的 TTL 串口，能看每口收发记录，按键确认后才允许发送，板框 R3，自动选层。」将需求原文和明确条件送给 `node scripts/wish.mjs --host --firmware` 的 UTF-8 标准输入。用工作台输入中文或直接运行 `node scripts/wish.mjs "需求原文"` 也可以走本地选型。
+
+```json
+{"prompt":"做一块共地 USB 通信调试板，帮我同时调试一条经典 CAN、两路 RS-485 和目标板的 TTL 串口，能看每口收发记录，按键确认后才允许发送，板框 R3，自动选层。","intent":{"auto":true,"hub":true,"layerCount":"auto","armKey":true,"links":[{"type":"can"},{"type":"485"},{"type":"485"},{"type":"uart"}],"cornerRadiusMm":3}}
+```
+
+省略的速率和电平不要补进宿主 JSON。规划器会给出默认值并标在报告。复验样例中的 CAN 使用 500 kbit/s，三路异步口均用 115200 8N1，TTL 跟随目标板参考电压。用户明示的条件则必须保留，包括每一路的速率、帧格式和电平。下面的需求在相同主控资源上选用不同收发电路。
+
+```json
+{"prompt":"研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。分口显示时间戳、收发十六进制，能筛选并导出 CSV。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。","intent":{"auto":true,"hub":true,"links":[{"type":"can","rate":500000},{"type":"485","rate":115200},{"type":"232","rate":57600},{"type":"uart","rate":115200,"level":"ref"}],"termination":true,"activity":true,"armKey":true,"idleMs":2000,"budgetCny":160,"layerCount":"auto","cornerRadiusMm":3,"tidy":true}}
+```
+
+若用户继续提出下一行改动，请把 `parent` 换成上一个**明确速率的四口项目**生成的实际版本号。锁定范围从父版工程读取，仅传本次改动。
+
+```json
+{"prompt":"保留所有接口位置，TTL 口上电、复位和撤销许可后 TX 自动高阻，接收保持开启，优化布局布线。","intent":{"auto":true,"hub":true,"lockRefs":["J1","J11","J12","J13","J14","J2","J21","J22","J24","J3"],"txHiZ":true,"tidy":true,"refine":true},"parent":"v1-<父版编号>"}
+```
+
+这里锁住接口的器件、焊盘、位置与网络。允许在锁外增加独立收发与下拉电阻并调整布线。若还要求锁住全部走线，必须报告冲突。需要控制接收时，请勿把 `txHiZ` 当作能关闭 RX 的选项。不得把高阻等同于隔离。
+
+命令使用本机 EDA CLI 复验，`--firmware` 另需 `WISH_ARM_BIN` 指向 Arm GNU Toolchain 的 bin 目录。若用户要求查看，追加 `--open` 让程序只打开新副本。已经生成并验收的版本可运行 `node src/cli.mjs open 版本号`。详情见[通信调试台工程记录](engineering-20.md)。
+
 ## 从各路的电压与电流量程开始
 
 用户可以只输入中文，不指定物料。直流功耗仪在桌面工作台和 `node scripts/wish.mjs "需求原文"` 均可使用。宿主模式把下方 UTF-8 JSON 作为 `node scripts/wish.mjs --host --firmware --open` 的标准输入。编译依赖本机 Arm 工具链，可按需省略 `--firmware`。这一命令不会烧录。

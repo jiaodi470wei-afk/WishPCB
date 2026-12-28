@@ -5,7 +5,7 @@ const clockHeader=source('clock.h')
 const c=source('bringup.c').replace('#include "stm32-clock.h"\n',clockHeader),i2c=source('i2c.h'),logger=source('log.h'),reader=source('readlog.py')
 export function stmRuntime(board,spec){
   const {device,clock,pinout}=board.stm32
-  const f0=device.series==='F030',tx=spec.uart1?1:spec.uart2?2:0
+  const f0=device.core==='M0',tx=spec.uart1?1:spec.uart2?2:0
   const hz=clock.sysMHz*1000000
   const a=spec.accessories
   const constants={

@@ -1,0 +1,110 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from zipfile import ZipFile
+import argparse, tempfile, re
+parser=argparse.ArgumentParser(description='Exercise the local workbench with the verified four-port project. No EDA edits or device I/O.')
+parser.add_argument('design')
+parser.add_argument('--port',type=int,default=4173)
+parser.add_argument('--channel',default=None)
+args=parser.parse_args()
+design=args.design
+assert re.fullmatch(r'v[12]-[0-9a-f]{12}',design)
+site='http://127.0.0.1:'+str(args.port)
+with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
+    root=Path(scratch)
+    b=pw.chromium.launch(channel=args.channel,headless=True)
+    p=b.new_page(viewport={'width':1600,'height':992},accept_downloads=True)
+    p.set_default_timeout(25000)
+    errs=[]
+    p.on('pageerror',lambda ex:errs.append(str(ex)))
+    p.on('response',lambda r:print('response',r.status,r.url) if r.status>=400 and 'favicon' not in r.url else None)
+    def snap(name):
+        p.screenshot(path=root/(name+'.png'))
+        print(name,'viewport',p.evaluate('[document.documentElement.scrollWidth,document.documentElement.scrollHeight]'),'errors',errs)
+    try:
+        p.goto(site+'/#'+design)
+        p.wait_for_selector('#graphic svg')
+        print(p.inner_text('#title'),p.inner_text('#content')[:380],p.inner_text('#feedback')[:100])
+        assert 'WishPCB' in p.inner_text('#release')
+        assert '通信调试台' in p.inner_text('#content')
+        if design.startswith('v2-'):
+            assert '高阻' in p.inner_text('#content')
+            p.click('#content button[data-net="P4_EN"]')
+            assert p.input_value('#net')=='P4_EN'
+            assert p.locator('#graphic [data-net="P4_EN"]').count()>0
+        snap('workbench')
+        for i in [4,2,3,1]:
+            key='通道 P'+str(i)
+            p.click('#content button[data-net="'+key+'"]')
+            assert p.input_value('#net')==key
+            assert 'J1'+str(i) in p.inner_text('#legend')
+            assert p.locator('[data-net="P'+str(i)+'_DOUT"]').count()>0
+        snap('canpcb')
+        p.click('[data-mode=sch]')
+        assert 'TCAN330DR' in p.inner_text('#legend')
+        snap('cansch')
+        p.click('#original')
+        p.wait_for_selector('#graphic img')
+        p.locator('#graphic img').evaluate('img=>img.decode()')
+        p.click('#original')
+        p.click('[data-mode=pcb]')
+        with p.expect_download() as down:p.click('[href="/api/link/'+design+'"]')
+        assert Path(down.value.path()).read_bytes()==Path('workspace',design,'firmware','link.html').read_bytes()
+        with p.expect_download() as down:p.click('[href="/api/bench/'+design+'"]')
+        bench=Path(down.value.path()).read_bytes()
+        assert len(bench)>10000
+        with p.expect_download() as down:p.click('[href="/api/assembly/'+design+'"]')
+        assembly=Path(down.value.path()).read_bytes()
+        assert len(assembly)>10000 and design.encode() in assembly
+        for panel in ['selection','bom','checks','overview']:
+            p.click('.tabs [data-panel='+panel+']')
+            print(panel,p.inner_text('#content')[:80])
+        with p.expect_download() as down:p.click('#export')
+        with ZipFile(down.value.path()) as z:
+            assert z.testzip()==None and z.read('native/gerber.zip')
+            assert z.read('bench.html')==bench
+            assert z.read('assembly.html')==assembly
+            (root/'review.html').write_bytes(z.read('review.html'))
+            print('exported',len(z.filelist))
+        p.click('#new')
+        p.locator('#shortcuts').evaluate('el=>el.open=true')
+        p.get_by_role('button',name="多协议通信调试台",exact=True).click()
+        p.wait_for_selector('#content:has-text("通信接口"):has-text("STM32F072C8T6")')
+        snap('preview')
+        p.fill('#prompt','USB 转单路 3.3V TTL，9600，双层板，不要灯，不要按键，常规布局。')
+        p.wait_for_selector('#content:has-text("通信接口"):has-text("STM32F030C8T6")')
+        p.click('#trial')
+        p.wait_for_selector('#trialGraphic svg',timeout=65000)
+        snap('trial')
+        p.click('#trialSch')
+        assert p.locator('#trialGraphic svg').count()>0
+        p.click('#trialBack')
+        p.goto(site+'/auto.html#new')
+        p.click('button[data-sample=channels]')
+        wish=p.input_value('#wish')
+        assert '两路 RS-485' in wish and 'TTL' in wish
+        p.fill('#wish','共地USB调试板，CAN 250 kbit/s 和 RS-422 115200，四层板，R3，常规布局。')
+        p.click('#try')
+        p.wait_for_selector('#page .frame img',timeout=65000)
+        assert 'THVD1452DR' in p.inner_text('#page') and 'TCAN330DR' in p.inner_text('#page')
+        assert '复位与许可' in p.inner_text('#page')
+        snap('gallery')
+        p.goto((root/'review.html').as_uri())
+        for i in [1,4,2,3]:
+            target='P'+str(i)
+            p.click('[data-target='+target+']')
+            assert p.input_value('#lookup')==target
+            assert 'J1'+str(i) in p.inner_text('#wires')
+            assert p.locator('svg .picked[data-net="'+target+'_DIN"]').count()>=2
+            if i==4:snap('review')
+            p.get_by_role('button',name=target+'_DIN',exact=True).first.click()
+            assert target+'_DIN' in p.inner_text('#message')
+        assert not errs,errs
+        print('all workbench OK')
+    except Exception:
+        print('errors',errs)
+        snap('problem')
+        print(p.inner_text('body')[:600])
+        raise
+    finally:
+        b.close()

@@ -14,7 +14,7 @@ export function benchLanes(t,{lane,pad,point},mode){
   if(mode!==7){
     const [a0,a1]=xy('U1.30'),[m,n]=xy('U9.7'),[u0,u1]=xy('U9.6')
     const turn=m-18.25,level=a1+1
-    if(t.rails&&turn>a0+2){
+    if((t.rails||t.links)&&turn>a0+2){
       // A shared horizontal escape from the MCU. Test two ways to get
       // past the reversed pin order at the opposite end. Avoid the two
       // bypass caps and their local return vias without moving USB.

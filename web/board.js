@@ -162,6 +162,8 @@ function nativeInk(collection){
 // buffer and MCU nets electrically separate on both drawings.
 const pathIndex=key=>/^通道 D[0-7]$/.test(key)?Number(key.slice(-1)):-1
 function associated(key){
+  const port=/^通道 (P[1-4])$/.exec(key)?.[1]
+  if(port)return name=>!!name&&name.startsWith(port+'_')
   const i=pathIndex(key)
   const ch=/^通道 CH([1-8])$/.exec(key)?.[1]
   const nets=ch?['SRC'+ch,'LOAD'+ch]:i<0?[key]:['IN'+i,'A'+i,'Y'+i,'D'+i]
@@ -380,21 +382,21 @@ export function thresholdState(trigger,trip,release,input,previous=false){
 }
 
 function probeRegion(design,key,sheet){
-  const t=design.spec.meter
-  const path=t?Number(/^通道 CH([1-8])$/.exec(key)?.[1]??0)-1:pathIndex(key)
-  const n=path>=0?path:t?Number(/^(?:SRC|LOAD|TRIP|LED)([1-8])$/.exec(key)?.[1])-1:
+  const t=design.spec.meter,hub=design.spec.hub
+  const path=hub?Number(/^通道 P([1-4])$/.exec(key)?.[1]??0)-1:t?Number(/^通道 CH([1-8])$/.exec(key)?.[1]??0)-1:pathIndex(key)
+  const n=path>=0?path:hub?Number(/^P([1-4])_/.exec(key)?.[1])-1:t?Number(/^(?:SRC|LOAD|TRIP|LED)([1-8])$/.exec(key)?.[1])-1:
     Number(/^(?:IN|A|Y|D)([0-7])$/.exec(key)?.[1])
-  if(!(t??design.spec.capture).io[n])return null
+  if(!(t??hub??design.spec.capture).io[n])return null
   const matches=associated(key)
   const target=design.board.components.filter(c=>c.pads.some(p=>matches(p.net)))
   let points=[]
   if(sheet){
-    const select=new Set(target.filter(c=>path<0||c.ref!=='U1').map(c=>c.ref))
+    const select=new Set(target.filter(c=>hub||path<0||c.ref!=='U1').map(c=>c.ref))
     for(const g of design.view?.sheet?.groups??[])if(select.has(g.ref)&&g.bounds){
       const [x,y,u,v]=g.bounds
       points.push([x,y],[u,v])
     }
-    if(!t&&path>=0)for(const g of design.view?.sheet?.groups??[])for(const label of g.labels){
+    if(!t&&!hub&&path>=0)for(const g of design.view?.sheet?.groups??[])for(const label of g.labels){
       if(label.text.startsWith('PA'+n+' ')&&label.text.includes('/'))
         points.push([label.at[0]+label.size*label.text.length*.53,label.at[1]])
     }
@@ -413,7 +415,7 @@ function probeRegion(design,key,sheet){
 
 // 用原生图框定位输入电路或主控。传感器和存储器变化时，电路所在的行、列也会变化。
 export function channelRegion(design,net,sheet,cpu=false){
-  if(design?.spec?.capture||design?.spec?.meter)return probeRegion(design,net,sheet)
+  if(design?.spec?.capture||design?.spec?.meter||design?.spec?.hub)return probeRegion(design,net,sheet)
   const match=/^(?:ADC|IN)([1-4])$/.exec(net)
   const spi=design?.spec.externalAdc&&/^SPI_(?:CS|CLK|MOSI|MISO)$/.test(net)
   const rtu=design?.spec.rs485&&/^RS_(?:A|B|TX|RX|EN)$/.test(net)

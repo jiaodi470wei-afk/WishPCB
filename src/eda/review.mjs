@@ -3,6 +3,7 @@
 // No file loading, external script or remote connection is necessary.
 import {createHash} from 'node:crypto'
 import {projectView} from './view.mjs'
+import {hubReview} from '../hub/review.mjs'
 import {railReview,railStyles} from '../rail/review.mjs'
 import {pcb,schematic} from '../../web/board.js'
 
@@ -51,13 +52,21 @@ function interact(){
           b.onclick=()=>draw(value)
           root.append(b)
         }
-        add(lane.port+'.2　IN+ 电源',pair[0])
-        root.append('→')
-        add(lane.shunt+' 分流',lane.shunt)
-        root.append('→')
-        add(lane.port+'.1　OUT+ 负载',pair[1])
-        root.append('　取样')
-        add(lane.probe+' 监测器',lane.probe)
+        if(lane.protocol){
+          add('U1 主控','U1')
+          if(lane.probe)add(lane.probe+' 收发器',lane.probe)
+          if(lane.jump)add(lane.jump+' 跳帽',lane.jump)
+          add(lane.port+' 接口',lane.port)
+          for(const signal of pair)add(signal,signal)
+        }else{
+          add(lane.port+'.2　IN+ 电源',pair[0])
+          root.append('→')
+          add(lane.shunt+' 分流',lane.shunt)
+          root.append('→')
+          add(lane.port+'.1　OUT+ 负载',pair[1])
+          root.append('　取样')
+          add(lane.probe+' 监测器',lane.probe)
+        }
       }
     }
     const refs=new Set(group.map(p=>p.ref))
@@ -78,7 +87,7 @@ function interact(){
     }
     $('message').textContent=!token?'点击器件、走线或焊盘，左右两图同步定位。':
       token+'　'+(net?refs.size+' 个器件':byRef.get(token))+'　'+group.length+' 个焊盘'+
-      (lane?'　·　2 mm 载流，0.20 mm 分路取样':'')
+      (lane?.protocol?'　·　'+lane.protocol+'　'+lane.time:lane?'　·　2 mm 载流，0.20 mm 分路取样':'')
     $('links').replaceChildren()
     for(const p of group){
       const b=document.createElement('button')
@@ -125,7 +134,7 @@ main{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}section{border:1px s
 .faint{opacity:.2!important}.picked{opacity:1!important}#layout .picked>polyline{stroke:#ffff88}#layout [data-ref].picked>rect:first-of-type{stroke:#fff799;stroke-width:.2}#layout [data-net].picked>rect,#layout [data-net].picked>circle:first-of-type{fill:#fefe67}
 #sheet .picked>rect{fill:#abdfa8;fill-opacity:.32}#sheet .picked text{paint-order:stroke;stroke:#f5fff4;stroke-width:.85px}#sheet .picked polyline:not([stroke="transparent"]){stroke:#10705d;stroke-width:2}
 @media(max-width:900px){main{grid-template-columns:1fr}svg{height:40vh}body{font-size:14px}h1{font-size:20px}}`
-  const rail=v.spec.meter?railReview(v.spec.meter):''
+  const rail=v.spec.hub?hubReview(b,escape):v.spec.meter?railReview(v.spec.meter):''
   const quick=['U1','J1','GND','3V3','SDA','AIN0','KEY1','BIT1','EXT_TX','IN0','A0','Y0','D0','ARM_N','RUN_N','CAL'].filter(k=>parts.some(([ref,,list])=>ref===k||list.some(q=>q[2]===k)))
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'sha256-'+hash+'\'; base-uri \'none\'; form-action \'none\'">'+

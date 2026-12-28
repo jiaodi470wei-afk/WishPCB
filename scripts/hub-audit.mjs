@@ -1,0 +1,225 @@
+// Compare actual saved native projects to their functional requests and
+// manufacturing outputs. Do not transfer a proof between equivalent layouts.
+import {join,resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {root,loadDesign} from '../src/store.mjs'
+import {bundle} from '../src/bundle.mjs'
+import {plan} from '../src/planner.mjs'
+import {parseWish} from '../src/intent.mjs'
+import {hubProfile} from '../src/hub/firmware.mjs'
+import {pathQuality} from '../src/hub/check.mjs'
+import {projectView} from '../src/eda/view.mjs'
+import {comparePlots,unpackPlots} from '../src/eda/manufacture.mjs'
+import {buildForWorkspace} from './auto-image.mjs'
+import {inspect} from './hub-matrix.mjs'
+import {complete,expectations} from './hub-variants.mjs'
+import {caseNames,caseText,home,saved,inspectVersion,option} from './hub-qualify.mjs'
+import {revisions} from './hub-cases.mjs'
+import {placementData} from '../src/hub/assembly.mjs'
+import {inspectReference} from './hub-reference.mjs'
+export const digest=data=>createHash('sha256').update(data).digest('hex')
+const sourcing=new Map(JSON.parse(await readFile(new URL('../docs/hub-parts-20.json',import.meta.url),'utf8')).map(p=>[p.lcsc,p]))
+const strip=a=>a.map(({locked,...q})=>q)
+const route=q=>({mm:q.length,bends:q.bends,signalVias:q.changes,groundVias:q.returns,powerVias:q.power,vbusVias:q.supply,sharp:q.sharp})
+
+export function verifyImage(v,files,proof,image){
+  const m=image.manifest
+  assert.equal(m.project,v.id)
+  assert.equal(m.mcu,v.spec.mcu)
+  assert.equal(m.port,'SWD')
+  assert.deepEqual(m.hub,hubProfile(v.spec))
+  assert.equal(m.viewerSha256,digest(files['firmware/link.html']))
+  assert.equal(m.channelMapSha256,digest(files['channel-map.csv']))
+  assert.equal(m.pinoutSha256,digest(files['pinout.csv']))
+  assert.equal(m.gerberSha256,proof.manufacturing.hashes['gerber.zip'])
+  assert.ok(m.flashBytes<=v.board.stm32.device.flashKB*1024)
+  assert.ok(m.staticRamBytes+2048<=v.spec.hub.ram)
+  // Both archives are small, CRC-protected flat ZIPs with no directory entries.
+  const contents=unpackPlots(image.packed,true)
+  assert.deepEqual(JSON.parse(contents.get('manifest.json')),m)
+  assert.equal(digest(contents.get(m.file)),m.fileSha256)
+  assert.deepEqual(contents.get('link.html'),files['firmware/link.html'])
+  assert.deepEqual(contents.get('channel-map.csv'),files['channel-map.csv'])
+  assert.equal(digest(image.packed),image.sha256)
+}
+
+function fixedJacks(base,v){
+  const refs=base.v.board.components.filter(c=>c.ref.startsWith('J')).map(c=>c.ref).sort()
+  assert.deepEqual(v.parsed.intent.lockRefs,refs)
+  for(const ref of refs){
+    const a=base.v.board.components.find(c=>c.ref===ref),b=v.board.components.find(c=>c.ref===ref)
+    assert.ok(b.locked)
+    assert.deepEqual(strip([a]),strip([b]))
+  }
+  return refs
+}
+
+function locked(base,v,files){
+  const comparable=['traces','vias']
+  for(const k of comparable){
+    assert.deepEqual(strip(v.board[k]),strip(base.v.board[k]))
+    assert.ok(v.board[k].every(c=>c.locked))
+  }
+  const part=(version,ref)=>version.board.components.find(c=>c.ref===ref)
+  fixedJacks(base,v)
+  const plots=comparePlots(base.files['native/gerber.zip'],files['native/gerber.zip'])
+  assert.ok(plots.match)
+  const changes=v.board.components.flatMap(c=>{
+    const old=part(base.v,c.ref)
+    return c.source.mpn===old.source.mpn?[]:[{ref:c.ref,before:old.source.mpn,after:c.source.mpn}]
+  })
+  assert.equal(changes.length,1)
+  return {traces:v.board.traces.length,vias:v.board.vias.length,connectors:v.parsed.intent.lockRefs.length,plots,changes}
+}
+
+export async function engineeringFacts(key,v,files,proof,image,base){
+  const {spec:s,board:b,selection:{routing:q}}=v
+  const {terminals}=projectView(b,files)
+  const m=proof.manufacturing
+  const assembly=placementData(v,files['native/pick.tsv'])
+  assert.equal(assembly.pickSha256,m.hashes['pick.tsv'])
+  assert.equal(assembly.stats.pins,terminals.pins)
+  for(const part of assembly.parts){
+    const row=sourcing.get(part.supplier)
+    assert.ok(row&&row.product===part.mpn&&row.mpn===part.mpn,part.ref+' 物料编号需要复核')
+  }
+  assert.ok(proof.ok&&m.ok&&proof.groundMatch&&proof.outlineMatch&&proof.netsMatch&&proof.geometryMatch)
+  assert.equal(proof.ercCount,0)
+  assert.equal(proof.drcCount,0)
+  assert.equal(proof.pinCount,terminals.pins)
+  assert.equal(m.ipcPins,terminals.pins)
+  assert.equal(m.segments,proof.traceSegments)
+  assert.equal(m.vias,b.vias.length)
+  assert.equal(m.ipcVias,b.vias.length)
+  assert.equal(m.components,b.components.length)
+  assert.ok(m.outline.closed&&m.outline.arcs===4&&m.outline.cornerRadiusMm===s.cornerRadiusMm)
+  assert.ok(m.plane.net==='GND'&&m.plane.regions===1&&m.plane.usbReturn)
+  if(s.layerCount===4)assert.ok(proof.stackMatch&&m.powerPlane.net==='3V3'&&m.powerPlane.regions===1)
+  for(const [file,sha]of Object.entries(m.hashes))assert.equal(digest(files['native/'+file]),sha)
+  assert.equal(q.returns+q.power+q.supply+q.changes,b.vias.length)
+  for(const [net,number] of [['3V3',q.power],['VBUS',q.supply],['GND',q.returns]])
+    assert.equal(b.vias.filter(t=>t.net===net).length,number,net)
+  const metric=pathQuality(b)
+  for(const [k,val]of Object.entries(metric))assert.deepEqual(q[k],val)
+  assert.ok(metric.skew<=.1&&metric.busVias===0)
+  const external=inspectReference(b,files['native/gerber.zip'])
+  assert.equal(external.length,2*metric.pairs.length)
+  assert.deepEqual(external.filter(k=>k.centerMissing||k.edgeMissing),[],key+' 总线下方存在未预期的参考铜缺口')
+  const reference={pitchMm:.025,headerMarginMm:.325,signals:external.length,
+    stations:external.reduce((n,e)=>n+e.checked,0),missing:0,usb:m.plane.usbReturn}
+  verifyImage(v,files,proof,image)
+  const {compiler,flashBytes,staticRamBytes,sourceSha256,fileSha256,hub}=image.manifest
+  const list=s.hub.io.map(e=>[e.type,e.rate,e.level??'',e.format??'',e.part,e.slot+1,e.tx,e.rx])
+  const facts={key,source:v.parsed.source,mcu:s.mcu,layers:s.layerCount,size:[s.widthMm,s.heightMm],radius:s.cornerRadiusMm,ports:list,
+    parts:b.components.length,unit:v.bom.unit,...terminals,checks:v.checks.length,
+    routing:{...route(q),maxSkew:metric.skew,busVias:metric.busVias,pump:metric.pump,attempts:q.attempts,complete:q.complete,
+      traces:b.traces.length,vias:b.vias.length,placements:q.placements,routed:q.routed},
+    assembly:{...assembly.stats,pickSha256:assembly.pickSha256},
+    native:{checkedAt:proof.checkedAt,eda:proof.version,reference,erc:proof.ercCount,drc:proof.drcCount,nets:proof.netsMatch,geometry:proof.geometryMatch,
+      stack:proof.stackMatch??null,ground:proof.groundMatch,outline:proof.outlineMatch,segments:m.segments,ipcPins:m.ipcPins,ipcVias:m.ipcVias,
+      plated:m.plated,nonPlated:m.nonPlated,groundAreaMm2:m.plane.areaMm2,powerAreaMm2:m.powerPlane?.areaMm2??null,
+      gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
+      pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
+    firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
+  if(key==='main'||key==='guard'){
+    const text=caseText.main.replace('自动选层，优化布局布线','四层板，常规布局')+
+      (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
+    const a=plan((await parseWish(text)).intent)
+    assert.equal(a.spec.mcu,s.mcu)
+    assert.equal(a.spec.layerCount,s.layerCount)
+    assert.deepEqual(a.spec.hub.links,s.hub.links)
+    const functional=({tidy,layerCount,...o})=>o
+    assert.deepEqual(functional(a.spec.requirements),functional(s.requirements))
+    for(const k of ['widthMm','heightMm','cornerRadiusMm'])assert.equal(a.spec[k],s[k])
+    assert.deepEqual(a.checks.filter(e=>!e.ok),[])
+    assert.deepEqual(a.board.components.map(c=>c.source.mpn).sort(),b.components.map(c=>c.source.mpn).sort())
+    facts.baseline=route(a.selection.routing)
+    for(const k of ['mm','bends','signalVias'])assert.ok(facts.routing[k]<facts.baseline[k])
+  }
+  if(['fast','alt','deep'].includes(key))facts.preserved=locked(base,v,files)
+  if(key==='implicit')assert.equal(v.selection.defaults.length,4)
+  if(key==='guard')facts.lockedJacks=fixedJacks(base,v)
+  if(['guard','highz','trioz'].includes(key)||s.hub.txHiZ){
+    const pins=ref=>b.components.find(c=>c.ref===ref)?.pads.map(p=>p.net)
+    const channels=s.hub.io.filter(e=>e.type==='uart')
+    assert.ok(channels.length)
+    facts.highImpedance=channels.map(e=>{
+      const port='P'+(e.i+1),n=port+'_',ext=e.level!==3.3
+      const ref='R'+(81+e.i)
+      assert.ok(e.txHiZ&&e.en&&e.part==='TXU0101DBVR')
+      assert.deepEqual(pins('U'+(11+e.i)),['3V3','GND',n+'DIN',n+'BOUT',n+'EN',ext?n+'REF':'3V3'])
+      assert.deepEqual(pins('U'+(21+e.i)),ext?[n+'REF','GND',n+'BIN',n+'DOUT',n+'REF','3V3']:undefined)
+      assert.deepEqual(pins(ref),[n+'EN','GND'])
+      assert.equal(b.components.find(c=>c.ref===ref).value,'10K')
+      assert.deepEqual(pins('R'+(61+e.i)),[n+(ext?'BIN':'DOUT'),n+'RX'])
+      return {port,en:e.en,pullDown:ref,receiver:ext?'U'+(21+e.i):'3V3'}
+    })
+  }
+  return facts
+}
+
+export async function examine(key,{folder=home,ids,base,reference}={}){
+  const test=typeof key==='number'?complete().find(t=>t.id===key):null
+  assert.ok(test||caseNames.includes(key))
+  const external=!test&&ids
+  const dir=external?root:join(folder,'workspace')
+  const state=external?null:await saved(join(folder,'info',key+'.json'))
+  const id=external?ids[key]:state?.id
+  assert.ok(id,'未找到已复验的 '+key)
+  const v=await loadDesign(id,dir)
+  const parent=revisions.includes(key)?base.v:null
+  await inspectVersion(v,dir,test?.prompt??caseText[key],parent)
+  if(test){
+    const current=inspect(test,v)
+    assert.deepEqual(current,state.row)
+    assert.deepEqual(current.schemes,expectations(test))
+    if(reference?.[key-1])assert.deepEqual(current,reference[key-1])
+  }
+  const out=await bundle(v,{dir,requireNative:true,includeFiles:true})
+  const image=await buildForWorkspace(v,dir)
+  if(!external){
+    assert.deepEqual(out.proof,state.proof)
+    assert.deepEqual(image.manifest,state.manifest)
+    assert.equal(image.sha256,digest(await readFile(join(folder,'images',key+'.zip'))))
+  }
+  const facts=await engineeringFacts(key,v,out.files,out.proof,image,base)
+  return {v,...out,image,facts}
+}
+
+export async function audit({folder=home,ids,keys=caseNames,consume=async()=>{}}={}){
+  const reference=await saved('docs/hub-matrix-20.json')
+  if(reference&&keys.some(k=>typeof k==='number'&&k>111)){
+    const extra=await saved('docs/hub-variants-20.json')
+    if(extra)reference.push(...extra)
+    if(keys.some(k=>typeof k==='number'&&k>293)){
+      const more=await saved('docs/hub-highz-20.json')
+      if(more&&extra)reference.push(...more)
+    }
+  }
+  const rows=[]
+  let base
+  for(const key of keys){
+    const result=await examine(key,{folder,ids,base,reference})
+    if(key==='main')base=result
+    await consume(result)
+    rows.push(result.facts)
+    console.error(key,result.facts.mcu,result.facts.native.erc,result.facts.native.drc,result.facts.firmware.flashBytes)
+  }
+  return rows
+}
+export async function inputs(){
+  const ids=option('ids')?await saved(option('ids')):undefined
+  if(option('ids'))assert.ok(ids,'找不到工程版本表')
+  const count=Number(option('count',process.argv.includes('--complete')?467:process.argv.includes('--expanded')?293:111))
+  assert.ok(Number.isInteger(count)&&count>=1&&count<=467)
+  const keys=[...(!process.argv.includes('--matrix-only')?caseNames:[]),
+    ...(!process.argv.includes('--cases-only')?complete().slice(0,count).map(t=>t.id):[])]
+  assert.ok(keys.length)
+  return {folder:resolve(option('root',home)),ids,keys}
+}
+
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
+  console.log(JSON.stringify(await audit(await inputs()),null,2))

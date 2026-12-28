@@ -19,7 +19,7 @@ class Bench:
     def __init__(self, payload, profile):
         self.p = p = profile
         self.channels = p["channels"]
-        self.f0 = p["mcu"] == "STM32F030C8T6"
+        self.f0 = p["mcu"] in ("STM32F030C8T6", "STM32F072C8T6", "STM32F072CBT6")
         self.f3 = p["mcu"] == "STM32F303CCT6"
         assert self.f0 or self.f3 or p["mcu"] in ("STM32F103C8T6", "STM32F103CBT6")
         self.cpu = (48 if self.f0 else 72) * 1000000
@@ -31,7 +31,7 @@ class Bench:
         self.u = u = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         u.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M0 if self.f0 else UC_CPU_ARM_CORTEX_M4 if self.f3 else UC_CPU_ARM_CORTEX_M3)
         u.mem_map(FLASH, 262144 if self.f3 else 131072 if "CBT" in p["mcu"] else 65536)
-        ram = 40960 if self.f3 else 8192 if self.f0 else 20480
+        ram = 40960 if self.f3 else 16384 if p["mcu"].startswith("STM32F072") else 8192 if self.f0 else 20480
         u.mem_map(RAM, ram)
         u.mem_map(0x40000000, 0x13000)
         u.mem_map(0x40014000, 0xf000)

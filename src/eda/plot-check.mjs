@@ -1,3 +1,4 @@
+import {hubMark} from '../hub/silk.mjs'
 import {meterMark} from '../rail/silk.mjs'
 import {receiverMark} from '../capture/silk.mjs'
 import {marks as surfaceMarks} from '../console/silk.mjs'
@@ -170,12 +171,15 @@ function grid(board,net,zone){
     return {launchMm,checks}
   }
   const area=()=>occupied.reduce((n,p)=>n+(p>0),0)*pitch*pitch
-  return {stroke,region,area,clearRect,verifyConnected,touches,usbReturn}
+  function observe(callback){
+    callback((x,y)=>!!occupied[Math.floor((board.heightMm-y)/pitch)*w+Math.floor(x/pitch)],pitch)
+  }
+  return {stroke,region,area,clearRect,verifyConnected,touches,usbReturn,observe}
 }
 
 const xy=(board,p)=>[p.x,board.heightMm-p.y]
 
-export function checkPlane(board,text,layer=2,net='GND'){
+export function checkPlane(board,text,layer=2,net='GND',observe){
   const zone=net==='GND'?'地铜':'电源铜'
   const sections=[...text.matchAll(/G04 Copper Start\*\r?\n([\s\S]*?)G04 Copper End\*/g)]
   const count=Number(text.match(/G04 Copper Areas: (\d+)\*/)?.[1])
@@ -200,7 +204,9 @@ export function checkPlane(board,text,layer=2,net='GND'){
   for(const {a,b,width,pad,end} of bridges)
     assert(width>=.2&&distance(a,b)>pad.diameter/2+.05&&g.touches(end,width/2),pad.key+' 热焊线没有接入'+zone)
   for(const {a,b,width} of bridges)g.stroke(a,b,width/2)
-  const usb=layer===15&&board.stm32?.usbLink?{usbReturn:g.usbReturn()}:{}
+  const dual=layer===2&&board.stm32?.hub
+  const usb=(layer===15||dual)&&board.stm32?.usbLink?{usbReturn:g.usbReturn()}:{}
+  if(observe)g.observe(observe)
   const area=g.area()
   assert(area>board.widthMm*board.heightMm*.08,'覆铜面积异常，未形成可用的 '+net+' 平面')
   for(const p of [...pads.filter(p=>!p.smd),...vias.map(v=>({...v,key:v.id}))]){
@@ -291,7 +297,7 @@ export function checkInk(board,text){
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
-    const panel=board.stm32?.meter?meterMark(c):board.stm32?.capture&&c.kind==='receiver'?receiverMark(c):board.stm32?.surface&&surfaceMarks[c.kind]
+    const panel=board.stm32?.hub?hubMark(c):board.stm32?.meter?meterMark(c):board.stm32?.capture&&c.kind==='receiver'?receiverMark(c):board.stm32?.surface&&surfaceMarks[c.kind]
     if(panel||['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||
       board.stm32?.drive&&['bridge','latch','opto','schmitt','pmos','tvs','screw'].includes(c.kind)){
       const left=c.pads.length===24?-4.15:-2.85

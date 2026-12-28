@@ -1,3 +1,5 @@
+import {hubBottom,hubSheet} from '../hub/sheet.mjs'
+import {titleFor as hubTitle} from '../hub/catalog.mjs'
 import {meterSheet,meterBottom} from '../rail/sheet.mjs'
 import {titleFor as meterTitle} from '../rail/resources.mjs'
 import {titleFor as captureTitle} from '../capture/resources.mjs'
@@ -10,11 +12,11 @@ import {instrumentSheet,bankSheet} from '../auto/sheet.mjs'
 // All wires are actual EDA LINEs with one NET attribute per connected branch. Units are
 // 10 mil. The page grows by one column when the requested connectors outgrow the first.
 export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,muted,accent}){
-  const {device,clock,pinout,ports,inputV,drive,surface,capture,meter}=board.stm32
+  const {device,clock,pinout,ports,inputV,drive,surface,capture,meter,hub}=board.stm32
   const parts=new Map(board.components.map(c=>[c.ref,c]))
   const have=ref=>parts.has(ref)
   const bank=board.stm32.expander
-  const right=drive||surface||capture||meter?ports.filter(p=>p.ref==='J2'):ports.filter(p=>!['J1','J3'].includes(p.ref)&&!(bank&&['J8','J12'].includes(p.ref)))
+  const right=drive||surface||capture||meter||hub?ports.filter(p=>p.ref==='J2'):ports.filter(p=>!['J1','J3'].includes(p.ref)&&!(bank&&['J8','J12'].includes(p.ref)))
   const cellHeight=p=>p.signals.length*20+65+(p.ref==='J5'?125:0)
   const cols=right.reduce((n,p)=>n+cellHeight(p),0)>850?2:1
   const usb=board.stm32.usbLink
@@ -48,15 +50,15 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   }
   const aux=board.stm32.accessories
   const app=board.stm32.application
-  const extra=app&&!surface&&!meter?['U8','U5','U6','U3','U4','BZ1'].filter(have):[]
+  const extra=app&&!surface&&!meter&&!hub?['U8','U5','U6','U3','U4','BZ1'].filter(have):[]
   const base=app?-280*Math.ceil(extra.length/2):aux?-265:0
   const cells=Math.ceil(((ports.find(p=>p.ref==='J7')?.signals.length??1)-1)/2)
-  const footer=meter?meterBottom(meter):capture?captureBottom(capture):surface?surfaceBottom(surface,w):drive?-760:Math.min(base-(bank?550:0),usb?Math.min(0,170-145*cells):0)
+  const footer=hub?hubBottom(hub):meter?meterBottom(meter):capture?captureBottom(capture):surface?surfaceBottom(surface,w):drive?-760:Math.min(base-(bank?550:0),usb?Math.min(0,170-145*cells):0)
   frame(0,1090,w,footer,true)
   text(25,1053,'WISHPCB',25,accent,true)
   pen([[165,1070],[165,1038]],ink,1.35)
-  text(187,1054,meter?meterTitle(meter):capture?captureTitle(capture):surface?titleFor(surface):drive?(drive.axes===2?'双轴':'单轴')+'直流闭环调速':usb?(aux?.records?'USB 环境记录器':'USB 采集与控制'):have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
-  text(capture||meter?555:435,1053,device.model+'    /    Cortex-'+device.core+'    ·    '+device.flashKB+' KB Flash    ·    '+device.ramKB+' KB SRAM',14,muted)
+  text(187,1054,hub?hubTitle(hub):meter?meterTitle(meter):capture?captureTitle(capture):surface?titleFor(surface):drive?(drive.axes===2?'双轴':'单轴')+'直流闭环调速':usb?(aux?.records?'USB 环境记录器':'USB 采集与控制'):have('U8')?'STM32 倾角测量':bank?'多路 PWM 控制':app?(board.stm32.alarm?'STM32 环境报警板':'STM32 应用板'):aux?.records?'STM32 温度记录板':aux?'STM32 扩展板':'STM32 最小系统板',22,ink,true)
+  text(capture||meter||hub?555:435,1053,device.model+'    /    Cortex-'+device.core+'    ·    '+device.flashKB+' KB Flash    ·    '+device.ramKB+' KB SRAM',14,muted)
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)
 
@@ -123,7 +125,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   tags('U1',80)
   text(770,681,device.series,18,accent,true,'CENTER_MIDDLE')
   text(770,651,clock.sysMHz+' MHz',12,muted,false,'CENTER_MIDDLE')
-  note(545,387,meter?'各路串接正极。带叉引脚悬空，同名网络跨区相连。':capture?'低八位同步读入。叉号为未用脚，同名网络跨区相连。':surface?'带叉引脚悬空。同名网络跨区相连，详见下方通道。':'交叉标记为未使用引脚。端口信号名与右侧排针对应。')
+  note(545,387,hub?'DIN 由主控发出，DOUT 送往主控。叉号为未用脚。':meter?'各路串接正极。带叉引脚悬空，同名网络跨区相连。':capture?'低八位同步读入。叉号为未用脚，同名网络跨区相连。':surface?'带叉引脚悬空。同名网络跨区相连，详见下方通道。':'交叉标记为未使用引脚。端口信号名与右侧排针对应。')
   block('06',525,350,1015,45,'默认电平与人机接口','3.3 V')
   const rows=[['R2'],['R3'],['R6','D1'],['R7','D2'],['R8','SW2']].filter(([ref])=>have(ref))
   for(const [i,[a,b]] of rows.entries()){
@@ -138,12 +140,13 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
       tag(b+'.'+last,70)
     }else{
       tag(a+'.2',90)
-      note(800,y,a==='R2'?'J3 开路时从 Flash 启动':device.series==='F303'?'PB2 下拉，启动看选项位':'配合 BOOT0 选择启动模式')
+      note(800,y,a==='R2'?'J3 开路时从 Flash 启动':['F303','F072'].includes(device.series)?'PB2 下拉，启动看选项位':'配合 BOOT0 选择启动模式')
     }
   }
   if(rows.length<4&&capture)note(545,73,have('D1')?'PB12 低电平时指示灯亮。':'BOOT0 默认低，J3 开路。')
   if(rows.length<4&&meter)note(545,73,have('D1')?'PB14 低电平时状态灯亮。':'BOOT0 默认低，J3 开路。')
-  if(rows.length<4&&!capture&&!meter&&!surface?.i2c)note(545,73,have('D1')?'PC13 输出低电平时 D1 点亮。':'默认 BOOT0 为低，下载时可保持跳帽断开。')
+  if(rows.length<4&&hub)note(545,73,have('D1')?'PA8 低电平时许可指示灯亮。':'默认 BOOT0 为低。')
+  if(rows.length<4&&!hub&&!capture&&!meter&&!surface?.i2c)note(545,73,have('D1')?'PC13 输出低电平时 D1 点亮。':'默认 BOOT0 为低，下载时可保持跳帽断开。')
   block('07',1030,1010,main-20,45,'下载与信号引出','3.3 V')
   const heads=Array(cols).fill(955)
   for(const p of right){
@@ -173,7 +176,9 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     if(i===4&&!have('J4')&&!have('J9')||i===5&&!have('J7'))continue
     ;(i?note:info)(1055+310*col,heads[col]-30-i*28,s)
   }
-  if(meter){
+  if(hub){
+    hubSheet(board,w,{block,put,tags,tag,pin,connect,pen,text,earth,ink,muted,accent,note,info})
+  }else if(meter){
     meterSheet(board,w,{block,put,tags,tag,pin,connect,pen,text,earth,ink,muted,accent,note,info})
   }else if(capture){
     captureSheet(board,w,{block,put,tags,tag,pin,connect,pen,text,earth,ink,muted,accent,note,info})
@@ -224,5 +229,5 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
     {block,put,tag,connect,earth,note,info,pen})
   if(bank)bankSheet(bank,{w:main,floor:base+45,extra,block,put,connect,tag,earth,pin,note,info,pen,v:'3.3 V'})
   note(25,footer+22,'WISHPCB     /     '+board.widthMm+' × '+board.heightMm+' mm     /     '+(board.stackup?4:2)+' LAYERS')
-  text(w-25,footer+22,meter?'J1 仅给仪表供电     ·     J10 接参考地     ·     测量端子两脚均为正极     ·     外接限流电源，禁止带电接线':capture?'J1 先供电    ·    共地后接信号    ·    仅限低压逻辑    ·    CAL 只接空闲探头    ·    不可接入 12 V 或 24 V':drive?'USB 与动力分开供电且共地     ·     J13 只接无源常闭触点     ·     停驱后仍可能滑行，非安全认证设备':usb?'J1 为 USB 5 V 入口     ·     信号排针仅限 3.3 V 逻辑     ·     投板前复核封装及引脚方向':'逻辑地共用     ·     外接接口限 3.3 V     ·     投板前复核封装及引脚方向',11,muted,false,'RIGHT_MIDDLE')
+  text(w-25,footer+22,hub?'共地台架     ·     断电接线     ·     按丝印区分逻辑电平与差分接口     ·     同名网络跨区相连':meter?'J1 仅给仪表供电     ·     J10 接参考地     ·     测量端子两脚均为正极     ·     外接限流电源，禁止带电接线':capture?'J1 先供电    ·    共地后接信号    ·    仅限低压逻辑    ·    CAL 只接空闲探头    ·    不可接入 12 V 或 24 V':drive?'USB 与动力分开供电且共地     ·     J13 只接无源常闭触点     ·     停驱后仍可能滑行，非安全认证设备':usb?'J1 为 USB 5 V 入口     ·     信号排针仅限 3.3 V 逻辑     ·     投板前复核封装及引脚方向':'逻辑地共用     ·     外接接口限 3.3 V     ·     投板前复核封装及引脚方向',11,muted,false,'RIGHT_MIDDLE')
 }

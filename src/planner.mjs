@@ -13,6 +13,8 @@ import {stm32Plan} from './stm32/plan.mjs'
 import {checkStm} from './stm32/check.mjs'
 import {surfacePlan} from './console/plan.mjs'
 import {checkSurface} from './console/check.mjs'
+import {hubPlan} from './hub/plan.mjs'
+import {checkHub} from './hub/check.mjs'
 import {meterPlan} from './rail/plan.mjs'
 import {checkMeter} from './rail/check.mjs'
 import {capturePlan} from './capture/plan.mjs'
@@ -164,6 +166,7 @@ function geometry(board,spec,before){
 export function checkDesign(board,spec,before) {
   if(radiusOf(board)!==radiusOf(spec))
     return [{id:'outline',label:'板框圆角',ok:false,detail:'实际板框圆角与设计约束不符。'}]
+  if(spec.hub||board.stm32?.hub)return checkHub(board,spec,before)
   if(spec.meter||board.stm32?.meter)return checkMeter(board,spec,before)
   if(spec.capture||board.stm32?.capture)return checkCapture(board,spec,before)
   if(spec.surface||board.stm32?.surface)return checkSurface(board,spec,before)
@@ -311,7 +314,7 @@ export function plan(intent,base=null,{schema=designSchema}={}){
   const detail=change?'板框从'+outlineLabel(base.board)+'改为'+outlineLabel(profile)+'，外形尺寸和安装孔不变。':''
   // 纯机械改版不重新选型或布线，完整保留元件和走线标识。地铜另按新轮廓重铺。
   if(base&&explicit&&Object.entries(electrical).every(([k,v])=>k==='lockRefs'||k==='lockRoutes'||
-    k==='auto'&&v===true&&base.spec.auto||k==='meter'&&v===true&&base.spec.meter||k==='capture'&&v===true&&base.spec.capture||k==='surface'&&v===true&&base.spec.surface||k==='stm32'&&v===true&&base.spec.stm32||k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
+    k==='auto'&&v===true&&base.spec.auto||k==='hub'&&v===true&&base.spec.hub||k==='meter'&&v===true&&base.spec.meter||k==='capture'&&v===true&&base.spec.capture||k==='surface'&&v===true&&base.spec.surface||k==='stm32'&&v===true&&base.spec.stm32||k==='instrument'&&v===true&&base.spec.instrument||['moveHoles','moveUsb'].includes(k)&&v===false)){
     const changes=[]
     const parent=applyLocks(electrical,base,changes)
     if(!change&&!changes.length)throw new Conflict('当前板框已是'+outlineLabel(profile)+'，无需重复改版。')
@@ -336,10 +339,11 @@ function planCircuit(intent,base,schema,profile) {
   if(intent.auto||base?.spec?.auto){
     if(schema<5)throw new Conflict('请使用新版工作台进行跨架构选型。')
     const changes=[],parent=applyLocks(intent,base,changes)
+    if(parent?.spec.hub&&!intent.hub)intent={...intent,auto:true,hub:true}
     if(parent?.spec.meter&&!intent.meter)intent={...intent,auto:true,meter:true}
     if(parent?.spec.capture&&!intent.capture)intent={...intent,auto:true,capture:true}
     if(parent?.spec.surface&&intent.refine===true&&!intent.surface)intent={...intent,auto:true,surface:true}
-    try{return (intent.meter||parent?.spec.meter?meterPlan:intent.capture||parent?.spec.capture?capturePlan:intent.surface||parent?.spec.surface?surfacePlan:intent.drive||parent?.spec.drive?drivePlan:autoPlan)(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}
+    try{return (intent.hub||parent?.spec.hub?hubPlan:intent.meter||parent?.spec.meter?meterPlan:intent.capture||parent?.spec.capture?capturePlan:intent.surface||parent?.spec.surface?surfacePlan:intent.drive||parent?.spec.drive?drivePlan:autoPlan)(intent,parent,changes,profile)}catch(e){throw new Conflict(e.message)}
   }
   if(intent.stm32||base?.spec?.stm32){
     if(schema<5)throw new Conflict('此工作台版本不支持 STM32，请升级到新版。')

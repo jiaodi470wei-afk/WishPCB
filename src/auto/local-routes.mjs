@@ -1,3 +1,4 @@
+import {hubLanes} from '../hub/lanes.mjs'
 import {meterLanes} from '../rail/lanes.mjs'
 import {captureLanes} from '../capture/lanes.mjs'
 import {surfaceLanes} from '../console/lanes.mjs'
@@ -56,6 +57,7 @@ export function routeLink(b,mode=0){
     return true
   }
 
+  if(b.stm32.hub)hubLanes(b,{lane,pad,point,kept},mode)
   if(b.stm32.meter)meterLanes(b,{lane,pad,point,kept},mode)
   if(b.stm32.capture&&b.stm32.tidy)captureLanes(b,{lane,pad,point},mode)
   if(b.stm32.surface)surfaceLanes(b,{lane,pad,point},mode)
@@ -66,11 +68,13 @@ export function routeLink(b,mode=0){
     const z=x+(id==='U2'?.875:1)
     lane(id+'.1',id+'.3',[[z-.625,y],[z,y-.625],[z,v+.625],[z-.625,v]],id==='U10'?.34:.36)
   }
-  const [x,y]=point(pad('D4.5'))
-  const [cx,cy]=point(pad('C24.1'))
-  // The local bypass reaches the TVS without routing between the USB pads.
-  lane('D4.5','C24.1',[[x,y-1.25,1],[x-.875,y-1.25],[x-2.5,cy+1,1],[cx+1,cy+1]],.34)
-  if(b.stm32.capture||b.stm32.surface||b.stm32.meter||!b.stm32.tidy)return
+  if(pad('D4.5')){
+    const [x,y]=point(pad('D4.5'))
+    const [cx,cy]=point(pad('C24.1'))
+    // The local bypass reaches the TVS without routing between the USB pads.
+    lane('D4.5','C24.1',[[x,y-1.25,1],[x-.875,y-1.25],[x-2.5,cy+1,1],[cx+1,cy+1]],.34)
+  }
+  if(b.stm32.capture||b.stm32.surface||b.stm32.meter||b.stm32.hub||!b.stm32.tidy)return
   if(b.stackup&&pad('BZ1.1')){
     // A single backside trunk feeds the sounder without a pair of UART
     // detours through the switching loop. Its positive pin is plated.

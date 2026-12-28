@@ -12,7 +12,7 @@
   const active=document.querySelector('main')
   const template=$('examples').content.textContent.trim()
   const offline=!!template
-  let rows,groups,cardData,draw,sequence=0
+  let rows,groups,cardData,draw,channels,sequence=0
   const blobs=[]
   async function request(url,data){
     const r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:JSON.stringify(data)}:{})
@@ -256,7 +256,7 @@ function render(e){
     for(const sample of document.querySelectorAll('[data-sample]')){
       sample.onclick=()=>{
         if(saving)return
-        $('wish').value=sampleFor(sample.dataset.sample).prompt
+        $('wish').value=sample.dataset.sample==='channels'?channels:sampleFor(sample.dataset.sample).prompt
         $('wish').oninput()
         $('wish').focus()
       }
@@ -353,7 +353,8 @@ function render(e){
       $('home').href='#'+rows[0].name
       $('work').hidden=true
     }else{
-      const [shared,board,list]=await Promise.all([import('./examples.js'),import('./board.js'),request('/api/list')])
+      const [shared,board,list,hub]=await Promise.all([import('./examples.js'),import('./board.js'),request('/api/list'),import('./hub.js')])
+      channels=hub.hubChips[1][1]
       groups=shared.groups
       cardData=shared.cardData
       draw=board

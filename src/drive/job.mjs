@@ -5,7 +5,7 @@ import {plan,Conflict} from '../planner.mjs'
 // design mutations. Keep navigation, download and inspection responsive
 // while the solver evaluates multiple pin maps and stacks.
 export async function interactivePlan(intent,base){
-  if(!intent.drive&&!base?.spec?.drive&&!intent.surface&&!base?.spec?.surface)return plan(intent,base)
+  if(!intent.drive&&!base?.spec?.drive&&!intent.surface&&!base?.spec?.surface&&!intent.hub&&!base?.spec?.hub)return plan(intent,base)
   return new Promise((resolve,reject)=>{
     const worker=new Worker(new URL(import.meta.url),{workerData:{motionJob:true,intent,base},execArgv:[]})
     worker.once('message',m=>m.error?reject(new Conflict(m.error,m.checks)):resolve(m.result))

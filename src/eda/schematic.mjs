@@ -16,6 +16,7 @@ function attr(doc, parentId, key, value, position = {}) {
   });
 }
 
+import {hubSymbol} from '../hub/sheet.mjs'
 import {meterSymbol} from '../rail/symbols.mjs'
 import {captureSymbol,shuntSymbol} from '../capture/symbols.mjs'
 import {surfaceSymbol,rotaryBody} from '../console/symbols.mjs'
@@ -29,7 +30,7 @@ function pinLayout(component) {
       return {...pad,x:side*(radius+20),side,y}
     })})
     if(component.feature==='stm32'){
-      const custom=meterSymbol(component,symbol)??captureSymbol(component,symbol)??surfaceSymbol(component,symbol)??driveSymbol(component,symbol)
+      const custom=hubSymbol(component,symbol)??meterSymbol(component,symbol)??captureSymbol(component,symbol)??surfaceSymbol(component,symbol)??driveSymbol(component,symbol)
       if(custom)return custom
     }
     if(component.feature==='core'&&component.kind==='mcu'){
@@ -39,6 +40,7 @@ function pinLayout(component) {
       return symbol(100,n*6.25+10,i=>[left.includes(i)?-1:1,Math.round((n/2-1)*2.5)*5-25*(left.includes(i)?left:rest).indexOf(i)])
     }
     if(component.kind==='usb-b')return symbol(40,100,i=>[1,[60,25,-5,-35,-60,-85][i]])
+    if(component.kind==='usb-esd'&&n===3)return symbol(55,45,i=>[[-1,15],[-1,-15],[1,0]][i])
     if(component.kind==='usb-esd')return symbol(55,75,i=>[[1,25],[1,-35],[1,-5],[-1,-5],[-1,60],[-1,25]][i])
     if(component.kind==='usb-uart')return symbol(60,75,i=>[[-1,-5],[-1,25],[-1,-35],[1,-35],[1,60],[1,-5],[1,25],[-1,60]][i])
     if(component.kind==='load-switch')return symbol(55,58,i=>[[-1,40],[-1,-40],[-1,0],[1,-40],[1,0],[1,40]][i])
@@ -305,6 +307,10 @@ export function schematic(components, ids, board) {
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.net==='GND'?1:-1,y:p.net==='GND'?-40:40}))
     }
+    if(board?.stm32?.hub&&c.kind==='capacitor'&&!c.pads.some(p=>p.net==='GND'))
+      layout.pins=layout.pins.map(p=>({...p,x:0,side:p.number==='1'?-1:1,y:p.number==='1'?40:-40}))
+    if(board?.stm32?.hub&&c.kind==='resistor'&&c.value==='120R')
+      layout.pins=layout.pins.map(p=>({...p,x:-p.x,side:-p.side}))
     if(board?.stm32?.meter&&c.footprint==='R_2512_SENSE_H'){
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.number==='2'?-1:1,y:p.number==='2'?40:-40}))

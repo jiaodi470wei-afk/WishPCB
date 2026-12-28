@@ -1,0 +1,93 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {caseNames,caseText} from '../scripts/hub-qualify.mjs'
+import {revisions} from '../scripts/hub-cases.mjs'
+import {transceivers,independent} from '../src/hub/catalog.mjs'
+const load=async name=>JSON.parse(await readFile(new URL('../docs/hub-'+name+'-20.json',import.meta.url),'utf8'))
+const digest=h=>assert.match(h,/^[0-9a-f]{64}$/)
+
+function receipt(v){
+  const {assembly:a,native:n,firmware:f,routing:r,ports}=v
+  assert.ok(v.pins>v.parts*2&&v.nets>0&&v.nc>=0&&v.nc<v.pins)
+  assert.ok(v.layers===4?n.stack&&n.powerAreaMm2>0:v.layers===2&&!n.powerAreaMm2)
+  assert.equal(n.erc,0)
+  assert.equal(n.drc,0)
+  for(const field of ['geometry','nets','ground','outline'])assert.equal(n[field],true)
+  assert.ok(n.eda&&Number.isFinite(Date.parse(n.checkedAt)))
+  assert.equal(n.ipcPins,v.pins)
+  assert.equal(n.ipcVias,r.vias)
+  assert.equal(r.vias,r.signalVias+r.powerVias+r.groundVias+r.vbusVias)
+  assert.ok(n.segments>=r.traces&&n.groundAreaMm2>0)
+  assert.equal(r.busVias,0)
+  assert.ok(r.maxSkew<=.1&&r.mm>0)
+  const diff=ports.reduce((count,[t])=>count+(['can','485'].includes(t)?2:t==='422'?4:0),0)
+  assert.equal(n.reference.signals,diff)
+  assert.equal(n.reference.missing,0)
+  assert.equal(n.reference.stations>0,diff>0)
+  assert.deepEqual(n.reference.usb.checks.map(x=>x.net).sort(),['USB_N','USB_P'])
+  assert.ok(n.reference.usb.checks.every(x=>x.stations>0&&x.coveredMm>0))
+  assert.equal(a.parts,v.parts)
+  assert.equal(a.pins,v.pins)
+  assert.equal(a.smd+a.tht,v.parts)
+  assert.match(f.profile,/^[0-9A-F]{12}$/)
+  assert.ok(f.flashBytes>0&&f.staticRamBytes>0)
+  for(const h of [a.pickSha256,n.gerberSha256,n.ipcSha256,n.schematicSha256,n.pcbSha256,f.sourceSha256,f.fileSha256])digest(h)
+}
+function playback(v,repeat,loop){
+  const {key,mcu,layers,parts,routing,ports,firmware}=v
+  const {trials,...rest}=repeat
+  assert.deepEqual(rest,{key,mcu,layers,parts,files:4,mm:routing.mm})
+  if(trials)assert.ok(trials.some(([n,d])=>n===layers&&d===routing.mm))
+  assert.equal(loop.case,key)
+  assert.equal(loop.model,mcu)
+  assert.equal(loop.profile,firmware.profile)
+  assert.ok(loop.expiryMs>0)
+  assert.equal(loop.source,'virtual-peripherals')
+  for(const k of ['ports','rx','tx'])assert.equal(loop[k],ports.length)
+  assert.equal(loop.csvRows,ports.length*2)
+}
+test('通信台 · 13 次原生导出记录与 13 次重算、浏览器收发及锁定结果交叉核对',async()=>{
+  const {configurations:cases,control}=await load('cases')
+  assert.deepEqual(cases.map(v=>v.key),caseNames)
+  assert.equal(control.mismatchBlocked,true)
+  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),41)
+  assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard'])
+  for(const v of cases){
+    assert.equal(v.request,caseText[v.key])
+    assert.equal(v.revision,revisions.includes(v.key)?2:1)
+    assert.equal(v.parsed.source,v.source)
+    assert.ok(v.parsed.intent.hub)
+    receipt(v)
+    playback(v,v.repeat,v.loop)
+    if(['fast','alt','deep'].includes(v.key)){
+      const p=v.preserved
+      assert.deepEqual([p.connectors,p.traces,p.vias,p.plots.files],[10,176,77,16])
+      assert.ok(p.plots.match&&!p.plots.changed.length)
+      assert.equal(p.changes.length,1)
+    }
+    if(v.key==='guard'){
+      assert.equal(v.lockedJacks.length,10)
+      assert.deepEqual(v.highImpedance,[{port:'P4',en:'PA5',pullDown:'R84',receiver:'U24'}])
+      assert.deepEqual([v.parts,v.nets,v.pins,v.nc],[79,59,270,16])
+      assert.deepEqual([v.routing.mm,v.routing.bends,v.routing.signalVias],[1243.81,145,5])
+    }
+  }
+})
+test('通信台 · 物料记录的型号、订货号和链接相互对应',async()=>{
+  const rows=await load('parts')
+  assert.equal(rows.length,40)
+  assert.equal(new Set(rows.map(e=>e.lcsc)).size,rows.length)
+  assert.equal(new Set(rows.map(e=>e.mpn)).size,rows.length)
+  for(const p of rows){
+    const url=new URL(p.url)
+    assert.equal(url.origin,'https://www.lcsc.com')
+    assert.ok(url.pathname.endsWith('/'+p.lcsc+'.html'))
+    assert.equal(p.product,p.mpn)
+    assert.match(p.lcsc,/^C\d+$/)
+  }
+  for(const {source}of [...transceivers,independent]){
+    if(source.mpn==='3V3')continue
+    assert.equal(rows.find(p=>p.lcsc===source.lcsc)?.mpn,source.mpn)
+  }
+})

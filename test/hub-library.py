@@ -1,0 +1,115 @@
+"""Test the offline library and local file links without using any hardware."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import argparse,zipfile,hashlib,json
+
+parser=argparse.ArgumentParser()
+parser.add_argument('folder',type=Path)
+parser.add_argument('--channel',default=None)
+parser.add_argument('--screenshots',type=Path)
+args=parser.parse_args()
+root=args.folder.resolve(strict=True)
+rows=json.loads((root/'records.json').read_text(encoding='utf8'))
+for line in (root/'SHA256SUMS.txt').read_text(encoding='utf8').splitlines():
+    h,f=line.split('  ',1)
+    path=(root/f).resolve(strict=True)
+    assert root in path.parents and hashlib.sha256(path.read_bytes()).hexdigest()==h,f
+print(len(rows),'records and SHA256 ok')
+with sync_playwright() as pw:
+    b=pw.chromium.launch(channel=args.channel,headless=True)
+    p=b.new_page(viewport={'width':1550,'height':990},accept_downloads=True)
+    p.set_default_timeout(10000)
+    errors=[]
+    p.on('pageerror',lambda ex:errors.append(str(ex)))
+    p.goto((root/'index.html').as_uri())
+    def snap(name):
+        if args.screenshots:
+            args.screenshots.mkdir(exist_ok=True,parents=True)
+            p.screenshot(path=args.screenshots/('library-'+name+'.png'))
+    def check_art():
+        p.locator('#art').evaluate('(img)=>img.decode()')
+        assert p.locator('#art').evaluate('(img)=>img.naturalWidth')>0
+    try:
+        assert not errors,errors
+        items=p.locator('#matches button')
+        assert items.count()==len(rows)
+        check_art()
+        snap('desktop')
+        for mode in ['sheet','native','pcb']:
+            p.click('[data-drawing="'+mode+'"]')
+            check_art()
+        if any(r['key']=='main' for r in rows):
+            assert p.inner_text('#title')=='四口研发台架'
+            assert p.inner_text('#links').startswith('P4')
+            p.click('#buses button:has-text("RS-485")')
+            p.click('#buses button:has-text("CAN")')
+            p.select_option('#count','4')
+            p.select_option('#sort','unit')
+            assert items.count()>=4
+            if p.is_visible('#groups'):
+                p.click('[data-group=case]')
+            p.fill('#search','TRSF3221EIPWR')
+            assert items.count()>=1
+            assert p.inner_text('#title')=='高速 RS-232 与偶校验'
+            p.click('#parent')
+            expect(p.locator('#title')).to_have_text('四口研发台架')
+            if any(r['key']=='guard' for r in rows):
+                p.click('#peer')
+                expect(p.locator('#title')).to_contain_text('高阻')
+                assert '下拉 R84' in p.inner_text('#guardrails')
+                p.locator('#recordPanel summary').click()
+                assert '10 个位置' in p.inner_text('#records')
+                assert '3,148' in p.inner_text('#records')
+                p.locator('#recordPanel summary').click()
+                p.select_option('#mode','gated')
+                assert items.count()>=3
+                p.select_option('#layers','2')
+                assert items.count()==1 and '两层单口' in p.inner_text('#title')
+                p.click('#clear')
+                for query in ['CAN 2路485 TTL','TTL 双485 CAN','CAN + RS-485×2 + TTL']:
+                    p.fill('#search',query)
+                    assert items.count()>=1,query
+                    assert p.locator('#matches button[data-key=implicit]').count()==1
+                if any(isinstance(r['key'],int) and r['key']>293 for r in rows):
+                    p.click('#clear')
+                    p.click('[data-group=matrix]')
+                    p.select_option('#mode','gated')
+                    assert items.count()==sum(bool(r.get('highImpedance')) for r in rows if isinstance(r['key'],int))
+                    p.click('#matches button[data-key=c294]')
+                    assert '接收' in p.inner_text('#guardrails')
+                    p.click('#peer')
+                    expect(p.locator('#guardrails')).to_contain_text('跳帽')
+                    p.click('#clear')
+            p.fill('#search','不存在的设计')
+            assert p.is_visible('#empty') and not p.is_visible('#detail')
+            p.click('#clear')
+            p.click('#matches button[data-key=uart]')
+            check_art()
+            assert '22.09' in p.inner_text('#facts')
+            p.click('#clear')
+        for k in ['project','image']:
+            with p.expect_download() as pending:
+                p.click('#'+k)
+            with zipfile.ZipFile(pending.value.path()) as z:
+                assert z.testzip() is None
+                if k=='project':
+                    assert 'bench.html' in z.namelist()
+                    assert 'native/gerber.zip' in z.namelist()
+                    project=json.loads(z.read('design.json'))['id']
+                else:assert json.loads(z.read('manifest.json'))['project']==project
+        for k,match in [('review','[data-lane]'),('bench','#strip button'),('assembly','#board g[data-ref]'),('console','#demo')]:
+            with p.expect_popup() as pending:p.click('#'+k)
+            new=pending.value
+            new.wait_for_selector(match)
+            new.close()
+        for w in [390,768,1024,1376]:
+            p.set_viewport_size({'width':w,'height':896})
+            assert p.evaluate('document.documentElement.scrollWidth')<=w,w
+            if w==390:snap('phone')
+        print('search, sort, views, downloads, links and responsive layouts OK')
+        assert not errors,errors
+    except Exception:
+        print(errors)
+        snap('issue')
+        raise
+    finally:b.close()

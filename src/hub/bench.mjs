@@ -1,0 +1,60 @@
+import {readFileSync} from 'node:fs'
+import {hubProfile} from './firmware.mjs'
+import {ids,jumper} from './catalog.mjs'
+import {hubTips} from './kit.mjs'
+
+const load=name=>readFileSync(new URL('tools/'+name,import.meta.url),'utf8').replaceAll('\r','')
+export function accessories(s){
+  const {io}=s.hub
+  const jump=['J3',...io.filter(jumper).map(e=>ids(e.i).link)]
+  return [
+    ['数据线','USB-B 数据线',1,'J1','核对主机端类型，不能用纯充电线',''],
+    ['下载器','支持 3.3 V 目标的 SWD 下载器及转接线',1,'J2','仅采样目标参考电压，勿送电',''],
+    ['跳线帽','单排 2 位，间距 2.54 mm',jump.length,jump.join(' / '),'含 BOOT 备用帽，上电先全部断开','https://www.lcsc.com/product-detail/C100114.html'],
+    ...io.map(e=>['信号线','2.54 mm 单排 '+(e.type==='422'?5:e.type==='uart'&&e.level!==3.3?4:3)+' 位母端线束',1,ids(e.i).j,
+      e.type==='uart'&&e.level!==3.3?'另需由目标板提供逻辑参考电源':'核对对端信号极性与共地','']),
+    ['紧固件','与 '+s.drillMm+' mm 安装孔适配的绝缘支撑柱、螺钉',4,'H1 至 H4','核对实际孔径及铜皮避让，不含外壳','']
+  ]
+}
+export function benchData(v){
+  const s=v.spec,p=hubProfile(s)
+  const tips=hubTips(s)
+  const ports=p.ports.map(e=>{
+    const ref=ids(e.i)
+    const lead='P'+(e.i+1)+' · '
+    const detail=tips.find(([k])=>k.startsWith(lead))[1]
+    return {...e,jack:ref.j,jumper:jumper(e)?ref.link:'',desc:detail.slice(detail.indexOf('。')+1)}
+  })
+  const tasks=[
+    ['断电复查','逐项核对 BOM、器件方向、USB 外壳、SWD、排针 1 脚和焊桥。测量 VBUS、5V、3V3 与地之间有无异常短路。所有跳帽先留空。'],
+    ['首次上电','先用具备限流和测量能力的独立台架电源经 J1 检查，保持电脑断开。核对上电波形、3V3、NRST、各口默认禁发、静态电流与温升。切换电源前断电。'],
+    ['固件与复位','核对主控和固件配置码，J3 断开。J2 依次为参考电压 / SWDIO / SWCLK / GND / NRST。核对下载器不向板上送电。仅写空白样板，复位后验证时钟、串口误差与默认状态。'],
+    ['电脑端','用具备保护与电流测量的 USB 数据口接 J1。核对配置描述符、枚举、供电和掉电，打开 firmware/link.html，核对本板配置码 '+p.key+'。接入真实数据前退出离线示例。'],
+    ['许可机制',p.keyPin?'未按 SW2、按后超出 5 秒、配置不符时均应拒发。按一次并在 5 秒内点允许发送。再次按下应撤销。':'无 SW2，检查上电禁发，错误配置拒发，由电脑手动许可。'],
+    ...ports.map(e=>['P'+(e.i+1)+' '+e.name+' · '+e.jack,({
+      can:'只听时用两台已知 CAN 节点建立有应答的低压台架。检查位时序、标准与扩展帧。许可后再验证应答和发送失败计数。禁止接入实车。',
+      485:'对照已知半双工节点，核对 A/B 极性、空闲电平、接收与发送。示波器检查 DE 在起始位前上升，直到末位发完才拉低。',
+      422:'分别验证收发差分对。同对端双向传送并核对 Y/Z 空闲极性与接收端端接。许可后会使能发送驱动，测量持续负载和发热。',
+      232:'先核对电荷泵正负电压与 TX 禁发状态。只连已知 RS-232 对端，交叉接线验证双向数据。禁止接逻辑电平串口。',
+      uart:'先断开 '+e.jumper+' 检查接收。'+(e.level===3.3?'仅连 3.3 V CMOS。':'核对 REF、两侧实际电平和上电顺序。')+
+        (e.txHiZ?'双方断电后短接 TX，目标板的 RX 保持断开。用 47 kΩ 分别将 TX 弱拉至逻辑电源和地，检查上电、复位、撤销和断联后能随外接偏置。检查接收通路。去掉测试电阻再接收发回环。':
+        '双方断电后短接 TX，再发短帧回读。拔帽时确认发送线物理隔离。')
+    })[e.type]+' 核对 '+e.speed+'。']),
+    ['断联保护','观察实际使能引脚。在保持板上供电的条件下中止心跳，测 '+p.idleMs+' ms 超时和重新连接后禁发。不要把正常断开时的立即撤销当作超时测试。'],
+    ['并发与温升','先逐口对照已知数据，再逐步叠加。测峰值和稳态电流、温升、逻辑电平、错误及丢包计数。超出 USB 声明或器件预算时立即停止，记录本板可用边界。']
+  ]
+  return {id:v.id,profile:{...p,ports},width:s.widthMm,height:s.heightMm,layer:s.layerCount,radius:s.cornerRadiusMm,
+    components:v.board.components.length,accessories:accessories(s),tasks}
+}
+const csv=table=>'\ufeff'+table.map(a=>a.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+export function benchFiles(v){
+  const model=benchData(v)
+  const html=load('bench.html').replace('/*MODEL*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
+    .replace('/*CALC*/',()=>load('limits.mjs').replace(/^export /gm,''))
+    .replace('/*UI*/',()=>load('bench-ui.mjs').replace('/*TTL_IDLE*/',v.spec.hub.txHiZ?
+      'TTL 门控发送，上电及撤销许可后 TX 高阻，RX 保持启用。跳帽是附加物理断点。':
+      'TTL 跳帽短接时，TX 空闲仍然为高。'))
+  return {'bench.html':Buffer.from(html),
+    'accessories.csv':Buffer.from(csv([['外部辅件','规格建议','每套数量','位置','说明（不计入 PCB 贴装物料估价）','候选链接'],...model.accessories])),
+    'first-article.csv':Buffer.from(csv([['工程','配置码','首板项目','核对方法','实测结果','结论'],...model.tasks.map(([k,v])=>[model.id,model.profile.key,k,v,'','待测'])]))}
+}

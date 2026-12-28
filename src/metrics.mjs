@@ -30,7 +30,22 @@ export function measures(v) {
     add('ram','片上 SRAM','KB',device.ramKB)
     add('clock','目标系统主频','MHz',clock.sysMHz)
     add('supply','J1 输入电压','V',spec.inputV,1)
-    add('uart','独立串口','路',Number(spec.uart1)+Number(spec.uart2)+Number(!!spec.uart3))
+    add('uart','独立串口','路',spec.hub?1+spec.hub.need:Number(spec.uart1)+Number(spec.uart2)+Number(!!spec.uart3))
+    if(spec.hub){
+      const t=spec.hub
+      add('links','对外通信端口','路',t.io.length)
+      add('hostRate','电脑串口','baud',spec.baud)
+      add('linkTimeout','断联禁发','ms',t.idleMs)
+      add('ramRequired','运行含预留','B',t.ram)
+      if(t.need)add('rxSize','每串口缓存','B',t.rxSize)
+      for(const e of t.io){
+        const p='P'+(e.i+1)
+        add(p+'Rate',p+' 速率','bit/s',e.rate)
+        if(e.type==='can')add(p+'Sample',p+' 采样点','%',e.timing.samplePct,1)
+        else add(p+'Div',p+' 分频误差','ppm',e.timing.ppm)
+        if(e.term)add(p+'Resistor',p+' 跳选终端','Ω',120)
+      }
+    }
     for(const k of ['adc','pwm','gpio'])add(k,k.toUpperCase()+' 引出','路',spec[k])
     if(spec.i2c)add('i2cPull','I²C 上拉','kΩ',4.7,1)
     if(board.core){

@@ -59,10 +59,12 @@ export function cardData(v,proof=v.native){
   const verified=!!(proof?.ok&&m?.ok)
   const a=s.accessories,t=s.surface
   const lead=v.selection.candidates.find(c=>c.state==='selected')
-  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback','meter-scale','meter-memory','meter-kelvin','capture','receiver','paths','operate',...(t?['io','analog','scene','ui','outputs','instrument']:[])].includes(c.id))
+  const checks=v.checks.filter(c=>s.hub&&c.id.startsWith('hub-')||['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback','meter-scale','meter-memory','meter-kelvin','capture','receiver','paths','operate',...(t?['io','analog','scene','ui','outputs','instrument']:[])].includes(c.id))
   const serial=[s.uart1,s.uart2,s.uart3].filter(Boolean).length
   const features=[
     b.stackup&&'四层 · L2 GND / L3 '+s.rail,s.usbLink&&'USB-B 供电与通信',
+    s.hub&&s.hub.io.map(e=>e.type==='can'?'CAN':e.type==='uart'?'TTL':'RS-'+e.type).join(' / '),
+    s.hub&&'共地 · 启动只听 · '+s.hub.idleMs+' ms 失联禁发',s.hub?.armKey&&'按键许可发送',s.hub?.activity&&'分口活动灯',s.hub?.txHiZ&&'TTL 自动高阻',
     s.meter&&s.meter.channels+' 路直流功耗 · '+s.meter.rate+' 组/秒',s.meter?.record&&s.meter.frames+' 帧故障窗口',
     s.meter&&'正极串接 · 分流压降 ≤ '+s.meter.dropMv+' mV',
     s.capture&&s.capture.channels+' 路同步 · '+s.capture.sampleHz+' S/s',s.capture&&s.capture.frame+' 点 · 边沿或电平组合触发',
@@ -77,7 +79,7 @@ export function cardData(v,proof=v.native){
     s.tilt&&s.tiltPart,s.humidity?s.humidityPart:a?.thermometer?'板载测温':'',s.light&&'照度',
     s.adc&&s.adc+' 路 '+(s.stm32?12:10)+' 位 ADC · 0～'+s.logicV+' V',
     s.pwm&&s.pwm+' 路 PWM'+(s.expander?' · 约 '+s.expander.actualHz+' Hz':''),
-    s.gpio&&s.gpio+' 路 GPIO',s.spi&&'SPI',s.i2c&&'I²C',serial&&!t&&serial+' 路串口 · '+s.baud,
+    s.gpio&&s.gpio+' 路 GPIO',s.spi&&'SPI',s.i2c&&'I²C',serial&&!t&&!s.hub&&serial+' 路串口 · '+s.baud,
     s.zeroKey?'按键校零':s.userKey&&s.buzzer&&s.alarm?'按键静音':s.userKey?'用户键':'',s.buzzer&&'蜂鸣器',s.statusLed&&'状态灯',
     a?.records&&a.records+' 条 / '+a.historyHours+' 小时',s.parameters?.bytes&&s.parameters.bytes+' B 参数'
   ].filter(Boolean)
@@ -89,7 +91,7 @@ export function cardData(v,proof=v.native){
     unit:v.bom.unit,delta:v.delta??0,modelNote:v.selection.reason,
     ...(s.layerCount?{layers:s.layerCount,usb:!!s.usbLink}:{}),
     ...(s.drive?{drivers:v.selection.drivers,drive:s.drive}:{}),
-    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)||s.drive&&/^(U1[1-4]|D5|C45)$/.test(c.ref)||t&&/^(U1[1-5]|J11|RV1)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
+    parts:b.components.filter(c=>/^(?:U(?:[2-9]|10)|BZ1|Q1|D[34])$/.test(c.ref)||s.hub&&/^(U[12][1-4]|D2[1-4])$/.test(c.ref)||s.drive&&/^(U1[1-4]|D5|C45)$/.test(c.ref)||t&&/^(U1[1-5]|J11|RV1)$/.test(c.ref)).map(c=>[c.ref,c.source.mpn]),
     candidates:v.selection.candidates,climate:v.selection.humidity,
     ...(s.tilt?{accelerometers:v.selection.accelerometers}:{}),...(v.selection.routing?{routing:v.selection.routing}:{}),changes:v.parent||v.delta?v.changes:[],
     ports:ports.map(p=>[p.ref,p.label,p.signals]),tips:checks.map(c=>[c.label,c.detail]),

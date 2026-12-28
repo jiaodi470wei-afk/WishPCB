@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url'
 import { clientDirectory, inspect } from '../src/eda/client.mjs'
 import { join, dirname, basename, isAbsolute, relative, resolve } from 'node:path'
 import { realpath, mkdir, mkdtemp, rmdir, unlink, writeFile, readFile } from 'node:fs/promises'
@@ -13,7 +14,7 @@ import { prepareGround } from '../src/eda/ground.mjs'
 
 const slash = path => path.replaceAll('\\', '/')
 
-async function verify({ board, files, id, hash }, parent, version) {
+async function verify({ board, files, id, hash }, parent, version, output=resolve('artifacts')) {
   if(!hash&&board.ground)await prepareGround(board,files)
   const folder = await mkdtemp(join(parent, 'WishPCB-validation-'))
   const written = []
@@ -34,7 +35,7 @@ async function verify({ board, files, id, hash }, parent, version) {
     })
     const report={ id, hash, version, ...evaluateNative(board, result) }
     if(hash&&report.ok){
-      try{ report.manufacturing=await storeFabrication(resolve('artifacts'),id,board,result.outputs) }
+      try{ report.manufacturing=await storeFabrication(output,id,board,result.outputs) }
       catch(e){report.manufacturing={ok:false,detail:e.code?'原生资料缺失、格式异常或写入失败':e.message}}
     }
     return report
@@ -58,7 +59,7 @@ async function verify({ board, files, id, hash }, parent, version) {
   }
 }
 
-async function inputs(ids) {
+async function inputs(ids,dir=root) {
   if (ids.length === 1 && ids[0] === '--matrix') {
     const first = plan({ controller: 'esp32c3', temperature: true })
     const added = plan({ light: true, clock: true, led: true, button: true }, first)
@@ -73,33 +74,39 @@ async function inputs(ids) {
     return { board, files: buildEda(board), id: light ? 'demo-light' : 'demo-base' }
   })
   return Promise.all(ids.map(async id => {
-    const v = await loadDesign(id)
-    const files = await readFiles(v)
-    const hash = (await readFile(join(root, id, 'sha256.txt'), 'utf8')).trim()
+    const v = await loadDesign(id,dir)
+    const files = await readFiles(v,dir)
+    const hash = (await readFile(join(dir, id, 'sha256.txt'), 'utf8')).trim()
     if (hash !== createHash('sha256').update(files['design.json']).digest('hex')) throw new Error('快照校验失败')
     return { id, board: v.board, files, hash }
   }))
 }
 
-async function main() {
-  const designs = await inputs(process.argv.slice(2))
+export async function verifySaved(ids,dir=root,emit=()=>{}) {
+  const designs = await inputs(ids,dir)
+  const output=resolve(dir,'..','artifacts'),results=[]
   const {base,version} = await clientDirectory()
   const parent = await realpath(process.env.WISH_EDA_SCRATCH || base)
   const child = relative(base, parent)
   if (child.startsWith('..') || isAbsolute(child)) throw new Error('验证目录需位于第一个本地工程目录内')
   for (const design of designs) {
-    const report = await verify(design, parent, version)
+    const report = await verify(design, parent, version, output)
     const data = JSON.stringify(report, null, 2) + '\n'
     if (report.hash) {
-      await mkdir(resolve('artifacts'), { recursive: true })
-      await writeFile(resolve('artifacts', 'native-' + design.id + '.json'), data)
+      await mkdir(output, { recursive: true })
+      await writeFile(resolve(output, 'native-' + design.id + '.json'), data)
     }
-    console.log(data)
-    if (!report.ok || (report.hash&&!report.manufacturing?.ok)) process.exitCode = 1
+    results.push(report)
+    emit(report,data)
   }
+  return results
 }
 
-main().catch(e => {
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
+verifySaved(process.argv.slice(2),root,(report,data)=>{
+  console.log(data)
+  if (!report.ok || (report.hash&&!report.manufacturing?.ok)) process.exitCode = 1
+}).catch(e => {
   console.error('原生验证未完成。' + e.message)
   process.exitCode = 1
 })

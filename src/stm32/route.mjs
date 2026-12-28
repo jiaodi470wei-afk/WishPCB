@@ -376,6 +376,10 @@ function groundTaps(pads,nav,board,ground='GND'){
       bypass['U9.19']='C23'
     }
   }
+  if(local&&board.stm32.hub)for(const c of board.components.filter(c=>c.kind==='interface'))
+    for(const p of c.pads.filter(p=>p.net==='3V3'&&/^VCC/.test(p.name)))
+      bypass[c.ref+'.'+p.number]='C'+(c.value==='TXU0101DBVR'?
+        31+10*(+c.ref.at(-1)-1)+(c.ref[1]==='2'?3:p.number==='6'?1:0):31+10*(+c.ref.slice(1)-11))
   if(local&&board.stm32.meter)for(const c of board.components.filter(c=>c.kind==='current-monitor'))
     bypass[c.ref+'.'+c.pads.find(p=>p.name==='VS').number]='C'+(+c.ref.slice(1)+20)
   if(local&&board.stm32?.capture)for(const g of board.stm32.capture.banks){
@@ -503,21 +507,37 @@ function compareRoutes(board,old,nets,report,refine){
     const i2c=['SCL1','SDA1','SCL2','SDA2','MEM_CK','MEM_DA']
     groups.splice(1,4,[...row,...i2c,...serial],[...i2c,...row,...serial],[...serial,...i2c,...row],[...row.reverse(),...serial,...i2c])
   }
+  if(board.stm32?.hub){
+    const list=[...nets.keys()]
+    const data=list.filter(n=>/^P\d+_D(IN|OUT)$/.test(n))
+    const lamps=list.filter(n=>/^P\d+_LED$/.test(n))
+    const enable=list.filter(n=>/^P\d+_(S|EN)$/.test(n))
+    groups.splice(1,4,[...data,...lamps,...enable,...serial],[...enable,...data,...serial,...lamps],
+      [...serial,...lamps,...data,...enable],[...data.reverse(),...enable,...lamps,...serial])
+    groups.push([...data.filter(n=>n.endsWith('DOUT')),...data.filter(n=>n.endsWith('DIN')),...enable,...lamps,...serial])
+  }
   if(board.stm32?.surface){
     const row=[...nets.keys()].filter(n=>/^(WAIT|STAT|KEY|BANK|SAVE)\d+$/.test(n))
     groups.splice(1,4,[...row,...bus,...serial],[...bus,...row,...serial],[...serial,...bus,...row],[...row.reverse(),...serial,...bus])
   }
   const offers=board.stm32?.surface?[[0,0],[1,3],[2,0],[3,5],[4,4],[0,3]]:[[0,0],[1,7],[2,3],[0,5],[0,2],[3,7],[4,3],[0,7],[1,3]]
+  if(board.stm32?.hub){
+    // When a bundle fails, try its order first in a fresh A* pass.
+    offers.splice(0,offers.length,[5,0],[5,7],[1,2],[3,6],[2,4],[4,5],[4,7],[0,1])
+  }
   // On the 48-pin base board also try lower bend penalties before smoothing.
   // Dense fanout can otherwise push a long supply branch onto the bottom.
   if(board.stm32&&!board.stm32.application)offers.push([0,1],[0,4],[0,6],[0,0,true],[0,2,true],[0,3,true],[0,7,true])
+  const guardRevision=old&&refine&&board.stm32?.hub?.txHiZ
+  if(guardRevision)offers.splice(1,0,[5,1],[5,2],[5,3])
   const seen=new Set()
   let best
   report.attempts=0
   report.complete=0
+  const urgent=[]
   for(const [group,mode,standard=false] of offers){
-    const seed=groups[group].filter(n=>nets.has(n))
-    const lockedOnly=!!(old&&refine&&report.attempts)
+    const seed=[...urgent,...groups[group]].filter(n=>nets.has(n))
+    const lockedOnly=!!(old&&refine&&report.attempts>=(guardRevision?4:1))
     const key=JSON.stringify([mode,seed,lockedOnly,standard])
     if(seen.has(key))continue
     seen.add(key)
@@ -537,7 +557,8 @@ function compareRoutes(board,old,nets,report,refine){
       // In incremental mode preserve parent routing before changing the score.
       if(old&&!refine)break
     }catch(e){
-      if(board.stm32?.surface||board.stm32?.meter)report.issue??=e.message
+      if(board.stm32?.hub&&e.failed&&!urgent.includes(e.failed))urgent.unshift(e.failed)
+      if(board.stm32?.hub||board.stm32?.surface||board.stm32?.meter)report.issue??=e.message
       if(e.message.includes('锁线'))throw e
       if(!e.failed&&!/地回流|地平面|地铜|连通性/.test(e.message))throw e
     }
@@ -557,7 +578,7 @@ export function routeBoard(board,old,order=0,report={},refine=false){
   if(tidy&&!order&&compareRoutes(board,old,nets,report,refine))return board
   // On a new automatic panel the outer solver also searches placements
   // and stacks. Limit retries on the same exhausted two-layer geometry.
-  if(!old&&tidy&&!order&&!board.stackup&&(board.stm32?.surface?.layerCount==='auto'||board.stm32?.meter?.layerCount==='auto'))
+  if(!old&&tidy&&!order&&!board.stackup&&(board.stm32?.hub?.layerCount==='auto'||board.stm32?.surface?.layerCount==='auto'||board.stm32?.meter?.layerCount==='auto'))
     throw Error(report.issue||'当前试排未能兼顾走线与连续地铜。')
   let failure,best,solutions=0
   // A stitched return may pass electrical DRC but divide the bottom pour.

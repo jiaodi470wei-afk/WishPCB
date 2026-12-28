@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>装配核对 · 愿板</title>
+<style>
+:root{--ink:#132f37;--dim:#495e65;--mint:#007461;--line:#d7e4e6;--soft:#f2f6f7;--warn:#8f480a;--tint:#e2f6ed}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+body,button,input,select{font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select,.btn{font-size:14px;line-height:1.4;min-height:37px;padding:8px 12px;border:1px solid #bccfd1;background:white;border-radius:8px;color:var(--ink)}
+a,button,select{cursor:pointer}a{color:var(--mint);text-decoration:none}a:hover,button:hover{background:#e9f5f2}button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--mint);color:white;border-color:var(--mint);font-weight:650}
+:focus-visible{outline:3px solid #ed9937;outline-offset:3px}h1,h2,h3,p{margin:0}small,.note{font-size:13px;color:var(--dim)}h1{font-size:21px}h2{font-size:18px}
+.wrap{margin:auto;max-width:1590px;padding:0 28px}.flex{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{background:#103740;color:white}header .wrap{padding-block:16px}header p{font:13px ui-monospace,Consolas,monospace;color:#c5e7e5}
+.brand{color:#8ce2c9;font-weight:700;letter-spacing:.02em;padding-right:16px;border-right:1px solid #52737c;margin-right:14px}
+main{padding-block:18px!important}.intro{padding:0 0 15px;gap:8px}.intro div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+progress{appearance:none;width:158px;height:8px;background:#d4e0e0;border:0;border-radius:5px;overflow:hidden}progress::-webkit-progress-bar{background:#d4e0e0}progress::-webkit-progress-value{background:#047966}
+.panel{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(385px,1fr);gap:16px}
+.padded{padding:17px 20px}.board{display:flex;flex-direction:column}
+#board{background-color:#153a40;display:grid;flex:1;place-items:center;min-height:200px;padding:12px}
+#board svg{width:100%;max-height:615px;display:block}svg text{font-family:Consolas,monospace;font-weight:bold}
+#board g[data-ref]{cursor:pointer}#board g.muted{opacity:.32}#board g[data-ref]:hover{opacity:1}
+#board g[data-ref]:hover .body{stroke:#fff;stroke-width:.24}
+#board g.active .body{fill:#007764;stroke:#68f7cf;stroke-width:.28}
+#board g.related .body{stroke:#ffca7e;stroke-width:.22}
+.legend{font-size:13px;display:flex;gap:8px 18px;flex-wrap:wrap;padding:12px 20px}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:#047c6d}
+.legend span:nth-child(2):before{background:#ff976b}.legend span:nth-child(3):before{background:#d59a25}
+.legend span:nth-child(4):before{background:#2770c3}
+#ref{font-size:28px;color:var(--mint);line-height:1.25}#mpn{font:600 17px ui-monospace,Consolas,monospace;word-break:break-all}
+#side{font-weight:bold;padding:4px 9px;background:var(--tint);color:var(--mint);border-radius:8px}
+#local{margin:12px 0;display:grid;grid-template-columns:minmax(118px,1fr) 1fr;gap:14px;align-items:center}
+#chip{background:#f2f7f8;border-radius:10px}#chip svg{width:100%;height:165px;display:block}#chip g[data-num]{cursor:pointer}
+#coords{font:13px/1.7 ui-monospace,Consolas,monospace}#coords b{display:block;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--dim);font-weight:500}
+#lead{padding:9px 12px;background:#ecf4ff;border-radius:7px;color:#174e84;font-weight:600}
+#caution{margin:11px 0;padding:10px 12px;background:#fff4e5;color:var(--warn);border-radius:8px;font-size:13px}
+#caution:empty{display:none}#caution button{margin:4px 4px 0 0;min-height:26px;font-size:13px;padding:2px 8px;color:var(--warn);border-color:#dab382}
+#foot{overflow-wrap:anywhere}.btns{display:flex;gap:10px;align-items:stretch;margin:12px 0 10px}.btns button{flex:1}
+#flag[aria-pressed=true]{background:var(--tint);color:var(--mint);border-color:#80b2a6}
+#datasheet,#vendor{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.advice{padding:12px 16px;background:#fff8ea;border:1px solid #edd5a6;color:#613f1b;border-radius:10px;margin:15px 0}
+.tablebar{gap:10px}.tablebar h2{flex:1;min-width:116px}.tablebar input{width:min(270px,100%)}.tablebar select{max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.scroll{overflow:auto;max-height:502px}
+th,td{white-space:nowrap;text-align:left;padding:9px 16px;border-bottom:1px solid #e5eded}th{background:#ecf2f2;position:sticky;top:0;z-index:2;color:#445b60;font-weight:600}
+td button{color:var(--mint);padding:0;background:none;border:0;font-size:14px;font-weight:650;min-height:24px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#eef8f3}tr[aria-current=true]{background:#dbf1e8}tr.check td:last-child{color:#00624e}
+#digest{font:12px/1.45 ui-monospace,Consolas,monospace;word-break:break-all;color:var(--dim);padding:15px 3px}
+@media(max-width:1030px){.grid{grid-template-columns:1fr}.wrap{padding-inline:18px}#board svg{max-height:490px}#local{grid-template-columns:minmax(132px,280px) 1fr}.padded{padding:15px}}
+@media(max-width:620px){.wrap{padding-inline:11px}h1{font-size:18px}.brand{padding-right:11px;margin-right:10px}.intro div{width:100%}.tablebar h2,.tablebar input{width:100%;flex-basis:100%}.padded{padding:13px}.grid{gap:10px}#ref{font-size:23px}#board{padding:4px}#chip svg{height:126px}#local{grid-template-columns:minmax(108px,1fr) 1fr;gap:10px}#coords{font-size:12px}.legend{padding:10px 12px}.btns button{padding-inline:6px}}
+@media print{header{color:var(--ink)}header button,.btns,.tablebar input,.tablebar select,#clear{display:none}*{print-color-adjust:exact}main.wrap{padding:1mm}.grid{display:block}.panel{break-inside:avoid}#board svg{max-height:120mm}.scroll{overflow:visible;max-height:none}td,th{padding:3px;font-size:8px}tr{break-inside:avoid}th{position:static}}
+</style>
+<header><div class="wrap flex">
+<h1><span class="brand">愿板</span>装配方向核对</h1><p id="name"></p>
+<button id="csv">导出核对记录 ↓</button></div></header>
+<main class="wrap">
+<div class="flex intro"><strong id="counts"></strong><div><progress id="bar" value="0"></progress><span id="progress" role="status"></span></div></div>
+<div class="grid">
+<section class="panel board">
+<div class="flex padded"><h2>元件面 · USB-B 朝右</h2><span class="note" id="size"></span></div>
+<div id="board"></div>
+<div class="legend"><span>当前器件</span><span>1 脚</span><span>同料号</span><span>人工已核对</span></div>
+</section>
+<section class="panel padded" id="detail">
+<div class="flex"><h2 id="ref"></h2><span id="side"></span></div>
+<p id="mpn"></p><p class="note" id="foot"></p>
+<div id="local"><div id="chip"></div><div id="coords"></div></div>
+<p id="lead" role="status"></p>
+<div id="caution"></div>
+<p class="note">原点为板框左下角，X 向右、Y 向上，单位 mm。点局部焊盘可查每个引脚。图中外形用于定位，焊接前请核对器件实物。</p>
+<div class="btns"><button id="flag" aria-pressed="false" class="primary">标记已核对</button><button id="next">下一个未核对</button></div>
+<div class="flex"><a id="datasheet" target="_blank" rel="noopener noreferrer">器件资料 ↗</a><a id="vendor" target="_blank" rel="noopener noreferrer"></a></div>
+</section>
+</div>
+<div class="advice"><strong>贴片前先核对方向。</strong> 旋转栏相对愿板的自定义封装，数值相同的器件也可能朝向不同。请按图中 1 脚与厂商模型逐一核对，尤其是同料号的反向摆放。核对单仅供人工复查，不能替代贴片坐标文件。勾选状态只在本页保留，关闭前请导出记录。</div>
+<section class="panel">
+<div class="flex tablebar padded">
+<h2 id="found"></h2>
+<input id="find" type="search" placeholder="搜索位号、料号、网络" aria-label="搜索位号、料号、网络">
+<select id="filter" aria-label="选择范围"><option value="all">所有器件</option><option value="diff">同料号不同方向</option><option value="direction">方向重点</option><option value="SMD">贴片</option><option value="THT">通孔</option><option value="todo">未核对</option></select>
+<button id="clear">清除筛选</button></div>
+<div class="scroll"><table>
+<thead><tr><th>位号</th><th>型号</th><th>封装</th><th>1 脚方向</th><th>1 脚网络</th><th>1 脚 X / Y</th><th>原生旋转</th><th>人工核对</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</section>
+<p id="digest"></p>
+</main>
+<script>
+'use strict'
+{
+const board=/*MODEL*/
+/*CLIENT*/
+}
+</script>
+</html>

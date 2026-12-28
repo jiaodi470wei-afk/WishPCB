@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>通信工程库 · 愿板 WishPCB</title>
+<style>
+:root{color-scheme:light;--ink:#17343d;--muted:#506b75;--hint:#71868d;--line:#d9e4e6;--tint:#eaf6f1;--ac:#007761;--gold:#d7943c}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#f3f6f7}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2vw,30px);line-height:1.38;letter-spacing:.01em}h2{font-size:17px}h3{font-size:14px}
+button,input,select,a{font:inherit;color:inherit}a{text-decoration:none}button,input,select{border:1px solid #cddcde;background:white;border-radius:8px;padding:8px 12px}
+a,button,select,summary{cursor:pointer}button:hover,button[aria-pressed=true],a:hover{color:var(--ac);border-color:var(--ac)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}strong{font-weight:650}
+code,.math{font:600 14px "Cascadia Mono",Consolas,monospace}p,small{color:var(--muted)}small,summary{font-size:13px}
+header{background:#103841;color:white;border-bottom:1px solid #0b3239}.wide{margin:auto;max-width:1740px}
+header .wide{display:flex;justify-content:space-between;align-items:center;padding:16px 30px;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;letter-spacing:.01em;white-space:nowrap}
+.brand svg{flex:none}.brand b{color:#8be4c8}.brand span{border-left:1px solid #54747b;padding-left:18px;margin-left:6px;color:#d7eaed;font-size:15px;font-weight:500}
+header section{display:flex;gap:28px;align-items:center}header section b{font-size:20px;margin-right:7px;vertical-align:baseline}header section small{color:#c0d7db}
+main{display:grid;grid-template-columns:327px minmax(0,1fr);gap:24px;padding:22px 28px 35px}
+aside,.panel,.col{border:1px solid var(--line);border-radius:14px;background:white;min-width:0}
+aside{align-self:start;display:flex;flex-direction:column;max-height:calc(100vh - 110px);position:sticky;top:15px;overflow:hidden}
+.picker{padding:18px 16px 10px}.flex{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px}
+.ghost{background:transparent;border:0;padding:0;color:var(--ac);font-size:13px}
+#search{width:100%;padding:9px 11px;margin:12px 0 8px}
+.segment{display:flex;gap:3px;padding:4px;background:#edf2f2;border-radius:9px}
+.segment button{border:0;padding:6px 11px;border-radius:6px;background:transparent;color:var(--muted);white-space:nowrap;text-align:center;font-size:13px}
+.segment button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #29444f19;font-weight:650;color:var(--ac)}
+#groups{margin:3px 0 14px}#groups button{flex:1;padding:6px 7px}
+#buses{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+#buses button{padding:4px 9px;border-radius:7px;font-size:13px}#buses button[aria-pressed=true]{background:var(--tint)}
+.row{display:flex;gap:8px}.row>*{min-width:0;flex:1}.row select{font-size:13px;padding:7px 5px}
+.row+.row{margin-top:7px}#number{margin-top:10px;font-size:13px;color:var(--muted)}#matches{min-height:100px;overflow:auto;overscroll-behavior:contain;padding:0 9px 12px;scrollbar-width:thin}
+#matches button{width:100%;text-align:left;padding:12px 12px 10px;position:relative;border:1px solid transparent;border-top-color:#e9eff0;border-radius:0}
+#matches button:hover{background:#f6f9fa}#matches button[aria-current=true]{background:var(--tint);border:1px solid #a8d8cb;border-radius:9px}
+#matches button[aria-current=true] strong{color:#006c58}#matches strong{display:block;font-weight:650;line-height:1.45}#matches small{font-size:12px}
+#matches em{margin-right:7px;color:#72898e;font:12px Consolas,monospace}#matches button[aria-current=true] em{color:#007761}
+#matches .flex{margin-top:5px}#matches .price{color:var(--ac);font-weight:650}
+#matches .tagline{display:block;color:var(--muted);margin-top:4px;font-size:12px}#peer{color:var(--ac);font-weight:650;white-space:normal}#guardrails{border-left:3px solid var(--ac);padding:8px 12px;background:var(--tint);margin-top:12px;font-size:13px}#guardrails:empty{display:none}
+@media(min-width:791px) and (max-height:680px){aside{position:static;max-height:none}#matches{max-height:55vh}}
+#matches p{padding:16px 12px 23px}
+article{min-width:0}.heading{padding:0 0 15px}.eyebrow{color:var(--ac);font-size:13px;letter-spacing:.035em;font-weight:650;margin:0 0 5px}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.actions a,.actions button,.open,.pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;font-weight:600;border:1px solid #c8d8da;border-radius:9px;background:white}
+.actions a:hover{border-color:var(--ac)}.actions .main{background:var(--ac);border-color:var(--ac);color:white}.actions .main:hover{background:#006654}
+.panel{padding:20px;margin-bottom:16px}.hero{padding:0;overflow:hidden}.hero-top{padding:14px 18px}.hero-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(224px,28%);border-top:1px solid var(--line)}
+.stage{position:relative;background:#f4f8f8 radial-gradient(#c9dadc .85px,transparent 1px) 0 0/17px 17px;min-height:320px;display:grid;place-items:center;padding:11px}
+.stage.dark{background:#101112}.stage.white{background:white}.stage a{display:grid;width:100%;height:100%;place-items:center}
+#art{display:block;object-fit:contain;max-width:100%;width:100%;height:clamp(295px,34vw,540px)}
+#caption{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--muted);background:#fffffff2;border-radius:6px;padding:4px 8px}
+.specs{padding:17px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.specs div{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:4px;padding:10px 0;border-bottom:1px solid #e6eded}
+.specs div:last-child{border-bottom:none}.specs b{font-size:15px}.specs span{color:var(--muted);font-size:13px}
+.specs .part{font-family:Consolas,monospace;color:var(--ac);font-size:17px}
+.status{color:#016859;font-weight:600;font-size:13px;border-radius:8px;padding:5px 10px;background:var(--tint)}
+.under{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.under a{flex:1 1 130px;color:var(--ink);padding:8px 8px 8px 14px;border-left:3px solid #91bdb7;white-space:nowrap}
+.under a:first-child{border-left-color:var(--ac)}.under a:hover{background:#edf8f5}.under small{display:block}.under a strong:after{content:' ↗';color:var(--ac)}
+.lead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#prompt{color:var(--ink);font-size:15px;line-height:1.85}#parent{color:var(--ac);font-weight:600;text-decoration:underline}
+#reason{margin-top:9px}#assumptions{padding:10px 13px;background:#fff7ea;border-radius:8px;margin-top:10px;color:#85521b}
+#assumptions:empty,#parent:empty{display:none}
+.scroll{overflow:auto}.scroll table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}
+th{padding:10px;background:#f5f8f9;color:var(--muted);font-weight:600}td{padding:12px 10px;border-bottom:1px solid #edf1f1}
+td:first-child{font-weight:600;color:var(--ac)}.note{font-size:13px;margin-top:12px}
+.ports-links{display:flex;gap:14px;flex-wrap:wrap}.ports-links a,summary,.blue{color:#006c60;font-weight:600}
+details{padding:14px 0;border-top:1px solid var(--line)}summary{font-size:14px}
+.audit{padding:0 20px}.hash{font:12px/1.8 Consolas,monospace;overflow-wrap:anywhere}.hash b{display:block;margin-top:7px;font-family:"Microsoft YaHei",sans-serif}
+#records{padding-top:9px}.warn{padding:12px 15px;background:#fff8ea;border-radius:10px;font-size:13px;color:#794a13}
+#empty{padding:54px 30px;background:white;border-radius:12px;text-align:center}
+@media(min-width:1490px){.specs div{padding:13px 0}}
+@media(max-width:1130px){main{grid-template-columns:287px minmax(0,1fr);padding:15px;gap:15px}.hero-body{grid-template-columns:minmax(0,1fr)}.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;border-top:1px solid var(--line);border-left:0;padding:7px 15px}.specs div{padding:8px 0}}
+@media(max-width:790px){header .wide{padding:13px 15px;gap:8px;flex-wrap:wrap}header section{gap:15px}header section b{font-size:15px}.brand{font-size:16px}.brand span{font-size:14px;margin:0;padding-left:10px}.brand svg{width:30px;height:30px}main{display:block;padding:10px}
+aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205px;min-height:60px}.picker{padding:13px}h1{font-size:22px}.segment button{padding:6px 9px}.panel:not(.hero){padding:13px}
+#art{height:clamp(195px,64vw,420px)}.stage{min-height:210px;padding:3px}.hero-top{padding:10px 12px}.specs{gap:0 12px}.specs div{display:block}.specs span,.specs b{display:block;font-size:13px}.specs .part{font-size:14px}.under{padding:9px}.under a{padding-left:9px}.status{font-size:12px}.actions a{padding:8px 12px}.heading{padding:0 5px 12px}#caption{font-size:11px;bottom:3px;right:3px}.panel{margin-bottom:11px}}
+</style>
+<body>
+<header><div class="wide"><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#048873"/><path d="M8 10V21L14 26L20 16L24 23L29 12" fill="none" stroke="white" stroke-width="2.3"/><g fill="white"><circle cx="8" cy="10" r="2.5"/><circle cx="20" cy="16" r="2.5"/><circle cx="29" cy="12" r="2.5"/></g></svg><div>愿板 <b>WishPCB</b></div><span>通信工程库</span></div>
+<section id="stats"></section></div></header>
+<main class="wide">
+<aside aria-label="检索工程">
+<div class="picker"><div class="flex"><h2>按功能找板</h2><button type="button" class="ghost" id="clear">重置筛选</button></div>
+<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜料号或组合，如 CAN 2路485">
+<div class="segment" id="groups"><button data-group="" aria-pressed="true">全部</button><button data-group="case">典型需求</button><button data-group="matrix">组合覆盖</button></div>
+<div id="buses" aria-label="同时包含所选接口"></div>
+<div class="row"><select id="count" aria-label="端口数"><option value="">全部口数</option><option value="1">单口</option><option value="2">双口</option><option value="3">三口</option><option value="4">四口</option></select>
+<select id="sort" aria-label="排序方法"><option value="default">默认顺序</option><option value="unit">物料估价低优先</option><option value="signalVias">信号过孔少优先</option><option value="mm">走线总长短优先</option></select></div>
+<div class="row"><select id="mode" aria-label="电路特性"><option value="">全部电路特性</option><option value="gated">TTL 自动高阻</option><option value="manual">TTL 手动断开</option><option value="silent">CAN 硬件静默</option><option value="soft">CAN 软件监听</option><option value="fast">高速异步口</option></select>
+<select id="layers" aria-label="板层数"><option value="">全部层数</option><option value="2">双层板</option><option value="4">四层板</option></select></div>
+<p id="number" role="status"></p></div><div id="matches"></div></aside>
+<article id="empty" hidden><h2>没有匹配的工程</h2><p>可以减少接口条件，或回到愿板工作台写一条新的需求。</p></article>
+<article id="detail">
+<div class="heading flex"><div><div class="eyebrow" id="type"></div><h1 id="title"></h1></div>
+<div class="actions"><a id="project" class="main" download>↓　可编辑工程</a><a id="image" download>↓　配套固件</a></div></div>
+<div class="panel hero">
+<div class="flex hero-top"><div class="segment" id="view"><button data-drawing="pcb" aria-pressed="true">布线</button><button data-drawing="sheet">原理图</button><button data-drawing="native">EDA 原图</button></div><span class="status" id="proof"></span></div>
+<div class="hero-body"><div class="stage" id="stage"><a id="enlarge" target="_blank" rel="noopener"><img id="art" alt="当前工程布线预览"></a><span id="caption"></span></div>
+<div class="specs" id="facts"></div></div>
+<div class="under"><a id="review" target="_blank" rel="noopener"><strong>双图联查</strong><small>整路与单网高亮</small></a>
+<a id="sheet" target="_blank" rel="noopener"><strong>原生原理图</strong><small>嘉立创导出 PDF</small></a>
+<a id="assembly" target="_blank" rel="noopener"><strong>装配核对</strong><small>1 脚与同料朝向</small></a>
+<a id="bench" target="_blank" rel="noopener"><strong>首板联调</strong><small>接线、流量与实测表</small></a>
+<a id="console" target="_blank" rel="noopener"><strong>电脑端收发</strong><small>可试用离线示例</small></a></div>
+</div>
+<div class="panel">
+<div class="lead"><h2>实际排针顺序</h2><div class="ports-links"><a id="map" download>端口表 ↓</a><a id="stock" download>备料表 ↓</a><a id="extras" download>辅件 ↓</a></div></div>
+<div class="scroll"><table><thead><tr><th>从左到右</th><th>接口</th><th>1 脚起</th><th>速率</th><th>收发方案</th><th>主控 TX / RX</th></tr></thead><tbody id="links"></tbody></table></div>
+<div id="guardrails"></div><p class="note">元件面朝上，USB-B 朝右。仅用于共地低压台架。主机链路共享带宽，请按实际流量核算。物料为估价，不含制板、装配、下载器、线缆和跳帽。</p></div>
+<div class="panel"><div class="lead"><h2 id="request">输入需求</h2><button class="ghost" id="copy">复制需求</button></div>
+<a id="parent"></a><p id="prompt"></p><p id="assumptions"></p><p id="reason"></p>
+</div>
+<div class="panel audit"><details id="recordPanel"><summary>布线、原生检查与固件记录</summary><div id="records"></div></details>
+<details><summary>如何打开这份工程</summary><p class="note">下载并解压可编辑工程，在嘉立创 EDA 专业版本地工程目录中打开 WishPCB 项目。保留压缩包作为基线。原生制造资料在 native 文件夹。固件包另行下载，先核对配置码和主控。电脑端收发页面可以直接试用带 DEMO 标记的离线数据。连接硬件前请先阅读首板联调页。</p></details></div>
+<div class="warn">这里的工程都经过软件和原生文件检查，未经过实板测试。请在打板前核对封装方向、叠层和加工约束。无电气隔离，不接实车和工业现场。</div>
+</article>
+</main>
+<script>
+'use strict'
+const records=/*RECORDS*/
+/*LIBRARY*/
+</script>
+</body></html>

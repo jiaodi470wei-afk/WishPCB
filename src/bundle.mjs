@@ -10,6 +10,8 @@ import { segments } from './eda/records.mjs'
 import { Conflict } from './planner.mjs'
 import { comparison } from './metrics.mjs'
 import { inspectionPage } from './eda/review.mjs'
+import {assemblyFile} from './hub/assembly.mjs'
+import { benchFiles } from './hub/bench.mjs'
 
 export async function review(v,dir=root) {
   let parent
@@ -47,14 +49,14 @@ function matchesProduction(v,r){
   const smd=pads.filter(p=>p.smd).length,vias=v.board.vias??[]
   if(smd&&(m.smd!==smd||m.paste!==smd||r.smdCount!==smd||m.vias!==vias.length||m.ipcVias!==vias.length||
     r.viaCount!==vias.length||plane?.groundVias!==vias.filter(v=>v.net==='GND').length))return false
+  if(v.spec.usbLink&&(v.board.stackup||v.spec.hub)){
+    const t=plane?.usbReturn
+    const traces=v.board.traces.filter(q=>['USB_N','USB_P'].includes(q.net))
+    if(t?.launchMm!==1.35||t.checks?.length!==2||traces.length!==2||
+      !traces.every(q=>t.checks.some(c=>c.net===q.net&&c.widthMm===q.width&&c.coveredMm>0&&c.stations>=Math.floor(c.coveredMm/.025))))return false
+  }
   if(v.board.stackup){
     const p=m.powerPlane,rail=planeNet(v.board)
-    if(v.spec.usbLink){
-      const t=plane?.usbReturn
-      const traces=v.board.traces.filter(q=>['USB_N','USB_P'].includes(q.net))
-      if(t?.launchMm!==1.35||t.checks?.length!==2||traces.length!==2||
-        !traces.every(q=>t.checks.some(c=>c.net===q.net&&c.widthMm===q.width&&c.coveredMm>0&&c.stations>=Math.floor(c.coveredMm/.025))))return false
-    }
     if(!p||p.net!==rail||p.layer!==16||!(p.regions>=1&&p.areaMm2>0)||
       p.powerVias!==vias.filter(v=>v.net===rail).length||p.powerPads!==pads.filter(p=>!p.smd&&p.net===rail).length||
       p.thermalSpokes<p.powerPads||p.thermalSpokes+p.regions!==r.stack?.powerFills)return false
@@ -95,7 +97,7 @@ export async function nativeReport(v, dir = root) {
 }
 
 // 工作台、终端和 Skill 从同一份快照导出。严格模式下，不能将预览当成原生验收结果。
-export async function bundle(v, {dir=root, requireNative=false}={}) {
+export async function bundle(v, {dir=root, requireNative=false, includeFiles=false}={}) {
   const files=await readFiles(v,dir)
   const result=await review(v,dir)
   files['metrics.json']=Buffer.from(JSON.stringify(result,null,2)+'\n')
@@ -112,11 +114,15 @@ export async function bundle(v, {dir=root, requireNative=false}={}) {
         if(!same(metrics,inspectFabrication(v.board,raw)))throw new Error('原生复验数据与光绘不符')
       }
       Object.assign(files,production)
-      if(v.spec.surface||v.spec.capture||v.spec.meter)files['review.html']=Buffer.from(inspectionPage(v,files))
+      if(v.spec.hub){
+        Object.assign(files,benchFiles(v))
+        files['assembly.html']=assemblyFile(v,files['native/pick.tsv'])
+      }
+      if(v.spec.surface||v.spec.capture||v.spec.meter||v.spec.hub)files['review.html']=Buffer.from(inspectionPage(v,files))
     }
     catch{throw new Conflict('原生制造资料有变化，请先复验。')}
   }
   if(requireNative&&(!files['native/schematic.png']||!files['native/schematic.pdf']))
     throw new Conflict('原生原理图不完整，请重新检查。')
-  return {zipped:archive(files),native:!!(proof?.ok&&proof.manufacturing?.ok),count:Object.keys(files).length,proof}
+  return {zipped:archive(files),native:!!(proof?.ok&&proof.manufacturing?.ok),count:Object.keys(files).length,proof,...(includeFiles?{files}:{})}
 }

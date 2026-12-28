@@ -1,6 +1,6 @@
 {
   "name": "wishpcb",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "type": "module",
   "description": "愿板 · 支持约束锁定与增量改版的硬件设计智能体",
@@ -8,6 +8,14 @@
   "scripts": {
     "start": "node src/server.mjs",
     "wish": "node scripts/wish.mjs",
+    "auto:hub-variants": "node scripts/hub-variants.mjs",
+    "auto:hub-native": "node scripts/hub-qualify.mjs",
+    "auto:hub-audit": "node scripts/hub-audit.mjs",
+    "auto:hub-replay": "node scripts/hub-replay.mjs",
+    "auto:hub-compare": "node scripts/hub-compare.mjs",
+    "auto:hub-pack": "node scripts/hub-pack.mjs",
+    "auto:hub-orders": "node scripts/hub-permutations.mjs",
+    "auto:hub-matrix": "node scripts/hub-matrix.mjs",
     "auto:rail": "node scripts/rail-test.mjs",
     "auto:rail-pack": "node scripts/rail-pack.mjs",
     "auto:rail-audit": "node scripts/rail-audit.mjs",

@@ -1,12 +1,30 @@
 # 愿板 WishPCB
 
-**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，核算高侧分流压降、读数步进、故障窗口、同步采样时基、触发存储、输入电平分组、正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
+**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，核算通信带宽与端口资源、总线位时序、高侧分流压降、读数步进、故障窗口、同步采样时基、触发存储、输入电平分组、正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.19 多路直流功耗与故障记录](docs/engineering-19.md) · [0.18 混合电平逻辑分析与波形回放](docs/engineering-18.md) · [0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.20 多协议通信调试台与独立收发](docs/engineering-20.md) · [0.19 多路直流功耗与故障记录](docs/engineering-19.md) · [0.18 混合电平逻辑分析与波形回放](docs/engineering-18.md) · [0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
 ## 只给功能，让愿板决定电路
 
 双击 [WishPCB-New.cmd](WishPCB-New.cmd) 直接进入空白输入框。写下用途、通道、外部设备、供电和目标动作，点一次「生成工程」。输入过程中可以看本地解析、器件位置草图和预计成本。这个入口默认勾选自动复验和通过后打开 EDA。需要本机嘉立创 EDA 专业版与同版本 CLI 已连接，允许操作本地工程。愿板在独立副本打开原理图和 PCB。
+
+### 多协议通信调试台
+
+> 研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。分口显示时间戳、收发十六进制，能筛选并导出 CSV。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。
+
+首版选出 STM32F072C8T6 和四套通信电路。两层候选未完整布通，四层候选通过。想保留原机壳开孔，同时让逻辑串口停止驱动目标线，可以在这个工程上继续说下面这句话。
+
+> 保留所有接口位置，TTL 口上电、复位和撤销许可后 TX 自动高阻，接收保持开启，优化布局布线。
+
+愿板把 TTL 收发拆成两颗独立转换器，原位保留 10 个接插件、142 条走线和 60 个过孔。下图是改版后的 116 × 72 mm 四层板，79 个元件，单板物料估算 64.72 元。与相同物料、板框和叠层的常规布局相比，走线从 1393.08 mm 缩短到 1243.81 mm，转角从 213 处减到 145 处，信号过孔从 20 个减到 5 个。
+
+![四口通信调试台，TTL 发送许可门控，独立接收，四角 R3](docs/guard-20.svg)
+
+也可以只说「做一块共地 USB 通信调试板，帮我同时调试一条经典 CAN、两路 RS-485 和目标板的 TTL 串口，能看每口收发记录，按键确认后才允许发送，板框 R3，自动选层。」愿板先列出各口采用的默认值。可指定接口种类、顺序、电平、速率、帧格式、端接、发送许可、预算和层数。当前支持最多一路经典 CAN 和三路异步串口。所有口共地，适用于低压短线、短帧台架联调。对隔离、连续满速无丢包、CAN FD、现场总线网关等要求会指出限制。
+
+- [改版原理图](docs/guard-sheet-20.svg) · [首版布线](docs/board-20.svg) · [首版原理图](docs/sheet-20.svg) · [选型、测试与复现步骤](docs/engineering-20.md)
+- 工程包里的 `review.html` 联查原理图与 PCB，`assembly.html` 逐个核对 1 脚与贴片方向，`bench.html` 查看接线、带宽与首板测试表。固件包与本版主控和通道表配对。
+- 专业版回读和固件模拟都无法代替上板验证。首次打样前复核供电、封装、装配方向、线缆与端接，实测温升、波形、误码和许可撤销。
 
 ### 研发台架的多电源轨功耗记录
 

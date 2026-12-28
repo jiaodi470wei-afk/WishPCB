@@ -112,6 +112,7 @@ function drills(text){
   }
   return points
 }
+export {rows as readNativeTable}
 function rows(file){
   requireMatch(file.readUInt16LE(0)===0xfeff,'未知的原生表格编码')
   return file.subarray(2).toString('utf16le').trim().split(/\r?\n/).slice(1)
