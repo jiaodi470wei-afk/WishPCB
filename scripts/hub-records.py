@@ -38,7 +38,7 @@ def one(folder, pattern):
     return paths[0]
 
 
-def artifacts(folder, row, cam, fit, solid, sheet):
+def artifacts(folder, row, cam, fit, solid, sheet, turn):
     k = row['key']
     f, n = row['firmware'], row['native']
     project = one(folder, 'WishPCB-v?-????????????-????????????.zip')
@@ -56,6 +56,15 @@ def artifacts(folder, row, cam, fit, solid, sheet):
         require(m['hub']['key'] == f['profile'], k)
         require(digest(firmware.read(m['file'])) == f['fileSha256'] == m['fileSha256'], k)
         require(m['gerberSha256'] == n['gerberSha256'], k)
+        require(turn['fileSha256'] == f['fileSha256'] and turn['profile'] == f['profile'], k)
+        require(turn['lengths'] == [1,32], k)
+        half = [(i+1, e['part'], e['en']) for i, e in enumerate(d['spec']['hub']['io']) if e['type']=='485']
+        require(half == [(v['port'],v['part'],v['en']) for v in turn['ports']], k)
+        require(half == [(i+1, e['part'], e['en']) for i, e in enumerate(m['hub']['ports']) if e['type']=='485'], k)
+        for event in turn['ports']:
+            require(event['clockMHz'] == d['spec']['requested']['clockMHz'], k)
+            require(event['enableUs'] > 0, k)
+            require(min(event['single'], event['full']) >= event['enableUs']*event['clockMHz'], k)
         for key, name in [('gerberSha256', 'gerber.zip'), ('ipcSha256', 'test.ipc')]:
             require(n[key] == cam[key] == digest(z.read('native/' + name)) == proof['manufacturing']['hashes'][name], k)
         require(fit['outlineSha256'] == digest(z.read('mechanical/outline-mount.dxf')), k)
@@ -101,6 +110,8 @@ def merged(args):
     loop, fit = transcript(args.loop), transcript(args.mechanical)
     control, meta = loop.pop(), fit.pop()
     loops, locations, copper = keyed(loop), keyed(fit), keyed(transcript(args.copper))
+    turns = keyed(transcript(args.turn))
+    require(turns.keys() == locations.keys(), 'turnaround cases differ')
     pages = keyed(transcript(args.page))
     require(pages.keys() == locations.keys(), 'schematic pages differ')
     solids = keyed(transcript(args.step))
@@ -118,7 +129,7 @@ def merged(args):
         name = f'c{k:03d}' if args.matrix else k
         wire, geometry, cam = loops[name], locations[name], copper[name]
         folder = one(args.library / 'projects', name + '-*')
-        d = artifacts(folder, row, cam, geometry, solids[name], pages[name])
+        d = artifacts(folder, row, cam, geometry, solids[name], pages[name], turns[name])
         require(row['size'] == geometry['size'], name)
         require(row['pins'] == cam['pins'] == row['native']['ipcPins'] and
                 row['nets'] == cam['nets'] and row['nc'] == cam['nc'], name)
@@ -131,7 +142,7 @@ def merged(args):
         require(all(repeat[k][field] == row[field] for field in ('parts','mcu','layers')), name)
         require(repeat[k]['files'] == 4 and repeat[k]['mm'] == row['routing']['mm'], name)
         extra = {} if args.matrix else {'revision': d['revision'], 'request': d['prompt'], 'parsed': d['parsed']}
-        rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry, 'solid':solids[name], 'page':pages[name],
+        rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry, 'solid':solids[name], 'page':pages[name], 'turn':turns[name]['ports'],
                      'copper':{n: item for n, item in cam.items() if n not in ('gerberSha256','ipcSha256')}})
     return {'configurations':rows, 'control':control}
 
@@ -139,7 +150,7 @@ def merged(args):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('library', type=Path)
-    for arg in ['loop','mechanical','copper','step','page']:
+    for arg in ['loop','mechanical','copper','step','page','turn']:
         ap.add_argument('--' + arg, required=True, type=Path)
     ap.add_argument('--replay', required=True, nargs='+', type=Path)
     ap.add_argument('--matrix', action='store_true')

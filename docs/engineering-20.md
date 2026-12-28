@@ -235,6 +235,14 @@ RS-485 收发器需要覆盖 ±20 V 的接收共模输入范围时，THVD1410 �
 4. 固件针对低占空比的短报文。串口分块时间和 CAN 取 FIFO 时间以毫秒记录。主机串口线速折算上限为 92160 B/s，包含协议开销。联调页提供收发筛选、错误计数、序号与 CSV 导出。高阻版 4768 B Flash、4832 B 静态 RAM，配置码 `DF3303E526D4`。
 5. 在浏览器与实际编译的 ARM 指令之间模拟串口和外设，26 版共检查 91 个端口、182 个收发事件、许可超时和错误配置拦截。此项验证软件行为。实物上的振荡器、波形、信号完整性、抗扰、供电、温升、ESD 与插拔仍待测试。
 
+### 分开检查发送寄存器和移位寄存器
+
+[半双工测试](../test/hub-turn.py)从每份固件包读取 BIN，核对 SHA-256、工程配置码、收发器型号和方向脚。26 个工程中有 21 个使用 RS-485，合计 23 个端口。用模拟的外设状态分别发送 1 字节和 32 字节，在多路半双工版本上交错触发各 UART 的中断。
+
+- 授权后经过 11 个毫秒节拍，发送请求应被拒绝。第 12 个节拍才接受。先拉高 DE，然后开放 TXE 中断。在空寄存器和发送完成之间插入延迟，确保只有 TXE 时保持 DE，收到 TC 后拉低。最后检查释放总线后接收的首字节。
+- 在实际执行的指令流中，两次寄存器写之间有 780 条（48 MHz）或 1,162 条（72 MHz）指令。用 [THVD1410 和 THVD1450](https://www.ti.com/lit/ds/symlink/thvd1450.pdf#page=11) 及 [THVD2410 和 THVD2450](https://www.ti.com/lit/ds/symlink/thvd2450.pdf#page=7) 的驱动器使能表做回归筛查。对 /RE 两个测试状态取较大的最大时间，分别为 11、10、4、4 μs。指令条数低于主频 MHz 乘以此时间就需要排查。
+- 指令计数只检查编译结果中的等待路径，模拟器没有测出真实微秒数。打样后须同时探测 MCU TX、DE 和差分输出，核对首个起始位、最后停止位、释放时机与对端响应时间，覆盖上电、超时和最高速率。
+
 ### 可复现命令
 
 使用项目要求的 Node.js、本机嘉立创 EDA 专业版与已连接的配套 CLI。设置环境变量 `WISH_ARM_BIN` 指向包含 `arm-none-eabi-gcc` 的工具目录。本文编译器为 14.3.1。Python 复验用 Unicorn 2.1.4、Playwright 与桌面 Edge。仅在本机打开和复验，不代替下单。
@@ -263,6 +271,7 @@ node scripts/hub-qualify.mjs --cases
 node scripts/hub-replay.mjs > replay.jsonl
 node scripts/hub-pack.mjs --cases-only --out=artifacts/LinkLab
 python -X utf8 -B test/hub-mcu.py artifacts/LinkLab
+python -X utf8 -B test/hub-turn.py artifacts/LinkLab > turn.jsonl
 python -X utf8 -B test/hub-loop.py artifacts/LinkLab --channel msedge --all > loop.jsonl
 python -X utf8 -B test/hub-library.py artifacts/LinkLab --channel msedge
 python -X utf8 -B test/hub-foil.py artifacts/LinkLab --channel msedge
@@ -272,7 +281,7 @@ python -X utf8 -B test/hub-step.py artifacts/LinkLab > step.jsonl
 python -X utf8 -B test/hub-mechanical.py artifacts/LinkLab > mechanical.jsonl
 python -X utf8 -B test/hub-copper.py artifacts/LinkLab > copper.jsonl
 python -X utf8 -B test/hub-copper.py artifacts/LinkLab --challenge
-python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl --step step.jsonl --page page.jsonl > cases.json
+python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl --step step.jsonl --page page.jsonl --turn turn.jsonl > cases.json
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab --verify
 ```

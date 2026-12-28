@@ -259,6 +259,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "main",
         "pins": 260,
@@ -538,6 +549,26 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        },
+        {
+          "port": 3,
+          "part": "THVD1410DR",
+          "en": "PB1",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "implicit",
         "pins": 248,
@@ -843,6 +874,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1450DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 10
+        }
+      ],
       "copper": {
         "case": "fast",
         "pins": 260,
@@ -1147,6 +1189,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "alt",
         "pins": 260,
@@ -1431,6 +1484,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "deep",
         "pins": 260,
@@ -1719,6 +1783,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "quiet",
         "pins": 258,
@@ -1950,6 +2025,7 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [],
       "copper": {
         "case": "uart",
         "pins": 136,
@@ -2204,6 +2280,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 3,
+          "part": "THVD1410DR",
+          "en": "PB1",
+          "clockMHz": 72,
+          "single": 1162,
+          "full": 1162,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "mix",
         "pins": 226,
@@ -2454,6 +2541,7 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [],
       "copper": {
         "case": "wide",
         "pins": 203,
@@ -2715,6 +2803,7 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [],
       "copper": {
         "case": "three",
         "pins": 215,
@@ -3013,6 +3102,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "guard",
         "pins": 270,
@@ -3253,6 +3353,7 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [],
       "copper": {
         "case": "highz",
         "pins": 162,
@@ -3539,6 +3640,7 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [],
       "copper": {
         "case": "trioz",
         "pins": 249,
@@ -3851,6 +3953,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "compact",
         "pins": 270,
@@ -4144,6 +4257,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "exact",
         "pins": 270,
@@ -4445,6 +4569,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 3,
+          "part": "THVD1410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "duplex",
         "pins": 255,
@@ -4700,6 +4835,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD1410DR",
+          "en": "PA5",
+          "clockMHz": 72,
+          "single": 1162,
+          "full": 1162,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "mini",
         "pins": 191,
@@ -5000,6 +5146,26 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        },
+        {
+          "port": 3,
+          "part": "THVD1410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "swap",
         "pins": 258,
@@ -5309,6 +5475,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 2,
+          "part": "THVD1410DR",
+          "en": "PA7",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "retime",
         "pins": 270,
@@ -5625,6 +5802,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD1410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "line",
         "pins": 263,
@@ -5935,6 +6123,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD1410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "shift",
         "pins": 263,
@@ -6260,6 +6459,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD1410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 11
+        }
+      ],
       "copper": {
         "case": "mount",
         "pins": 263,
@@ -6621,6 +6831,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD2410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 4
+        }
+      ],
       "copper": {
         "case": "swapic",
         "pins": 263,
@@ -6977,6 +7198,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD2450DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 4
+        }
+      ],
       "copper": {
         "case": "boost",
         "pins": 263,
@@ -7337,6 +7569,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD2410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 4
+        }
+      ],
       "copper": {
         "case": "lab",
         "pins": 266,
@@ -7678,6 +7921,17 @@
         "minTextPt": 5.236,
         "collisions": 0
       },
+      "turn": [
+        {
+          "port": 1,
+          "part": "THVD2410DR",
+          "en": "PA5",
+          "clockMHz": 48,
+          "single": 780,
+          "full": 780,
+          "enableUs": 4
+        }
+      ],
       "copper": {
         "case": "lab2",
         "pins": 263,

@@ -27,6 +27,15 @@ function receipt(v){
   assert.equal(n.reference.stations>0,diff>0)
   assert.deepEqual(n.reference.usb.checks.map(x=>x.net).sort(),['USB_N','USB_P'])
   assert.ok(n.reference.usb.checks.every(x=>x.stations>0&&x.coveredMm>0))
+  const expected=ports.flatMap((e,i)=>e[0]==='485'?[[i+1,e[4]]]:[])
+  assert.deepEqual(v.turn.map(e=>[e.port,e.part]),expected)
+  assert.equal(new Set(v.turn.map(e=>e.en)).size,expected.length)
+  for(const e of v.turn){
+    assert.equal(e.enableUs,({THVD1410DR:11,THVD1450DR:10,THVD2410DR:4,THVD2450DR:4})[e.part])
+    assert.equal(e.clockMHz,v.mcu.startsWith('STM32F103')?72:48)
+    assert.match(e.en,/^P[AB]\d{1,2}$/)
+    assert.ok(Math.min(e.single,e.full)>=e.clockMHz*e.enableUs)
+  }
   const ct=v.connectionTest
   assert.deepEqual([ct.parts,ct.ports,ct.nets,ct.pins,ct.nc],[v.parts,v.ports.length,v.nets,v.pins,v.nc])
   assert.ok(ct.joined>=14&&ct.separate>=4)
