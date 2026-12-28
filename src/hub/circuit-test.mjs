@@ -88,6 +88,8 @@ export function testCircuits(files,profile){
   }
   const devices=readIpc(text('native/test.ipc')),bom=readBom(text('native/bom.tsv'))
   const {read,rows}=readProgram(text('firmware/board.h'))
+  check(!Object.hasOwn(profile,'external5V')||typeof profile.external5V==='boolean','独立供电配置不符')
+  const split=profile.external5V===true
   const mcu=bom.get('U1'),series=mcu?.match(/^STM32F(030|072|103)C[8B]T6$/)?.[1]
   check(series&&mcu===read('MCU_NAME')&&mcu===profile.mcu,'主控不匹配')
   const basic=series==='030',f1=series==='103',hz=f1?72000000:48000000,pclk=f1?hz/2:hz
@@ -129,6 +131,8 @@ export function testCircuits(files,profile){
   const C=(n,a,b='ground',code=cap)=>twin('C'+n,code,a,b)
   const R=(n,a,b,code=bias)=>twin('R'+n,code,a,b)
   const V='logic',G='ground',supply='switch-out',usb='usb',neg='d-',pos='d+'
+  const external='jack-in',safe='diode-out',v3='bridge-regulator',brTx='bridge-tx',brRx='bridge-rx'
+  const switchIn=split?safe:usb
   const die=Array(48).fill(null)
   const over=(n,role)=>{
     check(Number.isInteger(n)&&n>=1&&n<=48&&die[n-1]===null,'主控脚冲突 '+n)
@@ -145,9 +149,17 @@ export function testCircuits(files,profile){
     over(n,role)
   if(!basic){over(20,'mode');R(3,'mode',G)}
   fixed('J1','USB-B01',usb,neg,pos,G,G,G)
-  fixed('U10','TPS22918DBVR',usb,G,usb,'rise',null,supply)
+  fixed('U10','TPS22918DBVR',switchIn,G,switchIn,'rise',null,supply)
   fixed('U2','AP2112K-3.3TRG1',supply,G,supply,null,V)
-  fixed('U9','CH340N',pos,neg,G,null,V,'pc-rx','pc-tx',V)
+  if(split){
+    fixed('J4','B2B-XH-A(LF)(SN)',external,G)
+    fixed('D5','B240A-13-F',safe,external) // pin 1 cathode, pin 2 anode
+    fixed('U9','CH340N',pos,neg,G,null,usb,brTx,brRx,v3)
+    fixed('U8','TXU0202DCUR',brTx,G,V,'pc-rx','pc-tx',V,usb,brRx)
+    C(22,usb);C(23,v3);C(27,V);C(28,usb)
+    for(const [n,line,rail] of [[10,'pc-tx',V],[11,'pc-rx',V],[12,brRx,usb],[13,brTx,usb]])
+      R(n,line,rail,'RC0603FR-0747KL')
+  }else fixed('U9','CH340N',pos,neg,G,null,V,'pc-rx','pc-tx',V)
   if(bom.get('D4')==='USBLC6-2SC6')fixed('D4','USBLC6-2SC6',neg,G,pos,pos,usb,neg)
   else fixed('D4','TPD2E2U06QDBZRQ1',neg,pos,G)
   fixed('J2',header(5),V,'dio','dclk',G,'reset')
@@ -155,7 +167,7 @@ export function testCircuits(files,profile){
   fixed('Y1','X32258MOB4SI','osc-out',G,'osc-in',G)
   fixed('SW1',button,'reset',G)
   R(1,'reset',V);R(2,'boot',G)
-  for(const n of [1,2,4,22,23,...(basic?[]:[3])])C(n,V)
+  for(const n of [1,2,4,...(split?[]:[22,23]),...(basic?[]:[3])])C(n,V)
   C(5,V,G,f1?cap:'CC0603KRX7R9BB103')
   C(6,V,G,'CC0603KRX7R7BB105')
   C(7,V,G,'CC1206KKX7R8BB106')
@@ -164,19 +176,55 @@ export function testCircuits(files,profile){
   C(10,V,G,'CC0805KKX7R8BB475')
   C(11,'osc-in',G,'CC0603JRNPO9BN180')
   C(12,'osc-out',G,'CC0603JRNPO9BN180')
-  C(24,usb);C(25,usb,G,'CC0603KRX7R7BB105');C(26,'rise',G,'CC0603KRX7R9BB102')
-  section('USB 与供电','裸板上的开关和稳压器焊位不跨接。')
-  probe('VBUS','J1.1','U10.1')
+  C(24,usb);C(25,switchIn,G,'CC0603KRX7R7BB105');C(26,'rise',G,'CC0603KRX7R9BB102')
+  section('USB 与供电',split?'J1 与 J4 共地，两个正极分开。断电裸板上 D5、U10、U8 和稳压器焊位不跨接。':
+    '裸板上的开关和稳压器焊位不跨接。')
+  if(split){
+    probe('VBUS → USB 串口桥','J1.1','U9.5')
+    probe('VBUS → 转换器 B 侧','J1.1','U8.7')
+    probe('外接 5 V → D5 阳极','J4.1','D5.2')
+    probe('外部输入共地','J4.2','J1.4')
+    probe('D5 阴极 → 开关输入','D5.1','U10.1')
+    probe('D5 阴极 → 开关使能','D5.1','U10.3')
+    probe('转换器 A 侧','J2.1','U8.3')
+    probe('转换器使能','J2.1','U8.6')
+    probe('转换器地','J2.4','U8.2')
+  }else probe('VBUS','J1.1','U10.1')
   probe('开关后 5 V','U10.6','U2.1')
   probe('3V3 参考','U2.5','J2.1')
   probe('共地','J1.4','J2.4')
-  probe('3V3 对地','J2.1','J2.4',false)
-  probe('VBUS 对地','J1.1','J1.4',false)
+  if(!split){
+    probe('3V3 对地','J2.1','J2.4',false)
+    probe('VBUS 对地','J1.1','J1.4',false)
+  }
   probe('USB D−','J1.2','U9.2')
   probe('USB D+','J1.3','U9.1')
   probe('USB 两线','J1.2','J1.3',false)
-  probe('PC → PA10','U9.6','U1.31')
-  probe('PA9 → PC','U1.30','U9.7')
+  if(split){
+    probe('USB 串口桥 TX → B2','U9.6','U8.1')
+    probe('A2Y → PA10','U8.4','U1.31')
+    probe('PA9 → A1','U1.30','U8.5')
+    probe('B1Y → USB 串口桥 RX','U8.8','U9.7')
+    // The independent anchors determine the actual pad number on each
+    // non-polar part. IPC net names can be arbitrary and pads may rotate.
+    const rails=[['VBUS',usb,'J1.1'],['EXT5V',external,'J4.1'],['VIN_SAFE',safe,'D5.1'],
+      ['开关后 5 V',supply,'U10.6'],['3V3',V,'J2.1'],['USB_V3',v3,'U9.8'],['地',G,'J2.4']]
+    const signals=[['TX1','pc-tx','U1.30'],['RX1','pc-rx','U1.31'],['BR_RX',brRx,'U9.7'],['BR_TX',brTx,'U9.6']]
+    for(const [name,role,anchor] of [...rails,...signals]){
+      for(const {pads:[p,q],a,b} of passives){
+        if(!/^(C(9|2[234578])|R1[0-3])\./.test(p.ref)||a!==role&&b!==role)continue
+        const end=p.net===asRole.get(role)?p:q
+        probe(name+' → '+end.ref.split('.')[0],anchor,end.ref)
+      }
+    }
+    for(const nodes of [rails,signals]){
+      for(const [i,[name,,a]] of nodes.entries())for(const [other,,b] of nodes.slice(i+1))
+        probe(name+' 对 '+other,a,b,false)
+    }
+  }else{
+    probe('PC → PA10','U9.6','U1.31')
+    probe('PA9 → PC','U1.30','U9.7')
+  }
   section('启动与调试','J2 只取电压参考。启动跳帽和许可按键按当前版本核对。')
   probe('SWDIO','J2.2','U1.34')
   probe('SWCLK','J2.3','U1.37')
@@ -280,7 +328,9 @@ export function testCircuits(files,profile){
       if(e.term){
         const l=lines.length
         fixed(j,header(2),role(lines[l-2]),role('join'))
-        fixed('R'+(40+k),'RC1206FR-07120RL',role('join'),role(lines[l-1]))
+        const ohms=e.terminationOhm??120
+        check(ohms===120||ohms===100&&mode==='FULL','接收端阻值和制式不匹配')
+        fixed('R'+(40+k),ohms===100?'PS06W2F1000T5E':'RC1206FR-07120RL',role('join'),role(lines[l-1]))
         probe('端接分支',jack(l-1),pin(j,1))
         probe('端接电阻',pin(j,2),pin('R'+(40+k),1))
       }
@@ -297,7 +347,7 @@ export function testCircuits(files,profile){
     }else{
       const ext=lines.length===3,ref=ext?role('REF'):V,buffer=bom.has(u)
       const from=buffer?role('buffer'):tx,to=ext?role('input'):rx,launch=role('link')
-      check(ext===(e.level!==3.3)&&buffer===(gate||ext),'逻辑电平转换与针序不符')
+      check(ext===(e.level!==3.3||e.targetRef===true)&&buffer===(gate||ext),'逻辑电平转换与针序不符')
       R(30+k,tx,V)
       fixed('R'+(50+k),hundreds,from,launch)
       fixed('R'+(60+k),hundreds,to,role('RX'))

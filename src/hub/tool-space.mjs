@@ -5,6 +5,28 @@
 const n=x=>+x.toFixed(5)
 export const toolRadius=2
 export const approachSlope=.5
+// JST XH, top entry. Mated height and maximum insulation OD follow
+// https://www.jst-mfg.com/product/pdf/eng/eXH.pdf . The 1 mm skirt and
+// 10 mm straight lead length are design allowances, not mating tolerances.
+// Sweep the full expanded rectangle down to the PCB for a conservative
+// access check, including low components and the rounded board edge.
+export function xhAccess(parts,edgeDistance){
+  const j=parts.find(p=>p.kind==='xh')
+  if(!j)return
+  const margin=1,mated=9.8,straight=10,wire=1.9
+  const [a,b,c,d]=j.box.map((v,i)=>n(v+(i<2?-margin:margin)))
+  const edge=Math.min(...[a,c].flatMap(x=>[b,d].map(y=>edgeDistance({x,y}))))
+  let nearest,spare=Infinity
+  for(const q of parts){
+    if(q===j)continue
+    const [l,u,r,v]=q.box
+    const gap=Math.max(a-r,l-c,b-v,u-d)
+    if(gap<spare){nearest=q.ref;spare=gap}
+  }
+  if(!Number.isFinite(spare)||!Number.isFinite(edge))throw Error('J4 插拔空间无法计算。')
+  return {ref:j.ref,center:[n((a+c)/2),n((b+d)/2)],box:[a,b,c,d],margin,mated,straight,wire,top:n(mated+straight),
+    nearest,spare:n(spare),edge:n(edge),clear:Math.min(spare,edge)>=-1e-7}
+}
 export function rayClearance(point,item,slope=approachSlope){
   const [x,y,z]=point,[a,b,c,d]=item.box
   const dx=Math.max(a-x,x-c,0),dz=z-item.top

@@ -15,6 +15,7 @@ const csv=rows=>'\ufeff'+rows.map(row=>row.map(s=>'"'+String(s??'').replaceAll('
 const rails=['GND','5V','3V3']
 const match=(b,n)=>Object.entries((b.core??b.stm32).pinout).find(([,p])=>p.net===n)??[]
 function usage(s,ref,net){
+  if(s.hub?.external5V&&ref==='J1'&&net==='VBUS')return 'USB 5 V 只供通信侧，不接 J4 正端。两路共地。'
   if(s.usbLink&&ref==='J1')return ({VBUS:'USB 总线 5 V，只通过接口供电',USB_N:'USB D−',USB_P:'USB D+',GND:'信号地和屏蔽共地'})[net]
   if(s.usbLink&&ref==='J7'&&net!=='GND')return '经 1 kΩ 串联及 100 nF 对地到 A'+net.slice(2)+'，共地低阻源，0 至 3.3 V'
   if(net==='GND')return '公共地'
@@ -64,6 +65,7 @@ function pinTable(board,s){
 export function coreTips(board,s){
   const avr=s.controller==='avr'
   const list=[
+    s.hub?.external5V?['J4 主供电','USB-B 朝右，J4.1 在右，外接稳压限流 5.00 V ±2%。J4.2 在左，接地。先拔掉 USB、SWD 和信号线，核对线束正负再上电。测 J4.1、D5 阴极、U10.6 和 U2.5。禁止从下载器反供。']:
     s.usbLink?['J1 供电','USB-B 开口朝右。断电测短路，再用带限流保护的 USB 5 V 电源首测，测 U10.6 的 5 V 和 U2.5 的 3.3 V。U10 控制接通速度，不是限流器。禁止从排针或下载器反供。']:['J1 供电','1 脚接稳压 '+s.inputV+' V，2 脚接地。'+(s.inputV===s.logicV?'直供主控。':'先测 U2 第 5 脚的 3.3 V。')+'无防反接，先断电检查短路和极性，再限流上电。'],
     ['装配方向','元件面顶视，U1 圆点为左上角 1 脚，单排针独立框为 1 脚。G 表示地，灯的横杠标阴极。SW1 按下复位。'],
     ['J2 下载',s.stm32?(s.usbLink&&(s.tidy||s.capture||s.meter||s.hub)?'元件面朝上，沿上边从右向左。':'')+'从 1 脚依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 保持断开，从 Flash 启动。':avr?'双排 2×3，奇数在左，1 到 6 脚分别为 MISO、目标电源、SCK、MOSI、RESET、GND。使用匹配 '+s.logicV+' V 的 ISP 下载器。保留 SPIEN 与 RESET，首次使用低速 ISP。':
@@ -116,7 +118,7 @@ export function coreReport({board,spec}){
     '',spec.meter?'## 端子与排针接线':'## 排针接线','',
     ...pinTable(board,spec).flatMap((r,i)=>['| '+r.map(v=>v??'—').join(' | ')+' |',...(!i?['|---|---|---|---|---|---|---|---|']:[])]),
     '','## 器件依据','',
-    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','schottky','isp','accelerometer','usb-b','usb-uart','usb-esd','load-switch','bridge','latch','opto','schmitt','pmos','tvs','screw','io-bank','pot','dac','usb-midi','inverter','din','buffer','receiver','line-esd','interface','can-esd','current-monitor','fram'].includes(c.kind)||c.footprint==='R_2512_SENSE_H'||c.polarized)
+    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','diode','schottky','isp','accelerometer','usb-b','usb-uart','usb-esd','load-switch','bridge','latch','opto','schmitt','pmos','tvs','screw','io-bank','pot','dac','usb-midi','inverter','din','buffer','receiver','line-esd','interface','can-esd','current-monitor','fram'].includes(c.kind)||c.footprint==='R_2512_SENSE_H'||c.footprint==='XH_1x02_P2.50_R180'||c.polarized)
       .map(c=>'- '+c.ref+'　['+c.source.mpn+']('+c.source.url+')。'+c.source.fit+'。'),
     '','pinout.csv 按排针列出接线，mcu-pins.csv 覆盖 U1 全部引脚。核对 procurement.csv 的料号、来料规格、库存及焊接方向。']
 }
@@ -124,7 +126,8 @@ function assemblyCheck(board){
   const mm=n=>n.toFixed(3)
   const rows=board.components.map(c=>{
     const p=c.pads.find(q=>q.number==='1')
-    const mark=board.stm32?.hub&&['interface','can-esd'].includes(c.kind)?'按三角标记和 1 脚坐标核对。'+c.source.fit:
+    const mark=board.stm32?.hub?.external5V&&['D5','J4'].includes(c.ref)?c.source.fit:
+      board.stm32?.hub&&['interface','can-esd'].includes(c.kind)?'按三角标记和 1 脚坐标核对。'+c.source.fit:
       board.stm32?.meter&&(['screw','current-monitor','fram'].includes(c.kind)||c.footprint==='R_2512_SENSE_H')?c.source.fit:
       board.stm32?.capture&&c.kind==='receiver'?'1 脚朝左下，核对三角标记。'+c.source.fit:
       board.stm32?.capture&&c.kind==='line-esd'?c.source.fit:board.stm32?.surface&&['io-bank','pot','dac','usb-midi','inverter','din','buffer','soic','button'].includes(c.kind)?c.source.fit:

@@ -1,11 +1,14 @@
 import {peerLabel,peerTag} from './lab-terms.mjs'
-import {ids,rateText,levelText,label,balanced,partOf} from './catalog.mjs'
+import {usesReference,ids,rateText,levelText,label,balanced,partOf} from './catalog.mjs'
 
 export function hubSymbol(c,symbol){
+  if(c.ref==='J4'&&c.pads[0].net==='EXT5V')return symbol(50,48,i=>[1,i?-25:25])
   if(c.kind==='can-esd')return symbol(45,60,i=>[-1,40-i*40])
   if(c.kind==='header'&&/^J[12][1-4]$/.test(c.ref)&&/^P\d_/.test(c.pads[0].net))
     return symbol(45,c.pads.length*20,i=>[-1,20*(c.pads.length-1)-40*i])
   if(c.kind!=='interface')return
+  if(c.ref==='U8'&&c.value==='TXU0202DCUR')
+    return symbol(75,125,i=>[[1,-30],[1,-100],[-1,100],[-1,-30],[-1,35],[-1,-100],[1,100],[1,35]][i])
   if(c.value==='TXU0101DBVR'){
     const side=c.ref.startsWith('U2')?-1:1
     return symbol(55,55,i=>[[-side,35],[side,-35],[-side,0],[side,0],[-side,-35],[side,35]][i])
@@ -22,14 +25,14 @@ export function hubSymbol(c,symbol){
   return symbol(75,kind==='D14'?145:kind==='PW'?160:125,i=>maps[kind][i])
 }
 const step=530
-export const hubBottom=t=>-Math.ceil(t.io.length/2)*step
+export const hubBottom=t=>-Math.ceil(t.io.length/2)*step-(t.external5V?385:0)
 const caption=e=>e.type==='can'?'经典 CAN    ·    标准 / 扩展数据帧':e.type==='485'?'两线半双工    ·    DE 与 /RE 共控':
   e.type==='422'?'四线全双工    ·    接收端端接':e.type==='232'?'三线全双工    ·    含电荷泵':levelText(e)+(e.txHiZ?'    ·    TX 独立三态    /    RX 常开':'    ·    跳帽接通 TX')
 const portNote=e=>({
   485:'A 为同相端，B 为反相端。接收时关闭发送。',
   422:'Y+ / Z− 发送，A+ / B− 接收。分别连对端接收和发送。',
   232:'TX 和 RX 交叉，只接 RS-232 电平。',
-  uart:e.level===3.3?'固定 3.3 V。串联电阻不提供过压保护。':'REF 由目标板提供。先关电接线，不从本板取电。'
+  uart:!usesReference(e)?'固定 3.3 V。串联电阻不提供过压保护。':'REF 由目标板提供。先关电接线，不从本板取电。'
 })[e.type]
 
 function moduleBlock(e,x,top,d){
@@ -49,7 +52,7 @@ function moduleBlock(e,x,top,d){
       if(!placed.has(key))tag(key,e.txHiZ&&ref===j?55:75)
     }
   }
-  put(j,x+(e.txHiZ?565:535),y+(e.txHiZ?-5:e.type==='uart'&&e.level!==3.3?-65:0))
+  put(j,x+(e.txHiZ?565:535),y+(e.txHiZ?-5:usesReference(e)?-65:0))
   if(e.txHiZ){
     put(u,x+190,y+75)
     put(id.tx,x+375,y+75)
@@ -136,6 +139,51 @@ function moduleBlock(e,x,top,d){
     note(x+665,y-252,portNote(e))
   }
 }
+// The bridge and the controller must not share a positive supply. Show both
+// sides and their corresponding pull-ups separately, including when VBUS is off.
+function supplyRows(t,w,{block,put,connect,earth,note,info,tag,tags,pen}){
+  const top=30-step*Math.ceil(t.io.length/2),low=top-400
+  const n=11+2*Math.ceil(t.io.length/2)
+  block(n,20,top,1070,low,'工位电源输入','J4    /    5.00 V ±2%    ·    限流稳压源')
+  const y=top-182
+  put('J4',140,y-25)
+  put('D5',360,y)
+  connect('J4.1',[['J4.1','D5.2']],[260,y])
+  tag('D5.1',135)
+  connect('J4.2',[['J4.2',[250,y-50],[250,y-95]]],[230,y-50])
+  earth(250,y-95)
+  info(70,top-335,'J4.1  →  D5  →  U10  →  U2  →  3V3')
+  note(70,top-366,'5V 是开关输出网名，实际电压低于 J4.1。')
+  pen([[560,top-75],[560,top-364]])
+  for(const [i,[title,line]] of [
+    ['01   极性与地线','元件面朝上、USB 向右。J4 右正左负，先断电核对。'],
+    ['02   两路电源','J1 只供 USB 通信侧。主板单独使用 J4，所有地相连。'],
+    ['03   风险','D5 不限流，无法保护经过 USB 地线的反接短路。'],
+    ['04   带载检查','核验 J4、VIN_SAFE、5V 和 3V3，不可从 J2 反向供电。']
+  ].entries()){
+    info(590,top-91-i*77,title)
+    note(590,top-121-i*77,line)
+  }
+  block(n+1,1085,top,w-20,low,'通信桥电平转换','A    /    3V3          B    /    VBUS    ·    共地')
+  const yc=top-208
+  put('U8',1330,yc)
+  tags('U8',90)
+  for(const [i,ref] of ['C27','C28'].entries()){
+    const x=1625+i*285,s=i?'VBUS':'3V3',cy=top-146
+    put(ref,x,cy)
+    connect(ref+'.1',[[[x-65,cy+65],[x,cy+65],ref+'.1']],[x-39,cy+65])
+    connect(ref+'.2',[[ref+'.2',[x,cy-60],[x+85,cy-60]]],[x+52,cy-60])
+    earth(x+85,cy-60)
+    info(x+82,cy+19,(i?'B   /   ':'A   /   ')+s)
+    note(x+82,cy-12,i?'USB 通信侧':'主控逻辑侧')
+  }
+  for(const [i,ref] of ['R10','R11','R12','R13'].entries()){
+    put(ref,1688+Math.floor(i/2)*285,top-265-(i%2)*76)
+    tags(ref,78)
+  }
+  note(1124,top-366,'OE 随 3V3。两侧上拉分开，掉电时实测回灌。')
+}
+
 export function hubSheet(board,w,d){
   const t=board.stm32.hub
   const {block,note,info,pen}=d
@@ -156,9 +204,10 @@ export function hubSheet(board,w,d){
   for(const [i,[name,body]] of [
     ['上电','不发送报文。'+(t.hasCan?'CAN 控制器上电只听，不应答。':'接收就绪后状态可在电脑查看。')],
     ['许可',(t.armKey?'按 SW2 后在电脑确认。':'在电脑确认发送。')+'若 '+t.idleMs+' ms 内没有心跳则撤销许可。'],
-    ['端接',t.termination?'仅在总线末端短接对应跳帽。RS-422 只在接收端加终端。':'未配端接跳帽。检查线缆两端与外接电阻。'],
+    ['端接',t.io.some(e=>e.terminationOhm!=null)?t.io.filter(e=>e.terminationOhm!=null).map(e=>'P'+(e.i+1)+' '+(e.term?e.terminationOhm+'Ω':'无')).join('   ')+'   仅末端短接。':t.termination?'仅在总线末端短接对应跳帽。RS-422 只在接收端加终端。':'未配端接跳帽。检查线缆两端与外接电阻。'],
     ['接地','J1 与所有接口共地，先接地再接信号。仅供低压研发台架，无电气隔离。']
   ].entries()){info(1390,222-44*i,name);note(1490,222-44*i,body)}
+  if(t.external5V)supplyRows(t,w,d)
   for(const e of t.io)moduleBlock(e,e.i%2?1085:20,30-step*Math.floor(e.i/2),{...d,part})
   if(t.io.length%2){
     const top=30-step*Math.floor(t.io.length/2)

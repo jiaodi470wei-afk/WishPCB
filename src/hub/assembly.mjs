@@ -24,7 +24,7 @@ export function placementData(v,pick){
     const dx=round(p.x-x),dy=round(y-p.y)
     const side=(dx<0?'左':dx>0?'右':'')+(dy>0?'上':dy<0?'下':'')
     const important=!['capacitor','resistor','button'].includes(kind)
-    const polarity=kind==='led'?'阴极 K':kind==='usb-b'?'VBUS':important?'1 脚':'焊盘 1'
+    const polarity=kind==='led'||kind==='diode'?'阴极 K':kind==='usb-b'?'VBUS':important?'1 脚':'焊盘 1'
     return {ref,kind,value,x,y,body,footprint,mount,pkg,dx,dy,side,important,polarity,
       supplier:source.lcsc,mpn:source.mpn,maker:source.maker,
       url:source.url?.startsWith('https://')?source.url:'',angle:+r[11],mid:coords.slice(0,2).map(round),

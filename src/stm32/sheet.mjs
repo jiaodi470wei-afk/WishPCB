@@ -62,7 +62,7 @@ export function stmSheet(board,{put,tag,pin,connect,pen,frame,text,earth,ink,mut
   text(w-25,1054,'01   /   01',14,accent,true,'RIGHT_MIDDLE')
   pen([[20,1023],[w-20,1023]],ink,1.4)
 
-  block('01',20,1010,510,765,'输入与稳压',inputV+' V IN    /    3.3 V LOGIC')
+  block('01',20,1010,510,765,'输入与稳压',hub?.external5V?'U10 OUT    /    3.3 V LOGIC':inputV+' V IN    /    3.3 V LOGIC')
   if(!usb)put('J1',75,915)
   if(have('U2')){
     put('U2',300,890)

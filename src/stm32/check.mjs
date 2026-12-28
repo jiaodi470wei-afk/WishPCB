@@ -102,11 +102,24 @@ export function costing(board,spec){
 // its positive pin. Preserve polarity, pin numbers and every physical dimension.
 const pose=c=>[c.value,c.footprint,c.x,c.y,c.locked,c.pads.map(({net,...p})=>
   c.ref==='J1'&&p.number==='1'&&['3V3','5V'].includes(net)&&p.name===net?{...p,name:'VIN'}:p)]
+// The RS-422 two-pin shunt is labelled with the adjacent load. Retuning
+// that resistor may update the legend only. Even its net names must match.
+function rxLegend(board,c){
+  const n=c.ref.match(/^J2([1-4])$/)?.[1]
+  if(!n||c.kind!=='header'||c.footprint!=='HDR_1x2_P2.54_H')return false
+  const e=board.stm32?.hub?.io?.[+n-1],ohms=e?.terminationOhm??120
+  return e?.type==='422'&&e.term&&[100,120].includes(ohms)&&c.value===ohms+'R'&&
+    same(c.pads.map(p=>p.net),['P'+n+'_B','P'+n+'_TERM'])&&
+    board.components.some(r=>r.ref==='R4'+n&&r.value===c.value)
+}
 export function sameLocks(prev,next){
   return prev.widthMm===next.widthMm&&prev.heightMm===next.heightMm&&same(prev.holes,next.holes)&&
     prev.components.filter(c=>c.locked).every(c=>{
       const found=next.components.find(p=>p.ref===c.ref)
-      return found&&same(pose(c),pose(found))
+      if(!found)return false
+      if(c.value!==found.value&&rxLegend(prev,c)&&rxLegend(next,found))
+        return same({...c,value:found.value},found)
+      return same(pose(c),pose(found))
     })&&['traces','vias'].every(key=>prev[key].filter(t=>t.locked).every(t=>next[key].some(n=>same(n,t))))
 }
 
@@ -134,7 +147,7 @@ export function checkStm(board,spec,old){
   check('rails','供电与去耦',common&&family&&bypass.every(([n,id])=>{
     const c=ref(id),p=c?.pads.find(q=>q.net==='3V3')
     return p&&pair(pins[n-1],p)<2.4&&c.pads.some(q=>q.net==='GND')
-  })&&!!ref('U2')===(spec.inputV===5),spec.usbLink?'J1 USB 供电，U10 限制上电斜率，U2 稳压为 3.3 V。':spec.inputV===5?'J1 输入稳压 5 V，经 AP2112K 输出 3.3 V。':'J1 直接输入稳压 3.3 V，禁止接 5 V。')
+  })&&!!ref('U2')===(spec.inputV===5),spec.hub?.external5V?'J4 独立 5 V 经 D5、U10 和 U2 供主板，J1 只供 USB 桥侧。':spec.usbLink?'J1 USB 供电，U10 限制上电斜率，U2 稳压为 3.3 V。':spec.inputV===5?'J1 输入稳压 5 V，经 AP2112K 输出 3.3 V。':'J1 直接输入稳压 3.3 V，禁止接 5 V。')
   check('boot','下载、启动和复位',on(34,'SWDIO')&&on(37,'SWCLK')&&on(44,'BOOT0')&&on(7,'NRST')&&
     ref('R1')?.value==='10K'&&ref('R2')?.value==='10K'&&ref('C8')?.value==='100nF','SWD 保留 PA13 和 PA14，BOOT0 下拉，SW1 按下复位。')
   const crystal=spec.clock.source==='HSE'

@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from zipfile import ZipFile
-import argparse, tempfile, re
+import argparse, tempfile, re, hashlib, io
 parser=argparse.ArgumentParser(description='Exercise the local workbench with the verified four-port project. No EDA edits or device I/O.')
 parser.add_argument('design')
 parser.add_argument('--port',type=int,default=4173)
@@ -48,11 +48,21 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             p.click('#content button[data-net="P1_EN"]')
             assert p.input_value('#net')=='P1_EN'
             assert p.locator('#graphic [data-net="P1_EN"]').count()>0
+        termination='J22 接收端接 100 Ω' in p.inner_text('#content')
+        if termination:
+            assert all(t in p.inner_text('#content') for t in ('无板载端接','J23 接收端接 120 Ω','J22','J23','J24'))
+            assert p.get_by_role('button',name="P2 接收端接改为 120 Ω",exact=True).count()==1
+        split='EXT5V' in p.locator('#graphic').inner_html() or 'J4 · 5.00 V' in p.inner_text('#content')
+        if split:
+            assert all(x in p.inner_text('#content') for x in ('J4 · 5.00 V ±2%','右正左负','独立供主板'))
+            assert p.get_by_role('button',name='改回 USB 单线',exact=True).count()==1
+            assert p.locator('#graphic [data-net="EXT5V"]').count()>0
+            assert p.locator('#graphic [data-net="VIN_SAFE"]').count()>0
         snap('workbench')
         station='PLC' in p.inner_text('#content')
         if station:
             assert all(v in p.inner_text('#content') for v in ['打印机','HMI','控制器'])
-        for i in ([1,2,3,4] if station or compact_lab or dual else [4,2,3,1]):
+        for i in ([1,2,3,4] if station or compact_lab or dual or termination else [4,2,3,1]):
             key='通道 P'+str(i)
             p.click('#content button[data-net="'+key+'"]')
             assert p.input_value('#net')==key
@@ -68,10 +78,15 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         p.click('#original')
         p.click('[data-mode=pcb]')
         with p.expect_download() as down:p.click('[href="/api/link/'+design+'"]')
-        assert Path(down.value.path()).read_bytes()==Path('workspace',design,'firmware','link.html').read_bytes()
+        client=Path(down.value.path()).read_bytes()
+        saved=Path('workspace',design,'firmware','link.html').read_bytes()
+        assert b'function stopAttempt' in client and b'quietKey' in client
         with p.expect_download() as down:p.click('[href="/api/bench/'+design+'"]')
         bench=Path(down.value.path()).read_bytes()
         assert len(bench)>10000
+        with p.expect_download() as down:p.click('[href="/api/power/'+design+'"]')
+        power=Path(down.value.path()).read_bytes()
+        assert design.encode() in power and b'power.csv' in power and b'C25.2' in power
         with p.expect_download() as down:p.click('[href="/api/assembly/'+design+'"]')
         assembly=Path(down.value.path()).read_bytes()
         assert len(assembly)>10000 and design.encode() in assembly
@@ -93,13 +108,38 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             drawings={name:z.read(name) for name in z.namelist()}
             assert drawings['fit-check.pdf'].startswith(b'%PDF-')
             assert design.encode() in drawings['mechanical/README.txt']
+        desk=p.locator('#makeDesk')
+        binary='编译固件' in desk.inner_text()
+        with p.expect_download(timeout=90000) as down:desk.click()
+        raw=Path(down.value.path()).read_bytes()
+        assert down.value.suggested_filename=='WishPCB-'+design+'-desk-'+hashlib.sha256(raw).hexdigest()[:12]+'.zip'
+        with ZipFile(io.BytesIO(raw)) as z:
+            assert z.testzip() is None
+            assert design.encode() in z.read('index.html')
+            assert z.read('project/firmware/link.html')==client
+            assert z.read('project/bench.html')==bench
+            assert z.read('project/power.html')==power
+            assert z.read('project/copper.html')==copper
+            assert any('-link-' in f and f.endswith('.zip') for f in z.namelist())==binary
+            names=[f for f in z.namelist() if f.startswith('project/WishPCB-'+design+'-') and '-link-' not in f]
+            assert len(names)==1
+            origin=z.read(names[0])
+            for line in z.read('SHA256SUMS.txt').decode('utf-8').splitlines():
+                expected,name=line.split('  ',1)
+                assert expected==hashlib.sha256(z.read(name)).hexdigest()
+            print('desk',design,len(z.filelist),'binary',binary)
         for panel in ['selection','bom','checks','overview']:
             p.click('.tabs [data-panel='+panel+']')
             print(panel,p.inner_text('#content')[:80])
         with p.expect_download() as down:p.click('#export')
+        assert origin==Path(down.value.path()).read_bytes()
         with ZipFile(down.value.path()) as z:
             assert z.testzip()==None and z.read('native/gerber.zip')
-            assert z.read('bench.html')==bench
+            assert z.read('bench.html')==bench and z.read('power.html')==power
+            assert z.read('firmware/link.html')==client
+            if client!=saved:
+                assert z.read('snapshot/firmware/link.html.txt')==saved
+                assert z.read('firmware-release.json') and b'can_ack(' in z.read('firmware/can.h')
             assert z.read('assembly.html')==assembly
             assert z.read('copper.html')==copper
             for name,data in drawings.items():assert z.read(name)==data,name
@@ -107,6 +147,17 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             print('exported',len(z.filelist))
         p.click('#new')
         p.locator('#shortcuts').evaluate('el=>el.open=true')
+        p.get_by_role('button',name='主板独立供电的双仪表工位',exact=True).click()
+        p.wait_for_selector('#content:has-text("J4 · 5.00 V ±2%"):has-text("SN65HVD1470DR"):has-text("THVD2410DR")')
+        assert '外接稳压 5 V' in p.input_value('#prompt')
+        assert not re.search(r'STM32|TXU|THVD|SN65|B240|CH340',p.input_value('#prompt'))
+        p.get_by_role('button',name="两块目标板独立供电",exact=True).click()
+        p.wait_for_selector('#content:has-text("3.3 V 目标板参考"):has-text("TXU0101DBVR × 2"):has-text("TXU0202DCUR")')
+        assert '100 Ω 直连' not in p.inner_text('#content')
+        assert '目标板独立供电' in p.input_value('#prompt')
+        p.get_by_role('button',name="双仪表工位与分口端接",exact=True).click()
+        p.wait_for_selector('#content:has-text("接收侧100 Ω"):has-text("无板载端接"):has-text("接收侧120 Ω")')
+        assert '100 Ω 双绞线' in p.input_value('#prompt') and 'THVD' not in p.input_value('#prompt')
         p.get_by_role('button',name="线缆直连与排针混排",exact=True).click()
         p.wait_for_selector('#content:has-text("STM32F072C8T6"):has-text("螺钉端子"):has-text("排针")')
         assert '线缆直接拧紧' in p.input_value('#prompt') and 'JL102' not in p.input_value('#prompt')

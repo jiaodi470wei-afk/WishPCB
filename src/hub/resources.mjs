@@ -58,6 +58,8 @@ export function allocate(r,d,pose){
   const io=r.links.map(({type,rate,level,format,peer},i)=>{
     const e={type,rate,i,...(level?{level}:{}),...(format?{format}:{})}
     if(peer)e.peer=peer
+    if(r.links[i].targetRef)e.targetRef=true
+    if(r.links[i].terminationOhm!=null)e.terminationOhm=r.links[i].terminationOhm
     if(r.links[i].connector)e.connector=r.links[i].connector
     Object.assign(e,electricalParams(r.links[i]))
     if(type==='uart'&&(r.links[i].txHiZ??r.txHiZ))e.txHiZ=true
@@ -67,7 +69,7 @@ export function allocate(r,d,pose){
     const controller=type==='can'?'can':peripherals.shift()
     const [tx,rx,af]=pinMap[controller]
     const hwSilent=type==='can'&&choice.part==='TCAN330DR'
-    const term=r.termination&&balanced(e)
+    const term=balanced(e)&&(e.terminationOhm!=null?e.terminationOhm>0:r.termination)
     return {...e,part:choice.part,term,hwSilent,controller,tx,rx,af:d.series==='F103'?0:af,
       timing:controller==='can'?canTime(pclk,rate):uartTime(pclk,rate)}
   })
@@ -102,6 +104,7 @@ export function allocate(r,d,pose){
 
 export function hubPins(s,bind,port){
   const t=s.hub
+  if(t.external5V)port('J4','EXT 5V',['EXT5V','GND'])
   if(t.key)bind(t.key,'ARM_N','GPIO_IN')
   if(t.run)bind(t.run,'RUN_N','GPIO')
   for(const e of t.io){
@@ -112,6 +115,6 @@ export function hubPins(s,bind,port){
     if(e.led)bind(e.led,net(e,'LED'),'GPIO')
     const id=ids(e.i)
     port(id.j,'P'+(e.i+1)+' '+label[e.type],lines(e))
-    if(jumper(e))port(id.link,e.type==='uart'?'TX LINK':'120R',jumper(e))
+    if(jumper(e))port(id.link,e.type==='uart'?'TX LINK':(e.terminationOhm??120)+'R',jumper(e))
   }
 }

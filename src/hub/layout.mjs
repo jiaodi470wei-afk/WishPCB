@@ -1,10 +1,16 @@
+import {separateSupply} from './supply.mjs'
 import {screw,terminal,shiftRows} from './connection.mjs'
 import {arrangeBench} from '../auto/bench-layout.mjs'
 import {body,mm,smd,passive,header} from '../stm32/parts.mjs'
-import {ids,net,orderCodes,packages,partOf,pinNets,splitRx,rxNets,terminator,tvs} from './catalog.mjs'
+import {ids,net,orderCodes,packages,partOf,pinNets,splitRx,rxNets,terminator,rx100,tvs} from './catalog.mjs'
 
 const snap=n=>Math.round(n*8)/8
-export const hubOrigin=s=>({x:Math.round(s.widthMm/2)-10+s.placement.offset,y:18})
+export const hubOrigin=s=>{
+  const x=Math.round(s.widthMm/2)-10+s.placement.offset
+  // SWD and the activity row travel together. Keep room for both mating
+  // plugs when the external feed sits next to the reversed SWD header.
+  return {x:s.hub.external5V&&s.placement.fan>=5?Math.min(x,s.widthMm-55):x,y:18}
+}
 export function slotCenter(w,n,slot){
   const pitch=Math.min(32,Math.floor((w-16)*4/n)/4)
   return snap(w/2+(slot-(n-1)/2)*pitch)
@@ -99,7 +105,8 @@ function bank(s,e,x,y,add,port){
     const cy=linkY
     add(header(port(id.link),mid-4.25,cy))
     const a=mid+2.875,b=net(e,e.type==='can'?'H':e.type==='422'?'A':'B')
-    add({ref:id.term,kind:'resistor',value:'120R',source:terminator,x:a,y:cy,price:.14,footprint:'R_1206_H',
+    const match=e.terminationOhm===100
+    add({ref:id.term,kind:'resistor',value:match?'100R':'120R',source:match?rx100:terminator,x:a,y:cy,price:match?.18:.14,footprint:'R_1206_H',
       body:body(a,cy,3.2,1.6),pads:[f('TERM'),b].map((n,i)=>smd(i+1,String(i+1),n,a+(i-.5)*2.75,cy,1.25,1.75))})
   }
   if(e.led&&([2,3].includes(s.placement.fan)||s.placement.fan>=5)){
@@ -121,6 +128,7 @@ function bank(s,e,x,y,add,port){
 export function arrangeHub(s,parts,ports){
   const t=s.hub
   arrangeBench(s,parts,ports,t)
+  if(t.external5V)separateSupply(s,parts)
   for(const e of t.io)bank(s,e,slotCenter(s.widthMm,t.io.length,e.slot),s.heightMm-26-shiftRows(t)+s.placement.depth,
     (...more)=>parts.push(...more),id=>ports.find(p=>p.ref===id))
   for(const c of parts)if(!c.source.lcsc&&c.source.maker==='YAGEO'&&orderCodes[c.source.mpn])

@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 import {readFile} from 'node:fs/promises'
-import {complete,expectations} from './hub-variants.mjs'
+import {allCircuits} from './hub-options.mjs'
+import {expectations} from './hub-variants.mjs'
 import {parsed,inspect} from './hub-matrix.mjs'
 import {validateReply} from '../src/intent.mjs'
 import {plan} from '../src/planner.mjs'
@@ -18,7 +19,7 @@ export const countFor={can:3,485:3,422:5,232:3,direct:3,shifted:4}
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
 
 export function* assignments(){
-  for(const row of complete()){
+  for(const row of allCircuits()){
     for(let mask=0;mask<2**row.types.length;mask++){
       const modes=row.types.map((_,i)=>(mask>>i)&1?'screw':'header')
       const clause=modes.map((x,i)=>'P'+(i+1)+'用'+(x==='screw'?'螺钉端子':'排针')).join('，')
@@ -88,7 +89,7 @@ export async function verifyAssignment(row){
 export function summarize(records){
   const byId=Map.groupBy(records,r=>r.key)
   const groups=[]
-  for(const t of complete()){
+  for(const t of allCircuits()){
     const count=2**t.types.length,list=byId.get(t.id)
     assert.equal(list?.length,count)
     assert.deepEqual(list.map(r=>r.mask),Array.from({length:count},(_,i)=>i))
@@ -119,8 +120,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
       console.log('端口接头组合与布线记录一致。')
     }else console.log(JSON.stringify(groups,null,2))
   }else{
-    const from=Number(arg('from',1)),through=Number(arg('through',575))
-    assert.ok(Number.isInteger(from)&&Number.isInteger(through)&&1<=from&&from<=through&&through<=575)
+    const from=Number(arg('from',1)),through=Number(arg('through',1154))
+    assert.ok(Number.isInteger(from)&&Number.isInteger(through)&&1<=from&&from<=through&&through<=1154)
     for(const row of assignments()){
       if(row.id<from||row.id>through)continue
       try{console.log(JSON.stringify(await verifyAssignment(row)))}

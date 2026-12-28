@@ -7,6 +7,7 @@ export function hubMark(c){
   if(c.kind==='can-esd')return [-1,1,[-1.68,.78],[-1.68,1.38]]
   if(c.kind!=='interface')return
   if(c.footprint.includes('DBV'))return c.footprint.endsWith('R90')?[1,-1,[.63,-2.23],[1.27,-2.23]]:[-1,1,[-1.27,2.23],[-.63,2.23]]
+  if(c.ref==='U8')return [1,-1,[1.25,-.88],[1.25,-1.52]]
   if(c.footprint.includes('DCU'))return [1,1,[1.29,1.32],[1.84,1.32]]
   if(c.footprint.includes('PW'))return [-1,1,[-2.95,2.52],[-2.95,3.18]]
   const u=c.pads.length===14?3.81:1.905
@@ -18,6 +19,7 @@ export function hubInk(c,b,g,{line,text,glyph,reserved}){
   if(mark){
     const [sx,,a,z]=mark
     if(c.footprint.includes('DBV'))line([a,z,[(a[0]+z[0])/2,Math.sign(a[1])*2.56],a])
+    else if(c.ref==='U8')line([a,z,[1.6,-1.2],a])
     else if(c.footprint.includes('DCU'))line([a,z,[1.565,1.68],a])
     else if(a[1]===z[1])line([a,z,[(a[0]+z[0])/2,-4.39],a])
     else line([a,z,[a[0]+sx*.3,(a[1]+z[1])/2],a])
@@ -33,6 +35,19 @@ export function hubInk(c,b,g,{line,text,glyph,reserved}){
       }
       if(!c.footprint.includes('DCU'))g.label={x,y}
     }
+    return true
+  }
+  if(c.ref==='J4'){
+    line([[-3.8,-3.44],[3.14,-3.44],[3.8,-2.78],[3.8,2.44],[-3.8,2.44],[-3.8,-3.44]])
+    line([[-.49,-3.43],[-.49,-2.82],[.49,-2.82],[.49,-3.43]])
+    text(g,x-2,.76,'G',.75,.14)
+    text(g,x+1.65,.76,'+5V',.75,.14)
+    return true
+  }
+  if(c.ref==='D5'){
+    for(const s of [-1,1])line([[-3.55,s*1.06],[-3.55,s*1.62],[3.55,s*1.62],[3.55,s*1.06]])
+    line([[3.6,-1.6],[3.6,1.6]],.22)
+    line([[3.99,-1.6],[3.99,1.6]],.17)
     return true
   }
   if(kind!=='header'||!/^J[12][1-4]$/.test(c.ref))return false
@@ -67,7 +82,7 @@ export function hubInk(c,b,g,{line,text,glyph,reserved}){
     g.label={x:x-end-2.1,y}
   }else{
     const tx=c.value==='TX LINK'
-    text(g,x,y-2.35,tx?'TX ON':'120R',.87,.145)
+    text(g,x,y-2.35,tx?'TX ON':c.value,.87,.145)
     g.label={x,y:y+2.44}
   }
   reserved.push(glyph(g.label.x,g.label.y,c.ref,.82))
@@ -81,6 +96,25 @@ export function hubLegend(b,result,base,{text,free,box,glyph,reserved}){
     if(!free(glyph(x,y,str,size),.08))return false
     text(base,x,y,str,size,stroke)
     return true
+  }
+  // Keep the four pull-ups visually paired around the translator. Reserve
+  // their narrow slots before the label search for the larger USB parts.
+  if(t.external5V){
+    const fixes={R13:[[.38,-2.2],[.8,-2.2],[1.2,-2.32],[2.5,-1.8]],R12:[[.38,2.2],[.8,2.2],[1.2,2.32],[2.5,.4]],
+      R11:[[-2.55,0],[-2.55,-.6],[-2.55,.6]],R10:[[-2.55,0],[-2.55,.6],[-2.55,-.6]],
+      U8:[[2.5,0],[3.1,0],[4.98,1.68]],C27:[[-.6,-2.32],[-1.1,-2.52],[-1.55,-2.2]],
+      C28:[[-.18,2.15],[-.8,2.16],[-1,2.4]]}
+    for(const [ref,spots] of Object.entries(fixes)){
+      const c=seek(ref)
+      if(!c)continue
+      for(const [dx,dy] of spots){
+        const x=c.x+dx,y=c.y+dy,g=glyph(x,y,ref,.82)
+        if(!free(g,.12))continue
+        result.get(ref).label={x,y}
+        reserved.push(g)
+        break
+      }
+    }
   }
   const draw=(points,width=.155)=>base.paths.push({points,width})
   const center=i=>slotCenter(w,t.io.length,i)
@@ -123,7 +157,8 @@ export function hubLegend(b,result,base,{text,free,box,glyph,reserved}){
     if(e.type==='can')mark(x+6.3,h-8.4,'CAN',.91)
   }
   if(t.indicator){const d=seek('D1');mark(d.x,d.y+2.4,'TX EN',.9)}
-  mark(w-15.8,3.16,'USB   /   5V',.98)
+  if(t.external5V)mark(w-11,3.16,'USB',.98)
+  else mark(w-15.8,3.16,'USB   /   5V',.98)
   for(const [x,y] of [[18,27.5],[18,29.5],[19.5,12],[21,26],[w-30.5,32]]){
     const patch=box(x,y,22,6.5)
     if(!free(patch,.15))continue

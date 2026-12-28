@@ -12,7 +12,7 @@ export function envelope(r){
   // side label and its margin. Each 18.5 mm title has two 0.75 mm gutters.
   const pitch=Math.ceil(4*Math.max(20,...r.links.map(e=>screw(e)?Math.max(22,widthFor(lines(e).length)+3.75):lines(e).length*2.54+2*3.9)))/4
   // The upper deck with USB, SWD, 5 V entry, crystal and RESET needs 86 mm.
-  const minWidth=Math.ceil(Math.max(86,side*2+r.links.length*pitch))
+  const minWidth=Math.ceil(Math.max(r.external5V?104:86,side*2+r.links.length*pitch))
   const minHeight=Math.ceil(hostDepth+legendDepth+shiftRows(r)+1.5)
   return {minWidth,minHeight,pitch}
 }

@@ -34,7 +34,7 @@ export function fitModel(v){
     const {x,y,width,height}=c.body
     const pins=c.pads.map(p=>({n:String(p.number),net:p.net,x:p.x,y:tidy(h-p.y),d:p.drill}))
     const box=[x,h-y-height,x+width,h-y].map(tidy)
-    const role=c.ref==='J1'?'通信和供电':c.ref==='J2'?'SWD':c.ref==='J3'?'启动':
+    const role=c.ref==='J4'?'主板 5 V 输入 · XH 正插':c.ref==='J1'?(v.spec.hub.external5V?'USB 通信与桥接侧供电':'通信和供电'):c.ref==='J2'?'SWD':c.ref==='J3'?'启动':
       c.ref==='SW1'?'复位':c.ref==='SW2'?'发送许可':c.ref==='D1'?'运行指示':
       c.ref.startsWith('D')?'端口活动灯':c.footprint.startsWith('JL102_')?c.value+' 螺钉端子净空':c.ref.startsWith('J2')?c.value==='TX LINK'?'发送跳帽':'终端跳帽':c.value
     return {ref:c.ref,role,layer:accessLayer(c),x:c.x,y:tidy(h-c.y),box,pins}
@@ -42,6 +42,18 @@ export function fitModel(v){
   const usb=devices.find(p=>p.ref==='J1')
   if(!usb||tidy(usb.box[2]-w)!==2.81||devices.some(d=>!d.pins.length||d.pins[0].n!=='1'))
     throw Error('USB 接口或一脚方向待复核。')
+  const plugs=devices.filter(p=>p.ref==='J4')
+  if(plugs.length!==(v.spec.hub.external5V?1:0))throw Error('J4 与主板供电方式不符。')
+  if(plugs.length){
+    // XH, top entry, rotated 180°. The footprint origin is the hole
+    // midpoint. Its housing is shifted towards +Y in the DXF frame.
+    const {x,y,box,pins}=plugs[0],j=b.components.find(c=>c.ref==='J4')
+    const target=[x-3.7,y-2.35,x+3.7,y+3.4].map(tidy)
+    if(j.source?.mpn!=='B2B-XH-A(LF)(SN)'||j.footprint!=='XH_1x02_P2.50_R180'||
+      box.some((a,i)=>a!==target[i])||pins.length!==2||pins.some((p,i)=>p.n!==String(i+1)||
+        p.net!==['EXT5V','GND'][i]||p.d!==1||p.x!==tidy(x+(i?-1.25:1.25))||p.y!==y))
+      throw Error('J4 的 XH 本体偏移、孔位或极性错误。')
+  }
   return {w,h,r,outline:outlineVertices(b),holes,devices}
 }
 
@@ -104,6 +116,12 @@ export function mechanicalFiles(v){
     'access-map.dxf 叠加插座、跳帽底座、开关、指示灯的本体投影及引线位置。仅用于检查，禁止当作切割图。',
     'PIN1_REF 小圆圈只是 1 脚标记。LEAD_REF 和 USB_SHIELD 表示接插件或开关的实际通孔位置。',
     'access.csv 的 X、Y 为孔或焊盘中心，主体边界为名义封装投影。J1 向板外突出 2.81 mm。',
+    ...(v.spec.hub.external5V?[
+      'J1 仅给 USB 桥接侧供电，主板由 J4 单独供电，两侧共地。J4 锁扣朝上板边，右侧 1 脚接 +5 V，左侧 2 脚接 GND。',
+      'J4 两孔中心距 2.50 mm，成品孔 Ø1.00 mm。塑壳中心较两孔中点向上偏 0.525 mm，插座高 7 mm，对插高约 9.8 mm。',
+      '建议在 J4 塑壳四周各留 1 mm，对插后向上再预留 10 mm 直出线。请在 fit-3d.html 查看余量并按线束复测。',
+      'D5 阴极条纹朝右。U8 的 1 脚在右上。STEP 的 D5 与 U8 包络含端头跨度，未单独绘制引脚。'
+    ]:[]),
     '未计插头包胶、配套母座、跳帽本体、压线钳、弯线半径、按键帽、螺钉头和机壳公差，未指定外壳开孔。',
     '可用上一级 fit-check.pdf 按实际大小打印，复测 50 mm 标尺，再对照实物和厂商图纸。制板使用 native/gerber.zip。',
     '',

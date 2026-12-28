@@ -17,9 +17,9 @@ function explain(msg,warn=false){
 }
 const receiveHint=design.keyPin?'按一下 SW2，5 秒内点「允许发送」。':'此版无许可键，点「允许发送」即许可全部端口。'
 function sync(){
-  const connected=!!session,ready=!!session?.matched&&info.linked&&performance.now()-session.last<design.idleMs
+  const connected=!!session,ready=!!session?.matched&&!session.closing&&!stopPending&&!document.hidden&&info.linked&&performance.now()-session.last<design.idleMs
   const canArm=ready&&!info.armed&&(!design.keyPin||info.permit)
-  $('state').textContent=demo?'离线示例':connected?(ready?'已连接':'核对配置中'):'未连接'
+  $('state').textContent=demo?'离线示例':connected?(stopPending?'撤销中':ready?'已连接':document.hidden?'后台暂停':'核对配置中'):'未连接'
   $('state').dataset.demo=demo?'1':'0'
   $('state').dataset.live=ready?'1':'0'
   $('connect').textContent=connected?'断开设备':'连接设备'
@@ -29,9 +29,9 @@ function sync(){
   $('allow').disabled=!canArm||stopPending
   $('stop').disabled=!connected||!session.matched||stopPending
   $('submit').disabled=!ready||!info.armed||!info.ready||stopPending
-  $('lock').textContent=demo?'示例数据':!ready?'只听':info.armed?(info.ready?'已许可':'准备中'):info.permit?'按键已确认':'只听'
+  $('lock').textContent=demo?'示例数据':stopPending?'等待撤销确认':!ready?'只听':info.armed?(info.ready?'已许可':'准备中'):info.permit?'按键已确认':'只听'
   $('lock').dataset.open=ready&&info.armed?'1':'0'
-  $('txHelp').textContent=demo?'示例模式不访问串口。':ready&&info.armed?'许可对所有端口生效，撤销可立即禁发。':receiveHint
+  $('txHelp').textContent=demo?'示例模式不访问串口。':ready&&info.armed?'许可对所有端口生效，撤销后请等待设备确认。':receiveHint
   $('clock').textContent=demo?'DEMO  /  10.0 s':ready?'UPTIME  /  '+(info.ms/1000).toFixed(1)+' s':''
   const errs=(info.errors||0)+(info.host||0)+invalid,fail=info.failed||0
   $('loss').textContent='错误 '+errs+'　序号缺口 '+lost+'　上行丢弃 '+(info.lost||0)+'　发送失败 '+fail
@@ -45,7 +45,7 @@ function describe(e){
   if(e.type==='uart')return e.voltage+' · J'+(e.i+21)+' 接通 TX'
   if(e.type==='232')return 'RS-232 电平 · TX 与对端 RX 交叉'
   return (e.type==='485'?'半双工':e.type==='422'?'全双工 · RX':'标准与扩展帧')+
-    (e.term?' · J'+(e.i+21)+' 接入 120 Ω':' · 无板载终端')
+    (e.term?' · J'+(e.i+21)+' 接入 /*END_OHMS*/ Ω':' · 无板载终端')
 }
 function build(){
   $('ports').style.setProperty('--count',ports.length)
@@ -178,26 +178,80 @@ async function close(s,reason='',manual=false){
   sync()
   feedback(reason||'已断开。',!manual)
 }
+// 04 has no transaction identifier. Follow it with 01, which independently
+// forces quiet and returns the board key before an unlinked status. Never
+// refresh a lease on a stale !armed report or an acknowledgement timeout.
+function stopAttempt(s){
+  if(s!==session||s.closing||s.attempt)return
+  s.attempt=true
+  const sendPair=async()=>{
+    await s.writer.write(packet(4))
+    if(s===session&&!s.closing&&stopPending)await s.writer.write(packet(1))
+  }
+  sendPair().catch(()=>close(s,'撤销时串口异常，已停止心跳。请检查实板使能状态。'))
+    .finally(()=>{s.attempt=false})
+}
+function requestStop(s){
+  if(!s||s!==session||s.closing||stopPending)return
+  if(!s.matched){close(s,'尚未确认配置，已断开。');return}
+  stopPending=true
+  s.stopAt=performance.now()
+  s.quietKey=false
+  sync()
+  feedback('正在撤销，已停止续期。请等待设备确认。',true)
+  stopAttempt(s)
+}
+function timeoutStop(s){
+  return close(s,'未确认撤销，已停止心跳并断开。请检查实板使能状态。')
+}
+function heartbeat(s){
+  if(s!==session||s.closing)return
+  const now=performance.now()
+  if(stopPending){
+    if(now-s.stopAt>=design.idleMs)return timeoutStop(s)
+    stopAttempt(s)
+    return
+  }
+  if(document.hidden)return
+  if(now-s.last>(s.matched?design.idleMs:3000)){
+    close(s,s.matched?'心跳超时，已断开。':'未发现匹配的愿板固件，已断开。')
+    return
+  }
+  if(s.matched)write(s,2,0,key)
+}
 function write(s,code,n,payload){
   if(!s||s.closing||session!==s||code!==1&&!s.matched)return
-  if(code===2&&s.beat)return
+  if(stopPending||document.hidden||code===2&&s.beat)return
   if(code===2)s.beat=true
   s.writer.write(packet(code,n,payload)).catch(()=>close(s,'串口写入中断，请检查 USB 连接。'))
     .finally(()=>{if(code===2)s.beat=false})
 }
 function reply(s,r){
+  if(s!==session||s.closing)return
+  if(stopPending&&performance.now()-s.stopAt>=design.idleMs){timeoutStop(s);return}
   if(!r){invalid++;return}
   if(r.kind==='key'){
     if(r.key!==design.key){close(s,'配置码不匹配，已断开。请核对工程和固件。');return}
+    if(stopPending){s.quietKey=true;return}
+    if(s.matched)return
     s.matched=true;s.last=performance.now()
     write(s,2,0,key)
     return
   }
   if(!s.matched)return
   if(r.kind==='status'){
+    if(stopPending){
+      if(!s.quietKey||r.linked||r.armed||r.ready||r.permit)return
+      stopPending=false
+      info=r
+      s.last=performance.now()
+      sync()
+      feedback('设备已确认只听，重新发送需要再次许可。')
+      if(!document.hidden)write(s,2,0,key)
+      return
+    }
     s.last=performance.now()
     if(info.armed&&!r.armed)feedback('发送许可已撤销，现在只听。')
-    if(!r.armed)stopPending=false
     if(!info.armed&&r.armed)feedback('已许可所有端口。请确认布线和电平后发送。',true)
     info=r;sync()
   }else if(r.kind==='event'){
@@ -218,13 +272,8 @@ async function connect(){
     clearRows(true)
     feedback('正在核对本板配置码…')
     const accept=decoder((c,i,p)=>reply(s,parsePacket(ports,c,i,p)),()=>invalid++)
-    s.timer=setInterval(()=>{
-      if(performance.now()-s.last>(s.matched?design.idleMs:3000)){
-        close(s,s.matched?'心跳超时，已断开。':'未发现匹配的愿板固件，已断开。')
-        return
-      }
-      if(s.matched)write(s,2,0,key)
-    },pulse)
+    s.timer=setInterval(()=>heartbeat(s),pulse)
+    if(document.hidden){await close(s,'窗口在后台，已断开。');return}
     write(s,1)
     while(s===session&&!s.closing){
       const {done,value}=await s.reader.read()
@@ -252,10 +301,7 @@ $('submit').onclick=()=>{
 $('allow').onclick=()=>{
   if(!$('allow').disabled&&session){write(session,3,0,key);$('allow').disabled=true}
 }
-$('stop').onclick=()=>{
-  if(!session)return
-  stopPending=true;sync();write(session,4)
-}
+$('stop').onclick=()=>requestStop(session)
 $('demo').onclick=example
 $('connect').onclick=connect
 $('pause').onclick=()=>{
@@ -271,11 +317,16 @@ $('save').onclick=()=>{
 }
 $('clear').onclick=()=>clearRows(false)
 for(const id of ['filter','dir','query'])$(id).oninput=render
-addEventListener('pagehide',()=>{if(session?.matched)write(session,4)})
+addEventListener('pagehide',()=>requestStop(session))
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&session?.matched){
-    stopPending=true;sync();write(session,4)
-    feedback('页面已转入后台，已请求撤销发送许可。')
+  if(!session)return
+  if(document.hidden)requestStop(session)
+  else if(!session.closing){
+    // Keep the stop deadline across background timer throttling. A confirmed
+    // unlinked session can resume in listen-only mode, never auto-arm.
+    if(!stopPending&&!info.linked&&!info.armed)session.last=performance.now()
+    heartbeat(session)
+    sync()
   }
 })
 build()

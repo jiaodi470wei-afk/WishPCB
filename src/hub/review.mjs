@@ -20,7 +20,7 @@ export function hubReview(b,escape){
       text('protocol',title)+text('probe',ic)+text('jump',link)+text('time',hint)+
       ' aria-pressed="false">'+escape(title)+'　'+ref.j+'<span>'+escape(hint)+'</span></button>')
     rows.push('<tr data-point="'+n+'"><td>'+[title,prefix,e.tx+' / '+e.rx,e.en??'—',eId,ref.j+(e.connector==='screw'?' 螺钉式':'')+' · '+wires,
-      link?link+' · '+(e.term?'120 Ω':'TX'):'—',e.led?ref.led+' · '+e.led:'—'].map(escape).join('</td><td>')+'</td></tr>')
+      link?link+' · '+(e.term?(e.terminationOhm??120)+' Ω':'TX'):'—',e.led?ref.led+' · '+e.led:'—'].map(escape).join('</td><td>')+'</td></tr>')
   }
   return '<div class="rails"><b>从主控追踪到'+end+'</b><p>按板上从左到右的顺序排列。点端口查看整组网络，再点单线或位号逐段核查。只接共地低压台架。TX、RX 均以本板为准。</p>'+
     '<nav aria-label="选择通信端口">'+buttons.join('')+'</nav><details><summary>主控与'+end+'对照表</summary>'+

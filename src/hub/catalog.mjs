@@ -19,12 +19,13 @@ export function inferred(e,i){
   if(e.type==='uart'&&!Object.hasOwn(e,'level'))items.push(levelText(defaults))
   return items.length?'P'+(i+1)+' 未指定的参数采用 '+items.join('、')+'。':''
 }
-export const levelText=e=>e.type==='uart'?(e.level==='ref'?'外部参考 1.8–5 V':e.level+' V'):''
+export const usesReference=e=>e.type==='uart'&&(e.level!==3.3||e.targetRef===true)
+export const levelText=e=>e.type==='uart'?(e.level==='ref'?'外部参考 1.8–5 V':e.targetRef?'3.3 V 目标板参考':e.level+' V'):''
 export const ids=i=>({u:'U'+(11+i),j:'J'+(11+i),link:'J'+(21+i),led:'D'+(11+i),esd:'D'+(21+i),
   rxu:'U'+(21+i),gate:'R'+(81+i),limit:'R'+(21+i),bias:'R'+(31+i),term:'R'+(41+i),tx:'R'+(51+i),rx:'R'+(61+i),idle:'R'+(71+i),
   c:n=>'C'+(31+10*i+n)})
 export const net=(e,key)=>'P'+(e.i+1)+'_'+key
-export const bus=(e)=>({can:['L','H'],485:['A','B'],422:['Y','Z','B','A'],232:['TX','RX'],uart:['TX','RX',...(e.level===3.3?[]:['REF'])]})[e.type]
+export const bus=(e)=>({can:['L','H'],485:['A','B'],422:['Y','Z','B','A'],232:['TX','RX'],uart:['TX','RX',...(usesReference(e)?['REF']:[])]})[e.type]
 export const lines=e=>[...bus(e).map(s=>net(e,s)),'GND']
 export const jumper=e=>e.type==='uart'?[net(e,'JTX'),net(e,'TX')]:balanced(e)&&e.term?
   [net(e,e.type==='422'?'B':bus(e)[0]),net(e,'TERM')]:null
@@ -49,6 +50,8 @@ export const orderCodes={
 }
 const ti=(mpn,pdf,desc)=>part('Texas Instruments',mpn,desc,'https://www.ti.com/lit/ds/symlink/'+pdf+'.pdf',orderCodes[mpn])
 export const tvs=ti('ESD2CAN24DBZRQ1','esd2can24-q1','SOT-23，1 和 2 接两条总线，3 接地。24 V 双向，CAN 口靠近排针。')
+export const rx100=part('UNI-ROYAL','PS06W2F1000T5E','100 Ω ±1%，1206，0.5 W，RS-422 接收侧跳帽端接。按实际差分电压和温升降额。',
+  'https://www.lcsc.com/datasheet/C2785576.pdf','C2785576')
 export const terminator=part('YAGEO','RC1206FR-07120RL','120 Ω ±1%，1206，0.25 W，跳帽接入。只接在总线末端。',
   'https://www.yageogroup.com/download/specsheet/RC1206FR-07120RL')
 // Pad and pin tables are top views, pin 1 at the upper left before rotation.
@@ -88,20 +91,20 @@ export const extendedDrivers=[
     '全双工，接收常开。差分输出边沿 100 至 750 ns（54 Ω，50 pF）。')
 ]
 // Pin table 4-1 and DBV0006A (2.60 mm row spacing). When reception must
-// remain active with TX disabled, use independent channels. A 3V3 input
-// already matches the MCU and only needs the output buffer.
+// remain active with TX disabled, use separate enables. Only a direct,
+// synchronously powered 3.3 V peer can omit the receive buffer.
 export const independent=phy('uart','TXU0101DBVR','txu0101','DBV','VCCA GND A BY OE VCCB',2000000,3.2,
   '独立方向。发送 OE 下拉，接收 OE 常开。每侧就近 100 nF。',{ref:true,txHiZ:true})
 const partsByNumber=new Map([...transceivers,independent,...extendedDrivers].map(p=>[p.source.mpn,p]))
 export const partOf=e=>partsByNumber.get(e.part)
-export const splitRx=e=>e.txHiZ&&e.level!==3.3
+export const splitRx=e=>e.txHiZ&&usesReference(e)
 export const rxNets=e=>[net(e,'REF'),'GND',net(e,'BIN'),net(e,'DOUT'),net(e,'REF'),'3V3']
 export function alternatives(e,silent){
   const parts=e.txHiZ?[...transceivers,independent]:qualified(e)?[...transceivers,...extendedDrivers]:transceivers
   return parts.filter(d=>d.type===e.type).map(d=>{
     const reason=d.speed<e.rate?'额定速率不足':e.type==='can'&&silent&&!d.silent?'缺独立的硬件静默脚':
       e.txHiZ&&!d.txHiZ?'需要独立关闭 TX，RX 必须常开':
-      e.type==='uart'&&!d.ref&&e.level!==3.3?'需要目标板电平转换':electricalReason(e,d.source.mpn)
+      !d.ref&&usesReference(e)?(e.targetRef?'目标板单独供电，须使用目标板 VIO 作为参考':'需要目标板电平转换'):electricalReason(e,d.source.mpn)
     const count=d.txHiZ&&splitRx(e)?2:1
     return {part:d.source.mpn,speed:d.speed,price:d.price*count,reason,...(d.txHiZ?{count}:{})}
   }).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.price-b.price)

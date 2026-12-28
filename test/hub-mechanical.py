@@ -101,6 +101,14 @@ def overlay(entities, table, plated, npth):
     drill = Counter(key(r[4], r[5])+(float(r[6]),) for r in rows if r[6])
     assert drill == plated + npth
     labels = Counter(key(r[4], r[5]) for r in rows if r[2] == "1")
+    power = [r for r in rows if r[0] == "J4"]
+    if power:
+        assert [(r[2], r[3], float(r[6])) for r in power] == [("1", "EXT5V", 1), ("2", "GND", 1)]
+        x, y = key(*power[0][4:6])
+        assert key(*power[1][4:6]) == key(x-2.5, y)
+        for line in power:
+            assert key(*line[7:9]) == key(x-4.95, y-2.35)
+            assert key(*line[9:11]) == key(x+2.45, y+3.4)
     refs = Counter()
     pads = Counter()
     boxes = Counter()

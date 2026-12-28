@@ -5,7 +5,7 @@ export const busNet=n=>/^P\d+_(?:H|L|A|B|Y|Z|TERM)$/.test(n)
 export const chargeNet=n=>/^P\d+_(?:C[12][PM]|V[PM])$/.test(n)
 
 // The board router snaps endpoints to a 0.125 mm lattice. Reserve both
-// halves of a bus before signal fanout and power vias. 120R is in-line
+// halves of a bus before signal fanout and power vias. The termination resistor is in-line
 // between the second jumper pin and the opposing line. No tee stub.
 export function differential(e,{point,pad}){
   const {u,j,link,term,esd}=ids(e.i)
@@ -39,6 +39,36 @@ export function differential(e,{point,pad}){
 }
 export function hubLanes(board,ctx,mode){
   const {lane,pad,point,kept}=ctx,t=board.stm32.hub
+  if(t.external5V){
+    // Escape between pins 7 and 8, then approach the B side from the
+    // board interior. The USB pair has a dedicated channel at the right.
+    const [x,y]=point(pad('U9.6')),[u,v]=point(pad('U8.1'))
+    const [rx,ry]=point(pad('R12.1'))
+    const wall=u+4
+    const turn=wall-(x-2)+y-3.75
+    const exit=y-3.125-(x-2.25-(rx+1))
+    lane('U8.1','R13.1',[[u+1.25,v-1.25]])
+    lane('U8.8','R12.1',[[rx-.25,v+3]])
+    lane('U9.6','U8.1',[[x,y+.375],[x+.75,y+1.125],[x+1.625,y+1.125],
+      [x+1.875,y+.875],[x+1.875,y-1.25],[x-.625,y-3.75],[x-2,y-3.75],
+      [wall,turn],[wall,v+3.5],[u+2,v+1.5],[u+1.5,v+1.5]])
+    lane('U9.7','R12.1',[[x+1.25,y-1.25],[x-.625,y-3.125],[x-2.25,y-3.125],
+      [rx+1,exit],[rx+1,ry+.5],[rx+.5,ry]])
+    if(!board.stackup){
+      // No plane on two-layer layouts. Fan the controller-side pins out
+      // before the 3V3 tree can close the gap beside their pull-ups.
+      lane('U8.4','R11.1',[[u-2.75,v-1.25]])
+      lane('U8.5','R10.1',[[u-3,v+3]])
+      lane('U8.3','C27.1',[[u-1,v-.875]],.22)
+    }
+    const [vccX,vccY]=point(pad('U8.7'))
+    lane('U8.7','C28.1',[[vccX,vccY+.875]],.22)
+    for(const [a,z]of [['U9.8','C23.1'],['U9.5','C22.2']]){
+      const [x,y]=point(pad(a)),[u,v]=point(pad(z))
+      const span=Math.abs(v-y)
+      lane(a,z,span?[[x+Math.sign(u-x)*span,v]]:[],.24)
+    }
+  }
   const xy=k=>point(pad(k))
   for(const e of t.io){
     if(balanced(e))for(const [a,b,bends] of differential(e,ctx)){

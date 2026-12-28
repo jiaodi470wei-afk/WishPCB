@@ -112,10 +112,10 @@ function pinLayout(component) {
     })
     return {pins,radius:60,top:76}
   }
-  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','thermistor','polar','schottky','buzzer'].includes(component.kind)) {
+  if (n === 2 && ['resistor', 'button', 'led', 'capacitor', 'photoresistor','thermistor','polar','schottky','diode','buzzer'].includes(component.kind)) {
     const pins = component.pads.map(pad => {
       // 正向电流从左至右，D1 的 1 脚（阴极）在右。
-      const side = (pad.number === '1') === (component.kind === 'led'||component.flipSymbol===true) ? 1 : -1;
+      const side = (pad.number === '1') === (component.kind === 'led'||component.kind==='diode'||component.flipSymbol===true) ? 1 : -1;
       return { ...pad, x: side * 40, y: 0, side };
     });
     return { pins, radius: 20, top: ['led','photoresistor','thermistor'].includes(component.kind) ? 28 : 16, discrete: true };
@@ -151,6 +151,11 @@ function symbolBody(doc, { partId, kind, polarized }, { radius, top, discrete, v
   else if(discrete&&['pmos','tvs'].includes(kind))driveBody(path,kind)
   else if(vertical && kind==='resistor'){
     path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true)
+  } else if(discrete&&kind==='diode'){
+    path('anode',[[-10,-11],[-10,11],[10,0]],true)
+    path('cathode',[[15,7],[15,11],[10,11],[10,-11],[5,-11],[5,-7]])
+    path('wire1',[[-20,0],[-10,0]])
+    path('wire2',[[10,0],[20,0]])
   } else if(discrete&&kind==='schottky'){
     path('anode',[[10,-11],[10,11],[-10,0]],true)
     path('cathode',[[-15,7],[-15,11],[-10,11],[-10,-11],[-5,-11],[-5,-7]])
@@ -239,7 +244,7 @@ function makeSymbol(c, layout) {
       partId, x: layout.vertical ? -7 : x - side * 10, y: layout.vertical ? y+side*10 : y + 6, fontSize: 8, align: 'CENTER_MIDDLE',
     });
     const label = discrete
-      ? (['led','buzzer','schottky'].includes(c.kind) ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
+      ? (['led','buzzer','schottky','diode'].includes(c.kind) ? { x: side * 25, y: -9, align: 'CENTER_MIDDLE' } : {})
       : { x: x - side * (c.kind==='latch'&&name==='CLK'?39:26), y, align: side > 0 ? 'RIGHT_MIDDLE' : 'LEFT_MIDDLE' };
     attr(doc, pinId, 'Pin Name', name || number, { partId, ...label });
     attr(doc, pinId, 'Pin Type', 'Undefined', { partId });
@@ -300,7 +305,7 @@ export function schematic(components, ids, board) {
   const layouts=new Map(components.map(c=>{
     const analog=components[0].kind==='comparator'
     const flip=board?.stm32?.capture&&/^R[24]\d$/.test(c.ref)||board?.stm32?.surface&&c.ref==='R16'||board?.stm32?.surface&&/^R2\d$/.test(c.ref)&&Number(c.ref.slice(1))-20<board.stm32.surface.knobs||['core','stm32'].includes(c.feature)&&['R11','R12'].includes(c.ref)||c.feature==='instrument'&&(['C1','R8','R50','R51'].includes(c.ref)||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
-    const layout = pinLayout((flip||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
+    const layout = pinLayout(((flip&&!board?.stm32?.hub?.external5V)||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
     // 水平上拉电阻相距 40 个图纸单位，标注居中放在两个符号之间。
     if(c.feature==='instrument'&&/^R[12]$/.test(c.ref)&&components.some(p=>p.kind==='transceiver'))layout.top=8
     if(['stm32','core'].includes(c.feature)&&c.kind==='capacitor'){
@@ -309,7 +314,7 @@ export function schematic(components, ids, board) {
     }
     if(board?.stm32?.hub&&c.kind==='capacitor'&&!c.pads.some(p=>p.net==='GND'))
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.number==='1'?-1:1,y:p.number==='1'?40:-40}))
-    if(board?.stm32?.hub&&c.kind==='resistor'&&c.value==='120R')
+    if(board?.stm32?.hub&&c.kind==='resistor'&&c.footprint==='R_1206_H')
       layout.pins=layout.pins.map(p=>({...p,x:-p.x,side:-p.side}))
     if(board?.stm32?.meter&&c.footprint==='R_2512_SENSE_H'){
       layout.vertical=true

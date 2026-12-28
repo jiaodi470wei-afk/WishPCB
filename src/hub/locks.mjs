@@ -1,5 +1,5 @@
 import {isDeepStrictEqual as same} from 'node:util'
-import {ids,jumper} from './catalog.mjs'
+import {ids,jumper,balanced} from './catalog.mjs'
 
 const sockets=ports=>[...ports.map(e=>ids(e.i).j),...ports.filter(jumper).map(e=>ids(e.i).link)]
 const others='(?:其他|其它|其余|剩下)(?:的)?(?:所有|全部)?(?:通信)?(?:接口|端口|接插件|口)(?:的?位置)?'
@@ -37,16 +37,18 @@ export function lockText(text,old,out,issues){
   let raw=text.replace(/固定(?=[\d.]+V)/g,'')
   if(!old)return raw
   const endpoints=old.io.map(e=>ids(e.i).j)
-  const fixed=['J1','J2','J3'],connectors=[...fixed,...sockets(old.io)]
+  const fixed=['J1','J2','J3',...(old.external5V?['J4']:[])],connectors=[...fixed,...sockets(old.io)]
   if(/解锁|解除锁定|撤销锁定|(?:不要|不用|无需|不必|别|不)(?:再)?(?:锁定|锁住|固定)/.test(raw))return raw
   raw=raw.replace(keepOther,()=>{
-    const effective=(e,global)=>e?.type==='uart'?{...e,txHiZ:e.txHiZ??global??false}:e
+    const effective=(e,global,end)=>e?.type==='uart'?{...e,txHiZ:e.txHiZ??global??false}:
+      e&&balanced(e)?{...e,terminationOhm:e.terminationOhm??(end===false?0:120)}:e
     const edited=new Set(old.io.filter(e=>out.links&&!same(
-      effective(old.links[e.i],old.txHiZ),effective(out.links[e.i],out.txHiZ??old.txHiZ))).map(e=>e.i))
+      effective(old.links[e.i],old.txHiZ,old.termination),effective(out.links[e.i],out.txHiZ??old.txHiZ,out.termination??old.termination))).map(e=>e.i))
     if(out.links?.length<old.links.length&&edited.size>1)issues.add('删口后会改变后续端口号，不能保留其它接口，请指定原位替换。')
     if(!edited.size){
       const targets=[...raw.matchAll(/P(\d+)|第(\d+)(?:路|口)/g)]
       for(const m of targets)edited.add(+(m[1]??m[2])-1)
+      if(!edited.size&&out.termination!=null)for(const e of old.io)if(balanced(e))edited.add(e.i)
       if(!edited.size&&out.txHiZ!=null)for(const e of old.io)if(e.type==='uart')edited.add(e.i)
     }
     if(!edited.size&&!(out.links?.length>old.links.length))

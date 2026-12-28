@@ -1,17 +1,21 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {fillOhms} from './termination.mjs'
 import {localPolicy} from './ttl-policy.mjs'
 import {peerLabel} from './lab-terms.mjs'
 import {stmRuntime} from '../stm32/firmware.mjs'
 import {label,rateText,levelText,lines,titleFor} from './catalog.mjs'
 
-const source=f=>readFileSync(new URL('fw/'+f,import.meta.url),'utf8').replaceAll('\r','')
+// One batch must not mix firmware from different edits of the templates.
+const templates=new Map(['driver.h','can.h','packet.h','main.c','link.mjs','link.html','codec.mjs','protocol.md']
+  .map(f=>[f,readFileSync(new URL('fw/'+f,import.meta.url),'utf8').replaceAll('\r','')]))
+const source=f=>templates.get(f)
 const pin=p=>p?16*(p.charCodeAt(1)-65)+Number(p.slice(2)):255
 export function hubProfile(s){
   const {io,idleMs,rxSize,run,key}=s.hub
   const ports=io.map(e=>({...e,name:label[e.type]+peerLabel(e),speed:rateText(e),voltage:levelText(e),
     wires:lines(e).map(n=>n.replace(/^P\d+_/,''))}))
-  const p={version:1,mcu:s.mcu,baud:s.baud,idleMs,rxSize,run,keyPin:key,ports}
+  const p={version:1,mcu:s.mcu,baud:s.baud,idleMs,rxSize,run,keyPin:key,ports,...(s.hub.external5V?{external5V:true}:{})}
   return {...p,key:createHash('sha256').update(JSON.stringify(p)).digest('hex').slice(0,12).toUpperCase()}
 }
 
@@ -62,8 +66,11 @@ export function hubSources(b,s){
 }
 
 export function linkFor(s){
-  const app=s.hub.io.some(e=>e.connector==='screw')?source('link.mjs').replace('排针按 1 脚开始排列','接线按 1 脚开始排列'):source('link.mjs')
-  return source('link.html').replace('/*PROFILE*/',()=>JSON.stringify(hubProfile(s)))
+  const panel=fillOhms(s.hub,source('link.mjs'))
+  const app=s.hub.io.some(e=>e.connector==='screw')?panel.replace('排针按 1 脚开始排列','接线按 1 脚开始排列'):panel
+  const page=source('link.html')
+  const header=s.hub.external5V?page.replace('<main class="wrap">','<main class="wrap"><div class="notice">J4 为主板电源，5.00 V ±2%。J1 只给通信侧供电。两侧共地，正端禁止并接。断开 USB 后主板仍有电。</div>'):page
+  return header.replace('/*PROFILE*/',()=>JSON.stringify(hubProfile(s)))
     .replace('/*CODEC*/',()=>source('codec.mjs').replace(/^export /gm,''))
     .replace('/*APP*/',()=>app.replace('/*TTL_POLICY*/',localPolicy(s.hub)||(s.hub.txHiZ?
       'TTL 未许可及复位时 TX 高阻，RX 常开。拔帽可额外断开 TX。带 REF 的端口需接目标板参考电源。':
@@ -74,6 +81,7 @@ export function hubFirmware(b,s,chain){
   const p=hubProfile(s)
   const build=['# 愿板 · '+titleFor(s.hub),'',s.mcu+' / '+p.key+' / USB 串口 '+p.baud+' 8N1','',
     ...p.ports.map(e=>'- P'+(e.i+1)+' · '+e.name+' '+e.speed+' '+e.voltage+'　'+e.wires.join(' / ')),'',
+    ...(p.external5V?['主板使用 J4 外接稳压限流 5.00 V ±2%。J1 仅供 USB 通信侧。两侧共地，正端不得并接。先拔除所有线缆，脱机核对 J4 线束极性，元件面 USB 朝右时右侧为正。','']:[]),
     '## 构建','',
     '在本目录用 Arm GNU Toolchain 编译。先独立限流检查电源、复位、时钟与引脚，再用 SWD 烧录空白样板。已有内容先备份。J3 断开，起始地址 0x08000000。','',
     '~~~sh',chain.prefix+'gcc '+chain.flags.join(' ')+' -o app.elf',chain.prefix+'objcopy -O binary app.elf app.bin','~~~','',

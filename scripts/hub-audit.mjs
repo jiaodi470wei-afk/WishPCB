@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url'
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
-import {root,loadDesign} from '../src/store.mjs'
+import {root,loadDesign,readFiles} from '../src/store.mjs'
 import {bundle} from '../src/bundle.mjs'
 import {plan} from '../src/planner.mjs'
 import {parseWish} from '../src/intent.mjs'
@@ -50,13 +50,16 @@ export function verifyImage(v,files,proof,image){
   assert.equal(digest(image.packed),image.sha256)
 }
 
-function fixedJacks(base,v,except=[]){
+function fixedJacks(base,v,except=[],retune=false){
   const refs=base.v.board.components.filter(c=>c.ref.startsWith('J')&&!except.includes(c.ref)).map(c=>c.ref).sort()
   assert.deepEqual(v.parsed.intent.lockRefs,refs)
   for(const ref of refs){
     const a=base.v.board.components.find(c=>c.ref===ref),b=v.board.components.find(c=>c.ref===ref)
     assert.ok(b.locked)
-    assert.deepEqual(strip([a]),strip([b]))
+    if(retune&&ref==='J22'){
+      assert.deepEqual([a.value,b.value],['100R','120R'])
+      assert.deepEqual(strip([{...a,value:b.value}]),strip([b]))
+    }else assert.deepEqual(strip([a]),strip([b]))
   }
   return refs
 }
@@ -68,9 +71,15 @@ function locked(base,v,files){
     assert.ok(v.board[k].every(c=>c.locked))
   }
   const part=(version,ref)=>version.board.components.find(c=>c.ref===ref)
-  fixedJacks(base,v)
+  const retune=v.prompt===caseText.retune
+  fixedJacks(base,v,[],retune)
   const plots=comparePlots(base.files['native/gerber.zip'],files['native/gerber.zip'])
-  assert.ok(plots.match)
+  if(retune){
+    assert.deepEqual(plots.changed,['Gerber_TopSilkscreenLayer.GTO'])
+    const geometry=d=>d.board.components.map(({ref,x,y,footprint,pads})=>({ref,x,y,footprint,pads}))
+    assert.deepEqual(geometry(v),geometry(base.v))
+    assert.deepEqual(v.board.holes,base.v.board.holes)
+  }else assert.ok(plots.match)
   const changes=v.board.components.flatMap(c=>{
     const old=part(base.v,c.ref)
     return c.source.mpn===old.source.mpn?[]:[{ref:c.ref,before:old.source.mpn,after:c.source.mpn}]
@@ -137,7 +146,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(['main','guard','compact','line','mount','lab','wire','pair'].includes(key)){
+  if(['main','guard','compact','line','mount','lab','wire','pair','ends'].includes(key)){
     const text=(key==='guard'?caseText.main:caseText[key])
       .replace('自动选层','四层板').replace('优化布局布线','常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
@@ -162,15 +171,65 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       usb:s.usbCenterY,minRadius:Math.min(...h.holes.map(o=>o.radius))}
     assert.ok(facts.support.minRadius>=facts.support.diameter/2+facts.support.requested)
   }
-  if(['wire','clamp','pair','both'].includes(key)){
-    const dual=key==='pair'||key==='both'
+  const matching=['ends','retune','station','feed','usbback'].includes(key)
+  if(s.hub.external5V){
+    const mount=mountModel(v),j2=mount.headers.find(o=>o.ref==='J2')
+    assert.equal(mount.contacts.length,0)
+    assert.ok(mount.xh?.clear&&j2.limit>=.8)
+    assert.ok(v.checks.some(c=>c.id==='hub-plugs'&&c.ok))
+    const probes=['J4','D5','U8','R10','R11','R12','R13','C27','C28']
+    for(const ref of probes)assert.ok(b.components.some(c=>c.ref===ref))
+    const links=['BR_TX','BR_RX'].map(net=>{
+      const path=b.traces.filter(t=>t.net===net)
+      assert.ok(path.length&&path.every(t=>t.layer==='top'))
+      assert.ok(!b.vias.some(t=>t.net===net))
+      const mm=path.reduce((s,t)=>s+t.points.slice(1).reduce((a,[x,y],i)=>a+Math.hypot(x-t.points[i][0],y-t.points[i][1]),0),0)
+      assert.ok(mm<28)
+      return {net,mm:+mm.toFixed(3),vias:0}
+    })
+    facts.external5V={uid:hub.key,links,sideMm:mount.xh.margin,topMm:mount.xh.top,spareMm:mount.xh.spare,
+      edgeMm:mount.xh.edge,swdLimitMm:j2.limit}
+    assert.equal(hub.external5V,true)
+    for(const path of ['pinout.csv','accessories.csv','first-article.csv','power.html','bench.html','firmware/link.html','firmware/BUILD.md'])
+      assert.ok(files[path].toString().includes('J4'),path)
+    if(key==='feed'){
+      facts.lockedJacks=fixedJacks(base,v)
+      assert.deepEqual(s.hub.links,base.v.spec.hub.links)
+      const kept=k=>strip(base.v.board[k]).filter(a=>strip(b[k]).some(z=>equalObject(a,z))).length
+      facts.kept={traces:kept('traces'),vias:kept('vias')}
+      assert.ok(facts.kept.traces>=.9*base.v.board.traces.length&&facts.kept.vias>=.9*base.v.board.vias.length)
+    }
+  }
+  if(key==='usbback'){
+    assert.equal(s.hub.external5V,false)
+    assert.ok(!b.components.some(c=>['J4','D5','U8','C27','C28','R10','R11','R12','R13'].includes(c.ref)))
+    assert.ok(!b.traces.some(t=>['EXT5V','VIN_SAFE','USB_V3','BR_TX','BR_RX'].includes(t.net)))
+    assert.deepEqual(s.hub.links,base.v.spec.hub.links)
+  }
+  if(matching){
+    facts.terminationOhm=s.hub.io.map(e=>e.terminationOhm)
+    assert.deepEqual(facts.terminationOhm,[0,key==='retune'?120:100,120,120])
+    const part=ref=>b.components.find(c=>c.ref===ref)
+    assert.ok(!part('J21')&&!part('R41')&&!b.components.some(c=>c.pads.some(p=>p.net==='P1_TERM')))
+    for(const n of [2,3,4]){
+      const r=part('R4'+n),j=part('J2'+n),ohms=facts.terminationOhm[n-1],net='P'+n+'_'
+      assert.equal(r.source.mpn,ohms===100?'PS06W2F1000T5E':'RC1206FR-07120RL')
+      assert.equal(r.value,ohms+'R')
+      assert.equal(j.value,r.value)
+      assert.deepEqual(j.pads.map(p=>p.net),[net+(n===4?'L':'B'),net+'TERM'])
+      assert.deepEqual(r.pads.map(p=>p.net),[net+'TERM',net+(n===4?'H':'A')])
+    }
+  }
+  const buffered=['refmanual','refgate'].includes(key)
+  if(matching||buffered||['wire','clamp','pair','both'].includes(key)){
+    const dual=buffered||key==='pair'||key==='both'
     const {accessTests:a}=mountModel(v),all=key==='clamp'
-    assert.equal(a.length,dual?6:all?15:11)
+    assert.equal(a.length,dual?6:matching?16:all?15:11)
     assert.ok(a.every(t=>t.spare>=0&&t.nearest!==t.ref&&t.radius===2&&t.slope===.5))
     assert.ok(v.checks.some(t=>t.id==='hub-tools'&&t.ok))
     assert.deepEqual(s.hub.io.map(e=>e.slot),[0,1,2,3])
-    const parts=dual?['TSW-104-07-G-S','TSW-103-07-G-S','JL102-35003G01','JL102-35003G01']:
-      ['JL102-35003G01','JL102-35005G01',all?'JL102-35004G01':'TSW-104-07-G-S','JL102-35003G01']
+    const parts=dual?['TSW-104-07-G-S',buffered?'TSW-104-07-G-S':'TSW-103-07-G-S','JL102-35003G01','JL102-35003G01']:
+      ['JL102-35003G01','JL102-35005G01',matching?'JL102-35005G01':all?'JL102-35004G01':'TSW-104-07-G-S','JL102-35003G01']
     facts.connectors=parts.map((mpn,i)=>{
       const ref='J'+(11+i),p=b.components.find(c=>c.ref===ref)
       const screw=mpn.startsWith('JL102-')
@@ -186,7 +245,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     })
     facts.tool={count:a.length,spare:Math.min(...a.map(t=>t.spare))}
   }
-  if(['swapic','boost','lab','lab2','wire','clamp'].includes(key)){
+  if(matching||['swapic','boost','lab','lab2','wire','clamp'].includes(key)){
     const needed=s.hub.io.filter(qualified)
     assert.equal(needed.length,2)
     assert.deepEqual(needed.map(e=>e.part),[key==='boost'?'THVD2450DR':'THVD2410DR','SN65HVD1470DR'])
@@ -207,7 +266,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     assert.deepEqual(s.hub.io.map(e=>e.rate),key==='shift'?[115200,19200,115200,500000]:[key==='boost'?921600:9600,19200,115200,250000])
     for(const name of facts.endpoints)assert.ok(files['WishPCB/sch/Schematic1/P1.esch2'].toString().includes(name))
   }
-  if(['fast','alt','deep','retime','shift','swapic','boost'].includes(key))facts.preserved=locked(base,v,files)
+  if(['fast','alt','deep','retime','shift','swapic','boost','retune'].includes(key))facts.preserved=locked(base,v,files)
   if(key==='implicit')assert.equal(v.selection.defaults.length,4)
   if(key==='guard')facts.lockedJacks=fixedJacks(base,v)
   if(key==='swap'){
@@ -224,11 +283,26 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       assert.deepEqual(delta('vias').map(t=>t.net),['GND'])
     }
   }
-  if(key==='clamp'||key==='swap'||key==='both'){
+  if(buffered||key==='clamp'||key==='swap'||key==='both'){
     // The modified port owns its jumper. In clamp it stays in place but
     // was deliberately not part of the nine explicitly locked objects.
-    facts.lockedJacks=fixedJacks(base,v,key==='both'?['J12','J22']:key==='clamp'?['J13','J23']:['J13'])
-    for(const n of key==='both'?[0,2,3]:[0,1,3])assert.deepEqual(s.hub.links[n],base.v.spec.hub.links[n])
+    facts.lockedJacks=fixedJacks(base,v,buffered||key==='both'?['J12','J22']:key==='clamp'?['J13','J23']:['J13'])
+    for(const n of buffered||key==='both'?[0,2,3]:[0,1,3])assert.deepEqual(s.hub.links[n],base.v.spec.hub.links[n])
+    if(buffered){
+      const {io,links}=s.hub
+      assert.deepEqual(links[1],{...base.v.spec.hub.links[1],targetRef:true})
+      assert.equal(io[1].level,3.3)
+      assert.equal(io[1].part,key==='refgate'?'TXU0101DBVR':'TXU0202DCUR')
+      assert.deepEqual(b.components.find(c=>c.ref==='J12').pads.map(p=>p.net),['P2_TX','P2_RX','P2_REF','GND'])
+      assert.notEqual(facts.firmware.profile,base.facts.firmware.profile)
+      const text=v.prompt.replace('，优化布局布线','')
+      const {intent}=await parseWish(text,{provider:'local',prior:base.v.spec,isRevision:true})
+      const alternate=plan(intent,base.v)
+      assert.deepEqual(alternate.spec.requirements,s.requirements)
+      assert.deepEqual(alternate.checks.filter(c=>!c.ok),[])
+      facts.baseline=route(alternate.selection.routing)
+      assert.ok(facts.routing.sharp===0&&facts.routing.signalVias<facts.baseline.signalVias&&facts.routing.bends<facts.baseline.bends)
+    }
     if(key==='both'){
       assert.equal(base.v.spec.hub.links[1].txHiZ,false)
       assert.deepEqual(s.hub.links[1],{...base.v.spec.hub.links[1],txHiZ:true})
@@ -239,10 +313,12 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     facts.kept={traces:kept('traces'),vias:kept('vias')}
   }
   const logic=s.hub.io.filter(e=>e.type==='uart')
+  const remote=logic.filter(e=>e.targetRef)
+  if(remote.length)facts.targetRef=remote.map(e=>'P'+(e.i+1))
   const manual=logic.filter(e=>!e.txHiZ)
   const pins=ref=>b.components.find(c=>c.ref===ref)?.pads.map(p=>p.net)
   for(const e of logic){
-    const i=e.i,n='P'+(i+1)+'_',ext=e.level!==3.3
+    const i=e.i,n='P'+(i+1)+'_',ext=e.level!==3.3||e.targetRef===true
     assert.equal(Boolean(e.txHiZ),s.hub.links[i].txHiZ??s.hub.txHiZ??false)
     assert.deepEqual(pins('R'+(51+i)),[n+(ext||e.txHiZ?'BOUT':'DIN'),n+'JTX'])
     assert.deepEqual(pins('R'+(61+i)),[n+(ext?'BIN':'DOUT'),n+'RX'])
@@ -258,7 +334,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     const channels=logic.filter(e=>e.txHiZ)
     assert.ok(channels.length)
     facts.highImpedance=channels.map(e=>{
-      const port='P'+(e.i+1),n=port+'_',ext=e.level!==3.3
+      const port='P'+(e.i+1),n=port+'_',ext=e.level!==3.3||e.targetRef===true
       const ref='R'+(81+e.i)
       assert.ok(e.txHiZ&&e.en&&e.part==='TXU0101DBVR')
       assert.deepEqual(pins('U'+(11+e.i)),['3V3','GND',n+'DIN',n+'BOUT',n+'EN',ext?n+'REF':'3V3'])
@@ -272,7 +348,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
   return facts
 }
 
-export async function examine(key,{folder=home,ids,base,reference}={}){
+export async function examine(key,{folder=home,ids,base,reference,release}={}){
   const test=typeof key==='number'?complete().find(t=>t.id===key):null
   assert.ok(test||caseNames.includes(key))
   const external=!test&&ids
@@ -287,20 +363,35 @@ export async function examine(key,{folder=home,ids,base,reference}={}){
     const current=inspect(test,v)
     assert.deepEqual(current,state.row)
     assert.deepEqual(current.schemes,expectations(test))
-    if(reference?.[key-1])assert.deepEqual(current,reference[key-1])
+    if(reference){
+      assert.equal(reference[key-1]?.id,key,'缺少对应的本地布线记录 '+key)
+      assert.deepEqual(current,reference[key-1])
+    }
   }
   const out=await bundle(v,{dir,requireNative:true,includeFiles:true})
   const image=await buildForWorkspace(v,dir)
   if(!external){
-    assert.deepEqual(out.proof,state.proof)
-    assert.deepEqual(image.manifest,state.manifest)
-    assert.equal(image.sha256,digest(await readFile(join(folder,'images',key+'.zip'))))
+    assert.deepEqual(out.proof,{id:v.id,...state.proof})
+    const original=await readFile(join(folder,'images',key+'.zip'))
+    if(test&&release){
+      const next=await saved(join(release,'info',key+'.json'))
+      assert.equal(next.id,v.id)
+      assert.equal(next.baseline,digest(original))
+      verifyImage(v,await readFiles(v,dir),out.proof,{packed:original,sha256:next.baseline,manifest:state.manifest})
+      assert.equal(next.sha256,digest(await readFile(join(release,'images',key+'.zip'))))
+      assert.equal(image.filename,next.filename)
+      assert.equal(image.sha256,next.sha256)
+      assert.deepEqual(image.manifest,next.manifest)
+    }else{
+      assert.deepEqual(image.manifest,state.manifest)
+      assert.equal(image.sha256,digest(original))
+    }
   }
   const facts=await engineeringFacts(key,v,out.files,out.proof,image,base)
   return {v,...out,image,facts}
 }
 
-export async function audit({folder=home,ids,keys=caseNames,consume=async()=>{}}={}){
+export async function audit({folder=home,ids,release,keys=caseNames,consume=async()=>{}}={}){
   const reference=await saved('docs/hub-matrix-20.json')
   if(reference&&keys.some(k=>typeof k==='number'&&k>111)){
     const extra=await saved('docs/hub-variants-20.json')
@@ -318,7 +409,7 @@ export async function audit({folder=home,ids,keys=caseNames,consume=async()=>{}}
   const bases=new Map()
   for(const key of keys){
     const base=bases.get(parentOf[key])
-    const result=await examine(key,{folder,ids,base,reference})
+    const result=await examine(key,{folder,ids,base,reference,release})
     if(Object.values(parentOf).includes(key))bases.set(key,result)
     await consume(result)
     rows.push(result.facts)
@@ -334,7 +425,7 @@ export async function inputs(){
   const keys=[...(!process.argv.includes('--matrix-only')?caseNames:[]),
     ...(!process.argv.includes('--cases-only')?complete().slice(0,count).map(t=>t.id):[])]
   assert.ok(keys.length)
-  return {folder:resolve(option('root',home)),ids,keys}
+  return {folder:resolve(option('root',home)),ids,keys,release:option('release')&&resolve(option('release'))}
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)

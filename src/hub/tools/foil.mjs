@@ -44,7 +44,7 @@ for(const layer of layers){
 }
 $('nets').add(new Option('全部网络',''))
 for(const n of [...routed,...allNets.filter(s=>s.startsWith('NC@'))])$('nets').add(new Option(netName(n),n))
-for(const n of ['GND','3V3','VBUS','USB_P','USB_N'].filter(n=>routed.includes(n))){
+for(const n of ['GND','3V3','VBUS','USB_P','USB_N','EXT5V','VIN_SAFE','BR_TX','BR_RX'].filter(n=>routed.includes(n))){
   const b=document.createElement('button')
   b.dataset.select=n
   b.textContent=n

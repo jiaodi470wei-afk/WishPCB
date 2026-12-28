@@ -1,3 +1,4 @@
+import {termText} from './hub/termination.mjs'
 import {parseWish} from './intent.mjs'
 import {estimateSurface} from './console/plan.mjs'
 import {priorities} from './rail/resources.mjs'
@@ -37,13 +38,14 @@ export async function understand(prompt,previous){
   if(f.lockRefs?.length)labels.push('锁定 '+f.lockRefs.join('、'))
   for(const [k,n]of [['idleMs',f.hub?'断联撤销许可':'断联清零'],['pulseMs','脉宽'],['reportMs','上报'],['holdMs','长按']])if(f[k])labels.push(n+' '+f[k]+' ms')
   if(f.hub){
+    if(f.external5V!=null)labels.push(f.external5V?'主板独立 5 V，USB 仅供通信桥':'主板与通信桥由 USB 统一供电')
     if(f.supportMm)labels.push('圆形绝缘支承 Ø'+f.supportMm+' mm'+(f.supportMarginMm!=null?'，单侧预留 '+f.supportMarginMm+' mm':''))
     if(f.compact)labels.push('优先缩小板框')
     if(f.maxWidthMm)labels.push('板宽 ≤ '+f.maxWidthMm+' mm')
     if(f.maxHeightMm)labels.push('板高 ≤ '+f.maxHeightMm+' mm')
     for(const [i,entry] of (f.links??[]).entries()){
       const e=linkDefaults(entry)
-      labels.push('P'+(i+1)+(e.peer?' · '+e.peer:'')+' · '+protocol[e.type]+' '+rateText(e)+' '+levelText(e)+(e.connector?' · '+socketName(e):'')+(requestedText(e)?' · '+requestedText(e):'')+(e.txHiZ==null?'':e.txHiZ?' · 未许可时 TX 高阻':' · TX 手动跳帽')+(inferred(entry,i)?' · 含自动配置':''))
+      labels.push('P'+(i+1)+(e.peer?' · '+e.peer:'')+' · '+protocol[e.type]+' '+rateText(e)+' '+levelText(e)+(e.connector?' · '+socketName(e):'')+(requestedText(e)?' · '+requestedText(e):'')+(termText(e)?' · '+termText(e):'')+(e.txHiZ==null?'':e.txHiZ?' · 未许可时 TX 高阻':' · TX 手动跳帽')+(inferred(entry,i)?' · 含自动配置':''))
     }
     for(const [key,name] of [['txHiZ','TTL 发送高阻'],['armKey','许可键'],['activity','活动灯'],['termination','120 Ω 端接'],['indicator','状态灯']])
       if(f[key]!==undefined)labels.push((f[key]?'带':'无')+name)

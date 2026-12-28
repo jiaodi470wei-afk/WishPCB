@@ -11,7 +11,7 @@ import {edgeDistance} from '../outline.mjs'
 // Eight-direction routing at 1/8 mm. Only PTH pins and explicit drilled vias can change layer.
 // A clearance halo accounts for the worst deviation between diagonal samples on the grid.
 const scale=8,grid=mm=>Math.round(mm*scale),viaRadius=.325
-const widths={VBUS:.34,'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2,VM:.4,VM_IN:.6,MA1:.4,MA2:.4,MB1:.4,MB2:.4}
+const widths={EXT5V:.44,VIN_SAFE:.40,USB_V3:.24,VBUS:.34,'5V':.36,'3V3':.28,GND:.24,OSC_IN:.2,OSC_OUT:.2,VM:.4,VM_IN:.6,MA1:.4,MA2:.4,MB1:.4,MB2:.4}
 const widthOf=net=>widths[net]??.18
 const layerName=['top','bottom']
 const ground='GND'
@@ -378,7 +378,7 @@ function groundTaps(pads,nav,board,ground='GND'){
   }
   if(local&&board.stm32.hub)for(const c of board.components.filter(c=>c.kind==='interface'))
     for(const p of c.pads.filter(p=>p.net==='3V3'&&/^VCC/.test(p.name)))
-      bypass[c.ref+'.'+p.number]='C'+(c.value==='TXU0101DBVR'?
+      bypass[c.ref+'.'+p.number]=c.ref==='U8'?'C27':'C'+(c.value==='TXU0101DBVR'?
         31+10*(+c.ref.at(-1)-1)+(c.ref[1]==='2'?3:p.number==='6'?1:0):31+10*(+c.ref.slice(1)-11))
   if(local&&board.stm32.meter)for(const c of board.components.filter(c=>c.kind==='current-monitor'))
     bypass[c.ref+'.'+c.pads.find(p=>p.name==='VS').number]='C'+(+c.ref.slice(1)+20)
@@ -455,6 +455,7 @@ function build(board,old,nets,mode,priority=[],lockedOnly=false,standard=false){
   const rail=board.core?.rail??'3V3'
   if(board.stm32?.drive)for(const net of ['VM_IN','MA1','MA2','MB2','MB1','B1_FREE','B2_FREE','VINT','PUMP','VM'])finish(net)
   if(!power)todo.get(rail)(3.2)
+  if(board.stm32?.hub?.external5V){finish('EXT5V');finish('VIN_SAFE');finish('USB_V3')}
   finish('VBUS');finish('RISE')
   if(rail!=='5V')finish('5V')
   if(power&&mode%2)groundTaps(nets.get(power),nav,board,power)
@@ -533,7 +534,20 @@ function compareRoutes(board,old,nets,report,refine){
   // On the 48-pin base board also try lower bend penalties before smoothing.
   // Dense fanout can otherwise push a long supply branch onto the bottom.
   if(board.stm32&&!board.stm32.application)offers.push([0,1],[0,4],[0,6],[0,0,true],[0,2,true],[0,3,true],[0,7,true])
-  const guardRevision=old&&refine&&board.stm32?.hub?.txHiZ
+  // A separate VIO rail adds one or two closely spaced supply pins,
+  // a pull-up and a fourth connector pad. Compare pin-escape orders with
+  // local REF/BIN/BOUT first as well as the usual controller-first orders.
+  const independent=board.stm32?.hub?.io?.filter(e=>e.targetRef)
+  const reroute=old&&refine&&independent?.length
+  if(reroute){
+    const prefix=independent.map(e=>'P'+(e.i+1)+'_')
+    const local=prefix.flatMap(n=>['REF','BIN','BOUT','RX','TX','JTX'].map(pin=>n+pin))
+    const first=groups.push([...local,...groups[5]])-1
+    const reverse=groups.push([...local,...groups[2]])-1
+    for(const k of [first,reverse])offers.push([k,0],[k,1],[k,2],[k,7])
+    offers.push([5,0,true],[5,7,true],[2,3,true],[4,5,true])
+  }
+  const guardRevision=old&&refine&&(board.stm32?.hub?.txHiZ||reroute)
   if(guardRevision)offers.splice(1,0,[5,1],[5,2],[5,3])
   const seen=new Set()
   let best
@@ -556,7 +570,8 @@ function compareRoutes(board,old,nets,report,refine){
       // A branch or a change in the return plane vetoes smoothing.
       if(checkMixed(board).some(t=>!t.ok)||stitchCheck(board))board.traces=raw
       if(checkMixed(board).some(t=>!t.ok))continue
-      const q=routeQuality(board),score=routeScore(q)+(small?26*q.changes:0)
+      const q=routeQuality(board),score=routeScore(q)+(small?26*q.changes:0)+
+        (reroute?100*q.sharp+2*q.short:0)
       report.complete++
       if(!best||score<best.score)best={score,traces:board.traces,vias:board.vias}
       // In incremental mode preserve parent routing before changing the score.

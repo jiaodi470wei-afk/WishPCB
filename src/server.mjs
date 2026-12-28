@@ -3,6 +3,8 @@ import {fitFiles,fitPolicy} from './hub/fit-view.mjs'
 import {mechanicalFiles} from './hub/mechanical.mjs'
 import {assemblyFile} from './hub/assembly.mjs'
 import {benchFiles} from './hub/bench.mjs'
+import {releaseFiles} from './hub/release.mjs'
+import {powerPage} from './hub/power-check.mjs'
 import { createServer } from 'node:http'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -56,6 +58,11 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
     try{files=await readFiles(v,dir)}
     catch{return {...v,metrics:await review(v,dir),native:null,invalid:'工程文件与快照不符。当前显示快照，不能派生或导出，原生检查结果已失效。'}}
     const view=v.board.artwork?projectView(v.board,files):undefined
+    if(v.spec.hub){
+      // Older verified projects keep their original on-disk sources. Compare
+      // and build the independently regenerated release used by downloads.
+      try{files=releaseFiles(v,files)}catch{return {...v,view,metrics:await review(v,dir),native:await nativeReport(v,dir),firmwareUpdated:true,imageBuild:false}}
+    }
     const firmwareUpdated=v.spec.auto
       ?Object.entries(bringup(v.board,v.spec)).some(([name,value])=>name.startsWith('firmware/')&&!files[name]?.equals(Buffer.from(value)))
       :!!v.spec.instrument&&!files['firmware/main.py']?.equals(Buffer.from(bringup(v.board,v.spec)['firmware/main.py']))
@@ -85,15 +92,23 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail|link|bench|assembly|mechanical|fit3d|copper)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail|link|bench|assembly|mechanical|fit3d|copper|power)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
-          if(['bench','assembly','mechanical','fit3d','copper'].includes(match[1])){
+          if(['bench','assembly','mechanical','fit3d','copper','power'].includes(match[1])){
             if(!v.spec.hub)return send({error:'本版没有该配套工具。'},404)
             const proof=await nativeReport(v,dir)
             if(!proof?.ok||!proof.manufacturing?.ok)return send({error:'请先复验本版制造文件。'},409)
             const tool=match[1]
+            if(tool==='power'){
+              const source=await readFiles(v,dir)
+              const raw=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
+              const page=powerPage(v,{...raw,'firmware/board.h':source['firmware/board.h']},proof)
+              res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
+                'Content-Disposition':'attachment; filename="'+v.id+'-power.html"'})
+              return res.end(page)
+            }
             if(tool==='copper'){
               const source=await readFiles(v,dir)
               const raw=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
@@ -128,7 +143,7 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           }
           if(['logic','rail','link'].includes(match[1])){
             const page=match[1]+'.html'
-            const data=(match[1]==='link'?v.spec.hub:match[1]==='logic'?v.spec.capture:v.spec.meter)&&(await readFiles(v,dir))['firmware/'+page]
+            const data=(match[1]==='link'?v.spec.hub:match[1]==='logic'?v.spec.capture:v.spec.meter)&&releaseFiles(v,await readFiles(v,dir))['firmware/'+page]
             if(!data)return send({error:'本版没有该配套工具。'},404)
             res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
               'Content-Disposition':'attachment; filename="'+v.id+'-'+page+'"'})
@@ -218,6 +233,20 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             if(!rows)return send({error:'没有与当前工程匹配的回放。'},422)
             return send({id:v.id,stopMs:rows.map(r=>r.find(t=>t[8])[0])})
           }catch{return send({error:'未能完成回放，请检查本机 C 编译器、Python 和固件版本。若反馈太稀疏，先在命令行检查各状态。'},422)}
+          finally{checking=false}
+        }
+        const desk=path.match(/^\/api\/desk\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)
+        if(desk){
+          if(checking)return send({error:'正在处理另一份工程，请稍后再试。'},409)
+          checking=true
+          try{
+            const v=await loadDesign(desk[1],dir)
+            if(!v.spec.hub)return send({error:'请选择通信调试板。'},404)
+            const {desktopKit}=await import('./hub/desk.mjs')
+            const {packed,filename}=await desktopKit(v,{dir,firmware:imageBuild(v.spec)})
+            res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+filename+'"'})
+            return res.end(packed)
+          }catch{return send({error:'无法生成交付包。请核对本版原生复验、工程与制造资料，以及已启用的交叉编译器。'},422)}
           finally{checking=false}
         }
         const image=path.match(/^\/api\/(selftest|recorder)\/(v[1-9][0-9]{0,5}-[0-9a-f]{12})$/)

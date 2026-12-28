@@ -1,3 +1,5 @@
+import {supplyChoices} from './supply.mjs'
+import {termText} from './termination.mjs'
 import {isDeepStrictEqual as same} from 'node:util'
 import {benchSearch} from '../auto/bench-plan.mjs'
 import {routeScore,routeSummary} from '../auto/quality.mjs'
@@ -37,14 +39,14 @@ function notes(base,spec,board){
   if(!base)return [board.components.length+' 个元件，'+spec.widthMm+' × '+spec.heightMm+' mm。']
   const result=assemblyDelta(board,base.board)
   const a=base.spec.requirements,b=spec.requirements
-  const method={compact:'紧凑尺寸',txHiZ:'TTL 发送独立高阻',idleMs:'失联撤销许可 ms',ordered:'保持端口顺序',armKey:'发送许可键',indicator:'许可指示灯',
+  const method={external5V:'独立 5 V 供电',compact:'紧凑尺寸',txHiZ:'TTL 发送独立高阻',idleMs:'失联撤销许可 ms',ordered:'保持端口顺序',armKey:'发送许可键',indicator:'许可指示灯',
     activity:'活动灯',termination:'差分端接',silent:'CAN 硬件静默',tidy:'优化布线'}
   for(const [k,v] of Object.entries(b)){
     if(k==='links'||same(v,a[k]))continue
     const show=x=>x===undefined?'自动':typeof x==='boolean'?x?'开':'关':x
     result.push((fields[k]?.[0]??method[k]??k)+' '+show(a[k])+' → '+show(v))
   }
-  const detail=e=>e?[label[e.type],e.peer,rateText(e),levelText(e),requestedText(e),e.connector&&socketName(e),e.txHiZ==null?'':e.txHiZ?'未许可时 TX 高阻':'TX 手动跳帽'].filter(Boolean).join(' '):'空'
+  const detail=e=>e?[label[e.type],e.peer,rateText(e),levelText(e),requestedText(e),termText(e),e.connector&&socketName(e),e.txHiZ==null?'':e.txHiZ?'未许可时 TX 高阻':'TX 手动跳帽'].filter(Boolean).join(' '):'空'
   for(let i=0;i<Math.max(a.links.length,b.links.length);i++)if(!same(a.links[i],b.links[i]))
     result.push('P'+(i+1)+' '+detail(a.links[i])+' → '+detail(b.links[i]))
   const kept=k=>base.board[k].filter(t=>board[k].some(n=>same(n,t))).length+' / '+base.board[k].length
@@ -64,11 +66,16 @@ function describe(plan,base,changes,trials){
   const alternatives=candidates.filter(c=>c.state!=='selected').map(c=>({models:c.model,unit:c.unit,reason:c.reason}))
   const choices=[{ref:'U1',model:spec.mcu,reason:checks.find(c=>c.id==='hub-resources').detail},
     {ref:'U9',model:'CH340N',reason:'电脑独占 USART1，所有口共用 921600 8N1 主机链路，非满载无损记录。'}]
+  if(t.external5V)choices.push(...supplyChoices)
   if(spec.usbProtector)choices.push({ref:'D4',model:spec.usbProtector,reason:'两层板只钳位 USB 数据线，去掉 D4 的 VBUS 支路，为底层回流留连续地铜。'})
   const fronts=t.io.map(e=>{
     const ref=ids(e.i)
     choices.push({ref:e.part==='3V3'?ref.j:ref.u,model:e.part,reason:'P'+(e.i+1)+(e.peer?' · '+e.peer:'')+' · '+label[e.type]+' '+rateText(e)+' '+
       (e.txHiZ?levelText(e)+'，TX 由独立 OE 门控，接收常开':levelText(e)||(e.hwSilent?'硬件静默与控制器只听双重限制':e.term?'终端电阻可跳选':'独立收发'))+(conditions(e)?'。'+conditions(e):'')})
+    if(e.term&&e.terminationOhm!=null){
+      const resistor=board.components.find(c=>c.ref===ref.term)
+      choices.push({ref:ref.term,model:resistor.source.mpn,reason:'P'+(e.i+1)+' · '+termText(e)+'，默认断开。'})
+    }
     if(screw(e)){
       const c=board.components.find(c=>c.ref===ref.j)
       choices.push({ref:ref.j,model:c.source.mpn,reason:'P'+(e.i+1)+' · '+c.source.fit})

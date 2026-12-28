@@ -27,7 +27,7 @@ for(const e of ordered){
   tab.innerHTML=esc(name(e))+'<span>'+esc(e.jack)+' · '+esc(e.wires.length)+' 脚</span>'
   tab.onclick=()=>{card.focus({preventScroll:true});card.scrollIntoView({block:'center'})}
   $('strip').append(tab)
-  const jumper=!e.jumper?'无端接或 TX 跳帽':e.term?e.jumper+' · 120 Ω 默认断开':e.jumper+' · TX 默认断开'
+  const jumper=!e.jumper?/*NO_JUMP*/'无端接或 TX 跳帽':e.term?e.jumper+' · /*END_OHMS*/ Ω 默认断开':e.jumper+' · TX 默认断开'
   const options=[e.plug,e.part==='3V3'?'3.3 V 直连 · 串联 100 Ω':e.part,e.speed,e.voltage].filter(Boolean)
   card.className='port'
   card.tabIndex=-1
@@ -38,11 +38,32 @@ for(const e of ordered){
   $('cards').append(card)
 }
 const swdPads=model.map.parts.find(c=>c.ref==='J2').pads
-$('setup').textContent='J1 接 USB-B 数据线。J2 的 1 脚在'+(swdPads[0][1]>swdPads[1][1]?'右':'左')+'侧，从 1 脚起依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 为 BOOT，正常运行断开。SW1 复位。参考电压不能接下载器的供电输出。'
+$('setup').textContent=(profile.external5V?'J4 给主板供电，右侧 1 脚为 5.00 V ±2% 输入，左侧为地。J1 仅供 USB 通信侧。断电核对极性，正端禁止并接。':'J1 接 USB-B 数据线。')+'J2 的 1 脚在'+(swdPads[0][1]>swdPads[1][1]?'右':'左')+'侧，从 1 脚起依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 为 BOOT，正常运行断开。SW1 复位。参考电压不能接下载器的供电输出。'
 $('arm').textContent=(profile.keyPin?'连接电脑后按一下 SW2，5 秒内点允许发送。再按一次撤销。':'本版无 SW2，仅在电脑端确认。')+
   '所有端口共享许可，心跳中断 '+profile.idleMs+' ms 后自动撤销。'+(ports.some(e=>e.type==='uart')?'/*TTL_IDLE*/':'')
 $('stock').tBodies[0].innerHTML=model.accessories.map(a=>'<tr>'+a.slice(0,5).map((s,i)=>'<td>'+
   (i===1&&a[5]?'<a rel="noreferrer" target="_blank" href="'+esc(a[5])+'">'+esc(s)+'</a>':esc(s))+'</td>').join('')+'</tr>').join('')
+
+function receiveTable(){
+  const b=receiveBudget(profile),best=b.best,can=b.can
+  const integer=n=>Math.round(n).toLocaleString('en-US')
+  const fps=n=>n==null?'—':integer(n)
+  const serial=b.ports.filter(e=>e.type!=='can')
+  const slow=serial.filter(e=>e.spanMs>b.timeoutMs)
+  const ceiling=integer(b.capacity)+' B/s'
+  const intro=(serial.length?'全部串口仅接收，按理想的每包 32 B 计算，含心跳回复每秒需要 '+integer(best.up)+' B，占上行的 '+(best.fraction*100).toFixed(1)+'%。':'每秒心跳回复需要 '+integer(b.heartbeat)+' B。')+
+    (can?' 剩余带宽理论上最多接收 '+fps(best.canFps)+' 帧/秒 8 字节标准 CAN 数据。按总上行 80% 预警线计算为 '+fps(best.can80Fps)+' 帧/秒。':'')
+  note($('fullNotice'),(b.overload?'各口持续满收时上行会超限。':'')+intro,b.overload)
+  $('fullCap').textContent='上行　'+ceiling
+  $('fullSection').hidden=!serial.length
+  $('fullTable').innerHTML=b.samples.map(q=>'<tr><td>'+q.bytes+' B</td><td>'+integer(q.up)+'</td><td class="'+(q.fraction>=.8?'over':'')+'">'+(q.fraction*100).toFixed(1)+'%</td><td>'+fps(q.canFps)+'</td><td>'+fps(q.can80Fps)+'</td></tr>').join('')
+  $('fullWhy').textContent=(serial.length?'假设串口以标称速率持续接收，所有串口按表中相同的分包长度上报。':'')+'主机为 '+integer(profile.baud)+' 波特 8N1，每 '+b.pulseMs+' ms 回一次状态。'+
+    (can?'P'+(can.i+1)+' 的每帧 8 字节 CAN 数据占上行 '+can.reportBytes+' B。仅 CAN 与心跳时，最多 '+fps(can.soloFps)+' 帧/秒。':'本板没有 CAN 口。')+
+    (slow.length?' '+slow.map(e=>'P'+(e.i+1)+' 攒齐 32 B 约需 '+e.spanMs.toFixed(2)+' ms').join('，')+'，长于约 '+b.timeoutMs+' ms 的分包计时。小包会显著降低余量。':'')
+  $('fullLimits').textContent=(can?'容量估算按连续有效的 8 字节数据帧、无错误和重发。标准帧用不填充上界估计可用帧率。判断全口必然超限时按最大填充的扩展帧 '+can.extended.maxBits+' 位保守估计。':'')+
+    '80% 是本工具的预警线。未计发送回执、额外状态、操作系统调度及固件处理时间。此处只算接收带宽，与上方手填流量分开，结果不代表实测吞吐。'
+}
+receiveTable()
 
 const inputs=[
   ['declared','配置声明 mA',0,500],['startup','配置前稳态 mA',0,2000],['active','USB 运行 mA',0,2000],
@@ -59,7 +80,7 @@ function values(){
 }
 function updateHeat(){
   try{
-    const s=electricalReview(values())
+    const s=electricalReview(values(),profile)
     const text=[s.watts!=null?'U2 估算损耗 '+s.watts.toFixed(3)+' W。':'',
       s.tj!=null?'粗估结温 '+s.tj.toFixed(1)+' ℃。':'',
       s.missing.length?'还有 '+s.missing.length+' 项未填，尚不能判断供电余量。':'',

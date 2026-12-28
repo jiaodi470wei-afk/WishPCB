@@ -174,6 +174,48 @@ function fitGeometry(m){
       block(c-6.85,y+.12,c-3.9,y+1.18,10.92,11,0xb4bdbe,.1)
     }
   }
+  /* XH */
+  function xh(o){
+    const [a,b,c,d]=o.box,shell=0xefeada,lip=0xf6f4ea
+    block(a,b,c,d,.02,1.65,shell,.14)
+    // Solid back wall, guides on both sides, split front face. The
+    // opening is asymmetric with respect to the two actual drill centres.
+    block(a,d-.7,c,d,1.65,o.top,lip,.1)
+    for(const x of [a,c-.7])block(x,b,x+.7,d-.7,1.65,o.top,shell,.08)
+    for(const [l,r] of [[a+.7,a+1.8],[o.x-.5,o.x+.5],[c-1.8,c-.7]])
+      block(l,b,r,b+.7,1.65,o.top,shell,.08)
+    block(o.x-1.22,d-1,o.x+1.22,d-.7,4.6,5.25,lip,.08)
+    for(const {x,y} of o.pins){
+      block(x-.32,y-.32,x+.32,y+.32,-3.4,6.06,steel,.035)
+      const lo=chamfer(x-.32,y-.32,x+.32,y+.32,6.06,0)
+      const hi=chamfer(x-.17,y-.17,x+.17,y+.17,6.42,0)
+      sides(lo,hi,steel)
+      face(steel,...hi)
+    }
+  }
+  function sma(o){
+    const [a,b,c,d]=o.bodyBox,[left,,right]=o.box,y=o.y
+    block(a,b,c,d,.19,o.top-.025,0x23262d,.23)
+    for(const [l,r,x] of [[left,a+.76,left],[c-.76,right,right-.2]]){
+      block(l,y-.75,r,y+.75,.02,.19,steel,.04)
+      block(x,y-.75,x+.2,y+.75,.19,1.22,steel,.06)
+      block(l,y-.75,r,y+.75,1.09,1.25,steel,.04)
+    }
+    block(c-.98,b+.19,c-.43,d-.19,o.top-.025,o.top,0xe0dcd3,.015)
+  }
+  function dcu(o){
+    const [a,b,c,d]=o.bodyBox
+    block(a,b,c,d,.08,o.top-.025,dark,.105)
+    for(const p of o.pins){
+      const sign=Math.sign(p.y-o.y),start=sign>0?d:b,end=sign>0?o.box[3]:o.box[1]
+      const strip=(y,z)=>[[p.x-.1,y,z],[p.x+.1,y,z],[p.x+.1,y,z+.09],[p.x-.1,y,z+.09]]
+      const path=[strip(start,.36),strip(start+sign*.09,.36),strip(start+sign*.22,.025),strip(end,.025)]
+      for(let k=1;k<path.length;k++)sides(path[k-1],path[k],steel,sign>0)
+      face(steel,...(sign>0?path.at(-1).toReversed():path.at(-1)))
+    }
+    cylinder(c-.31,d-.32,o.top-.025,o.top,.143,0xe9e7d9,20)
+  }
+  /* END XH */
   function key(o){
     const [a,b,c,d]=o.box
     block(a,b,c,d,.05,3.22,plastic,.3)
@@ -291,12 +333,20 @@ function fitGeometry(m){
     for(const [i,p] of m.parts.entries()){
       owner=i+1
       if(p.kind==='usb')usb(p)
+      /* XH */
+      else if(p.kind==='xh')xh(p)
+      else if(p.kind==='sma')sma(p)
+      else if(p.kind==='dcu')dcu(p)
+      /* END XH */
       else if(p.kind==='key')key(p)
       else if(p.kind==='terminal')terminal(p)
       else if(p.kind==='header')header(p)
       else if(p.pins.length>2)chip(p)
       else passive(p)
       for(const d of p.pins)if(d.d){
+        /* XH */
+        if(p.kind!=='xh')
+        /* END XH */
         if(p.kind!=='header'&&p.kind!=='terminal')cylinder(d.x,d.y,-t-1.2,.12,d.d*.29,steel,10)
         const larger=ring(d.x,d.y,-t-.04,d.w*.43,12)
         const smaller=ring(d.x,d.y,-t-.56,d.d*.43,12)
@@ -311,6 +361,17 @@ function fitGeometry(m){
     }
   })
   owner=0
+  /* XH */
+  batch('harness',()=>{
+    const p=m.parts.find(c=>c.kind==='xh'),[a,b,c,d]=p.box
+    const {mated,top,wire}=m.xh
+    block(a+.77,b+.76,c-.77,d-1.08,4.45,mated,0xd6d4c8,.12)
+    for(const pin of p.pins){
+      cylinder(pin.x,pin.y,mated-.28,mated+.02,wire/2+.19,0xaba795)
+      cylinder(pin.x,pin.y,mated,top,wire/2,pin.n==='1'?0xbc3028:0x282d35)
+    }
+  })
+  /* END XH */
   for(const [index,test] of (m.accessTests??[]).entries()){
     batch('tool'+index,()=>{
       const [x,y,z]=test.point
@@ -434,5 +495,8 @@ void main(){
     show('board')
     if(mode!=='bare')show(mode==='space'?'envelopes':'parts')
     if(tool>=0&&mode==='assembly')show('tool'+tool)
+    /* XH */
+    if(tool===-2&&mode==='assembly')show('harness')
+    /* END XH */
   }
 }

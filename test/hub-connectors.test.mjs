@@ -12,7 +12,8 @@ import {rayClearance,terminalAccess} from '../src/hub/tool-space.mjs'
 import {panelClearance} from '../src/hub/frame.mjs'
 import {place} from '../src/stm32/layout.mjs'
 import {stations} from '../scripts/hub-cases.mjs'
-import {assignments,verifyAssignment} from '../scripts/hub-connectors.mjs'
+import {readFileSync} from 'node:fs'
+import {assignments,countFor,verifyAssignment} from '../scripts/hub-connectors.mjs'
 
 async function parse(text,base){
   return (await parseWish(text,{provider:'local',prior:base?.spec,isRevision:!!base})).intent
@@ -137,13 +138,31 @@ test('通信台 · 接线卡区分上边下载口与底边口的 1 脚，拒绝�
   wrong[2].slot=0
   assert.throws(()=>pinMap(v.board,wrong),/实际口序/)
 })
+test('通信台 · 接线库的 1154 组记录逐组计数，覆盖全部 13564 种接头分配',()=>{
+  const audit=JSON.parse(readFileSync(new URL('../docs/hub-connectors-20.json',import.meta.url)))
+  const jobs=Map.groupBy([...assignments()],t=>t.id)
+  assert.deepEqual(audit.map(t=>t.key),[...jobs.keys()])
+  assert.equal(new Set(audit.map(t=>t.sha256)).size,1154)
+  for(const a of audit){
+    const list=jobs.get(a.key)
+    const tools=list.reduce((total,t)=>t.types.reduce((sum,type,i)=>sum+(t.modes[i]==='screw'?countFor[type]:0),total),0)
+    assert.equal(a.count,list.length)
+    assert.equal(a.tools,tools)
+    assert.ok(a.optimized===0&&a.minSpare>=1.255&&a.maxSkew<=.052)
+    assert.ok(a.models.length&&a.models.every(m=>families.some(f=>f.model===m)))
+    assert.match(a.sha256,/^[a-f0-9]{64}$/)
+  }
+  const sum=k=>audit.reduce((n,g)=>n+g[k],0)
+  assert.deepEqual(['count','tools','parts','pins'].map(sum),[13564,85788,959572,3344888])
+})
 test('通信台 · 逐个端口指定接头，按原文顺序覆盖每个接线组合',async()=>{
   const jobs=[...assignments()]
-  assert.equal(jobs.length,6534)
+  assert.equal(jobs.length,13564)
+  assert.equal(jobs.filter(e=>e.id<=575).length,6534)
   assert.equal(jobs.filter(e=>e.id<=467).length,5174)
   assert.equal(new Set(jobs.map(j=>j.prompt)).size,jobs.length)
   const grouped=Map.groupBy(jobs,j=>j.id)
-  assert.equal(grouped.size,575)
+  assert.equal(grouped.size,1154)
   for(const group of grouped.values()){
     const n=group[0].types.length
     assert.equal(group.length,2**n)

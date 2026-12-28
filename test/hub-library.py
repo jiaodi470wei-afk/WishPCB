@@ -146,20 +146,63 @@ with sync_playwright() as pw:
                     if p.is_visible('#groups'):
                         p.click('[data-group=case]')
                     p.select_option('#mode','mixed')
+                    p.fill('#search','P2 3.3V 直连')
                     assert items.count()==1 and items.first.get_attribute('data-key')=='pair'
                     expect(p.locator('#guardrails')).to_contain_text('P1 的 TX 高阻')
                     expect(p.locator('#guardrails')).to_contain_text('P2 停止发送')
                     assert 'TX 手动跳帽' in p.inner_text('#links')
-                    p.fill('#search','P1 1.8V 高阻 P2 3.3V 跳帽 J13 螺钉端子')
+                    p.fill('#search','P1 1.8V 高阻 P2 3.3V 直连 跳帽 J13 螺钉端子')
                     assert items.count()==1
                     snap('pair')
                     p.fill('#search','P2 高阻')
                     assert items.count()==0
                     p.select_option('#mode','gated')
-                    p.fill('#search','J12 3.3V 高阻 P1 1.8V 高阻 J13 螺钉端子')
+                    p.fill('#search','J12 3.3V 直连 高阻 P1 1.8V 高阻 J13 螺钉端子')
                     assert items.count()==1 and items.first.get_attribute('data-key')=='both'
                     p.click('#parent')
                     expect(p.locator('#guardrails')).to_contain_text('P2 停止发送')
+                    p.click('#clear')
+                if any(r['key']=='refmanual' for r in rows):
+                    for key, mode in [('refgate','高阻'),('refmanual','跳帽')]:
+                        p.click('#clear')
+                        p.fill('#search','P2 3.3 V 独立供电 '+mode+' P1 1.8V 高阻 J13 螺钉端子')
+                        assert items.count()==1 and items.first.get_attribute('data-key')==key
+                        expect(p.locator('#guardrails')).to_contain_text('P2 使用目标板 3.3 V 参考')
+                        assert 'RX 直连主控' not in p.inner_text('#guardrails')
+                        assert '3.3 V 目标板参考' in p.inner_text('#links')
+                        p.click('#parent')
+                        expect(p.locator('#guardrails')).to_contain_text('P2 的 RX 直连主控')
+                    p.click('#clear')
+                if any(r['key']=='ends' for r in rows):
+                    p.click('#clear')
+                    p.fill('#search','P1 无板载端接 P2 接收侧 100 Ω P3 120 欧姆 P4 120Ω')
+                    matching={r['key'] for r in rows if r['key'] in ('ends','feed','station','usbback')}
+                    assert {i.get_attribute('data-key') for i in items.all()}==matching
+                    p.click('#matches button[data-key=ends]')
+                    expect(p.locator('#links')).to_contain_text('J22 · 接收侧 100 Ω')
+                    expect(p.locator('#links')).to_contain_text('无板载端接')
+                    expect(p.locator('#guardrails')).to_contain_text('跳帽默认全断开')
+                    snap('ends')
+                    p.fill('#search','P2 120 Ω P3 100 Ω')
+                    assert items.count()==0
+                    p.fill('#search','P1 无端接 J12 120 Ω J13 120 Ω P4 120Ω')
+                    assert items.count()==1 and items.first.get_attribute('data-key')=='retune'
+                    expect(p.locator('#links')).to_contain_text('J22 · 接收侧 120 Ω')
+                    p.click('#parent')
+                    expect(p.locator('#links')).to_contain_text('J22 · 接收侧 100 Ω')
+                    p.click('#clear')
+                if any(r['key']=='station' for r in rows):
+                    p.click('#clear')
+                    p.select_option('#mode','external')
+                    assert {i.get_attribute('data-key') for i in items.all()}=={'station','feed','solo','mixedfeed'}
+                    p.fill('#search','P2 接收侧 100 Ω')
+                    assert {i.get_attribute('data-key') for i in items.all()}=={'station','feed'}
+                    p.click('#matches button[data-key=station]')
+                    expect(p.locator('#guardrails')).to_contain_text('J4 接 5.00 V')
+                    snap('station')
+                    p.fill('#search','外接5V')
+                    p.select_option('#layers','2')
+                    assert items.count()==1 and items.first.get_attribute('data-key')=='solo'
                     p.click('#clear')
                 if any(isinstance(r['key'],int) and r['key']>293 for r in rows):
                     p.click('#clear')
@@ -203,6 +246,7 @@ with sync_playwright() as pw:
                         assert '2.81 mm' in p.inner_text('#fitDetail')
                 else:assert json.loads(z.read('manifest.json'))['project']==project
         tools=[('review','[data-lane]'),('bench','#strip button'),('assembly','#board g[data-ref]'),('console','#demo')]
+        if p.locator('#power').count():tools.append(('power','#selectedProbe'))
         if p.locator('#copper').count():tools.append(('copper','#drawing [data-p]'))
         if p.locator('#pinout').count():tools.append(('pinout','#pc-art svg'))
         if p.locator('#solid').count():tools.append(('solid','#holes button'))

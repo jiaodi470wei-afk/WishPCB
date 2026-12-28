@@ -52,12 +52,13 @@ export function arrangeBench(s,parts,ports,t){
   if(t.armKey)add(button('SW2',w-27,24,'ARM_N'),s.meter&&s.tidy?
     passive('R8','10K',w-32,21.5,'3V3','ARM_N'):passive('R8','10K',w-29.5,19.25,'3V3','ARM_N',true))
   if(t.indicator)add(passive('D1','RED',w-37,24,'RUN_N','LED_A'),passive('R6','2K2',w-37,21.5,'3V3','LED_A'))
-  if(row){
+  if(row||t.external5V){
     const plus=s.placement.fan===6
     // On a compact panel PA8 escapes above PB15. Put the run lamp to
     // the right of the push button so the two traces can stay in order.
-    const stagger=s.placement.fan===7||controls
-    const inward=controls?Math.max(0,Math.min(s.placement.fan===8?3.5:6,w-33-x-14)):0
+    const stagger=t.external5V||s.placement.fan===7||controls
+    // Leave the bridge decoupling and pull-ups clear even on non-tidy builds.
+    const inward=t.external5V&&!controls?3.5:controls?Math.max(0,Math.min(s.placement.fan===8?3.5:6,w-33-x-14)):0
     const keyX=stagger?w-33-inward:plus?w-27:w-29,keyY=stagger?25.75:plus?26.25:25
     if(t.armKey){
       move(ref('SW2'),keyX,keyY)

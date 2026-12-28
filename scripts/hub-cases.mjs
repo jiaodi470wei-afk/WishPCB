@@ -37,7 +37,16 @@ export const stations={
   wire:"做一块共地 USB 联调板，半双工 RS-485 9600 8E1、全双工 RS-422 115200 8N2、2.5 V TTL 串口 230400 和经典 CAN 500 kbit/s。485 收发器的共模输入范围至少 ±20 V，422 采用缓边沿收发器。TTL 撤销发送许可时 TX 高阻，接收常开。按键授权发送，电脑断联 1 秒自动撤销，各口独立活动灯，差分口可选 120 Ω 终端。差分口的线缆直接拧紧，TTL 口保留排针。从左到右按输入顺序排列，板框不超过 116 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料控制在 100 元，自动选层，优化布局布线。",
   clamp:"P3 也改用螺钉端子，保留其他接口位置。",
   pair:"给实验室做一块共地 USB 联调板，接 1.8 V TTL 串口 115200、3.3 V TTL 串口 57600、半双工 RS-485 38400 8E1 和经典 CAN 500 kbit/s。P1 在撤销许可时 TX 自动高阻，接收常开。P2 只用跳帽断开 TX。差分口的线缆直接拧紧，TTL 口都用排针。按输入顺序从左到右排列，按键许可发送，断联 1 秒撤销许可，每口独立活动灯，差分口可选 120 Ω 终端。尽量紧凑，四角 R4，安装孔 3.2 mm，板框不超过 110 × 78 mm，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料预算 95 元，自动选层，优化布局布线。",
-  both:"P2 也改成未许可时 TX 高阻，保留其他接口位置。"
+  both:"P2 也改成未许可时 TX 高阻，保留其他接口位置。",
+  ends:"给双仪表工位做一块共地的 USB 联调板，按输入顺序从左到右布置半双工 RS-485 38400 8E1、全双工 RS-422 115200、全双工 RS-422 230400 和经典 CAN 500 kbit/s。P1 在总线中间，不装端接。P2 接收端在 100 Ω 双绞线末端。P3 接收端在 120 Ω 双绞线末端。P4 可选 120 Ω 终端。P1 收发器共模输入范围至少 ±20 V，P2 采用缓边沿。四个信号口都用螺钉端子。每口独立活动灯，按键确认后才允许发送，电脑断联 1 秒撤销。板框不超过 118 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料不超过 130 元，自动选层，优化布局布线。",
+  retune:"P2 的端接改成 120 Ω，锁定所有接口和全部走线。",
+  refmanual:"P2 目标板独立供电，保留其他接口位置，优化布局布线。",
+  refgate:"P2 目标板可单独断电，保留其他接口位置，优化布局布线。",
+  station:"给双仪表工位做一块共地的 USB 联调板，按输入顺序从左到右布置半双工 RS-485 38400 8E1、全双工 RS-422 115200、全双工 RS-422 230400 和经典 CAN 500 kbit/s。P1 在总线中间，不装端接。P2 接收端在 100 Ω 双绞线末端。P3 接收端在 120 Ω 双绞线末端。P4 可选 120 Ω 终端。P1 收发器共模输入范围至少 ±20 V，P2 采用缓边沿。四个信号口都用螺钉端子。每口独立活动灯，按键确认后才允许发送，电脑断联 1 秒撤销。板框不超过 118 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料不超过 130 元，自动选层，优化布局布线。电脑 USB 只给通信桥供电，板上逻辑用外接稳压 5 V，拔掉 USB 后主控保持供电。",
+  feed:"电脑 USB 只给通信桥供电，板上逻辑用外接稳压 5 V，拔掉 USB 后主控保持供电。锁定所有接口。",
+  solo:"做一块共地 USB 转 RS-485，9600，主板由外部 5V 独立供电，USB 只负责通信。双层板，四角 R3。",
+  mixedfeed:"做一块共地 USB 调试板，按顺序收发 1.8 V TTL、RS-422 115200 和经典 CAN 500 kbit/s。主板由外部 5V 独立供电，USB 只负责通信。四层板，四角 R3。",
+  usbback:"切回 USB 一根线供电，取消外接 5V。"
 }
-export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact',shift:'line',swapic:'mount',boost:'swapic',clamp:'wire',both:'pair'}
+export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact',shift:'line',swapic:'mount',boost:'swapic',clamp:'wire',both:'pair',retune:'ends',refmanual:'pair',refgate:'both',feed:'ends',usbback:'feed'}
 export const revisions=Object.keys(parentOf)

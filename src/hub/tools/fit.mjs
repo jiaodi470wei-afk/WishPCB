@@ -37,6 +37,13 @@ function camera(){
   const {clientWidth:w,clientHeight:h}=wrap
   const a=Math.sin(yaw),b=Math.cos(yaw),c=Math.sin(pitch),d=Math.cos(pitch)
   const right=[b,a,0],up=[-a*c,b*c,d],eye=[a*d,-b*d,c]
+  /* XH */
+  if(tool===-2&&mode==='assembly'){
+    const center=[m.xh.center[0],m.xh.center[1],8]
+    const scale=Math.max(.001,Math.min((w-24)/40,(h-80)/31))*zoom.$
+    return {right,up,eye,center,w,h,scale,x:zoom.x,y:zoom.y}
+  }
+  /* END XH */
   const center=[m.w/2+.8,m.h/2,1.98]
   const baseWidth=(m.w+4)*Math.abs(b)+m.h*Math.abs(a)
   const baseHeight=(m.w+3)*Math.abs(c*a)+m.h*Math.abs(c*b)+14*Math.abs(d)
@@ -113,6 +120,22 @@ function paint(){
       const [a,b,c,d]=p.box
       labels.fillStyle=p===selected?'#efab32':p.kind==='usb'?'#c9d2ce':'#273039'
       labels.fillRect(a,m.h-d,c-a,d-b)
+      /* XH */
+      if(mode==='assembly'){
+        labels.fillStyle='#e8e4d9'
+        if(p.kind==='xh'){
+          labels.fillRect(a+.2,m.h-d+.2,c-a-.4,d-b-.4)
+          labels.fillStyle='#575d60'
+          labels.fillRect(a+.72,m.h-d+.74,c-a-1.44,d-b-1.48)
+          for(const pin of p.pins){
+            labels.fillStyle=pin.n==='1'?'#ff9782':'#e8e4d9'
+            labels.fillRect(pin.x-.32,m.h-pin.y-.32,.64,.64)
+          }
+        }
+        if(p.kind==='sma')labels.fillRect(p.bodyBox[2]-.98,m.h-d+.19,.55,d-b-.38)
+        if(p.kind==='dcu')labels.fillRect(p.bodyBox[2]-.45,m.h-p.bodyBox[3]+.18,.28,.28)
+      }
+      /* END XH */
     }
     labels.restore()
   }
@@ -165,8 +188,36 @@ function choose(ref){
   for(const button of all('[data-ref]'))button.setAttribute('aria-pressed',ref===button.dataset.ref)
   if(part){
     const [a,b,c,d]=part.box
+    /* XH */
+    show.append(row('功能 / 标称值',[part.role,m.endpoints.find(e=>e.ref===ref)?.peer].filter(Boolean).join(' · ')),
+      row(part.kind==='xh'?'两孔中点':'中心坐标',size(part.x)+' , '+size(part.y)),
+      row(part.bodyBox?'含引脚包络':part.kind==='terminal'?'净空包络':'本体范围',size(c-a)+' × '+size(d-b)),
+      row(part.bodyBox?'高度上限':part.allocated?'预留高度':'标称高度',size(part.top)+' mm'))
+    if(part.kind==='xh'){
+      const q=m.xh
+      show.append(row('塑壳中心',q.center.map(size).join(' , ')),row('孔距 / 孔径','2.50 / Ø1.00 mm'),
+        row('对插 / 含直出线',size(q.mated)+' / '+size(q.top)+' mm'),
+        row('距 '+q.nearest+' / 板边净余',size(q.spare)+' / '+size(q.edge)+' mm'),
+        el('p','俯视时右侧 1 脚为 +5 V，左侧 2 脚接地。请按插头脚号核对极性。四周各预留 '+size(q.margin)+' mm，净余按相邻器件本体计算。','note'))
+      if(!q.clear)show.append(el('p','预留范围与邻件或板边冲突，请复核。','fail'))
+      if(renderer){
+        const button=el('button','查看直出线示意')
+        button.id='harness'
+        button.setAttribute('aria-pressed','false')
+        button.onclick=()=>{
+          tool=tool===-2?-1:-2
+          mode='assembly'
+          button.textContent=tool===-2?'收起线束':'查看直出线示意'
+          button.setAttribute('aria-pressed',String(tool===-2))
+          view(tool===-2?'tool':'iso')
+        }
+        show.append(button)
+      }
+    }
+    /* USB */
     show.append(row('功能 / 标称值',[part.role,m.endpoints.find(e=>e.ref===ref)?.peer].filter(Boolean).join(' · ')),row('中心坐标',size(part.x)+' , '+size(part.y)),
       row(part.kind==='terminal'?'净空包络':'本体范围',size(c-a)+' × '+size(d-b)),row(part.allocated?'预留高度':'标称高度',size(part.top)+' mm'))
+    /* END XH */
     const table=el('table'),hdr=el('tr')
     for(const name of ['脚号','网络','X','Y'])hdr.append(el('th',name))
     table.append(hdr)
@@ -237,8 +288,18 @@ function report(){
     ...m.holes.map(p=>[p.ref,p.x,p.y,p.d,d,f,p.edge,p.obstacle.ref,p.obstacle.gap,p.pad.ref,p.pad.gap,p.via?.ref??'',p.via?.gap??'',p.radius,size(p.radius-d/2-f)]),
     [],['排针','相邻器件','单侧扩展','单侧上限','剩余'],
     ...m.headers.map(h=>[h.ref,h.neighbor,c,h.limit,size(h.limit-c)]),
+    /* XH */
+    [],['电源口','对插高度','直出线预留','建议总高','每边预留','相邻器件','邻件净余','板边净余','塑壳中心X','塑壳中心Y'],
+    [m.xh.ref,m.xh.mated,m.xh.straight,m.xh.top,m.xh.margin,m.xh.nearest,m.xh.spare,m.xh.edge,...m.xh.center],
+    /* END XH */
     [],['位号','料号','中心X','中心Y','左','下','右','上','高度','类别'],
     ...m.parts.map(p=>[p.ref,p.part,p.x,p.y,...p.box,p.top,p.allocated?'预留':'标称'])]
+  /* XH */
+  for(const line of rows){
+    if(line[0]==='J4'&&line[1]!==m.xh.mated)line[9]='标称 · 中心指两孔中点'
+    if(line[0]==='D5'||line[0]==='U8')line[9]='含端头跨度及高度上限'
+  }
+  /* END XH */
   const encode=t=>'"'+String(t).replaceAll('"','""')+'"'
   save(m.id+'-fit.csv','\ufeff'+rows.map(r=>r.map(encode).join(',')).join('\r\n')+'\r\n','text/csv;charset=utf-8')
 }
@@ -253,6 +314,15 @@ $('intro').textContent=m.endpoints.length+' 口 USB 通信调试板 · '+m.parts
 $('hash').textContent=m.stepSha256
 $('heights').append(row('USB 伸出板边',size(m.overhang)+' mm'),row('USB 至 '+m.usbNext,size(m.usbGap)+' mm'),
   row('USB / 排针 / 按键','10.90 / 8.38 / 5.00'))
+/* XH */
+$('heights').append(row('J4 插座 / 对插', '7.00 / '+fmt(m.xh.mated)+' mm'),
+  el('p','J4 向上出线，按线外径 Ø'+size(m.xh.wire)+' mm、直出 '+size(m.xh.straight)+' mm 示意。建议板面以上留 '+size(m.xh.top)+' mm。排针扩展上限已扣除 J4 四周 '+size(m.xh.margin)+' mm 预留。弯线、装配公差及机壳另核。','note'))
+const powerPort=el('button')
+powerPort.append(el('b','J4 · 主板电源'),el('span','5 V · XH 正插'))
+powerPort.dataset.ref='J4'
+powerPort.onclick=()=>{choose(choice==='J4'?'':'J4');view('top')}
+$('ports').append(powerPort)
+/* END XH */
 if(m.accessTests){
   $('heights').append(row('端子高度 / 净空深度','9.78 / 11.40 mm'),
     el('p','选中螺钉端子可逐脚检查工具杆与邻件。模拟轴线向板内上方延伸，每向内 1 mm 至少升高 0.5 mm。请按实物复核。','note'))

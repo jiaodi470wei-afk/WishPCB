@@ -2,7 +2,7 @@ import {clockFor} from '../stm32/config.mjs'
 import {supportPlan} from './support.mjs'
 import {mountingDrills} from '../stm32/mechanics.mjs'
 import {criteria,electricalParams,qualified} from './electrical.mjs'
-import {label,linkDefaults,alternatives} from './catalog.mjs'
+import {label,linkDefaults,alternatives,balanced} from './catalog.mjs'
 import {peerTag} from './lab-terms.mjs'
 import {allocate} from './resources.mjs'
 import {shiftRows,usesBlocks} from './connection.mjs'
@@ -13,7 +13,7 @@ export const fields={idleMs:['许可超时 ms',500,30000],bufferBytes:['接收�
   supportMm:['绝缘支承外径 mm',3.5,8],supportMarginMm:['支承单侧预留 mm',0,1],
   widthMm:['板宽 mm',82,180],heightMm:['板高 mm',68,140],
   maxWidthMm:['板宽上限 mm',82,300],maxHeightMm:['板高上限 mm',68,300],budgetCny:['物料预算 元',1,10000]}
-const flags=['compact','txHiZ','ordered','silent','activity','indicator','armKey','termination','tidy']
+const flags=['external5V','compact','txHiZ','ordered','silent','activity','indicator','armKey','termination','tidy']
 export function parameters(intent,base){
   if(intent.unsupported?.length)throw Error(intent.unsupported.join(' '))
   if(base&&!base.spec.hub)throw Error('请从通信调试台改版。')
@@ -26,7 +26,7 @@ export function parameters(intent,base){
     if(!Object.hasOwn(fields,k)&&![...flags,'links','layerCount','drillMm'].includes(k))throw Error('通信调试台不支持 '+k+'。')
     r[k]=v
   }
-  for(const k of flags)if(!(['compact','txHiZ'].includes(k)&&!Object.hasOwn(r,k))&&typeof r[k]!=='boolean')throw Error('请明确是否启用 '+k+'。')
+  for(const k of flags)if(!(['external5V','compact','txHiZ'].includes(k)&&!Object.hasOwn(r,k))&&typeof r[k]!=='boolean')throw Error('请明确是否启用 '+k+'。')
   if(intent.refine)r.tidy=true
   for(const [k,[title,lo,hi]] of Object.entries(fields)){
     if(!(k in r))continue
@@ -39,7 +39,7 @@ export function parameters(intent,base){
   if(![2,4,'auto'].includes(r.layerCount)||!mountingDrills.includes(r.drillMm))throw Error('请核对叠层与安装孔。')
   if(!Array.isArray(r.links)||!r.links.length||r.links.length>4)throw Error('请给出 1 至 4 个通信端口及对应速率。')
   r.links=r.links.map((e,i)=>{
-    if(!e||typeof e.type!=='string'||!Object.hasOwn(label,e.type)||Object.keys(e).some(k=>!['type','rate','format','level','peer','connector','txHiZ',...criteria].includes(k)))
+    if(!e||typeof e.type!=='string'||!Object.hasOwn(label,e.type)||Object.keys(e).some(k=>!['type','rate','format','level','peer','connector','txHiZ','terminationOhm','targetRef',...criteria].includes(k)))
       throw Error('第 '+(i+1)+' 口类型或参数不支持。')
     e=linkDefaults(e)
     const {type,rate}=e
@@ -50,6 +50,17 @@ export function parameters(intent,base){
     if('connector' in e){
       if(!['screw','header'].includes(e.connector))throw Error('信号口请选 3.5 mm 螺钉端子或 2.54 mm 直排针。')
       peer.connector=e.connector
+    }
+    if('terminationOhm' in e){
+      if(!balanced(e)||![0,120,...(type==='422'?[100]:[])].includes(e.terminationOhm))
+        throw Error('RS-485 和经典 CAN 支持 0 或 120 Ω，RS-422 接收端还可用 100 Ω。')
+      if('termination' in intent&&intent.links)throw Error('不能同时指定全局和逐口端接。')
+      if(!('termination' in intent))peer.terminationOhm=e.terminationOhm
+    }
+    if('targetRef' in e){
+      if(type!=='uart'||e.level!==3.3||e.targetRef!==true)
+        throw Error('targetRef 只用于明确 3.3 V 的独立供电 TTL 口，其他电平已由目标板提供参考。')
+      peer.targetRef=true
     }
     if('txHiZ' in e){
       if(type!=='uart'||typeof e.txHiZ!=='boolean')throw Error('只有 TTL 发送线支持按口指定高阻或手动跳帽。')
@@ -70,6 +81,10 @@ export function parameters(intent,base){
       throw Error('P'+(i+1)+' 找不到同时满足速率、共模输入与差分边沿要求的 '+label[type]+' 收发器。')
     return {type,rate,format:e.format??'8N1',...(type==='uart'?{level:e.level}:{}),...peer,...driver}
   })
+  if(r.links.some(e=>'terminationOhm' in e)){
+    for(const e of r.links)if(balanced(e))e.terminationOhm??=r.termination?120:0
+    delete r.termination
+  }
   if(r.links.some(e=>'txHiZ' in e)){
     for(const e of r.links)if(e.type==='uart'&&r.txHiZ!=null)e.txHiZ??=r.txHiZ
     delete r.txHiZ

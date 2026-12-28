@@ -10,6 +10,7 @@ const titles={pcb:'顶视布线预览',sheet:'工程原理图',native:'嘉立创
 const sources={pcb:'pcb.svg',sheet:'sheet.svg',native:'native/pcb.png'}
 const modes=r=>{
   const flags=new Map()
+  if(r.info.external5V)flags.set('external','J4 主板独立供电')
   for(const [type,rate,,,part] of r.info.ports){
     if(type==='uart'){
       if(part==='TXU0101DBVR')flags.set('gated','TX 自动高阻')
@@ -72,7 +73,7 @@ function searchTerms(input){
   for(const token of s.split(/[\s,，、+与和及]+/))if(normalize(token))terms.push(normalize(token))
   return r=>fit.accept(r.fit)&&accept(r.info,r.ports)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
 }
-const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.info.endpoints??[],...r.modes.values(),
+const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,r.info.external5V?'外接5V 分供电 外部稳压 主板独立供电 B240A-13-F TXU0202DCUR':'USB单线供电',...r.info.endpoints??[],...r.modes.values(),
   ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack,q.connector,q.connector?.startsWith('JL102-')?'螺钉端子 螺丝端子 3.5mm':'排针 2.54mm'])].join('·'))]))
 const count=records.filter(r=>r.group==='matrix').length
 const number=new Set(records.map(r=>r.info.mcu)).size
@@ -113,7 +114,7 @@ function select(r,scroll=false){
   $('type').textContent=(r.group==='case'?(parent?'增量改版':'典型需求'):'组合 '+r.ref.slice(1))+'　/　'+f.layers+' 层　/　'+r.id
   $('proof').textContent='原生 ERC '+p.erc+'　DRC '+p.drc+'　网表一致'
   $('fitDetail').textContent='板框 '+f.size.join(' × ')+' mm，'+(f.radius?'R'+f.radius:'直角')+'。四孔 Ø'+r.fit.drill+' mm，居中绝缘支承外径上限 '+(Math.floor(200*r.fit.radius+1e-7)/100).toFixed(2)+' mm，尚未扣除装配余量。按实际大小打印，核量 50 mm 标尺。DXF 以左下角为原点，接口图仅供叠合。USB-B 向右伸出 2.81 mm，另留插头和线材空间。'
-  const links={solid:'fit-3d.html',fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',pinout:'bench.html#pinout',
+  const links={power:'power.html',solid:'fit-3d.html',fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',pinout:'bench.html#pinout',
     console:'firmware/link.html',map:'channel-map.csv',stock:'procurement.csv',extras:'accessories.csv'}
   for(const [id,tail]of Object.entries(links))$(id).href=r.folder+'/'+tail
   for(const [k,id]of ['outline','access'].entries()){
@@ -125,15 +126,21 @@ function select(r,scroll=false){
     .map(([k,s],i)=>'<div><span>'+k+'</span><b class="'+(!i?'part':'')+'">'+escapeHTML(s)+'</b></div>').join('')
   $('links').innerHTML=r.ports.map(c=>'<tr><td>'+escapeHTML(c.code+' · '+c.jack)+(c.connector?'<br><small>'+escapeHTML(c.connector)+'</small>':'')+(f.endpoints?'<br><small>'+escapeHTML(f.endpoints[Number(c.code.slice(1))-1])+'</small>':'')+'</td><td>'+escapeHTML(c.bus)+
     (r.info.ports[Number(c.code.slice(1))-1][0]==='uart'?'<br><small>'+(c.part==='TXU0101DBVR'?'TX 自动高阻':'TX 手动跳帽')+'</small>':'')+
+    (c.terminationOhm==null?'':'<br><small>'+(c.terminationOhm?'J'+(20+Number(c.code.slice(1)))+' · '+(f.ports[Number(c.code.slice(1))-1][0]==='422'?'接收侧 ':'')+c.terminationOhm+' Ω':'无板载端接')+'</small>')+
     (c.voltage&&c.bus!=='3.3 V TTL'?'<br><small>'+escapeHTML(c.voltage)+'</small>':'')+'</td><td>'+[c.pins,c.speed,c.part,c.tx+' / '+c.rx].map(escapeHTML).join('</td><td>')+'</td></tr>').join('')
   const rail=$('guardrails'),peer=byId(r.peer)
   rail.replaceChildren()
+  if(f.external5V)rail.append('J4 接 5.00 V ±2% 限流稳压源，1 脚在右。J1 只给通信侧供电。共地，正端严禁并接。断电核对极性。')
   if(r.info.highImpedance){
     rail.append('上电和撤销许可后 '+r.info.highImpedance.map(g=>g.port).join('、')+' 的 TX 高阻，RX 保持接收。'+r.info.highImpedance.map(g=>g.port+' 使能 '+g.en+'，下拉 '+g.pullDown).join('。')+'。')
   }
   if(r.modes.has('manual')){
     rail.append((r.info.manual?.join('、')||'TTL 口')+' 停止发送数据时可能保持空闲高电平。监听时断开 TX 跳帽。')
   }
+  const direct=f.ports.flatMap(([type,,level],i)=>type==='uart'&&level===3.3&&!f.targetRef?.includes('P'+(i+1))?['P'+(i+1)]:[])
+  if(f.targetRef?.length)rail.append(' '+f.targetRef.join('、')+' 使用目标板 3.3 V 参考。REF 接该串口的逻辑电源，不可对外供电。')
+  if(direct.length)rail.append(' '+direct.join('、')+' 的 RX 直连主控。拔掉 TX 跳帽仍须保证本板断电时目标 TX 为高阻。')
+  if(r.ports.some(c=>c.terminationOhm))rail.append(' 断电核对线缆阻抗和端接位置。跳帽默认全断开。')
   if(peer){
     const link=document.createElement('a')
     link.id='peer';link.href='#'+peer.ref
@@ -161,6 +168,8 @@ function select(r,scroll=false){
       f.connectionTest.joined+' 对应导通、'+f.connectionTest.separate+' 对应绝缘的裸板测点及检查表。']]:[]),
     ...(f.assembly?[['装配图',f.assembly.smd+' 颗贴片，'+f.assembly.tht+' 颗通孔件，'+f.assembly.unique+' 种料号。'+
       (f.assembly.different.length?'同料不同方向请逐一核对 '+f.assembly.different.join('、')+'。':'请核对器件方向。')]]:[]),
+    ...(f.external5V?[['外接主电源','J4 线端每侧预留 '+f.external5V.sideMm+' mm。估算直出线束高度 '+f.external5V.topMm+
+      ' mm。通信桥收发网分别长 '+f.external5V.links.map(net=>net.mm).join('、')+' mm，均在顶层。']]:[]),
     ...(f.tool?[['端子拧线空间','检查了 '+f.tool.count+' 个螺钉，按直径 4 mm 工具杆估算，与相邻器件的最小余量下界 '+f.tool.spare+' mm。在 3D 装配页可逐点查看，仍需实物试装。']]:[]),
     ...(f.drivers??[]).map(d=>[d.port+' · '+d.mpn,d.summary+'仅限收发器选型，全板限共地低压。']),
     ['铜线',q.mm+' mm，'+q.traces+' 条走线，原生 '+p.segments+' 个线段，'+q.bends+' 处转角，'+q.signalVias+' 个信号过孔，共 '+q.vias+' 个过孔。'],

@@ -97,7 +97,7 @@ export function envelopeStep(v,m=mountModel(v)){
     solids.push(solid)
     const color=unique("COLOUR_RGB('',"+xyz(kind==='board'?[.03,.32,.24]:kind==='usb'?[.73,.77,.79]:
       kind==='cap'?[.73,.51,.32]:kind==='led'?[.87,.26,.14]:kind==='key'?[.54,.57,.59]:
-      kind==='terminal'?[.12,.52,.37]:kind==='header'?[.34,.28,.15]:[.14,.16,.2])+")")
+      kind==='xh'?[.95,.93,.84]:kind==='terminal'?[.12,.52,.37]:kind==='header'?[.34,.28,.15]:[.14,.16,.2])+")")
     const fill=unique("FILL_AREA_STYLE_COLOUR('',"+color+")")
     const area=unique("FILL_AREA_STYLE('',("+fill+"))")
     const fillStyle=unique("SURFACE_STYLE_FILL_AREA("+area+")")
@@ -107,7 +107,10 @@ export function envelopeStep(v,m=mountModel(v)){
     styles.push(add("STYLED_ITEM('',("+assignment+"),"+solid+")"))
   }
   body('PCB',[rounded(m.w,m.h,m.r),...[...m.holes,...m.bores].map(circle)],-m.thickness,0,'board')
-  for(const part of m.parts)body(part.ref+' '+part.part+' '+(part.allocated?'BUDGET':'NOMINAL'),[box(part.box)],0,part.top,part.kind)
+  for(const part of m.parts){
+    const label=({xh:'NOMINAL P1-EAST',sma:'LEAD-SPAN K-EAST',dcu:'LEAD-SPAN P1-NE'})[part.kind]??(part.allocated?'BUDGET':'NOMINAL')
+    body(part.ref+' '+part.part+' '+label,[box(part.box)],0,part.top,part.kind)
+  }
   const rep=add("ADVANCED_BREP_SHAPE_REPRESENTATION("+ident+",("+[origin,...solids].join(',')+"),"+ctx+")")
   add("SHAPE_DEFINITION_REPRESENTATION("+shape+","+rep+")")
   add("MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',("+styles.join(',')+"),"+ctx+")")

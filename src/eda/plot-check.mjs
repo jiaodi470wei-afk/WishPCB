@@ -301,6 +301,26 @@ export function checkInk(board,text){
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
+    if(board.stm32?.hub?.external5V&&(c.ref==='D5'||c.ref==='J4')){
+      // SMA outline endpoints lie outside the plastic body because the
+      // copper lands extend past both ends. Verify full Gerber strokes,
+      // including both cathode bars, in place of the loose endpoint test.
+      const mark=([x,y])=>[c.x+x,board.heightMm-c.y-y]
+      const stroke=(u,v)=>polygon.some(({a,b})=>distance(mark(u),a)<.002&&distance(mark(v),b)<.002||
+        distance(mark(u),b)<.002&&distance(mark(v),a)<.002)
+      const [p,q]=c.pads
+      if(c.ref==='D5'){
+        assert(p.name==='K'&&p.net==='VIN_SAFE'&&q.name==='A'&&q.net==='EXT5V'&&p.x>q.x&&
+          [3.6,3.99].every(x=>stroke([x,-1.6],[x,1.6])),'D5 阴极条纹缺失或接反')
+        for(const s of [-1,1])assert(stroke([-3.55,s*1.62],[3.55,s*1.62])&&
+          [-3.55,3.55].every(x=>stroke([x,s*1.06],[x,s*1.62])),'D5 的 SMA 丝印轮廓不完整')
+        continue
+      }
+      assert(p.net==='EXT5V'&&q.net==='GND'&&p.x>q.x&&stroke([3.14,-3.44],[3.8,-2.78])&&
+        stroke([-.49,-2.82],[.49,-2.82]),'J4 的 1 脚倒角或插座方向标记缺失')
+      for(const x of [-2,1.65])assert(letters.some(l=>Math.abs(l.a[0]-c.x-x)<.7&&
+        Math.abs(l.a[1]-board.heightMm+.76)<.46),'J4 极性文字缺失')
+    }
     if(board.stm32?.hub&&c.footprint?.startsWith('JL102_')){
       // Read the three strokes of every wire entry from the plotted GTO.
       // A translated footprint may still pass mask clearance and DRC.

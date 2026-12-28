@@ -24,7 +24,12 @@ const titles={
   swapic:'保留铜线 · 扩展共模与缓边沿',boost:'保留铜线 · 485 提速并保留共模要求',
   lab:'紧凑四口 · 收发器与结构联合选型',lab2:'紧凑四口 · 固定双层对照版',
   wire:'四口联调 · 差分螺钉端子与 TTL 排针',clamp:'锁定改版 · 四口全部改用螺钉端子',
-  pair:'双电平联调 · 1.8 V 自动高阻与 3.3 V 手动跳帽',both:'锁定改版 · 两路 TX 未许可时均高阻'
+  pair:'双电平联调 · 1.8 V 自动高阻与 3.3 V 手动跳帽',both:'锁定改版 · 两路 TX 未许可时均高阻',
+  ends:'双仪表工位 · 485 中间节点与两种 422 端接',retune:'锁定改版 · P2 接收端接改为 120 Ω',
+  refmanual:'独立供电 · 3.3 V 目标板参考与 TX 跳帽',refgate:'独立供电 · 3.3 V 目标板参考与独立发送使能',
+  station:'双仪表工位 · 独立主电源与分口端接',feed:'增量改版 · 锁住十个接口改为主板外接 5 V',
+  solo:'双层板 · 主板独立供电的半双工转换器',mixedfeed:'三口联调 · 逻辑串口、仪表与经典 CAN 分供电',
+  usbback:'增量改版 · 撤掉工位电源，恢复 USB 单线'
 }
 const text=name=>readFile(new URL('../src/hub/tools/'+name,import.meta.url),'utf8')
 export async function libraryPage(records){
@@ -43,12 +48,13 @@ export async function libraryPage(records){
 }
 const libraryClient=channelQuery.toString()+'\n'+fitQuery.toString()+'\n'+await text('library.mjs')
 const keyName=k=>typeof k==='number'?'c'+String(k).padStart(3,'0'):k
-const caption=e=>e.type==='uart'?e.level===3.3?'3.3 V TTL':'参考 TTL':e.name
+const caption=e=>e.type==='uart'?e.level===3.3&&!e.targetRef?'3.3 V TTL':'参考 TTL':e.name
 export function summary({v,proof,files,zipped,image,facts}){
   const {key}=facts,{profile}=benchData(v)
   const ports=[...profile.ports].sort((a,b)=>a.slot-b.slot).map(e=>({
     code:'P'+(e.i+1),bus:caption(e),jack:e.jack,speed:e.speed,voltage:e.voltage,
     connector:v.board.components.find(c=>c.ref===e.jack).source.mpn,
+    ...(['485','422','can'].includes(e.type)?{terminationOhm:e.term?e.terminationOhm??120:0}:{}),
     pins:e.wires.join(' / '),part:e.part==='3V3'?'100 Ω 直连':e.part,tx:e.tx,rx:e.rx
   }))
   const ref=keyName(key)
@@ -98,7 +104,7 @@ export async function pack(dest,params){
     await write('sheet.svg',schematic(v.board,'','',view))
     await write(entry.pack,zipped)
     await write(entry.file,image.packed)
-    for(const k of ['review.html','bench.html','assembly.html','copper.html','fit-3d.html','mechanical/board-fit.step','fit-check.pdf','mechanical/outline-mount.dxf',
+    for(const k of ['review.html','bench.html','assembly.html','copper.html','power.html','fit-3d.html','mechanical/board-fit.step','fit-check.pdf','mechanical/outline-mount.dxf',
       'mechanical/access-map.dxf','mechanical/access.csv','mechanical/README.txt','native/pcb.png','native/schematic.pdf','firmware/link.html','channel-map.csv','procurement.csv','accessories.csv','native-check.json'])
       await write(k,files[k])
     receipts.push(entry)
@@ -112,7 +118,10 @@ export async function pack(dest,params){
     '打开 fit-3d.html 旋转装配示意，检查支承和插头空间。mechanical/board-fit.step 为简化包络，不含真实引脚、跳帽和线缆。\r\n'+
     '尺寸与孔位见 fit-check.pdf 和 mechanical 目录。access-map.dxf 是机壳复核参考，不能用作切割或制板文件。\r\n'+
     '固件与工程严格按版本和配置码配对。焊接前用 assembly.html 核对 1 脚与实物方向。首次上电前使用 bench.html 核对，全部项目均待实板测试。\r\n'+
-    '仅适用于短线共地低压台架，未做电气隔离。不要直连车载、工业现场或高压设备。\r\n')
+    '仅适用于短线共地低压台架，未做电气隔离。不要直连车载、工业现场或高压设备。\r\n'+
+    '在 power.html 中点选 IPC 测点。逐项填入独立仪器的上下电、挂起和恢复读数，再导出 CSV。工程包内也含同一页面。\r\n'+
+    '全部断电再接线。3.3 V 三针 TTL 的 RX 直连主控，拔 TX 跳帽也不能切断 RX。两端独立上下电请选择四针 REF 方案。\r\n'+
+    'USB 挂起与心跳超时不同。整板挂起电流、启动和掉电回灌均未实测。台架评估前请核对供电与上下电顺序。\r\n')
   await emit('SHA256SUMS.txt',manifest.sort().join('\n')+'\n')
   return {records:receipts.length,files:manifest.length}
 }

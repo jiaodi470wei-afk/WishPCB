@@ -43,7 +43,7 @@ static void quiet(void){
 static int allow(void){
 #if HAS_CAN
     if(!can_mode(1)){
-        can_fault=1;
+        can_fault=1;permit=0;
         return 0;
     }
     can_fault=0;

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>愿板 · 首板上下电检查</title>
+<style>
+:root{--navy:#0f3034;--ink:#15353e;--quiet:#546c76;--accent:#006759;--mint:#dff5eb;--line:#cfdfdb;--hot:#a43422;--warn:#854500;--mono:Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f4;color:var(--ink);font:14px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}h1,h2,h3,p,ul{margin:0}
+h1{font-size:27px;letter-spacing:.025em}h2{font-size:18px}a{color:var(--accent)}button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}button,select,input{background:white;border:1px solid #bfd4ce;border-radius:7px;padding:7px 13px}button:hover,select:hover,input:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #22a795;outline-offset:2px}
+button{font-weight:600}code,.num{font:600 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1390px;padding:0 32px;margin:auto}header{background:var(--navy);color:white}.bar,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar{min-height:64px;padding:11px 0}
+.logo{display:flex;align-items:center;gap:10px}.logo b{font-size:17px;letter-spacing:.05em}.logo svg{width:32px}#version{font:13px var(--mono);color:#beeee0;border-left:1px solid #527570;padding-left:16px}
+.bar button{font-size:13px;border-color:#90cbbc;background:transparent;color:#ddfff3}.bar button:hover{background:#23534f}#download{background:#aae7d5;color:#0c3c35}
+.between{justify-content:space-between}.intro{padding:26px 0 19px}#info,.desc,.small{color:var(--quiet);font-size:13px}.desc{margin-top:6px}
+.tag{padding:4px 9px;border-radius:6px;font-weight:600;font-size:12px;background:#e9f1f0;color:var(--accent)}
+.shield{border-left:4px solid #b4781b;border-radius:6px;padding:11px 16px;background:#fff4dd;color:#76451a;margin-bottom:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #12382c05;min-width:0;overflow:hidden}
+.pad{padding:20px 22px}.title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.map{position:relative;background-color:#eaf2ee;background-image:radial-gradient(#c6ddd5 .8px,transparent .9px);background-size:17px 17px;border-block:1px solid var(--line);padding:17px 0}
+#board{display:block;width:100%;max-height:390px;overflow:visible}.point{fill:#fff7bd;stroke:#162d2c;stroke-width:.2}.leader{fill:none;stroke:#fbcb53;stroke-width:.22;stroke-dasharray:.9 .55}
+.legend{padding:12px 20px;background:#f2f9f6;border-bottom:1px solid var(--line)}.legend b{color:var(--accent)}
+#coords{font-family:var(--mono);font-size:12px}#hint{font-size:13px;min-height:22px;margin-top:4px}
+#points{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:14px 18px}
+#points button{font-size:12px;line-height:1.45;padding:7px 1px}#points code{display:block;font-size:12px}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#ports{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.port{padding:12px 14px;background:#f7faf9;border:1px solid var(--line);border-radius:10px}
+.port h3{font-size:14px}.port strong{display:block;color:var(--accent);font-size:13px}.port p{font-size:13px;color:#385260;margin-top:6px}.port.direct strong{color:var(--warn)}
+.chips{gap:5px;margin-top:9px}.chips button{font:600 12px var(--mono);padding:5px 8px}.ports{border-top:1px solid var(--line)}
+#readings,#drivers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px;margin:18px 0 12px}
+label{font-size:13px;font-weight:600}label small{font-weight:400;color:var(--quiet);font-size:12px}
+.field{position:relative;margin-top:5px}.field input{font:16px/1.45 var(--mono);width:100%;padding:8px 54px 8px 10px}.field span{position:absolute;right:10px;top:9px;color:var(--quiet);font:12px/22px var(--mono);pointer-events:none}
+.unplug{font-size:11px;margin-top:5px;padding:3px 8px}.field input:disabled{background:#eef3f3}
+#dissipation{font-size:13px;color:#395862}#loadNote{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+input::placeholder{font:13px 'Microsoft YaHei',sans-serif;color:#778f94}
+#probes{border-top:1px solid var(--line);margin-top:16px}#probes label{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}#probes small{display:block;line-height:1.6}select{padding:7px;font-size:13px}
+select[data-result=ok]{color:var(--accent);background:#eff9f4}
+select[data-result=fail]{color:var(--hot);background:#fff1ed}
+#result{margin-top:16px;background:#eaf5f2;border:1px solid #aaced0;border-radius:10px;padding:12px 14px;font-size:13px}#state{font-size:16px;color:var(--accent)}
+#result[data-kind=fail]{background:#fff2ee;border-color:#efbdb4}#result[data-kind=fail] #state,#result[data-kind=fail] li{color:var(--hot)}
+#result[data-kind=review]{background:#fff7e5;border-color:#ead1a3}#result[data-kind=review] #state{color:var(--warn)}
+#messages{padding:0 0 0 18px}#messages:not(:empty){margin-top:7px}#result p{margin-top:5px}
+footer{padding:16px 0 32px;font-size:12px;color:var(--quiet);overflow-wrap:anywhere}footer a{margin-right:14px}
+@media(max-width:1060px){.wrap{padding-inline:18px}.grid{grid-template-columns:1fr}.map svg{max-height:400px}.pad{padding:17px}#probes label{grid-template-columns:minmax(0,1fr) 105px}}
+@media(max-width:600px){.wrap{padding-inline:12px}.intro{padding:16px 0 12px}.logo b{font-size:15px}h1{font-size:23px}.bar{gap:9px}#version{border:0;padding:0}#ports{grid-template-columns:1fr}#points{padding:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.pad{padding:15px}.field input{font-size:15px;padding-right:46px}.field span{right:6px;font-size:11px}.field label{font-size:12px}#readings,#drivers{gap:10px}#readings label small,#drivers label small{display:block}.shield{font-size:13px}.legend{padding:12px}.title{gap:4px}}
+@media print{body{background:white;font-size:10pt}.wrap{padding:0}.grid{display:block}header{background:none;color:var(--ink)}#version{color:var(--ink)}.bar button{display:none}.map{background:none;print-color-adjust:exact}#board{max-height:74mm}.panel{border:none;box-shadow:none;overflow:visible}#ports{grid-template-columns:1fr 1fr}.chips{display:none}.port,.field,#probes label,#result{break-inside:avoid}.measure{break-before:page}.pad{padding:8px}#readings,#drivers{grid-template-columns:repeat(2,1fr)}.intro{padding:4px 0}.bar{min-height:0}h1{font-size:19pt}}
+</style>
+<header><div class="wrap"><div class="bar between"><div class="flex"><div class="logo"><svg viewBox="0 0 34 34" fill="none" stroke="#9ae1ca" stroke-width="2" aria-hidden="true"><path d="M3 7h9l4 10 4-10h9l-9 21-4-8-4 8Z"/><circle cx="7" cy="7" r="2"/><circle cx="24" cy="17" r="2"/></svg><b>愿板 WISHPCB</b></div><span id="version"></span></div><div class="flex"><button id="print">打印记录</button><button id="download">导出 CSV ↓</button></div></div></div></header>
+<main class="wrap">
+<div class="flex between intro"><div><h1>首板上下电检查</h1><p id="info"></p></div><span class="tag" id="verified"></span></div>
+<div class="shield"><b>共地低压台架　</b>先断电核对线序与地电位，拔下全部跳帽。禁止带电插拔、双路送电或向掉电的直连口施加信号。此页只记录测量，不连接仪器。</div>
+<div class="grid">
+<section class="panel">
+<div class="pad"><div class="title"><h2>测点定位</h2><span class="tag">元件面 · USB 朝右</span></div><p class="desc">点选下方测点查看焊盘。坐标以左下角为原点，单位 mm。先断电固定探头。</p></div>
+<div class="map"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本版器件与 IPC 实际焊盘"></svg></div>
+<div class="legend"><div class="flex between"><b id="selected"></b><span id="coords"></span></div><p id="hint"></p></div>
+<div id="points" aria-label="板载测点"></div>
+<div class="pad ports"><h2>各口接线与供电</h2><div id="ports"></div></div>
+</section>
+<section class="panel pad measure">
+<div class="title"><h2>仪器读数</h2><span class="tag" id="count"></span></div>
+<p class="desc">先单板检查，再用带测量能力的 USB 2.0 标准下行口做主机测试。电流流入 J1 时记正。bMaxPower 请填配置描述符中的十进制原始值。</p>
+<div id="readings"></div>
+<div class="small" id="budget"></div>
+<div id="loadNote"><h2>接口负载</h2><p class="desc">按本版电路逐口核对。RS-422 记录芯片供电脚最低值与两种极性中较小的稳态发送幅度。端接记录电阻两端含直流的差分有效值。仅在跳帽确实拔下时选择“已断开”。</p>
+<div id="drivers"></div><div id="dissipation"></div><p class="desc">端接功耗按 V² / (0.99 × R) 初估，达到 70% 额定功率时预警。须另查实际温度与降额。切换负载前断电。</p></div>
+<div id="result" role="status" aria-live="polite"><div id="state"></div><ul id="messages"></ul><p id="note"></p></div>
+<div style="margin-top:19px"><h2>按阶段确认</h2><p class="desc">本版不跟踪 USB 挂起信号。发送超时只撤销许可，不会关闭主控电源。挂起电流须单独实测。</p></div>
+<div id="probes"></div>
+<p class="desc">本页不保存读数。离开前请导出。超限或波形异常时停止联调，先查原因再上电。</p>
+</section>
+</div>
+<footer>
+<p id="sourceHash"></p>
+<p>USB 2.0 普通总线供电外设筛查采用 100 mA 配置前稳态、每单位 2 mA 配置声明、500 mA 上限和 2.5 mA 挂起上限。电压范围为本项目台架筛查值。读数不能证明整机合规。</p>
+<a href="https://compliance.usb.org/index.asp?UpdateFile=Electrical" target="_blank" rel="noopener noreferrer">USB-IF 电气更新 ↗</a>
+<a href="https://www.ti.com/lit/ds/symlink/tps22918.pdf#page=17" target="_blank" rel="noopener noreferrer">负载开关应用说明 ↗</a>
+<a href="https://www.ti.com/lit/ds/symlink/txu0101.pdf#page=19" target="_blank" rel="noopener noreferrer">TXU0101 供电条件 ↗</a>
+<a href="https://www.ti.com/lit/ds/symlink/txu0202.pdf#page=21" target="_blank" rel="noopener noreferrer">TXU0202 供电条件 ↗</a>
+<a href="https://www.ti.com/lit/ds/symlink/sn65hvd1473.pdf#page=8" target="_blank" rel="noopener noreferrer">SN65HVD1470 负载 ↗</a>
+<a href="https://www.ti.com/lit/ds/symlink/thvd1452.pdf#page=10" target="_blank" rel="noopener noreferrer">THVD1452 负载 ↗</a>
+<a href="https://yageogroup.com/component-documentation/download/specsheet/RC1206FR-07120RL" target="_blank" rel="noopener noreferrer">120 Ω 功率 ↗</a>
+<a href="https://datasheet.lcsc.com/datasheet/pdf/72ec9a363d94a6fd0729e3976f9248d5.pdf?productCode=C2785576#page=23" target="_blank" rel="noopener noreferrer">100 Ω 功率 ↗</a>
+</footer>
+</main>
+<script type="module">
+const data=/*MODEL*/
+/*RULES*/
+/*APP*/
+</script>
+</html>

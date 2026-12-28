@@ -18,17 +18,18 @@
   const j2=find('J2')
   const side=swdPads[0][1]>swdPads[1][1]?'右':'左'
   $('pc-j2').innerHTML='<strong>J2　SWD 下载　·　1 脚在'+side+'</strong><div class="pc-group">'+pins(j2,p=>p[3])+'</div>'
+  if(profile.external5V)$('pc-j2').insertAdjacentHTML('beforeend','<div class="pc-group">'+pins(find('J4'),p=>p[3]==='EXT5V'?'+5V IN':'GND')+'</div>')
   $('pc-arm').textContent=(profile.keyPin?'连接电脑后按 SW2，在 5 秒内确认发送。再按一次撤销。':'本版仅在电脑端确认发送。')+
     '心跳中断 '+profile.idleMs+' ms 后撤销许可。'
   for(const e of ordered){
     const c=find(e.jack)
     const line=document.createElement('article')
     line.className='pc-bank'
-    let control='<p>无跳帽</p>'
+    let control=/*NO_END*/'<p>无跳帽</p>'
     if(e.jumper){
       jumps.set(e.jumper,find(e.jumper))
       control='<button class="pc-jump" data-jump="'+e.jumper+'" aria-pressed="false"><b>'+e.jumper+
-        (e.term?' · 120 Ω':' · TX')+'</b><small>'+(e.term?'按终端位置短接':'短接才接通发送')+'</small></button>'
+        (e.term?' · /*END_OHMS*/ Ω':' · TX')+'</b><small>'+(e.term?'按终端位置短接':'短接才接通发送')+'</small></button>'
     }
     line.innerHTML='<div><h3><b>P'+(e.i+1)+'</b>'+esc(e.type==='uart'?'TTL 串口':e.name)+'</h3><p class="pc-position">'+
       esc([e.speed,e.voltage].filter(Boolean).join(' / '))+'</p><p>'+esc(e.jack+' · '+e.plug)+'</p></div>'+
@@ -53,7 +54,7 @@
     '" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="'+size+'">'+esc(text)+'</text>'
   const lines=(a,width,stroke)=>'<polyline fill="none" stroke="'+stroke+'" stroke-width="'+width+
     '" stroke-linecap="round" stroke-linejoin="round" points="'+a.map(p=>p.join(',')).join(' ')+'"/>'
-  const ties=new Set(['J2','J3',...ordered.map(e=>e.jack),...jumps.keys()])
+  const ties=new Set(['J2','J3',...(profile.external5V?['J4']:[]),...ordered.map(e=>e.jack),...jumps.keys()])
   const first='#ffbd54',ring='#d5e8e1'
   function render(pin='',jump=''){
     const point=contacts.get(pin),couple=jumps.get(jump)
@@ -72,7 +73,7 @@
               box(u-1.12,v+2,2.24,2.2,'#051e22'))
           }
         }
-        if(c.ref==='J2'||c.ref==='J3'){
+        if(c.ref==='J2'||c.ref==='J3'||c.ref==='J4'){
           out.push(lines([[m,-1.35],[m,y-.2]],.28,'#629c90'),word(m,-2,c.ref,2.3,'#103f41'))
         }else if(jumps.has(c.ref))out.push(word(m,y-1.05,c.ref,1.82))
       }else if(c.ref==='J1'){

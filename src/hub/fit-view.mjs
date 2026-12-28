@@ -6,6 +6,11 @@ import {makeSilk} from '../stm32/silk.mjs'
 
 const source=f=>readFileSync(new URL('./tools/'+f,import.meta.url),'utf8')
 const template=source('fit.html'),renderer=source('fit-render.mjs'),script=source('fit.mjs')
+// Keep single-supply archives byte-compatible, including the inline CSP.
+const variant=(text,split)=>text.replace(/^ *\/\* XH \*\/\r?\n([\s\S]*?)^ *\/\* END XH \*\/\r?\n/gm,(_,block)=>{
+  const [power,legacy='']=block.split(/^ *\/\* USB \*\/\r?\n/m)
+  return split?power:legacy
+})
 export function fitPolicy(html){
   const page=html.toString('utf8')
   const digest=tag=>{
@@ -16,7 +21,7 @@ export function fitPolicy(html){
   }
   return "default-src 'none';style-src 'sha256-"+digest('style')+"';script-src 'sha256-"+digest('script')+"';base-uri 'none';object-src 'none';form-action 'none'"
 }
-export function fitFiles(v){
+export function fitScene(v){
   const m=mountModel(v),b=v.board
   const body=envelopeStep(v,m)
   const endpoints=[...v.spec.hub.io].sort((a,b)=>a.slot-b.slot).map(e=>({
@@ -32,8 +37,12 @@ export function fitFiles(v){
   const model={...m,mcu:v.spec.mcu,layers:v.spec.layerCount,endpoints,traces,silk,vias,
     ...(v.spec.hub.supportMm?{support:{diameter:v.spec.hub.supportMm,margin:v.spec.hub.supportMarginMm}}:{}),
     stepSha256:createHash('sha256').update(body).digest('hex')}
-  const page=template.replace('/*MODEL*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
-    .replace('/*RENDER*/',()=>renderer).replace('/*SCRIPT*/',()=>script)
+  return {model,body,draw:variant(renderer,m.xh)}
+}
+export function fitFiles(v){
+  const {model,body,draw}=fitScene(v)
+  const page=variant(template,model.xh).replace('/*MODEL*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
+    .replace('/*RENDER*/',()=>draw).replace('/*SCRIPT*/',()=>variant(script,model.xh))
     .replace('/*FILE*/',()=>body.toString('ascii'))
   return {'fit-3d.html':Buffer.from(page.replace('/*POLICY*/',()=>fitPolicy(page))),'mechanical/board-fit.step':body}
 }

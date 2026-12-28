@@ -28,6 +28,8 @@ with sync_playwright() as pw:
     screen('wiring')
     p.click('[data-page="traffic"]')
     assert '92160' in p.inner_text('#up')
+    assert '92,160' in p.inner_text('#fullCap') and p.locator('#fullTable tr').count()==5
+    assert '80%' in p.inner_text('#fullNotice') and '心跳' in p.inner_text('#fullWhy')
     p.fill('#b0','12')
     assert '核对' in p.inner_text('#result') and p.inner_text('#up')=='—'
     p.fill('#b0','8')

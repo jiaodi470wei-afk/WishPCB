@@ -1,0 +1,3530 @@
+[
+  {
+    "id": 468,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "485",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 62,
+    "unit": 43.44,
+    "schemes": [
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 209,
+    "nc": 20,
+    "nets": 43,
+    "mm": 826.31,
+    "bends": 92,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 469,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 72,
+    "unit": 53.82,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 237,
+    "nc": 16,
+    "nets": 51,
+    "mm": 1119.95,
+    "bends": 113,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 470,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 66,
+    "unit": 47.36,
+    "schemes": [
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 224,
+    "nc": 20,
+    "nets": 46,
+    "mm": 862.33,
+    "bends": 97,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 471,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1410DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 46.88,
+    "schemes": [
+      "THVD1410DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 220,
+    "nc": 20,
+    "nets": 45,
+    "mm": 861.03,
+    "bends": 99,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 472,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 76,
+    "unit": 57.74,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 252,
+    "nc": 16,
+    "nets": 54,
+    "mm": 1156.47,
+    "bends": 117,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 473,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 57.26,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 248,
+    "nc": 16,
+    "nets": 53,
+    "mm": 1218.29,
+    "bends": 118,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 474,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 50.8,
+    "schemes": [
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 235,
+    "nc": 20,
+    "nets": 48,
+    "mm": 897.74,
+    "bends": 101,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 475,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 79,
+    "unit": 61.18,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 263,
+    "nc": 16,
+    "nets": 56,
+    "mm": 1190.71,
+    "bends": 121,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 476,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "422",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 62,
+    "unit": 47.3,
+    "schemes": [
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 217,
+    "nc": 22,
+    "nets": 45,
+    "mm": 880.38,
+    "bends": 106,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 477,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 72,
+    "unit": 57.68,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 245,
+    "nc": 18,
+    "nets": 53,
+    "mm": 1170.64,
+    "bends": 125,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 478,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 66,
+    "unit": 51.22,
+    "schemes": [
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 232,
+    "nc": 22,
+    "nets": 48,
+    "mm": 916.4,
+    "bends": 111,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 479,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1452DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 50.74,
+    "schemes": [
+      "THVD1452DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 228,
+    "nc": 22,
+    "nets": 47,
+    "mm": 916.06,
+    "bends": 113,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 480,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 76,
+    "unit": 61.6,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 260,
+    "nc": 18,
+    "nets": 56,
+    "mm": 1207.16,
+    "bends": 129,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 481,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 61.12,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 256,
+    "nc": 18,
+    "nets": 55,
+    "mm": 1238.42,
+    "bends": 132,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 482,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-422 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "422",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 54.66,
+    "schemes": [
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 243,
+    "nc": 22,
+    "nets": 50,
+    "mm": 951.81,
+    "bends": 115,
+    "signalVias": 2,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 483,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-422 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "422",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 79,
+    "unit": 65.04,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 271,
+    "nc": 18,
+    "nets": 58,
+    "mm": 1241.4,
+    "bends": 133,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 484,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "232",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 64,
+    "unit": 46.11,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 221,
+    "nc": 21,
+    "nets": 48,
+    "mm": 848.47,
+    "bends": 103,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 485,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 56.49,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 249,
+    "nc": 17,
+    "nets": 56,
+    "mm": 1144.13,
+    "bends": 121,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 486,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 68,
+    "unit": 50.03,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 236,
+    "nc": 21,
+    "nets": 51,
+    "mm": 884.49,
+    "bends": 108,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 487,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 49.55,
+    "schemes": [
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 232,
+    "nc": 21,
+    "nets": 50,
+    "mm": 881.18,
+    "bends": 112,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 488,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 60.41,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 264,
+    "nc": 17,
+    "nets": 59,
+    "mm": 1180.65,
+    "bends": 125,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 489,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 59.93,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 260,
+    "nc": 17,
+    "nets": 58,
+    "mm": 1199.59,
+    "bends": 129,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 490,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 53.47,
+    "schemes": [
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 247,
+    "nc": 21,
+    "nets": 53,
+    "mm": 919.89,
+    "bends": 112,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 491,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 81,
+    "unit": 63.85,
+    "schemes": [
+      "TCAN330DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 275,
+    "nc": 17,
+    "nets": 61,
+    "mm": 1214.9,
+    "bends": 129,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 492,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 53,
+    "unit": 34.01,
+    "schemes": [
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 184,
+    "nc": 24,
+    "nets": 35,
+    "mm": 667.35,
+    "bends": 75,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 493,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 63,
+    "unit": 44.39,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 212,
+    "nc": 20,
+    "nets": 43,
+    "mm": 872.83,
+    "bends": 102,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 494,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "3V3",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 60,
+    "unit": 38.65,
+    "schemes": [
+      "TXU0101DBVR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 199,
+    "nc": 21,
+    "nets": 42,
+    "mm": 794.8,
+    "bends": 91,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 495,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 42.07,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 213,
+    "nc": 20,
+    "nets": 44,
+    "mm": 843.59,
+    "bends": 93,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 496,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 70,
+    "unit": 49.03,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 227,
+    "nc": 17,
+    "nets": 50,
+    "mm": 1088.68,
+    "bends": 107,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 497,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 52.45,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 241,
+    "nc": 16,
+    "nets": 52,
+    "mm": 1135.69,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 498,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 64,
+    "unit": 42.57,
+    "schemes": [
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 214,
+    "nc": 21,
+    "nets": 45,
+    "mm": 830.82,
+    "bends": 96,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 499,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 45.99,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 228,
+    "nc": 20,
+    "nets": 47,
+    "mm": 879.61,
+    "bends": 98,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 500,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 只用跳帽断开 TX，P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "3V3",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 63,
+    "unit": 42.09,
+    "schemes": [
+      "3V3",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 210,
+    "nc": 21,
+    "nets": 44,
+    "mm": 809.69,
+    "bends": 94,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 501,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 68,
+    "unit": 45.51,
+    "schemes": [
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 224,
+    "nc": 20,
+    "nets": 46,
+    "mm": 886.73,
+    "bends": 102,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 502,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 52.95,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 242,
+    "nc": 17,
+    "nets": 53,
+    "mm": 1125.2,
+    "bends": 111,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 503,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 79,
+    "unit": 56.37,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 256,
+    "nc": 16,
+    "nets": 55,
+    "mm": 1172.21,
+    "bends": 116,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 504,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "3V3",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 52.47,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 238,
+    "nc": 17,
+    "nets": 52,
+    "mm": 1118.61,
+    "bends": 108,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 505,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 55.89,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 252,
+    "nc": 16,
+    "nets": 54,
+    "mm": 1213.27,
+    "bends": 112,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 506,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 57,
+    "unit": 37.93,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 199,
+    "nc": 24,
+    "nets": 38,
+    "mm": 693.74,
+    "bends": 83,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 507,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 只用跳帽断开 TX，P2 未许可时 TX 高阻。",
+    "types": [
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 56,
+    "unit": 37.45,
+    "schemes": [
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 195,
+    "nc": 24,
+    "nets": 37,
+    "mm": 695.35,
+    "bends": 79,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 508,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 67,
+    "unit": 48.31,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 227,
+    "nc": 20,
+    "nets": 46,
+    "mm": 889.32,
+    "bends": 98,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 509,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 66,
+    "unit": 47.83,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 223,
+    "nc": 20,
+    "nets": 45,
+    "mm": 907.22,
+    "bends": 107,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 510,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 68,
+    "unit": 46.49,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 229,
+    "nc": 21,
+    "nets": 48,
+    "mm": 845.22,
+    "bends": 98,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 511,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 只用跳帽断开 TX，P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 46.01,
+    "schemes": [
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 225,
+    "nc": 21,
+    "nets": 47,
+    "mm": 861,
+    "bends": 93,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 512,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 72,
+    "unit": 49.43,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 239,
+    "nc": 20,
+    "nets": 49,
+    "mm": 915.02,
+    "bends": 102,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 513,
+    "prompt": "研发台架做 USB 通信调试板，共地，3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 只用跳帽断开 TX，P2 未许可时 TX 高阻，P3 未许可时 TX 高阻。",
+    "types": [
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 48.95,
+    "schemes": [
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0101DBVR"
+    ],
+    "pins": 235,
+    "nc": 20,
+    "nets": 48,
+    "mm": 894.82,
+    "bends": 108,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 514,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 56.87,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 257,
+    "nc": 17,
+    "nets": 56,
+    "mm": 1161.12,
+    "bends": 116,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 515,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 56.39,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 253,
+    "nc": 17,
+    "nets": 55,
+    "mm": 1155.13,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 516,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 82,
+    "unit": 59.81,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 267,
+    "nc": 16,
+    "nets": 57,
+    "mm": 1206.45,
+    "bends": 120,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 517,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 81,
+    "unit": 59.33,
+    "schemes": [
+      "TCAN330DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0101DBVR"
+    ],
+    "pins": 263,
+    "nc": 16,
+    "nets": 56,
+    "mm": 1204.31,
+    "bends": 123,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 518,
+    "prompt": "研发台架做 USB 通信调试板，共地，1.8 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX。",
+    "types": [
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 60,
+    "unit": 41.37,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 210,
+    "nc": 24,
+    "nets": 40,
+    "mm": 739,
+    "bends": 84,
+    "signalVias": 1,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 519,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 70,
+    "unit": 51.75,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 238,
+    "nc": 20,
+    "nets": 48,
+    "mm": 923.57,
+    "bends": 102,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 520,
+    "prompt": "研发台架做 USB 通信调试板，共地，1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 只用跳帽断开 TX，P3 只用跳帽断开 TX。",
+    "types": [
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 49.93,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 240,
+    "nc": 21,
+    "nets": 50,
+    "mm": 877.57,
+    "bends": 103,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 521,
+    "prompt": "研发台架做 USB 通信调试板，共地，1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P1 未许可时 TX 高阻，P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 52.87,
+    "schemes": [
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 250,
+    "nc": 20,
+    "nets": 51,
+    "mm": 947.37,
+    "bends": 107,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 522,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 81,
+    "unit": 60.31,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 268,
+    "nc": 17,
+    "nets": 58,
+    "mm": 1195.5,
+    "bends": 123,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 523,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 85,
+    "unit": 63.25,
+    "schemes": [
+      "TCAN330DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 278,
+    "nc": 16,
+    "nets": 59,
+    "mm": 1240.84,
+    "bends": 127,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 524,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 921600 8N1、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "485",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 62,
+    "unit": 45.34,
+    "schemes": [
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 209,
+    "nc": 20,
+    "nets": 43,
+    "mm": 826.31,
+    "bends": 92,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 525,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 115200、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 52.89,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 235,
+    "nc": 19,
+    "nets": 50,
+    "mm": 1064.38,
+    "bends": 105,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 526,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 921600 8N1、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 72,
+    "unit": 55.72,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 237,
+    "nc": 16,
+    "nets": 51,
+    "mm": 1119.95,
+    "bends": 113,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 527,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 921600 8N1、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 54.79,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 235,
+    "nc": 19,
+    "nets": 50,
+    "mm": 1064.38,
+    "bends": 105,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 528,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 921600 8N1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 66,
+    "unit": 49.26,
+    "schemes": [
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 224,
+    "nc": 20,
+    "nets": 46,
+    "mm": 862.33,
+    "bends": 97,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 529,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 921600 8N1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1450DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 65,
+    "unit": 48.78,
+    "schemes": [
+      "THVD1450DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 220,
+    "nc": 20,
+    "nets": 45,
+    "mm": 861.03,
+    "bends": 99,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 530,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 56.81,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 250,
+    "nc": 19,
+    "nets": 53,
+    "mm": 1099.58,
+    "bends": 109,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 531,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 56.33,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 246,
+    "nc": 19,
+    "nets": 52,
+    "mm": 1146.82,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 532,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 921600 8N1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 76,
+    "unit": 59.64,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 252,
+    "nc": 16,
+    "nets": 54,
+    "mm": 1156.47,
+    "bends": 117,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 533,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 921600 8N1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 59.16,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 248,
+    "nc": 16,
+    "nets": 53,
+    "mm": 1218.29,
+    "bends": 118,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 534,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 921600 8N1、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 58.71,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 250,
+    "nc": 19,
+    "nets": 53,
+    "mm": 1099.58,
+    "bends": 109,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 535,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 921600 8N1、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "485",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 58.23,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 246,
+    "nc": 19,
+    "nets": 52,
+    "mm": 1146.82,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 536,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-485 921600 8N1、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 52.7,
+    "schemes": [
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 235,
+    "nc": 20,
+    "nets": 48,
+    "mm": 897.74,
+    "bends": 101,
+    "signalVias": 2,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 537,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 60.25,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1410DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 261,
+    "nc": 19,
+    "nets": 55,
+    "mm": 1133.89,
+    "bends": 113,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 538,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-485 921600 8N1、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 79,
+    "unit": 63.08,
+    "schemes": [
+      "TCAN330DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 263,
+    "nc": 16,
+    "nets": 56,
+    "mm": 1190.71,
+    "bends": 121,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 539,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-485 921600 8N1、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "485",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 62.15,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1450DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 261,
+    "nc": 19,
+    "nets": 55,
+    "mm": 1133.89,
+    "bends": 113,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 540,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-422 115200、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 56.75,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 243,
+    "nc": 21,
+    "nets": 52,
+    "mm": 1115.08,
+    "bends": 117,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 541,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 75,
+    "unit": 60.67,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 258,
+    "nc": 21,
+    "nets": 55,
+    "mm": 1150.28,
+    "bends": 121,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 542,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-422 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "422",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 60.19,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 254,
+    "nc": 21,
+    "nets": 54,
+    "mm": 1181.35,
+    "bends": 127,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 543,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-422 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "422",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 64.11,
+    "schemes": [
+      "TCAN332DR",
+      "THVD1452DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 269,
+    "nc": 21,
+    "nets": 57,
+    "mm": 1184.59,
+    "bends": 125,
+    "signalVias": 3,
+    "pairSkew": 0.052,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 544,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 460800 8E1、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "232",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 64,
+    "unit": 50.61,
+    "schemes": [
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 221,
+    "nc": 21,
+    "nets": 48,
+    "mm": 848.47,
+    "bends": 103,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 545,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 115200、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 55.56,
+    "schemes": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 247,
+    "nc": 20,
+    "nets": 55,
+    "mm": 1088.57,
+    "bends": 113,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 546,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 460800 8E1、3.3 V TTL 57600、3.3 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 60.99,
+    "schemes": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 249,
+    "nc": 17,
+    "nets": 56,
+    "mm": 1144.13,
+    "bends": 121,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 547,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 460800 8E1、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 60.06,
+    "schemes": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 247,
+    "nc": 20,
+    "nets": 55,
+    "mm": 1088.57,
+    "bends": 113,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 548,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 460800 8E1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 68,
+    "unit": 54.53,
+    "schemes": [
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 236,
+    "nc": 21,
+    "nets": 51,
+    "mm": 884.49,
+    "bends": 108,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 549,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 460800 8E1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TRSF3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 67,
+    "unit": 54.05,
+    "schemes": [
+      "TRSF3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 232,
+    "nc": 21,
+    "nets": 50,
+    "mm": 881.18,
+    "bends": 112,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 550,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 59.48,
+    "schemes": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 262,
+    "nc": 20,
+    "nets": 58,
+    "mm": 1123.77,
+    "bends": 117,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 551,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 76,
+    "unit": 59,
+    "schemes": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 258,
+    "nc": 20,
+    "nets": 57,
+    "mm": 1154.33,
+    "bends": 121,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 552,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 460800 8E1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 64.91,
+    "schemes": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 264,
+    "nc": 17,
+    "nets": 59,
+    "mm": 1180.65,
+    "bends": 125,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 553,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 460800 8E1、3.3 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 64.43,
+    "schemes": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 260,
+    "nc": 17,
+    "nets": 58,
+    "mm": 1199.59,
+    "bends": 129,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 554,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 460800 8E1、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 63.98,
+    "schemes": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 262,
+    "nc": 20,
+    "nets": 58,
+    "mm": 1123.77,
+    "bends": 117,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 555,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 460800 8E1、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "232",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 76,
+    "unit": 63.5,
+    "schemes": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 258,
+    "nc": 20,
+    "nets": 57,
+    "mm": 1154.33,
+    "bends": 121,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 556,
+    "prompt": "研发台架做 USB 通信调试板，共地，RS-232 460800 8E1、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 71,
+    "unit": 57.97,
+    "schemes": [
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 247,
+    "nc": 21,
+    "nets": 53,
+    "mm": 919.89,
+    "bends": 112,
+    "signalVias": 4,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 557,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 80,
+    "unit": 62.92,
+    "schemes": [
+      "TCAN332DR",
+      "TRS3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 273,
+    "nc": 20,
+    "nets": 60,
+    "mm": 1158.08,
+    "bends": 121,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 558,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 500 kbit/s、RS-232 460800 8E1、1.8 V TTL 57600、1.8 V TTL 9600。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 81,
+    "unit": 68.35,
+    "schemes": [
+      "TCAN330DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 275,
+    "nc": 17,
+    "nets": 61,
+    "mm": 1214.9,
+    "bends": 129,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 559,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、RS-232 460800 8E1、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "232",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 80,
+    "unit": 67.42,
+    "schemes": [
+      "TCAN332DR",
+      "TRSF3221EIPWR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 273,
+    "nc": 20,
+    "nets": 60,
+    "mm": 1158.08,
+    "bends": 121,
+    "signalVias": 5,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 560,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 62,
+    "unit": 43.46,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 210,
+    "nc": 23,
+    "nets": 42,
+    "mm": 805.34,
+    "bends": 90,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 561,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 69,
+    "unit": 48.1,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3",
+      "3V3"
+    ],
+    "pins": 225,
+    "nc": 20,
+    "nets": 49,
+    "mm": 1031.61,
+    "bends": 102,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 562,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、3.3 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "direct"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 74,
+    "unit": 51.52,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "3V3"
+    ],
+    "pins": 239,
+    "nc": 19,
+    "nets": 51,
+    "mm": 1081.88,
+    "bends": 104,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 563,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 73,
+    "unit": 52.02,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0202DCUR"
+    ],
+    "pins": 240,
+    "nc": 20,
+    "nets": 52,
+    "mm": 1068.13,
+    "bends": 106,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 564,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 78,
+    "unit": 55.44,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 254,
+    "nc": 19,
+    "nets": 54,
+    "mm": 1117.09,
+    "bends": 108,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 565,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "3V3",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 72,
+    "unit": 51.54,
+    "schemes": [
+      "TCAN332DR",
+      "3V3",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 236,
+    "nc": 20,
+    "nets": 51,
+    "mm": 1061.1,
+    "bends": 103,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 566,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、3.3 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 54.96,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 250,
+    "nc": 19,
+    "nets": 53,
+    "mm": 1155.97,
+    "bends": 109,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 567,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 66,
+    "unit": 47.38,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 225,
+    "nc": 23,
+    "nets": 45,
+    "mm": 841.36,
+    "bends": 95,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 568,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 65,
+    "unit": 46.9,
+    "schemes": [
+      "TCAN332DR",
+      "3V3",
+      "TXU0101DBVR"
+    ],
+    "pins": 221,
+    "nc": 23,
+    "nets": 44,
+    "mm": 855.45,
+    "bends": 94,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 569,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 77,
+    "unit": 55.94,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 255,
+    "nc": 20,
+    "nets": 55,
+    "mm": 1104.05,
+    "bends": 111,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 570,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 76,
+    "unit": 55.46,
+    "schemes": [
+      "TCAN332DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 251,
+    "nc": 20,
+    "nets": 54,
+    "mm": 1099.55,
+    "bends": 104,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 571,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 81,
+    "unit": 58.88,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 265,
+    "nc": 19,
+    "nets": 56,
+    "mm": 1151.4,
+    "bends": 112,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 572,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、3.3 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 只用跳帽断开 TX，P3 未许可时 TX 高阻，P4 未许可时 TX 高阻。",
+    "types": [
+      "can",
+      "direct",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0101DBVR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 80,
+    "unit": 58.4,
+    "schemes": [
+      "TCAN332DR",
+      "3V3",
+      "TXU0101DBVR",
+      "TXU0101DBVR"
+    ],
+    "pins": 261,
+    "nc": 19,
+    "nets": 55,
+    "mm": 1147.24,
+    "bends": 118,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 573,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F103C8T6",
+    "parts": 69,
+    "unit": 50.82,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 236,
+    "nc": 23,
+    "nets": 47,
+    "mm": 875.61,
+    "bends": 99,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 574,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 只用跳帽断开 TX，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 80,
+    "unit": 59.38,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0202DCUR",
+      "TXU0202DCUR"
+    ],
+    "pins": 266,
+    "nc": 20,
+    "nets": 57,
+    "mm": 1138.43,
+    "bends": 118,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  },
+  {
+    "id": 575,
+    "prompt": "研发台架做 USB 通信调试板，共地，经典 CAN 250 kbit/s、1.8 V TTL 115200、1.8 V TTL 57600、1.8 V TTL 9600。CAN 只用控制器监听，不要硬件静默。独立活动灯，按键许可发送，四层板，R3 圆角，优化布局布线。P2 未许可时 TX 高阻，P3 未许可时 TX 高阻，P4 只用跳帽断开 TX。",
+    "types": [
+      "can",
+      "shifted",
+      "shifted",
+      "shifted"
+    ],
+    "expected": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "mcu": "STM32F072C8T6",
+    "parts": 84,
+    "unit": 62.32,
+    "schemes": [
+      "TCAN332DR",
+      "TXU0101DBVR",
+      "TXU0101DBVR",
+      "TXU0202DCUR"
+    ],
+    "pins": 276,
+    "nc": 19,
+    "nets": 58,
+    "mm": 1183.94,
+    "bends": 118,
+    "signalVias": 3,
+    "pairSkew": 0,
+    "busVias": 0,
+    "missing": []
+  }
+]

@@ -38,6 +38,29 @@ def one(folder, pattern):
     return paths[0]
 
 
+def check_sources(z,d,k):
+    original = {}
+    if 'firmware-release.json' in z.namelist():
+        r = json.loads(z.read('firmware-release.json'))
+        require(r['id'] == d['id'] and r['schema'] == 1, k)
+        require(r['designSha256'] == digest(z.read('design.json')), k)
+        allowed = {'firmware/'+n for n in ['link.html','main.c','can.h','BUILD.md']}
+        for c in r['changes']:
+            name = c['path']
+            require(name in allowed and name not in original, k)
+            require(c['original'] == 'snapshot/'+name+'.txt', k)
+            require(c['before'] == d['files'][name] != c['after'] == digest(z.read(name)), k)
+            original[name] = c['original']
+        require(set(original) == allowed, k)
+    require(digest(z.read('design.json')) == z.read('sha256.txt').decode().strip(), k)
+    for name,sha in d['files'].items():
+        require(digest(z.read(original.get(name,name))) == sha, f'{k} {name} source hash')
+    if 'power.html' in z.namelist():
+        require(b'function stopAttempt' in z.read('firmware/link.html'), k)
+        require(b'can_ack(' in z.read('firmware/can.h'), k)
+    return original
+
+
 def artifacts(folder, row, cam, fit, solid, sheet, turn):
     k = row['key']
     f, n = row['firmware'], row['native']
@@ -49,6 +72,10 @@ def artifacts(folder, row, cam, fit, solid, sheet, turn):
         m = json.loads(firmware.read('manifest.json'))
         d = json.loads(z.read('design.json'))
         proof = json.loads(z.read('native-check.json'))
+        check_sources(z,d,k)
+        if 'power.html' in z.namelist():
+            require(z.read('power.html') == (folder / 'power.html').read_bytes(), k)
+            require(digest(z.read('firmware/link.html')) == m['viewerSha256'], k)
         require(proof['id'] == d['id'] == m['project'], k)
         require(proof['ok'] and proof['manufacturing']['ok'] and n['erc'] == n['drc'] == 0, k)
         require(d['spec']['mcu'] == row['mcu'] == m['mcu'], k)
@@ -136,7 +163,7 @@ def merged(args):
     for label in ['npth', 'pth', 'locations']:
         require(sum(item[label] for item in fit) == meta[label], 'mechanical sum ' + label)
     keep = [k for k in configs if (type(k) is int) == args.matrix]
-    require(len(keep) == (575 if args.matrix else 30), 'incomplete series')
+    require(len(keep) == (575 if args.matrix else 39), 'incomplete series')
     require(set(keep) <= repeat.keys(), 'missing replays')
     rows = []
     for k in keep:

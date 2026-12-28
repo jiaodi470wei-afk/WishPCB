@@ -16,12 +16,22 @@ typedef struct {
 static Frame fifo[CAN_Q],pending;
 static volatile uint8_t can_head,can_tail;
 static uint8_t can_busy,can_fault;
+/* Avoid blocking every other port on a bus held dominant. The tick bound
+ * applies to each transition. Keep a finite poll bound if SysTick stalls. */
+static int can_ack(u32 mask,u32 value){
+    u32 start=ticks;
+    for(u32 left=8192;left;--left){
+        if((MSR&mask)==value)return 1;
+        if(ticks-start>=2u)return 0;
+    }
+    return 0;
+}
 static int can_mode(int enabled){
     drive(port[CAN_INDEX].en,1);
     CANREG(0x14)=0;
     TSR=BIT(7); /* abort mailbox 0 */
     MCR=BIT(6)|BIT(4)|BIT(0); /* ABOM, NART, INRQ */
-    if(!wait_bits(&MSR,3,1))return 0;
+    if(!can_ack(3,1))return 0;
     CANREG(0x1c)=CAN_BTR|(enabled?0:BIT(31));
     CANREG(0x200)|=1;
     CANREG(0x21c)=0;
@@ -34,7 +44,7 @@ static int can_mode(int enabled){
     TSR=1;
     MCR&=~1u;
     /* Wait for 11 recessive bits. Stay silent if the line is stuck. */
-    if(!wait_bits(&MSR,1,0)){
+    if(!can_ack(1,0)){
         MCR|=1;
         return 0;
     }

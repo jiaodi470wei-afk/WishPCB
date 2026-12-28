@@ -5,6 +5,10 @@ import {canon} from '../rail/quantities.mjs'
 import {lockText,preserveSlots} from './locks.mjs'
 import {parameters} from './config.mjs'
 import {phrasing,applySettings} from './phrases.mjs'
+import {clauses,validateModes,collectRemoval,removalVerb,badRemoval} from './constraints.mjs'
+import {termTerms} from './termination.mjs'
+import {domainTerms} from './domain.mjs'
+import {supplyTerms} from './supply-terms.mjs'
 import {txTerms} from './ttl-policy.mjs'
 import {connectorTerms} from './connector-terms.mjs'
 import {driverTerms,carryCriteria} from './driver-terms.mjs'
@@ -41,7 +45,7 @@ function rates(s){
   return [...text.matchAll(baud)].filter(m=>m[2]||Number(m[1])>=1200)
     .map(m=>Math.round(Number(m[1])*(m[2]==='K'?1000:m[2]==='M'?1e6:1)))
 }
-function readLinks(text,old,put,issues,bound){
+function readLinks(text,old,put,issues,bound,removed){
   const ports=old?structuredClone(old.links):[]
   let touched=false
   const requested=new Map()
@@ -81,10 +85,11 @@ function readLinks(text,old,put,issues,bound){
     distributed={rates:rates(numbers),serial:/串口|波特率/.test(all)}
     return ','
   })
-  const globalText=text.replace(/(?:RS(?:485|232|422)|TTL|UART|CAN)(?:口)?(?:都|均)(?:是|为|设为|用|要)?\d{4,6}/g,'')
+  const unscoped=text.split(/[,;。]/).filter(z=>!/(?:P\d|第\d+(?:路|口))/.test(z)).join(',')
+  const globalText=unscoped.replace(/(?:RS(?:485|232|422)|TTL|UART|CAN)(?:口)?(?:都|均)(?:是|为|设为|用|要)?\d{4,6}/g,'')
   const shared=globalText.match(/(?:所有|全部|各|每)(?:路)?(?:串口|异步口)(?:波特率)?(?:都|均|统一)?(?:改成|改为|为|用)?(\d{4,6})|(?:串口)?(?:波特率)?(?:都|均|统一|共用|全部)(?:是|为|设为|使用|改为|用)?(\d{4,6})/)
   const globalRate=Number(shared?.[1]??shared?.[2])
-  const common=text.match(/(?:各(?:路|口)|每(?:路|口)|全部|所有)(?:串口|异步口)?(?:均|使用|采用|都|用|改为|为)?(8[NEO][12]|偶校验|奇校验|无校验)|(?:都|均|统一|共用)(?:是|为|设为|采用|使用|用)?(?:\d{4,6}[、,]?)?(8[NEO][12]|偶校验|奇校验|无校验)/)
+  const common=unscoped.match(/(?:各(?:路|口)|每(?:路|口)|全部|所有)(?:串口|异步口)?(?:均|使用|采用|都|用|改为|为)?(8[NEO][12]|偶校验|奇校验|无校验)|(?:都|均|统一|共用)(?:是|为|设为|采用|使用|用)?(?:\d{4,6}[、,]?)?(8[NEO][12]|偶校验|奇校验|无校验)/)
   const commonFormat=common?.[1]??common?.[2]
   for(const group of text.split(/[,;。\n]+/)){
     if(!group)continue
@@ -110,6 +115,10 @@ function readLinks(text,old,put,issues,bound){
     return list[0]
   }
   for(const line of parts){
+    if(old&&collectRemoval(line,old,removed,issues))continue
+    if(old&&[...line.replace(/(?:换成|改成|改为|更换为|替换为)第\d+路(?=RS|UART|TTL|CAN)/g,'').matchAll(/P\d+|第\d+(?:路|口)/g)].length>1&&/改|移除|删|设|\d{4,}|8[NEO][12]/.test(line)){
+      issues.add('多口改版请按 P 编号分别写明速率、格式或删除操作。');continue
+    }
     const items=[...line.matchAll(protocol)]
     const target=line.match(/(?:P(\d+)|第(\d+)(?:路|口))/)
     const index=target?Number(target[1]??target[2])-1:null
@@ -137,10 +146,7 @@ function readLinks(text,old,put,issues,bound){
       if(!rate.length&&/\d{2,}|\d(?:BPS|BAUD|波特|BIT)/.test(other))issues.add('请明确端口速率和单位。')
       if(rate.length>1)issues.add('同一端口给出了多个速率。')
       if(rate.length===1||format||level!=null)edit(index,{...ports[index],...(rate.length?{rate:rate[0]}:{}),...(format?{format}:{}),...(level!=null?{level}: {})},{rate:rate[0],format,level})
-      else if(/去掉|删掉|移除|取消/.test(line)){
-        if(!ports[index])issues.add('无法移除不存在的端口。')
-        else{ports.splice(index,1);touched=true}
-      }
+      else if(removalVerb.test(line))issues.add(badRemoval)
     }
     for(const [i,token] of items.entries()){
       const type=token[0]==='CAN'?'can':token[0].startsWith('RS')?token[0].slice(2):'uart'
@@ -150,11 +156,7 @@ function readLinks(text,old,put,issues,bound){
       const prev=i?prefix.split(/[、和与及+]/).at(-1):prefix
       const quantity=prev.replace(/第\d+(?:路|口)/g,'').match(/(\d+)(?:个|路|口)(?!.*(?:口|路))/)?.[1]
       const number=quantity??(prev.endsWith('双')?2:1)
-      if(old&&/不要|不需要|无需|不用|不再要|去掉|删掉|移除|取消/.test(prev)){
-        if(!ports.some(e=>e.type===type))issues.add('没有匹配的端口可移除。')
-        else{for(let k=ports.length-1;k>=0;k--)if(ports[k].type===type)ports.splice(k,1);touched=true}
-        continue
-      }
+      if(old&&removalVerb.test(prev)){issues.add(badRemoval);continue}
       if(/不要|不需要|无需|不用/.test(prev))continue
       const fmt=formatOf(after),list=rates(after)
       const voltsText=prev.replace(/(?:USB)?5V供电/g,'')+' '+after
@@ -199,6 +201,8 @@ function readLinks(text,old,put,issues,bound){
         const entry={type,...(list.length?{rate:list[k]??list[0]}:{}),...(format?{format}:{}),...(type==='uart'&&volts!=null?{level:volts}:{})}
         carryCriteria(current,entry)
         if(current?.connector)entry.connector=current.connector
+        if(current?.type===type&&current?.terminationOhm!=null)entry.terminationOhm=current.terminationOhm
+        if(type==='uart'&&volts===3.3&&current?.targetRef)entry.targetRef=true
         if(type==='uart'&&current?.txHiZ!=null)entry.txHiZ=current.txHiZ
         if(current?.peer&&(current.type===type||bound.has(assigned)))entry.peer=current.peer
         if(assigned!==null)edit(assigned,entry,{type,rate:entry.rate,format:fmt,level})
@@ -236,17 +240,24 @@ function readLinks(text,old,put,issues,bound){
       edit(i,{...e,...(format?{format}:{}),...(globalRate?{rate:globalRate}:{})})
     }
   }
+  if(removed.size)touched=true
+  for(const i of removed)if(requested.has(i))issues.add('同一口不能同时删除和改参数。')
   for(const {count,serial}of totals){
-    if((serial?ports.filter(e=>e.type!=='can'):ports).length!==count)issues.add('声明的端口总数与逐路需求不一致。')
+    if(ports.filter((e,i)=>!removed.has(i)&&(!serial||e.type!=='can')).length!==count)issues.add('声明的端口总数与逐路需求不一致。')
   }
   if(touched)put('links',ports)
 }
 export function parseHub(raw,{readLocks,isRevision,prior}){
   const out={auto:true,hub:true},issues=new Set(),refs=new Set()
   const bound=new Set()
-  const gates=txTerms(tidy(raw),issues)
+  const source=clauses(tidy(raw),issues,isRevision)
+  const supply=supplyTerms(source,issues,{isRevision,prior})
+  if(supply.external5V!==undefined)out.external5V=supply.external5V
+  const power=domainTerms(supply.text,issues)
+  const gates=txTerms(power.text,issues)
   const driver=driverTerms(gates.text,issues,prior?.hub)
-  const socket=connectorTerms(driver.text,issues)
+  const ends=termTerms(driver.text,issues)
+  const socket=connectorTerms(ends.text,issues)
   const t=preserveSlots(namedRevision(socket.text,prior?.hub,issues,bound),prior?.hub,issues)
   const put=(k,v)=>{
     if(Object.hasOwn(out,k)&&!same(out[k],v))issues.add('条件矛盾，请核对 '+k+'。')
@@ -301,11 +312,11 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
   else if(/优化|美化|整齐|规整|对齐/.test(t)){put('tidy',true);if(isRevision)put('refine',true)}
   const rest=t.replace(new RegExp(no+'(?:隔离|CANFD|屏幕|无线|蓝牙|电池|硬件流控)','g'),'')
   for(const m of rest.matchAll(/(\d+(?:\.\d+)?)V(?:直流)?(?:输入供电|供电|电源输入)|(?:输入电源|电源输入|供电电压|输入电压|电源|供电)(?:是|为|用|改为|改到)?(\d+(?:\.\d+)?)V/g))
-    if(+(m[1]??m[2])!==5)issues.add('通信板需要 USB 5 V 供电。')
+    if(+(m[1]??m[2])!==5)issues.add('本板供电仅支持 USB 5 V 或外接稳压限流 5 V。')
   if(/(?:^|[^\d.])(?:[6-9]|[1-9]\d+)(?:\.\d+)?V(?:电源|输入|输出|转|转为|直流|交流|接入|供电|电平|[,。;、]|$)/.test(rest))
-    issues.add('仅支持 USB 5 V 供电。目标板参考电压为 1.8 至 5 V。')
+    issues.add('本板仅支持 5 V 供电。目标板参考电压为 1.8 至 5 V。')
   if([...rest.matchAll(/(\d+(?:\.\d+)?)V/g)].some(m=>Number(m[1])>5))
-    issues.add('通信板只接 USB 5 V，目标逻辑参考电压不得超过 5 V。')
+    issues.add('通信板的 USB 和外接电源均为 5 V，目标逻辑参考电压不得超过 5 V。')
   if(/(?:逻辑电平|电平转换|电平(?:是|为)?[\d.]+V|[\d.]+V电平)/.test(rest)&&!/TTL|UART/.test(rest)&&!prior?.hub?.io?.some(p=>p.type==='uart'))
     issues.add('请明确需要转换逻辑电平的 TTL 端口。')
   if(/(?:4|四)(?:根)?线(?:制|式)?(?:的)?RS485|RS485(?:为|用|是|要|接口|采用|[,、]){0,3}(?:4|四)(?:根)?线|(?:2|两|二)(?:根)?线(?:制|式)?(?:的)?RS422|RS422(?:为|用|是|要|接口|采用|[,、]){0,3}(?:2|两|二)(?:根)?线/.test(rest))
@@ -316,8 +327,8 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
   if(/收发灯(?:分开|独立|各|分别)|分开发送和接收|收发分开(?:的)?(?:灯|指示)|(?:收发|TX和RX|TX、RX)(?:各|分别)(?:有|带|一|1|个|盏|单独|独立|两|2)*(?:灯|指示灯)|只监听不发|监听不发|不允许发送|禁止发送|永不发|[4-9]路(?:独立)?串口|[5679]个?数据位|1\.5个?停止位|双工切换|信号发生|电平自动识别|波特率自适应|波特率可调|动态改速|动态设置|任意波特率|示波器|波形|硬件采样|过流保护|过压保护|限流保护|自动波特率|CAN-?FD|CANXL|CANOPEN|J1939|LIN(?!K)|FLEXRAY|GPIB|ETHERCAT|PROFIBUS|RS449|RS423|RS530|隔离|不共地|非共地|独立地|高压|市电|车载|车规|OBD|汽车|工业现场|浪涌|防雷|保护等级|热插拔|供电输出|给目标板供电|外接电源|电池|USB[-_]?C|TYPE-?C|原生USB|USB主机|USBHID|虚拟串口|免驱|蓝牙|无线|WI-?FI|以太网|MODBUS|转发|路由|网关|互转|自动桥接|透明桥接|自动应答|硬件流控|RTS|CTS|总线互联|菊花链|端口桥接|RS422半双工|半双工RS422|全双工RS485|RS485全双工|RS485四线|四线RS485|总线供电|板载存储|掉电|板载显示|屏幕|SD卡|无损|不丢|满速|满载|自动识别波特率|自动检测波特率|硬件时间戳|纳秒|微秒精度|远程帧|只收不发|永久只读|只接收|[5679][NEO][12]|8[MS][12]|SPI|I2C|ADC|PWM|继电器|逻辑分析仪|电机|传感器/.test(rest))
     issues.add('仅支持共地低压研发台架的 USB-B 分口调试。不能省略未支持的电气、协议或吞吐条件。')
   if(/STM32|ESP32|ATMEGA|CH32|CH34\d|TCAN\d|THVD\d|MAX\d|MCP\d|SP32\d|SN65HVD|ISO\d|TRS\d|TXU\d/.test(t))issues.add('通信台按功能约束自动选型，暂不接受固定芯片。')
-  if([...t.matchAll(/(\d+(?:\.\d+)?)Ω/g)].some(m=>+m[1]!==120))issues.add('差分端接仅支持跳选 120 Ω。')
-  if(/(?:无|不要|取消|移除|去掉|不用|不接)(?:USB|电脑|供电|共地)/.test(t))issues.add('需要 USB 连接电脑并供电，全板共地。')
+  if([...t.matchAll(/(\d+(?:\.\d+)?)Ω/g)].some(m=>+m[1]!==120))issues.add('差分端接支持跳选 120 Ω。RS-422 接收端 100 Ω 请按端口另写一句。')
+  if(/(?:无|不要|取消|移除|去掉|不用|不接)(?:USB|电脑|供电|共地)/.test(t))issues.add('需要 USB 连接电脑并给通信桥供电，全板共地。')
   if(/传统串口|普通串口|差分串口(?!RS)|(?:和|加|及|与|另外|还有)(?:\d+(?:个|路))?串口(?:[,;。]|$)/.test(rest)&&
     !/(?:串口)(?:的)?(?:数据|速率|消息|格式)/.test(rest))
     issues.add('请明确额外串口的信号制式，例如 RS-232、两线 RS-485 或 3.3 V TTL。')
@@ -326,8 +337,8 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
   if(/可变电平|可调电平|切换电平|电平可调/.test(t)&&!/跟随|外部参考|VREF/.test(t))
     issues.add('请写明由对端提供逻辑参考电压，或指定固定电平。板上没有电平选择开关。')
   hardLimits(rest,issues)
-  const bindings=new Map(),aliases=new Map()
-  readLinks(byEndpoint(portWords(clean),prior?.hub,issues,bindings,aliases),prior?.hub,put,issues,bound)
+  const bindings=new Map(),aliases=new Map(),removed=new Set()
+  readLinks(byEndpoint(portWords(clean),prior?.hub,issues,bindings,aliases),prior?.hub,put,issues,bound,removed)
   for(const [i,{type,peer}]of bindings){
     if(out.links?.[i]?.type===type)out.links[i].peer=peer
     else issues.add('不能唯一确定 '+peer+' 的端口，请分别写清接口。')
@@ -340,11 +351,23 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
     const next=socket.apply(out.links??prior?.hub?.links)
     if(next)out.links=next
   }
+  for(const e of out.links??[])if(e.targetRef&&e.level!==3.3)delete e.targetRef
+  if(power.apply)power.apply(out,prior?.hub,aliases)
   if(gates.apply)gates.apply(out,prior?.hub,aliases)
   else if(out.txHiZ!=null&&out.links&&prior?.hub)for(const e of out.links)delete e.txHiZ
+  if(ends.apply)ends.apply(out,prior?.hub,aliases)
+  else if(out.termination!=null&&out.links&&prior?.hub)for(const e of out.links)delete e.terminationOhm
+  validateModes(t,out.links??prior?.hub?.links,issues,out)
   explicitGating(t,out.links??prior?.hub?.links,issues)
+  // Apply all P-indexed attributes before renumbering the surviving ports.
+  for(const i of [...removed].sort((a,b)=>b-a)){
+    if(!same(prior.hub.links[i],out.links[i]))issues.add('P'+(i+1)+' 不能同时删口和更改接口参数。')
+    out.links.splice(i,1)
+  }
   const locks=lockText(t,prior?.hub,out,issues)
   readLocks(locks.replace(/(?:优化|美化|规整)(?:布局(?:和|与|、)?)?(?:布线|走线)/g,''),refs,issues,put,isRevision)
+  if(removed.size&&(out.lockRoutes||[...refs].some(ref=>/^J[12][1-4]$/.test(ref)&&Number(ref.at(-1))>Math.min(...removed))))
+    issues.add('删除端口会移动或重新编号已锁定的接口或走线。请明确指定原位替换。')
   if(refs.size)out.lockRefs=[...refs].sort()
   if(!issues.size)try{parameters(out,prior?.hub?{spec:prior}:null)}catch(e){issues.add(e.message)}
   if(issues.size)return {unsupported:[...issues]}
@@ -359,7 +382,10 @@ export function hubPrompt(revision){
     '明确信号口需要直接拧线或螺钉端子时在相应 links 条目给 connector:"screw"，明确保留排针时给 connector:"header"。仅支持 3.5 mm 螺钉式或 2.54 mm 直排针。',
     '只在明确指名设备与特定端口时，在对应 links 对象上传 peer，如 PLC、HMI、打印机、控制器。改速率保留原来的 peer。',
     '要求尽量紧凑才传 compact:true。明确上限传 maxWidthMm / maxHeightMm，确切宽高传 widthMm / heightMm。',
+    '明确本板逻辑由外部稳压限流 5 V 供电、USB 仅供通信桥时，给顶层 external5V:true。改回 USB 单线供电给 external5V:false。普通初版 USB 供电、目标板独立供电和 TTL 5 V 均不写这个字段。',
+    '仅当 3.3 V 逻辑串口的目标板独立供电或可单独断电时，在对应 links 项加 targetRef:true。改回直连要删除该字段。其他 TTL 电平已有目标板参考脚，不重复给出。',
     '所有 TTL 发送统一按许可高阻、接收常开用顶层 txHiZ:true。若单独指定端口，在相应 links 项上给 txHiZ，未许可时高阻为 true，只用跳帽断开 TX 为 false。全局与逐口不能并写。',
+    '整板统一的端接用顶层 termination。按口给出时只在对应 links 项写 terminationOhm，0 表示中间节点不装，120 表示跳选 120 Ω，100 仅支持 RS-422 接收端。不能与整板字段并写。',
     '用户明确要求绝缘垫圈或圆形支承外径时给 supportMm，明确单侧或径向余量才给 supportMarginMm，单位 mm。',
     '按需给 ordered、activity、armKey、indicator、termination、silent、idleMs、bufferBytes、flashKB、ramKB、budgetCny、quantity、layerCount、widthMm、heightMm、maxWidthMm、maxHeightMm、compact、drillMm、cornerRadiusMm、tidy、refine、lockRefs、lockRoutes。',
     revision?'只提取改动，改变端口时给出完整端口数组。':'仅给明示字段。','不支持的要求放 unsupported。'].join('\n')

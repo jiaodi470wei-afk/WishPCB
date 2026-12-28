@@ -1,3 +1,4 @@
+import {checkSeparate} from './supply.mjs'
 import {isDeepStrictEqual as same} from 'node:util'
 import {fitting,panelClearance} from './frame.mjs'
 import {makeSilk} from '../stm32/silk.mjs'
@@ -9,7 +10,7 @@ import {checkStm} from '../stm32/check.mjs'
 import {parameters,hubSpec,validPose,fields} from './config.mjs'
 import {busNet,chargeNet,differential} from './lanes.mjs'
 import {screw,usesBlocks,isJL,widthFor} from './connection.mjs'
-import {families,ids,lines,net,balanced,pinNets,splitRx,rxNets,jumper,label,rateText} from './catalog.mjs'
+import {usesReference,families,ids,lines,net,balanced,pinNets,splitRx,rxNets,jumper,label,rateText} from './catalog.mjs'
 
 const round=x=>Math.round(x*1000)/1000
 const point=p=>[p.x,p.y].map(v=>Math.round(8*v)/8)
@@ -43,7 +44,13 @@ export function checkHub(b,s,old){
   const out=checkStm(b,s,old)
   if(out.some(c=>!c.ok))return out
   const add=(id,label,ok,detail)=>out.push({id,label,ok:!!ok,detail})
-  const m=s.hub.supportMm||usesBlocks(s.hub)?mountModel({id:'verify',board:b,spec:s}):null
+  const m=s.hub.supportMm||s.hub.external5V||usesBlocks(s.hub)?mountModel({id:'verify',board:b,spec:s}):null
+  if(s.hub.external5V){
+    const swd=m.headers.find(c=>c.ref==='J2')
+    const clear=m.xh?.clear&&!m.contacts.length&&swd?.limit>=.8
+    add('hub-plugs','电源与下载插头',clear,clear?'J4 每侧留 1 mm，外壳上方留直出线空间，距板边还余 '+m.xh.edge+
+      ' mm。J2 每侧按 0.8 mm 复核，可用上限 '+swd.limit+' mm。须核对实际插头与线束。':'J4 与 J2 必须同时容得下线束，检查插接空间和本体间距。')
+  }
   if(s.hub.supportMm){
     const radius=s.hub.supportMm/2,min=Math.min(...m.holes.map(o=>o.radius))
     const left=+(min-radius).toFixed(6)
@@ -69,6 +76,8 @@ export function checkHub(b,s,old){
   const usb=usbReport(b)
   add('usb','USB 通信与供电',usb.good&&s.baud===921600&&Math.abs(t.pc.ppm)<=15000&&p.PA9.net==='TX1'&&p.PA10.net==='RX1',
     'USB 数据对 '+usb.n+' / '+usb.p+' mm，主机独占 USART1，921600 8N1。')
+  if(t.external5V)add('split','独立供电与收发通路',checkSeparate(b),
+    'J4 正端串联 D5 后供主板，USB 5 V 只供桥侧。U8 的两侧分别供电，串口上拉不跨电源。共地，须实测掉电与漏电。')
   if(s.layerCount===2)add('hub-usb-tv','数据线保护与回流',part('D4')?.source?.mpn===s.usbProtector&&
     wire('D4','USB_N','USB_P','GND')&&!b.traces.some(t=>t.edge.startsWith('VBUS|D4.')),
     'D4 仅保护 D− 与 D+，VBUS 不穿过数据线下方。导出后复验底层光绘。')
@@ -80,8 +89,11 @@ export function checkHub(b,s,old){
   }),t.need+' 路异步串口 + 1 路电脑串口'+(t.hasCan?' + 独立 CAN':'')+'，估计需 '+t.ram+' B SRAM（含预留）。')
   for(const e of t.io){
     const id=ids(e.i),f=k=>net(e,k),ic=part(id.u),g=jumper(e)
+    const ohms=e.terminationOhm??120
     const ok=wire(id.j,...lines(e))&&(!g?!part(id.link):wire(id.link,...g))&&
-      (!e.term||part(id.term)?.value==='120R'&&wire(id.term,f('TERM'),f(e.type==='can'?'H':e.type==='422'?'A':'B')))
+      (!e.term?!part(id.term):part(id.term)?.value===ohms+'R'&&part(id.link)?.value===ohms+'R'&&
+        part(id.term)?.source.mpn===(ohms===100?'PS06W2F1000T5E':'RC1206FR-07120RL')&&
+        wire(id.term,f('TERM'),f(e.type==='can'?'H':e.type==='422'?'A':'B')))
     const near=(k,supply,n,chip=ic)=>{
       if(!chip)return false
       const pad=chip.pads[k-1],cap=part(id.c(n))
@@ -99,12 +111,12 @@ export function checkHub(b,s,old){
     const pump=e.type!=='232'||[['C1P','C1M'],['C2P','C2M'],['VP'],['VM']].every(([a,b],i)=>
       passive(id.c(i+1),'100nF',f(a),b?f(b):'GND'))
     const ttl=e.type!=='uart'||part(id.tx)?.value==='100R'&&part(id.rx)?.value==='100R'&&
-      (e.level===3.3||passive(id.idle,'47K',f('BIN'),f('REF')))
-    const valid=ok&&guard&&coupled&&idle&&pump&&ttl&&(e.part==='3V3'?!ic&&e.level===3.3:ic?.value===e.part&&wire(id.u,...pinNets(e)))&&
+      (!usesReference(e)||passive(id.idle,'47K',f('BIN'),f('REF')))
+    const valid=ok&&guard&&coupled&&idle&&pump&&ttl&&(e.part==='3V3'?!ic&&e.level===3.3&&!e.targetRef:ic?.value===e.part&&wire(id.u,...pinNets(e)))&&
       (e.type!=='can'||wire(id.esd,f('L'),f('H'),'GND')&&(!e.hwSilent||wire(id.bias,f('S'),'3V3')))&&
       (!e.led||p[e.led].net===f('LED')&&wire(id.led,f('LED'),f('ALED'))&&wire(id.limit,'3V3',f('ALED')))&&
       (!e.en||p[e.en].net===f(e.hwSilent?'S':'EN')&&passive(e.txHiZ?id.gate:id.bias,'10K',e.hwSilent?'3V3':'GND',f(e.hwSilent?'S':'EN')))&&
-      (e.type!=='uart'||wire(id.tx,f(ic?'BOUT':'DIN'),f('JTX'))&&wire(id.rx,f(e.level===3.3?'DOUT':'BIN'),f('RX')))
+      (e.type!=='uart'||wire(id.tx,f(ic?'BOUT':'DIN'),f('JTX'))&&wire(id.rx,f(usesReference(e)?'BIN':'DOUT'),f('RX')))
     if(screw(e)||isJL(part(id.j)??{})){
       const jack=part(id.j),n=lines(e).length
       const good=screw(e)&&jack?.source.mpn==='JL102-3500'+n+'G01'&&jack.footprint==='JL102_1x0'+n+'_P3.50'&&
@@ -116,7 +128,7 @@ export function checkHub(b,s,old){
       ic?.source?.mpn===e.part&&!electricalReason(e,e.part),conditions(e))
     add('hub-p'+(e.i+1),'P'+(e.i+1)+' · '+label[e.type],valid,rateText(e)+'，'+e.part+'，'+
       (e.type==='can'?'采样点 '+e.timing.samplePct+'%':('波特率误差 '+e.timing.ppm+' ppm'))+'。'+
-      (e.txHiZ?'TX 默认高阻，RX 常开。':'')+(g?id.link+(e.term?' 跳选 120 Ω。':' 断开时不输出 TX。'):''))
+      (e.txHiZ?'TX 默认高阻，RX 常开。':'')+(g?id.link+(e.term?' 跳选 '+ohms+' Ω。':' 断开时不输出 TX。'):''))
   }
   const q=pathQuality(b)
   const pad=k=>{const [id,n]=k.split('.');return part(id).pads[+n-1]}
@@ -135,6 +147,11 @@ export function checkHub(b,s,old){
     const matches=([x,y],[a,z])=>Math.hypot(x-c.x-a,y-c.y-z)<.002
     return !silk.get(c.ref)?.paths.some(({points:p})=>p?.length>=2&&matches(p[0],mark[2])&&matches(p[1],mark[3]))
   })
+  if(t.external5V){
+    const pos=silk.get('J4'),marks=pos?.labels
+    if(!marks?.some(l=>l.value==='+5V'&&l.x>part('J4').x)||!marks?.some(l=>l.value==='G'&&l.x<part('J4').x))missing.push(part('J4'))
+    if(!silk.get('D5')?.paths.some(p=>p.points?.length===2&&p.points.every(q=>q[0]>part('D5').x+3.5)))missing.push(part('D5'))
+  }
   const unlabeled=b.components.filter(c=>!silk.get(c.ref)?.label)
   const lights=t.io.filter(e=>e.led&&part(ids(e.i).led).y<10&&
     !silk.get('board').labels.some(q=>q.value==='P'+(e.i+1)))

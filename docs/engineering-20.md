@@ -54,7 +54,7 @@
 1. 专业版 4.1.126.e878aa07 在独立副本运行 ERC、DRC 和铺铜。检查原生引脚号、网络、走线段、焊盘、过孔、板框四段圆弧以及内层顺序。高阻版 ERC 0、DRC 0，共 79 个器件、59 个网络、270 个焊盘，其中 16 个 NC。333 段铜线和 82 个过孔与制造记录一致，含 47 个接地、28 个 3V3、2 个 VBUS 和 5 个信号过孔。
 2. 回读 Gerber、钻孔、IPC-D-356、BOM 和贴装坐标。解析真实参考层图形，以 0.025 mm 间隔查线中心和两边。高阻版两对外部总线共取样 3148 处，USB 两条线各 467 处，取样区内未发现回流缺口。外部线在同网插针周围让开焊盘半径加 0.325 mm，USB 从插座起始 1.35 mm 之后检查。参见 [外部总线取样](../scripts/hub-reference.mjs) 与 [铺铜检查](../src/eda/plot-check.mjs)。
 3. 电气连通正确也可能有图面问题。复查时发现跳帽连线穿过 C64 符号。已重新分配去耦与跳帽区，并从实际图元检查导线是否穿过符号内部。故意复现旧的走线位置会被测试拦下。
-4. [46 个立创编号与厂商型号](hub-parts-20.json) 已按公开产品页核对。另用[独立焊盘表](../src/hub/lands.mjs)逐脚核对本项目采用的焊盘尺寸、间距、孔径与顺序，禁止镜像。表中尺寸用于回归检查，仍须按下单批次的厂商图纸复核。核对型号的日期为 2026-12-28，不提供实时库存和报价。
+4. [47 个立创编号与厂商型号](hub-parts-20.json) 已按公开产品页核对。另用[独立焊盘表](../src/hub/lands.mjs)逐脚核对本项目采用的焊盘尺寸、间距、孔径与顺序，禁止镜像。表中尺寸用于回归检查，仍须按下单批次的厂商图纸复核。核对型号的日期为 2026-12-28，不提供实时库存和报价。
 5. 贴装表的角度以自定义封装为基准。U14 和 U24 的原生角度同为 0°，但从元件面看，1 脚分别在右上和左下。装配页按实际焊盘计算，1 脚坐标分别为 (17.575, 26.300) mm 和 (23.425, 23.700) mm，原点是板框左下角。只以贴装角度一列猜方向会出错。
 
 ## 机壳约束与紧凑版
@@ -86,7 +86,7 @@
 [接口通路核对](../src/hub/circuit-test.mjs)另读专业版导出的 BOM、IPC-D-356A 和固件实际引用的 `board.h`，将订货型号、封装脚号、固件里的数字引脚和端口表互相对照。它不调用生成器的连线函数。每个功能节点只能对应一个实际网络，不同节点不能落入同一网络。所有贴片与通孔器件的焊盘都要归属明确，未连接脚另计。更换网络名字不影响这项连接检查。另按工程图核对名字和位置。
 
 - 以紧凑版的参考电平口 P4 为例。发送由 PB10（U1.21）进入 U14.3，PB1（U1.19）控制 U14.5。接收经独立转换器 U24.4 到 PB11（U1.22）。REF、3V3、跳帽两侧分别检查。与 [F072 复用表](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf#page=44)、[TXU0101 引脚与逻辑表](https://www.ti.com/lit/ds/symlink/txu0101.pdf)及[双通道 TXU0202 引脚表](https://www.ti.com/lit/ds/symlink/txu0202.pdf)对照。其他板用 [F030](https://www.st.com/resource/en/datasheet/stm32f030c8.pdf) 或 [F103](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf) 的引脚与外设资源。
-- 打开 `copper.html`，在「按接口选测点」中选 P4 与「收 PB11」。可用左右箭头逐对检查，导出 CSV 后填写实测结果。坐标原点在元件面左下角。紧凑版有 53 对应导通的测点和 10 对应绝缘的测点。30 版合计检查 7,407 个焊盘，生成 1,477 对导通和 275 对绝缘检查。清单涵盖关键通路，整板连接仍以逐网核对和板厂电测为准。
+- 打开 `copper.html`，在「按接口选测点」中选 P4 与「收 PB11」。可用左右箭头逐对检查，导出 CSV 后填写实测结果。坐标原点在元件面左下角。紧凑版有 53 对应导通的测点和 10 对应绝缘的测点。39 版合计检查 9,703 个焊盘，生成 2,060 对导通和 455 对绝缘检查。清单涵盖关键通路，整板连接仍以逐网核对和板厂电测为准。
 - [破坏性单元测试](../test/hub-circuits.test.mjs)仅修改内存样本，包括交换差分线、参考电源误接、错用收发器、移除使能下拉、碰到 NC 和错配固件复用等。此处的核验不推断信号的模拟性能。
 
 ## 按现场设备名联合调试
@@ -138,7 +138,7 @@
 - 支承外径可指定 3.50 至 8.00 mm，单侧预留可指定 0 至 1.00 mm，步进 0.01 mm。仅给外径时默认每侧 0.20 mm。工程库里搜「PLC 9600 垫圈7mm 单侧0.25mm」会按四孔中最紧处检索。金属垫圈、沉头、垫圈内径和止口配合不在此功能内。
 - 三维文件使用 [STEP AP214](https://downloads.steptools.com/docs/stpfiles/ap214/index.html) 实体。板框圆弧和孔按几何曲面计算。器件为矩形包络，不含焊脚、焊锡、跳帽、线缆、铜与过孔孔壁。插头扩展仅比较排针绝缘座上方的相邻高件。空间估算不能直接用作开模依据。
 - [USB-B01 尺寸图](https://datasheet.lcsc.com/datasheet/pdf/611ecd58d5ea81460478dba520547db5.pdf?productCode=C498173)采用标称高度 10.90 mm。[Samtec TSW](https://suddendocs.samtec.com/catalog_english/tsw_th.pdf) 的 [-07 选项](https://www.samtec.com/products/tsw-105-07-g-s) 按绝缘体与插接段合计 8.38 mm。[Omron B3F-6020](https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf) 按 5.00 mm。阻容和指示灯先按 2 mm，其余贴片按 3 mm 预留。下单前逐一复核实际批次的最大尺寸、公差、底部引脚露出和线缆弯曲。
-- [独立 CAD 回读](../test/hub-step.py)以保存的器件位置和孔表重建预期尺寸，使用 [Open CASCADE Python 接口](https://pypi.org/project/cadquery-ocp/7.7.2/) 检查实体合法性、外接框、体积、圆柱面、孔位和 STEP 哈希。30 版合计 2,159 个实体和 1,181 个安装孔与器件通孔。[离线页面测试](../test/hub-3d.py)在断网环境操作模型、切换视图和核对导出内容。
+- [独立 CAD 回读](../test/hub-step.py)以保存的器件位置和孔表重建预期尺寸，使用 [Open CASCADE Python 接口](https://pypi.org/project/cadquery-ocp/7.7.2/) 检查实体合法性、外接框、体积、圆柱面、孔位和 STEP 哈希。39 版合计 2,816 个实体和 1,555 个安装孔与器件通孔。[离线页面测试](../test/hub-3d.py)在断网环境操作模型、切换视图和核对导出内容。
 
 ## 按每个端口的电气条件选型
 
@@ -247,9 +247,87 @@ P2 的 Y 与 Z 是输出，B 与 A 是输入，只给接收侧提供跳线端接
 
 [分口条件与冲突检查](../test/hub-policy.test.mjs)包含同电平三口、按对端名或插座号指定、反向许可和伪造解析结果等情况。所有口共用一次许可，不支持分别授权、帧间自动高阻或永久强驱动。
 
+## 双仪表工位的端接与改版
+
+> 给双仪表工位做一块共地的 USB 联调板，按输入顺序从左到右布置半双工 RS-485 38400 8E1、全双工 RS-422 115200、全双工 RS-422 230400 和经典 CAN 500 kbit/s。P1 在总线中间，不装端接。P2 接收端在 100 Ω 双绞线末端。P3 接收端在 120 Ω 双绞线末端。P4 可选 120 Ω 终端。P1 收发器共模输入范围至少 ±20 V，P2 采用缓边沿。四个信号口都用螺钉端子。每口独立活动灯，按键确认后才允许发送，电脑断联 1 秒撤销。板框不超过 118 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料不超过 130 元，自动选层，优化布局布线。
+
+[原理图](ends-sheet-20.svg) · [PCB](ends-20.svg) · [选型输入](../scripts/hub-cases.mjs) · [端接解析](../src/hub/termination.mjs)
+
+这条需求没有指定器件。求解器按 CAN、三个串口、波特率、按键和活动灯分配资源，选中 STM32F072C8T6。USB-B 经 CH340N 接主机串口，使用 921600 波特 8N1。各差分口的收发器、接头和端接分开选。
+
+| 物理口 | 选择结果 | 从左向右接线 | 本板端接 |
+| --- | --- | --- | --- |
+| P1 · J11 | THVD2410DR，38400 8E1 | A+、B−、GND | 总线中间，省掉 R41 和 J21 |
+| P2 · J12 | SN65HVD1470DR，115200 8N1 | Y+、Z−、B−、A+、GND | A、B 之间经 J22 接入 R42，100 Ω |
+| P3 · J13 | THVD1452DR，230400 8N1 | Y+、Z−、B−、A+、GND | A、B 之间经 J23 接入 R43，120 Ω |
+| P4 · J14 | TCAN330DR，经典 CAN 500 kbit/s | CANL、CANH、GND | J24 与 R44，120 Ω，先查已有端接 |
+
+各跳帽装配时默认断开。只在断电、确认本端处于相应线缆末端且需要端接时再短接。RS-422 的 Y、Z 为发送对，端接在远处的接收端。本板的 100 Ω 位于接收通路。[TI 差分总线应用说明](https://www.ti.com/lit/an/slla070d/slla070d.pdf#page=13) · [100 Ω 物料 C2785576](https://www.lcsc.com/product-detail/C2785576.html) · [原厂封装表第 23 页](https://datasheet.lcsc.com/datasheet/pdf/72ec9a363d94a6fd0729e3976f9248d5.pdf?productCode=C2785576#page=23)
+
+两层和四层都布通，线长分别为 1,388.17 和 1,171.62 mm。最终选用 104 × 74 mm、R4、四层，内层为 GND 和 3V3。相同四层的常规排法为 1,191.42 mm、198 个转角和 10 个信号过孔。优化后为 167 个转角和 2 个信号过孔，另有 43 个地孔、28 个 3V3 和 2 个 VBUS 过孔。6 组对外差分对都没有过孔，对内几何中心线长度相等。沿差分线按 0.025 mm 采样 10,178 个位置，没有检出参考地缺口。实铺铜的不同网络最小间距为 0.1822 mm。以上是导出文件的几何检查，阻抗与板厂叠层还要另行确认。
+
+> P2 的端接改成 120 Ω，锁定所有接口和全部走线。
+
+`retune` 保留 10 个 J 位号、172 条走线和 75 个过孔。仅 R42 的采购型号从 PS06W2F1000T5E 换成 RC1206FR-07120RL，J22 的阻值提示同步从 100R 改为 120R。对比 16 份光绘与钻孔文件的有效命令，只有顶层丝印变化。两次原生检查均为 ERC 0、DRC 0。若要求新增端接分支却锁住相关线路，规划阶段会报告冲突。
+
+### 首板带宽与电气检查
+
+- `bench.html` 的「吞吐试算」按实际速率、串口帧格式和板上协议估算，另外显示每包 1、4、8、16 或 32 字节时的上限。主版每秒 4 次心跳回复占 116 B。三路串口连续满收，理想 32 字节合包和心跳共 53,625 B/s。此时再收每秒 1,500 帧、每帧 8 字节的经典 CAN 数据，上行至少要 92,625 B/s，已超过 92,160 B/s。四口持续满载会丢数据。P1 攒齐 32 字节约需 8.88 ms，约 3 ms 的分包计时可能使其更早发送。不得把 1,482 帧/秒这一理想余量作为实测承诺。[计算与假设](../src/hub/tools/throughput.mjs)
+- `power.html` 从本版原生 IPC、BOM 与固件引脚表生成，点测点查看网络和坐标。主版有 42 个测点和 23 项记录。先全部断电核对，单板限流检查后再接电脑。实测前所有项留空，页面只在本地运算，离开前可导出 CSV。实际挂起、掉电反灌和恢复许可仍须测量。[供电检查和禁止接法](hub-power-20.md)
+- 许可发送后两路 RS-422 的空闲电平也会驱动远端负载。P2 采用缓边沿收发器。在 100 Ω 试验负载下保证差分输出幅度不低于 2 V 的条件包括芯片电源至少 3.2 V、结温至少 0 ℃。分别测 U12.13、14 对 U12.6、7 的电压，测 U12.9、10 的两种极性。P3 使用不同型号。芯片脚与线缆远端分开测。[TI SN65HVD1470 第 8 页](https://www.ti.com/lit/ds/symlink/sn65hvd1473.pdf#page=8) · [TI THVD1452 第 10 页](https://www.ti.com/lit/ds/symlink/thvd1452.pdf#page=10)
+- 收到外部信号时，在已接入的端接电阻两端测含直流的有效值，按 `V² / (0.99 × R)` 初估最坏耗散。R42 的 100 Ω 按 0.5 W，R43、R44 的 120 Ω 按 0.25 W。达到 70% 提前提示，达到额定值即停止。此比例为本工具的预警值，须复查温升、脉冲和降额。[120 Ω 电阻规格](https://yageogroup.com/component-documentation/download/specsheet/RC1206FR-07120RL#page=1)
+- 撤销或窗口转后台时，调试页停止续期，先发 `04` 再发 `01`。设备须回传匹配码，并报告未链接、未许可、无按键许可和未就绪。未确认时重试，超时断开。主控的 CAN 模式切换等待限制为每次 8,192 轮或两个毫秒节拍，失败拒绝许可。程序正常运行且板上仍有供电时，心跳超时才能起作用。这些措施不能代替独立的硬件保护。[撤销丢包回放](../test/hub-revoke.py) · [CAN 未就绪回放](../test/hub-can-fault.py)
+
+## 两块目标板独立供电
+
+> P2 目标板独立供电，保留其他接口位置，优化布局布线。
+
+这句改动可以接在 `pair` 的双逻辑串口工程后。P2 仍为 3.3 V，原先的 3 针 TX、RX、GND 改为 4 针 TX、RX、REF、GND。原板即使断开 TX 跳帽，RX 仍经 100 Ω 接主控。外部有电且调试板断电时，这条路径可能造成电流注入。[STM32F072 引脚与限制](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf#page=52)
+
+`refmanual` 选用一片 TXU0202，插上跳帽后 TX 即使不发数据也可能保持高电平。以 `both` 为父版，追加「P2 目标板可单独断电」得到 `refgate`，选用两片 TXU0101 分别控制方向，接收在双方正常供电时保持开启。两次均锁定另外 9 个接头。后者先处理转换器附近的短线，再布主控信号，信号过孔从 6 减到 4 个，转角从 144 减到 138 个，消除了原有的一处锐角。
+
+REF 接目标板串口所属的逻辑电源，不能向调试板供电。转换器的掉电特性有明确的电压条件，双方仍须共地。断电顺序、缓慢掉电和旁路电流需用实板检查。详见[电源与串口检查表](hub-power-20.md)。
+
+## 主板独立供电的双仪表工位
+
+> 给双仪表工位做一块共地的 USB 联调板，按输入顺序从左到右布置半双工 RS-485 38400 8E1、全双工 RS-422 115200、全双工 RS-422 230400 和经典 CAN 500 kbit/s。P1 在总线中间，不装端接。P2 接收端在 100 Ω 双绞线末端。P3 接收端在 120 Ω 双绞线末端。P4 可选 120 Ω 终端。P1 收发器共模输入范围至少 ±20 V，P2 采用缓边沿。四个信号口都用螺钉端子。每口独立活动灯，按键确认后才允许发送，电脑断联 1 秒撤销。板框不超过 118 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料不超过 130 元，自动选层，优化布局布线。电脑 USB 只给通信桥供电，板上逻辑用外接稳压 5 V，拔掉 USB 后主控保持供电。
+
+在空白工作台选择「主板独立供电的双仪表工位」或直接输入上面的功能要求。原文没有器件型号。此例用本地规则提取约束，从候选库选型和布线。[原理图](station-sheet-20.svg) · [PCB](station-20.svg) · [上电检查](hub-power-20.md)
+
+![四口分供电版。左侧为复位和电源，主控居中，电脑接口在右。四路差分端子排在下沿。](station-20.svg)
+
+### 选型如何随需求改变
+
+愿板检查了 9 款候选主控。电脑占用 USART1，保留调试口之后还要同时容纳三路串口和经典 CAN。F103C8T6 在此方案只余两路串口。F072C8T6 与 F072CBT6 的资源都够，前者的单板物料估算低 3.60 元。主板选 [STM32F072C8T6](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf#page=44)。备选列表也会标出尚无驱动支持的系列。最终 BOM 共 78 件，33 种料，估算 97.77 元，低于 130 元材料预算。估价没有计入 PCB 板费。
+
+| 板边顺序 | 连接与参数 | 选中物料与取舍 | 本端端接 |
+| --- | --- | --- | --- |
+| P1 · J11 | 485 半双工，38400 8E1 | THVD2410DR，满足要求的共模范围，较高速版本便宜 | 不放电阻和跳帽 |
+| P2 · J12 | 422 全双工，115200 8N1 | SN65HVD1470DR，按规定测试负载选缓边沿 | J22 接通 R42，接收端 100 Ω |
+| P3 · J13 | 422 全双工，230400 8N1 | THVD1452DR，未要求缓边沿 | J23 接通 R43，接收端 120 Ω |
+| P4 · J14 | 经典 CAN，500 kbit/s | TCAN330DR，保留硬件静默控制 | J24 接通 R44，120 Ω，仅在总线端点使用 |
+
+原理图第 15、16 区增加 J4、D5、U8 与上拉、去耦。J1 只给 USB 桥侧供电。J4 经串联二极管、斜率控制和稳压器给主板供电。两路电源共地，**没有隔离**。J4 供电正常时拔掉 USB，主控继续运行。心跳超时 1 秒撤销发送，重新连接后需要按键确认。没有离线存储，不能承诺拔线期间保留数据。J4 与 J2 同时插接的包络估算间隙为 0.275 mm。J4 上方参考高度 19.8 mm 包含 10 mm 直出线余量，需核对实物插头、弯线与机壳公差。
+
+### 对比布线和制造数据
+
+| 104 × 74 mm，R4 | 完成布线 / 尝试 | 外层走线总长 | 转角 | 信号过孔 | 锐角 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 双层候选 | 61 / 248 | 1467.35 mm | 218 | 17 | 0 |
+| 四层选中 | 402 / 496 | 1214.35 mm | 182 | 4 | 0 |
+
+- 顶层放器件与主要信号，第二层为地，第三层为 3V3，底层补充走线。沿板边按功能分组，保持四个信号口位置和左右顺序。两路 422 的收发器和跳帽对齐。优化时预先安排 U8 的两条跨电源域串口线和旁路，BR_TX 由 38.94 mm 缩到 24.56 mm，BR_RX 由 18.06 mm 缩到 16.95 mm，两线均在顶层。这是优化中的局部比较。
+- 选中版比双层候选少 253 mm 走线。全板 83 个过孔中，地 46 个、3V3 30 个、VBUS 3 个，余下 4 个为信号。六对外部差分线均不换层，按设计中心线算每对两线等长。[参考面检查](../scripts/hub-reference.mjs)按 0.025 mm 间隔取样，外部差分线共 10,178 点，USB 数据线离开连接器区域后每线另查 467 点，均找到参考铜。未计算阻抗和传输延迟，板厂叠层仍须确认。
+- 嘉立创 EDA 专业版 ERC 和 DRC 均为 0。把导出的 Gerber 和钻孔重建为连通图，再用 IPC 测试点标记，得到 59 个有名网络、19 个独立空脚，279 个器件焊盘、124 个金属化孔及 4 个安装孔。GND 的 60 个器件焊盘全部连通，包括 11 个通孔。3V3 有 43 个器件焊盘，包括 2 个通孔。最小异网铜距约 0.184 mm。此项检查制造数据，尚未测试实物。
+- 调试包对应配置码 `8C48F2C827CE`，Flash 和静态 RAM 各 4,832 字节。先对照接线卡和 `power.html`，确认 J4 极性、U8 方向和两电源残压。上位机使用 921600 8N1，实测前只用于低占空比短报文，参阅上面的带宽试算。
+
+### 在已有工程上加电源
+
+同样的功能也能从 `ends` 继续改版。输入「电脑 USB 只给通信桥供电，板上逻辑用外接稳压 5 V，拔掉 USB 后主控保持供电。锁定所有接口。」得到 `feed`。程序锁住原来的 10 个接头，新加一组电源电路，原有 172 条走线保留 157 条，75 个过孔保留 69 个。再说「切回 USB 一根线供电，取消外接 5V。」得到 `usbback`，恢复单线供电、电路与配置码，局部走线允许改变。改版保留原有走线的目标与首版全板优化不同，不能用二者的总长度直接评判布线算法。
+
 ## 除了这块四口板，还有哪些设计
 
-[30 组工程与复验记录](hub-cases-20.json)包括 18 个新工程和 12 次增量改版。每个工程均单独完成 EDA 检查、生产文件回读和固件编译。首版、未给速率的输入、首版的高阻改版和紧凑版来自 Codex 宿主传入的原文和结构化意图。其余输入来自[本地回归用例](../scripts/hub-cases.mjs)。全部原文均用本地解析器重新求解，对比电路、布局、布线、BOM 和检查结论。几何一致后应用该版自己的原生铺铜，再对比四个工程源文件的 SHA-256。
+[39 组工程与复验记录](hub-cases-20.json)包括 22 个新工程和 17 次增量改版。每个工程均单独完成 EDA 检查、生产文件回读和固件编译。首版、未给速率的输入、首版的高阻改版和紧凑版来自 Codex 宿主传入的原文和结构化意图。其余输入来自[本地回归用例](../scripts/hub-cases.mjs)。全部原文均用本地解析器重新求解，对比电路、布局、布线、BOM 和检查结论。几何一致后应用该版自己的原生铺铜，再对比四个工程源文件的 SHA-256。
 
 | 代号 | 需求或变更 | 主控 | 层数 | 件数 | 单板物料估算，元 |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -283,8 +361,17 @@ P2 的 Y 与 Z 是输出，B 与 A 是输入，只给接收侧提供跳线端接
 | clamp | 将 wire 的 J13 换为螺钉接头，锁住其它接口 | STM32F072C8T6 | 4 | 77 | 89.61 |
 | pair | 两路不同电平 TTL 分别控制发送，另带 485 和经典 CAN | STM32F072C8T6 | 4 | 75 | 59.38 |
 | both | 为 pair 的 P2 加入独立发送使能 | STM32F072C8T6 | 4 | 80 | 62.80 |
+| ends | 双仪表工位，485、两路 422 和经典 CAN 分别设置端接 | STM32F072C8T6 | 4 | 69 | 91.31 |
+| retune | 锁定接头和走线，P2 端接改为 120 Ω | STM32F072C8T6 | 4 | 69 | 91.27 |
+| refmanual | pair 的 P2 改用 3.3 V 外部参考和双通道转换器 | STM32F072C8T6 | 4 | 79 | 63.30 |
+| refgate | both 的 P2 改用 3.3 V 外部参考与独立 TX 使能 | STM32F072C8T6 | 4 | 83 | 66.24 |
+| station | 双仪表工位，主板由外接稳压 5 V 供电 | STM32F072C8T6 | 4 | 78 | 97.77 |
+| feed | ends 锁定原接头，增设独立 5 V 主板供电 | STM32F072C8T6 | 4 | 78 | 97.77 |
+| solo | 单口 485，独立 5 V，固定双层 | STM32F030C8T6 | 2 | 50 | 35.32 |
+| mixedfeed | 1.8 V TTL、422 和经典 CAN，独立 5 V | STM32F103C8T6 | 4 | 73 | 60.00 |
+| usbback | feed 恢复 USB 一根线供电 | STM32F072C8T6 | 4 | 69 | 91.31 |
 
-[原生原理图读回](../test/hub-page.py)从 30 份专业版导出的 PDF 中提取 27,558 段文本，包括 5,201 个网络标注。对比每份文件的位号、器件值的出现次数和完整网络集合，再检查字号、页面越界和文本框交叠。要求字号至少 5 pt，横纵交叠均超过 0.2 pt 视为冲突。记录绑定工程压缩包内 PDF 的 SHA-256。符号图形与导线仍要看图复核。
+[原生原理图读回](../test/hub-page.py)从 39 份专业版导出的 PDF 中提取 36,311 段文本，包括 6,805 个网络标注。对比每份文件的位号、器件值的出现次数和完整网络集合，再检查字号、页面越界和文本框交叠。要求字号至少 5 pt，横纵交叠均超过 0.2 pt 视为冲突。记录绑定工程压缩包内 PDF 的 SHA-256。符号图形与导线仍要看图复核。
 
 估价不含 PCB、组装、税费、运费、跳帽、线缆和下载器等外部附件。fast、alt、deep 以 main 为父版，锁定 10 个接口、176 条走线和 77 个过孔。分别更换一处物料 U12、U13、U1。按工艺数据逐文件比较，16 份图层和钻孔文件的有效命令均相同。trioz 的两层与四层都能布通，候选总长分别为 1150.36 和 965.46 mm，自动选择四层。
 
@@ -293,7 +380,9 @@ P2 的 Y 与 Z 是输出，B 与 A 是输入，只给接收侧提供跳线端接
 - 最多一路经典 CAN，外加最多三路异步串口。异步口有半双工 RS-485、全双工 RS-422、RS-232、直连 3.3 V TTL、参考电平 TTL 五类，允许重复。排除空板后有 111 种基础组合。[本地求解](hub-matrix-20.json)和[同条件布局对比](hub-comparison-20.json)按输入一一对应。总线长减少 8.27%，转角减少 28.4%，信号过孔减少 79.46%。这是整体变化，其中有一组总长略增。
 - 指定板边从左至右的实际顺序时，有 [741 种基本排列](hub-orders-20.json)。本地为每项生成板子，检查引脚、端口横坐标、布通情况及本地规则。740 种常规布局可完成，余下的一种扩大搜索后完成。此处统计的是不同顺序，不能与组合数相加。
 - [选型枚举](../scripts/hub-variants.mjs)再纳入 CAN 的两种只听方案以及一路高速 485 或高速 232，共有 293 种不同的常规前端组合。对其中有逻辑口的 174 种，再增加全体逻辑发送独立关断、接收常开的设计，共计 **467 种**。同一型号的一颗门控与双向两颗门控按实际电路区分。补充的 [182 种常规前端](hub-variants-20.json)与 [174 种独立门控](hub-highz-20.json)也都已本地布通。467 条输入均无主控和收发器型号，分配出 STM32F030C8T6 9 版、STM32F103C8T6 134 版、STM32F072C8T6 324 版。总计 1,539 个通信端口、110,899 个焊盘、23,369 个网络。对外差分线未使用换层孔，最大对内长度差 0.052 mm。
-- 在此基础上逐口枚举逻辑发送开关，增加 108 种自动高阻与手动跳帽混用的设计。`node scripts/hub-variants.mjs --mixed` 核对这 108 组的需求与选型，`--complete` 汇总 575 种基础电路。`--solve --mixed` 运行本地布局和布线。
+- 在此基础上逐口枚举逻辑发送开关，得到 [108 种自动高阻与手动跳帽混用的设计](hub-mixed-20.json)，基础电路增加到 **575 种**。合计用 STM32F030C8T6 做 9 版、STM32F103C8T6 做 146 版、STM32F072C8T6 做 420 版。有 CAN 时保留不同只听方案的区别。异步口在这组试验中有 7 类低速电路与 2 类高速电路，最多使用一路高速。
+- 继续按共模范围和输出边沿筛选，加入两档宽共模 485 和缓边沿 422。异步口变为 9 类低速加 3 类高速。没有高速口时，0 至 3 个低速口按可重复组合有 220 种。有一个高速口时，还有 3 × 55 种。CAN 有不装与两种装法，去掉全空板，共 **3 × (220 + 3 × 55) − 1 = 1,154 种**。新增 [579 份本地改版记录](hub-locked-20.json)分别用整句需求与增量指令解析，核对约束一致后在父版上实际替换了 759 个收发器。逐版回读生成的工程数据，检查 5,602 个接头、93,480 条走线和 41,108 个过孔的位置不变。范围限引脚和封装兼容的替换。
+- 每种前端取一组端口顺序，分别试遍各口用排针或螺钉端子。对 n 个信号口有 2 的 n 次方种接法。[13,564 次本地布局布线](hub-connectors-20.json)共 959,572 个器件、3,344,888 个焊盘。外部差分线全部同层，对内长度差最大 0.052 mm。85,788 个螺钉位置按工具杆包络检查，最少还剩 1.255 mm。单组摘要绑定从全排针至全端子的全部有序记录。此项与改版试验由本地程序执行，不计入专业版原生复验数量。
 - 枚举固定了每类电路的代表速率、逻辑电平、尺寸策略和板层要求。它没有穷举所有电压、速率、线序、终端、预算和机械约束的笛卡尔积，也不能涵盖任意硬件。隔离、CAN FD、以太网、现场协议转换、连续满线速无损记录等超出本通道能力时，应明确提示。
 
 ## 如何使用和验证
@@ -304,11 +393,25 @@ P2 的 Y 与 Z 是输出，B 与 A 是输入，只给接收侧提供跳线端接
 2. 经 SWD 写入匹配的 BIN，正常启动后用桌面 Edge 或 Chrome 打开 `firmware/link.html`。选择本板串口，主机端 921600 8N1。连接时先撤销许可。高阻版按下 SW2，在有效的 5 秒内从页面请求发送许可。电脑仍供电但停止心跳 2 秒后，固件撤销许可。匹配码用来防止误配工程，不是身份认证。参见[协议、状态和时间戳定义](../src/hub/fw/protocol.md)。
 3. 先用共地、已知电平的测试设备逐口验证。用示波器核对上电、复位、失联时的 TX 释放与接收状态。CAN 发送测试需要另一正常应答节点。再进行并发收发、长时间运行和故障测试。车载、长线、户外、不同地电位、高压和工业现场须另作隔离与防护设计。
 4. 固件针对低占空比的短报文。串口分块时间和 CAN 取 FIFO 时间以毫秒记录。主机串口线速折算上限为 92160 B/s，包含协议开销。联调页提供收发筛选、错误计数、序号与 CSV 导出。高阻版 4768 B Flash、4832 B 静态 RAM，配置码 `DF3303E526D4`。
-5. 在浏览器与实际编译的 ARM 指令之间模拟串口和外设，30 版共检查 107 个端口、214 个收发事件、许可超时和错误配置拦截。此项验证软件行为。实物上的振荡器、波形、信号完整性、抗扰、供电、温升、ESD 与插拔仍待测试。
+5. 在浏览器与实际编译的 ARM 指令之间模拟串口和外设，39 版共检查 139 个端口、278 个收发事件、许可超时和错误配置拦截。此项验证软件行为。实物上的振荡器、波形、信号完整性、抗扰、供电、温升、ESD 与插拔仍待测试。
+
+### 保存一份能离线打开的工程
+
+专业版复验和制造检查通过后，在工作台通信板页面点「离线交付包」。完整解压下载的 ZIP，再打开 `index.html`。点击端口可在板上定位实际接头，并按元件面朝上、USB 朝右的方向核对物理脚序。没有 WebGL 时显示本板原生 PCB 图。展开选型依据，可以查看主控和收发器候选、预计物料成本、尺寸、布线和相对父版的变更。原理图可直接打开 PDF，也可在专业版打开 `project/WishPCB/WishPCB.eprj3` 继续编辑。预览用三维包络，不能代替实物试装。
+
+本机设置 `WISH_ARM_BIN` 后，工作台会重新编译并附上该工程的固件包。未配置时保留源码。命令行默认只交付源码，加 `--firmware` 才执行本机编译。编译和打包不会访问串口或烧录设备。程序核对源码、配置、BIN、引脚表、通道表、联调页、制造图及其 SHA-256。清单 `SHA256SUMS.txt` 记录解压内容，用于发现混包或文件变动。它不是发行者数字签名。
+
+```powershell
+node scripts/hub-desk.mjs 工程ID --firmware --out=artifacts/LinkDesk
+python -X utf8 -B test/hub-desk.py artifacts/LinkDesk --channel msedge
+python -X utf8 -B test/hub-desk.py artifacts/LinkDesk --channel msedge --fallback
+```
+
+必须使用新输出目录。旧工程经复验后若仅固件模板有受支持的变更，保留 `snapshot/firmware` 中的旧版文本和 `firmware-release.json` 中的差异摘要，再按原硬件重新编译。工程 ID 对应保存的设计，实际下载包还要核对文件摘要，不能单凭 ID 判断是同一固件。
 
 ### 分开检查发送寄存器和移位寄存器
 
-[半双工测试](../test/hub-turn.py)从每份固件包读取 BIN，核对 SHA-256、工程配置码、收发器型号和方向脚。30 个工程中有 25 个使用 RS-485，合计 27 个端口。用模拟的外设状态分别发送 1 字节和 32 字节，在多路半双工版本上交错触发各 UART 的中断。
+[半双工测试](../test/hub-turn.py)从每份固件包读取 BIN，核对 SHA-256、工程配置码、收发器型号和方向脚。39 个工程中有 33 个使用 RS-485，合计 35 个端口。用模拟的外设状态分别发送 1 字节和 32 字节，在多路半双工版本上交错触发各 UART 的中断。
 
 - 授权后经过 11 个毫秒节拍，发送请求应被拒绝。第 12 个节拍才接受。先拉高 DE，然后开放 TXE 中断。在空寄存器和发送完成之间插入延迟，确保只有 TXE 时保持 DE，收到 TC 后拉低。最后检查释放总线后接收的首字节。
 - 在实际执行的指令流中，两次寄存器写之间有 780 条（48 MHz）或 1,162 条（72 MHz）指令。用 [THVD1410 和 THVD1450](https://www.ti.com/lit/ds/symlink/thvd1450.pdf#page=11) 及 [THVD2410 和 THVD2450](https://www.ti.com/lit/ds/symlink/thvd2450.pdf#page=7) 的驱动器使能表做回归筛查。对 /RE 两个测试状态取较大的最大时间，分别为 11、10、4、4 μs。指令条数低于主频 MHz 乘以此时间就需要排查。
@@ -331,23 +434,31 @@ node scripts/hub-permutations.mjs --route --compare
 node scripts/hub-compare.mjs --compare
 node scripts/hub-variants.mjs --complete
 node scripts/hub-variants.mjs --solve --compare
+node scripts/hub-variants.mjs --solve --highz --compare
+node scripts/hub-variants.mjs --solve --mixed --compare
+node scripts/hub-options.mjs --solve --compare
+node scripts/hub-connectors.mjs > connectors.jsonl
+node scripts/hub-connectors.mjs --summary=connectors.jsonl --compare
 ```
 
 将 `WISH_ROUTE_WORKERS` 设为 1 至 4 可限制新设计并发试排数。实际并发会随空闲内存和 CPU 调整，选择顺序不变，EDA 仍串行运行。
 
-工程库复查还需 Python 的 ezdxf、PyMuPDF、cadquery-ocp（本次 7.7.2）与 Shapely（本次 2.0.7）。以下按 PowerShell 7 的 UTF-8 输出编写。批量复验会在独立目录生成大量工程。先做 30 个典型项目，默认保存在 `.scratch/hub-20`。需要全量时，把第一行的 `--cases` 换成 `--all`，额外运行 `node scripts/hub-replay.mjs --complete > matrix.jsonl`，并把第三行的 `--cases-only` 换成 `--complete`。可给全量复算传 `--from=1 --through=111` 等连续区间，按编号顺序合并输出。在新输出目录运行，保持 CLI 串行。可用 `--one=编号` 单验一项，或按 `--matrix`、`--extra`、`--highz`、`--mixed` 分段执行第一行。
+工程库复查还需 Python 的 ezdxf、PyMuPDF、cadquery-ocp（本次 7.7.2）与 Shapely（本次 2.0.7）。以下按 PowerShell 7 的 UTF-8 输出编写。批量复验会在独立目录生成大量工程。先做 39 个典型项目，默认保存在 `.scratch/hub-20`。需要全量时，把第一行的 `--cases` 换成 `--all`，额外运行 `node scripts/hub-replay.mjs --complete > matrix.jsonl`，并把第三行的 `--cases-only` 换成 `--complete`。可给全量复算传 `--from=1 --through=111` 等连续区间，按编号顺序合并输出。在新输出目录运行，保持 CLI 串行。可选参数 `--reuse-directory` 只在本次批处理复用已查明的目录，仍逐工程回读和验证。可用 `--one=编号` 单验一项，或按 `--matrix`、`--extra`、`--highz`、`--mixed` 分段执行第一行。
 
 ```powershell
-node scripts/hub-qualify.mjs --cases
+node scripts/hub-qualify.mjs --cases --reuse-directory
 node scripts/hub-replay.mjs > replay.jsonl
 node scripts/hub-pack.mjs --cases-only --out=artifacts/LinkLab
 python -X utf8 -B test/hub-mcu.py artifacts/LinkLab
+python -X utf8 -B test/hub-power.py artifacts/LinkLab --channel msedge
+python -X utf8 -B test/hub-can-fault.py artifacts/LinkLab
+python -X utf8 -B test/hub-revoke.py artifacts/LinkLab --keys ends fast --channel msedge
 python -X utf8 -B test/hub-turn.py artifacts/LinkLab > turn.jsonl
 python -X utf8 -B test/hub-loop.py artifacts/LinkLab --channel msedge --all > loop.jsonl
 python -X utf8 -B test/hub-library.py artifacts/LinkLab --channel msedge
 python -X utf8 -B test/hub-foil.py artifacts/LinkLab --channel msedge
-python -X utf8 -B test/hub-3d.py artifacts/LinkLab --channel msedge --keys wire clamp lab mount mini guard
-python -X utf8 -B test/hub-pin-map.py artifacts/LinkLab --channel msedge --pdf output/pdf
+python -X utf8 -B test/hub-3d.py artifacts/LinkLab --channel msedge --keys station feed solo mixedfeed usbback wire clamp lab mount mini guard
+python -X utf8 -B test/hub-pin-map.py artifacts/LinkLab --channel msedge --all --keys station feed solo mixedfeed usbback ends retune wire clamp --pdf output/pdf --save station
 python -X utf8 -B test/hub-page.py artifacts/LinkLab > page.jsonl
 python -X utf8 -B test/hub-step.py artifacts/LinkLab > step.jsonl
 python -X utf8 -B test/hub-mechanical.py artifacts/LinkLab > mechanical.jsonl
@@ -358,6 +469,13 @@ python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab --verify
 ```
 
-接线卡测试先对照每个工程包内的 PCB、焊盘与接线图数据，再对典型工程逐个点击信号脚和跳帽，校验单页 A4。加 `--all` 可在浏览器中逐份核对版面。示例命令将 wire 和 clamp 的卡片保存在首次使用的输出目录，若只需核查可省略 `--pdf output/pdf`。
+如已有编号 1 至 575 的完整验证目录，要用当前的兼容固件模板重新发布，可单独运行以下命令。该模式比对旧固件包和原工程，按原硬件重新编译到独立目录。归档时再次编译，与新目录逐字节比较。不会重新运行 EDA 或改动原工程。请替换命令中的根目录和新输出目录，保持与前面命令相同的本机工具链。
+
+```powershell
+node scripts/hub-rebuild.mjs --root=.scratch/hub-20 --release=.scratch/hub-fw --from=1 --through=575
+node scripts/hub-pack.mjs --root=.scratch/hub-20 --release=.scratch/hub-fw --complete --out=artifacts/LinkLabNew
+```
+
+接线卡测试先对照每个工程包内的 PCB、焊盘与接线图数据，再对典型工程逐个点击信号脚和跳帽，校验单页 A4。加 `--all` 可在浏览器中逐份核对版面。示例命令将 station 的卡片保存在首次使用的输出目录，若只需核查可同时省略 `--pdf output/pdf --save station`。
 
 全量归档时再给记录脚本传 `--matrix`，把 `--replay replay.jsonl` 换成 `--replay matrix.jsonl`。本机工程编号和原生导出时间可能变化。比较本次存档时可传 `--compare 文件名`，不要把另一批制造文件的校验值套到新工程。

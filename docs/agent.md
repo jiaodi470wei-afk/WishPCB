@@ -40,6 +40,94 @@
 
 命令使用本机 EDA CLI 复验，`--firmware` 另需 `WISH_ARM_BIN` 指向 Arm GNU Toolchain 的 bin 目录。若用户要求查看，追加 `--open` 让程序只打开新副本。已经生成并验收的版本可运行 `node src/cli.mjs open 版本号`。详情见[通信调试台工程记录](engineering-20.md)。
 
+### 双仪表工位的供电与端接
+
+愿板 0.20 可按工位的线缆、总线位置、电源和机械限制选型。下面的首版没有指定芯片。P1 至 P4 按 `links` 顺序编号，`ordered:true` 额外要求板边从左到右保持这个顺序。仅按原文传速率和格式，串口格式可选 `8N1`、`8E1`、`8O1`、`8N2`。最多一路经典 CAN 和三路异步串口，其中最多一路超过 230400 bit/s。适用范围是共地研发台架上的短帧调试，不保证各路同时满速无损。
+
+```json
+{"prompt":"给双仪表工位做一块共地的 USB 联调板，按输入顺序从左到右布置半双工 RS-485 38400 8E1、全双工 RS-422 115200、全双工 RS-422 230400 和经典 CAN 500 kbit/s。P1 在总线中间，不装端接。P2 接收端在 100 Ω 双绞线末端。P3 接收端在 120 Ω 双绞线末端。P4 可选 120 Ω 终端。P1 收发器共模输入范围至少 ±20 V，P2 采用缓边沿。四个信号口都用螺钉端子。每口独立活动灯，按键确认后才允许发送，电脑断联 1 秒撤销。板框不超过 118 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料不超过 130 元，自动选层，优化布局布线。电脑 USB 只给通信桥供电，板上逻辑用外接稳压 5 V，拔掉 USB 后主控保持供电。","intent":{"auto":true,"hub":true,"external5V":true,"layerCount":"auto","supportMm":6,"supportMarginMm":0.5,"drillMm":3.2,"compact":true,"maxWidthMm":118,"maxHeightMm":80,"budgetCny":130,"idleMs":1000,"armKey":true,"activity":true,"ordered":true,"tidy":true,"links":[{"type":"485","rate":38400,"format":"8E1","cmV":20,"connector":"screw","terminationOhm":0},{"type":"422","rate":115200,"slowEdge":true,"connector":"screw","terminationOhm":100},{"type":"422","rate":230400,"connector":"screw","terminationOhm":120},{"type":"can","rate":500000,"connector":"screw","terminationOhm":120}],"cornerRadiusMm":4}}
+```
+
+**先分清谁给谁供电。** 首版 USB 单线给整板供电时省略 `external5V`。明确主板外接稳压限流 5 V、USB 只供通信侧时才写顶层 `external5V:true`。仅说「USB 只负责通信」且没有主板电源信息时先确认。目标板独立供电或 5 V TTL 都不能据此推断本板有 J4。
+
+| 分开供电版本的三种工况 | 设计预期与实物复核 |
+| --- | --- |
+| 只接 J4 | 主板由外部 5.00 V ±2% 稳压限流源供电。USB 桥侧应断电，检查 C28.1 残压。 |
+| 只接 J1 | USB 只供通信桥和电平转换器的 USB 侧，主板应断电，检查 C27.1 残压。 |
+| J4 和 J1 同时接入 | 两侧共地，正端禁止并接。分别核对电流、启动、压降、温升和断开一侧时的反向电流。 |
+
+实物检查应断电改线，先核对 J4.1 为正、J4.2 为地。`5V` 是串联器件之后的网名，带载电压需要实测。可在核验包的 `power.html` 记录读数。上表没有承诺零反灌、零压降或热插拔。J4 持续供电时，USB 失联后主控可保持上电。例中的 `idleMs:1000` 表示心跳超时后撤销发送许可，恢复通信需要重新申请。不能据此承诺拔线后离线记录、自动收发、两路自动切换、充电、隔离或 12 V 接入。
+
+**按每个差分口选端接。** 逐口约束写入 `links[i].terminationOhm`，下表的数值都是 JSON 数字。整板统一跳选 120 Ω 才用顶层 `termination:true`，整板明确取消时用 `termination:false`。不要在同一次请求混用顶层与逐口端接。未指定的端口不替用户填写。
+
+| 原文 | 逐口值 | 实际含义 |
+| --- | --- | --- |
+| P1 在总线中间，不装端接 | `0` | 省去端接电阻与跳帽，不安装零欧电阻 |
+| P2 接收端在 100 Ω 双绞线末端 | `100` | 仅 RS-422 接收对 B/A 可选，发送对 Y/Z 不装 |
+| P3 接收端在 120 Ω 双绞线末端，P4 可选 120 Ω 终端 | `120` | 用于 RS-422 接收对、两线 RS-485 或经典 CAN |
+
+非零值表示配备电阻和跳帽，跳帽默认断开。RS-232 和 TTL 不接受此字段。重复制式应按 P 编号、已绑定的设备或明确的整组指定。不能把指定的 100 Ω 改成 120 Ω，也不接受焊死端接。
+
+**TTL 的参考电源与发送方式分别提取。** 下面的 P1 和 P2 都是 3.3 V。P1 由目标板提供 REF，P2 用板上 3.3 V 直连。此处无需为主板增加外接电源。
+
+```json
+{"prompt":"USB 转两路 3.3 V TTL，P1 目标板独立供电，P1 未许可时 TX 高阻，P2 只用跳帽断开 TX。","intent":{"auto":true,"hub":true,"links":[{"type":"uart","level":3.3,"targetRef":true,"txHiZ":true},{"type":"uart","level":3.3,"txHiZ":false}]}}
+```
+
+- `targetRef:true` 仅用于明确 3.3 V 且目标板独立供电或可能单独掉电的 TTL 口。改回直连要从该口删除这个字段，不能填 `false`。1.8、2.5、5 V 和 `"ref"` 已有目标参考脚。REF 接目标板逻辑电源，不从本板给对端送电。
+- `txHiZ` 只描述 TTL 发送通路。`true` 表示未许可时自动高阻，`false` 表示仅靠跳帽物理断开，RX 常开。所有 TTL 统一指定时才放顶层。共用发送许可，不支持逐帧释放或逐口独立授权。
+- 否定条件要区分取消功能和无法实现。「不要按键，不装状态灯，不装活动灯，不要硬件静默」分别对应 `armKey:false`、`indicator:false`、`activity:false`、`silent:false`。后者仅取消 CAN 硬件静默功能。未提及就省略。冲突、超范围或无法归属的条件应停止生成并说明，不能删去条件、补默认值或强行把拒绝改成通过。
+
+### 从双仪表工位改版
+
+`parent` 用该工位的实际父版 ID。只改整板供电时，例如「主板改回 USB 单线供电」，意图为 `{"auto":true,"hub":true,"external5V":false}`。未要求改变供电就省略该字段。改动某个端口时要从父版 `spec.hub.links` 复制完整数组，按原序只改相应项，保留父版已确定的格式、设备、接头、电平、端接及收发器约束。不要把 `spec.hub.io` 中的型号、引脚或槽位传给宿主。
+
+```json
+{"parent":"v1-<工位父版编号>","prompt":"P2 的端接改成 120 Ω，锁定所有接口和全部走线。","intent":{"auto":true,"hub":true,"lockRoutes":true,"lockRefs":["J1","J11","J12","J13","J14","J2","J22","J23","J24","J3","J4"],"links":[{"type":"485","rate":38400,"format":"8E1","connector":"screw","terminationOhm":0,"cmV":20},{"type":"422","rate":115200,"format":"8N1","connector":"screw","terminationOhm":120,"slowEdge":true},{"type":"422","rate":230400,"format":"8N1","connector":"screw","terminationOhm":120},{"type":"can","rate":500000,"connector":"screw","terminationOhm":120}]}}
+```
+
+「锁定所有接口」覆盖父版 USB、SWD、BOOT、已有的 J4、信号接头和实际存在的跳帽。此例没有 J21，因为 P1 不装端接。「锁定所有端口」只锁信号接头。按 `P2` 锁定包含 J12 和已有的 J22。「保留其他接口位置」排除本次改动的口及其跳帽。`lockRefs` 使用去重、排序后的大写位号，只有另行要求锁全部现有走线才给 `lockRoutes:true`。
+
+锁定只可追加。切回 USB 单线涉及移除 J4，若 J4 已锁定，应报告冲突并保留父版。改版沿用板框尺寸、孔位和叠层，外接电源版本至少需 104 mm 板宽，实际还受接头、支承和布线空间限制。意图通过校验不代表改版一定布通，也不代表已完成原生复验。
+
+### 仅回归通信意图
+
+在仓库根目录用 PowerShell 7 和 Node.js 22 或更新版执行。以下命令复核本文的通信台首版、P2 改版和宿主篡改拦截，再运行供电专项测试。`prior` 使用本例 104 × 74 mm 四层父版的尺寸、孔位和接口摘要，仅供解析测试。实际生成时必须使用真实父版 ID。全程使用本地解析，不调用模型和 EDA，不生成工程或执行布局布线。
+
+```powershell
+@'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {parseWish,validateReply} from './src/intent.mjs'
+import {parameters} from './src/hub/config.mjs'
+const rows=readFileSync('docs/agent.md','utf8').split(/\r?\n/)
+  .filter(line=>line.startsWith('{')&&line.includes('"hub":true')).map(line=>JSON.parse(line))
+const fresh=rows.filter(row=>!row.parent)
+const station=fresh.find(row=>row.prompt.startsWith('给双仪表工位'))
+const edit=rows.find(row=>row.prompt.startsWith('P2 的端接改成'))
+assert.ok(station && edit)
+for(const {prompt,intent} of fresh){
+  assert.deepEqual((await parseWish(prompt,{provider:'local'})).intent,intent)
+  assert.deepEqual(validateReply(intent,prompt),intent)
+}
+assert.throws(()=>validateReply({...station.intent,external5V:false},station.prompt))
+const {cornerRadiusMm,...fields}=station.intent
+const requirements=parameters(fields)
+const io=requirements.links.map((e,i)=>({...e,i,slot:i,term:e.terminationOhm>0}))
+const prior={widthMm:104,heightMm:74,layerCount:4,cornerRadiusMm,drillMm:3.2,
+  mountingInsetMm:3.75,usbCenterY:13.25,requirements,hub:{...requirements,io}}
+const changed=await parseWish(edit.prompt,{provider:'local',isRevision:true,prior})
+assert.deepEqual(changed.intent,edit.intent)
+assert.deepEqual(validateReply(edit.intent,edit.prompt,true,prior),edit.intent)
+const missingJ4=edit.intent.lockRefs.filter(ref=>ref!=='J4')
+assert.throws(()=>validateReply({...edit.intent,lockRefs:missingJ4},edit.prompt,true,prior))
+console.log('首版通过',fresh.length,'工位改版和锁定校验通过')
+'@ | node --input-type=module
+if ($LASTEXITCODE -ne 0) { throw '通信台宿主示例校验失败' }
+node --test --test-concurrency=1 test/hub-supply-terms.test.mjs
+if ($LASTEXITCODE -ne 0) { throw '通信台供电意图回归失败' }
+```
+
 ## 从各路的电压与电流量程开始
 
 用户可以只输入中文，不指定物料。直流功耗仪在桌面工作台和 `node scripts/wish.mjs "需求原文"` 均可使用。宿主模式把下方 UTF-8 JSON 作为 `node scripts/wish.mjs --host --firmware --open` 的标准输入。编译依赖本机 Arm 工具链，可按需省略 `--firmware`。这一命令不会烧录。

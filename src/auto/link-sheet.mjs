@@ -7,6 +7,7 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
   const {left:l,width:w,low,first}=p
   const end=w-20,m=board.stm32
   const x=a=>l+a
+  const split=m.hub?.external5V
   let n=first
   if(m.surface?.host==='midi'){
     musicSheet(board,l,end,{block,put,tag,connect,earth,note,info})
@@ -46,14 +47,19 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
   connect('C24.2',[['C24.2',[x(90),640],[x(155),640]]],[x(125),640])
   earth(x(155),640)
   for(const [pad,y] of [[1,735],[2,640]]){
+    if(pad===1&&split){
+      for(const [r,xx] of [['C22.2',515],['C23.1',635]])
+        connect(r,[[[x(xx-46),y],[x(xx),y],r]],[x(xx-23),y])
+      continue
+    }
     connect('C22.'+(3-pad),[[[x(465),y],[x(515),y],[x(635),y],[x(710),y]],
       ['C22.'+(3-pad),[x(515),y]],['C23.'+pad,[x(635),y]]],[x(680),y])
     if(pad===2)earth(x(710),640)
   }
-  info(x(205),shunt?683:701,'TXD → PA10     /     RXD ← PA9')
-  note(x(205),shunt?650:672,'U9 使用片内时钟，V3 与 VCC 接 3V3。')
+  info(x(205),shunt?683:701,split?'TXD → U8.B2     /     RXD ← U8.B1Y':'TXD → PA10     /     RXD ← PA9')
+  note(x(205),shunt?650:672,split?'VCC 接 VBUS，V3 仅接 C23。':'U9 使用片内时钟，V3 与 VCC 接 3V3。')
   }
-  block(n++,l,600,end,305,'上电斜率控制','VBUS    →    5V    /    CT  1 nF')
+  block(n++,l,600,end,305,'上电斜率控制',split?'VIN_SAFE    →    5V    /    CT  1 nF':'VBUS    →    5V    /    CT  1 nF')
   put('U10',x(310),465)
   put('C25',x(115),425)
   put('C26',x(465),380)
@@ -64,10 +70,10 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
   connect('U10.2',[['C25.1',[x(115),330],[x(195),330],[x(465),330],[x(505),330]],
     ['U10.2',[x(195),425],[x(195),330]],['C26.2',[x(465),330]]],[x(320),330])
   earth(x(505),330)
-  info(x(535),497,m.meter?'J1 只给仪表供电':m.drive?'J1 为逻辑供电入口':'J1 为唯一供电入口')
-  note(x(535),464,'VBUS 直接驱动 ON。')
+  info(x(535),497,split?'J4 供给主板':m.meter?'J1 只给仪表供电':m.drive?'J1 为逻辑供电入口':'J1 为唯一供电入口')
+  note(x(535),464,split?'VIN_SAFE 驱动 ON。':'VBUS 直接驱动 ON。')
   note(x(535),431,'QOD 不接，停用快速放电。')
-  note(x(535),398,'输出 5V 供给 U2'+(board.components.some(c=>c.ref==='BZ1')?' 和 BZ1':'')+'。')
+  note(x(535),398,split?'带载复测 U2 输入压降。':'输出 5V 供给 U2'+(board.components.some(c=>c.ref==='BZ1')?' 和 BZ1':'')+'。')
   note(x(535),365,'上电前检查极性和短路。')
   if(m.drive||m.surface||m.capture||m.meter||m.hub)return
   const pins=Object.entries(m.pinout).filter(([,q])=>q.net.startsWith('AIN'))

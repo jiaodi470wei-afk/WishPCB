@@ -80,6 +80,13 @@ footer{padding:18px 0;font-size:13px;color:var(--muted)}section[hidden]{display:
 <details open><summary>计算口径与适用范围</summary><p id="explain"></p>
 <p>串口按 8N1 的 10 位或其他支持格式的 11 位计算。半双工收发相加，全双工取较忙方向。经典 CAN 用数据帧保守位填充上界，包含帧间隔。未计错误、仲裁重试、转向等待、其他节点流量与操作系统调度。</p>
 <p>像 <code>AA 55</code> 这样的同一串口字节流可能被切成多包。请用实际事件数复核，突发流量可能超过缓存。这里只估算线路时间，未验证固件的持续转发上限。</p></details>
+</div>
+<div class="box" id="capacity">
+<div class="flex"><h2>持续接收时的带宽上限</h2><span id="fullCap" class="pill"></span></div>
+<p id="fullNotice"></p><div class="scroll" id="fullSection"><table>
+<thead><tr><th>每包串口数据</th><th>串口与心跳 B/s</th><th>占上行</th><th>剩余 CAN 帧/秒</th><th>按 80% 预警线</th></tr></thead>
+<tbody id="fullTable"></tbody></table></div>
+<p id="fullWhy"></p><details><summary>边界条件</summary><p id="fullLimits"></p></details>
 </div></section>
 <section hidden id="bringup">
 <div class="box"><h2>供电与热检查</h2><p>首次上电先做下方逐项检查。请填入仪器实测的各项读数。USB 配置描述符的 bMaxPower 需换算为 mA。运行电流和 3V3 负载请取同一稳定工况。</p>

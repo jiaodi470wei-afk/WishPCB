@@ -51,7 +51,7 @@ def inventory(folder):
         ref, signature, leaf = info.groups()
         group = parts.setdefault(ref, {"dir": signature, "files": set()})
         require(group["dir"] == signature, name)
-        if leaf in FILES or leaf in MECHANICAL or leaf in SOLID or leaf == 'copper.html':
+        if leaf in FILES or leaf in MECHANICAL or leaf in SOLID or leaf in {'copper.html', 'power.html'}:
             group["files"].add(leaf)
         else:
             archive = ARCHIVE.fullmatch(leaf)
@@ -67,8 +67,9 @@ def inventory(folder):
     keys = [row["key"] for row in records]
     require(len(keys) == len(parts) == len(set(keys)), "project count")
     contents = FILES | MECHANICAL if any(item["files"] & MECHANICAL for item in parts.values()) else FILES
-    if any('copper.html' in item['files'] for item in parts.values()):
-        contents = contents | {'copper.html'}
+    for page in ('copper.html', 'power.html'):
+        if any(page in item['files'] for item in parts.values()):
+            contents = contents | {page}
     if any(item['files'] & SOLID for item in parts.values()):
         contents = contents | SOLID
     for key in keys:

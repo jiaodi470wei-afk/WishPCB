@@ -45,12 +45,26 @@ def read(folder):
     jacks = sorted([v['jack'] for v in ports],key=lambda k:lookup[k]['x'])
     assert jacks == [p['jack'] for p in sorted(ports,key=lambda p:p['slot'])]
     jump = [e['jumper'] for e in ports if e['jumper']]
-    nets = {p['net'] for ref in jacks+jump+['J2','J3'] for p in lookup[ref]['pads']}
+    feed = ['J4'] if model['profile'].get('external5V') else []
+    nets = {p['net'] for ref in jacks+jump+['J2','J3']+feed for p in lookup[ref]['pads']}
     assert view['paths'] == [[t['net'],t['layer'],t['width'],t['points']] for t in b['traces'] if t['net'] in nets]
     assert view['vias'] == [[p['net'],p['x'],p['y'],p['diameter'],p['drill']] for p in b['vias'] if p['net'] in nets]
     for e in ports:
         c = lookup[e['jack']]
         assert c['source']['mpn'] == e['mpn']
+        if e.get('targetRef'):
+            assert e['type']=='uart' and e['level']==3.3
+            assert e['wires']==['TX','RX','REF','GND']
+            assert '目标板参考' in e['voltage']
+        if e['type'] in ('422','485','can'):
+            n=e['i']+1
+            load=e.get('terminationOhm',120 if e['term'] else 0)
+            assert e['term']==bool(load)
+            assert e['jumper']==('J2'+str(n) if load else '')
+            if load:
+                assert lookup['R4'+str(n)]['value']==str(load)+'R'
+            else:
+                assert 'J2'+str(n) not in lookup and 'R4'+str(n) not in lookup
         assert ('螺钉端子' in e['plug']) == c['source']['mpn'].startswith('JL102-')
         assert [p['net'] for p in c['pads']] == [
             n if n=='GND' else f"P{e['i']+1}_{n}" for n in e['wires']]
@@ -67,9 +81,19 @@ def browser_check(page, folder, data, exercise, destination):
         assert model['policy'] in loc('#pc-checks').inner_text()
     assert loc('#pc-code').inner_text().find(model['profile']['key']) >= 0
     assert loc('#pc-ports .pc-bank').count() == len(jacks)
+    for k,e in enumerate(sorted(model['profile']['ports'],key=lambda e:e['slot'])):
+        if e['term']:
+            text=loc('#pc-ports .pc-bank').nth(k).locator('button.pc-jump b').inner_text()
+            assert text==e['jumper']+' · '+str(e.get('terminationOhm',120))+' Ω',text
+        elif e.get('terminationOhm')==0:
+            assert '无板载端接' in loc('#pc-ports .pc-bank').nth(k).inner_text()
     buttons = loc('#pinout [data-pin]')
     keys = buttons.evaluate_all('buttons=>buttons.map(b=>b.dataset.pin)')
-    expected = [k+'.'+str(p['number']) for k in ['J2']+jacks for p in sorted(parts[k]['pads'],key=lambda q:q['x'])]
+    feed = ['J4'] if model['profile'].get('external5V') else []
+    if feed:
+        assert [p['net'] for p in parts['J4']['pads']] == ['EXT5V','GND']
+        assert parts['J4']['pads'][0]['x'] > parts['J4']['pads'][1]['x']
+    expected = [k+'.'+str(p['number']) for k in ['J2']+feed+jacks for p in sorted(parts[k]['pads'],key=lambda q:q['x'])]
     assert keys == expected
     assert [p['net'] for p in parts['J2']['pads']] == ['3V3','SWDIO','SWCLK','GND','NRST']
     side = '右' if keys[0]=='J2.5' else '左'
@@ -153,7 +177,7 @@ if __name__ == '__main__':
     parser.add_argument('folder',type=Path)
     parser.add_argument('--channel')
     parser.add_argument('--all',action='store_true')
-    parser.add_argument('--keys',nargs='+',default=['main','wire','clamp','mini','guard','lab2','pair','both'])
+    parser.add_argument('--keys',nargs='+',default=['main','wire','clamp','mini','guard','lab2','pair','both','ends','retune','refmanual','refgate'])
     parser.add_argument('--pdf',type=Path)
     parser.add_argument('--save',nargs='+',default=['wire','clamp'])
     run(parser.parse_args())

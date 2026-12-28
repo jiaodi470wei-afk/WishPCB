@@ -13,13 +13,19 @@ export function channelQuery(text,names=[]){
     String.raw`\s*(?:的)?(?:速率|波特率)?\s*(?:[:=@]|设为|用|跑|为|是)?\s*(\d+(?:\.\d+)?)\s*([KM]?)(?:BIT\/S|BPS|波特|BAUD)?(?:\s*(8[ENO][12]))?(?=$|[ ,，、+与和及])`,'g')
   // Specific logical ports can be combined with a separate baud constraint.
   // Identify physical headers through the audited J number, not left-to-right
-  // slot order. A 120-ohm terminator jumper is never a TTL TX jumper.
+  // slot order. A termination jumper is never a TTL TX jumper.
   const target='(?:'+[...tokens,'P[1-4]','J1[1-4]'].join('|')+')'
   const gate=String.raw`(?:TX\s*)?(?:(?:自动)?高阻|三态|(?:手动)?跳帽|手动断开)`
   const socket='(?:螺钉端子|螺丝端子|排针)'
+  const supply='(?:直连|独立供电|目标板参考)'
   const condition=new RegExp('(^|[ ,，、+与和及])('+target+')'+
-    String.raw`\s*(?:的)?\s*(?:用|为|是|接|[:=@])?\s*(?:(\d+(?:\.\d+)?)\s*V\s*|((?:外部)?参考电平|REF)\s*|(?=`+gate+'|'+socket+'))'+
-    String.raw`(`+gate+String.raw`)?\s*(`+socket+String.raw`)?(?=$|[ ,，、+与和及])`,'g')
+    String.raw`\s*(?:的)?\s*(?:用|为|是|接|[:=@])?\s*(?:(\d+(?:\.\d+)?)\s*V\s*|((?:外部)?参考电平|REF)\s*|(?=`+gate+'|'+socket+'|'+supply+'))'+
+    String.raw`(`+supply+String.raw`)?\s*(`+gate+String.raw`)?\s*(`+socket+String.raw`)?(?=$|[ ,，、+与和及])`,'g')
+  const end='(?:端接|终端|终接)(?:电阻)?'
+  const value=String.raw`(\d+(?:\.\d+)?)\s*(?:Ω|欧姆|欧|OHMS?)`
+  const termination=new RegExp('(^|[ ,，、+与和及])('+target+')'+
+    String.raw`\s*(?:的)?\s*(接收侧?|RX)?\s*(?:(?:无|取消|不装)(?:板载)?`+end+
+    '|(?:'+end+String.raw`\s*)?`+value+String.raw`\s*(?:`+end+')?)(?=$|[ ,，、+与和及])','g')
   const specs=[]
   const rest=text.normalize('NFKC').toUpperCase()
     .replace(order,(_,list)=>{
@@ -27,10 +33,23 @@ export function channelQuery(text,names=[]){
       tests.push(({ports})=>ports.slice().sort((a,b)=>a[5]-b[5]).map(p=>p[0]).join('/')===sequence)
       return ' '
     })
-    .replace(condition,(_,before,tag,volts,ref,mode,plug)=>{
-      tests.push(({ports,endpoints,connectors},jacks)=>ports.some(([type,,level,,part],i)=>{
+    .replace(termination,(_,before,tag,receiver,ohms)=>{
+      tests.push(({ports,endpoints,terminationOhm},jacks)=>ports.some(([type],i)=>{
         if(!(endpoints?.[i]===tag||tag==='P'+(i+1)||tag==='J'+(i+11)))return false
-        if((volts||ref||mode)&&type!=='uart')return false
+        if(!['485','422','can'].includes(type)||receiver&&type!=='422')return false
+        const load=terminationOhm?.[i]??jacks?.find(p=>p.jack==='J'+(i+11))?.terminationOhm
+        return load===(ohms===undefined?0:Number(ohms))
+      }))
+      return ' '
+    })
+    .replace(condition,(_,before,tag,volts,ref,domain,mode,plug)=>{
+      tests.push(({ports,endpoints,connectors,targetRef},jacks)=>ports.some(([type,,level,,part],i)=>{
+        if(!(endpoints?.[i]===tag||tag==='P'+(i+1)||tag==='J'+(i+11)))return false
+        if((volts||ref||domain||mode)&&type!=='uart')return false
+        if(domain){
+          const external=level!==3.3||!!targetRef?.includes('P'+(i+1))
+          if(external===(domain==='直连'))return false
+        }
         if(volts&&Number(volts)!==level||ref&&level!=='ref')return false
         if(mode&&/高阻|三态/.test(mode)!==(part==='TXU0101DBVR'))return false
         if(!plug)return true

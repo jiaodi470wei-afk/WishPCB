@@ -1,5 +1,6 @@
 // The ARM command permission is shared. The physical TX path, in contrast,
 // is chosen separately per logic port. A manual link is not an OE gate.
+import {usesReference} from './catalog.mjs'
 import {peerNames,numbered} from './lab-terms.mjs'
 
 export const explicitTx=t=>t.links.some(e=>Object.hasOwn(e,'txHiZ'))
@@ -9,7 +10,7 @@ export function localPolicy(t){
   const a=names(true),b=names(false)
   return (a?a+' 未许可时 TX 自动高阻，RX 常开。':'')+
     (b?b+' 只靠拔掉 TX 跳帽物理断开发送，短接时仍可能驱动。':'')+
-    '各口共用发送许可。'+(t.io.some(e=>e.type==='uart'&&e.level!==3.3)?'REF 由目标板供电。':'')
+    '各口共用发送许可。'+(t.io.some(usesReference)?'REF 由目标板供电。':'')
 }
 
 const endpoint='(?:P[0-9]+|J[0-9]+|第[0-9]+(?:口|路)|'+numbered+'|'+peerNames.join('|')+')'

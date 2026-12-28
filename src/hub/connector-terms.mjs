@@ -18,6 +18,8 @@ export function connectorTerms(text,issues){
     if(!/拧紧|螺[钉丝]|锁线|排针|直针/.test(chunk))return chunk
     if(!/端子|拧紧|锁线|排针|直针|压线|螺[丝钉]固定/.test(chunk))return chunk
     if(/^(?:无需|不要|不需要|不用)(?:使用|用|装)?(?:螺丝端子|螺钉端子|接线端子|直角排针)$/.test(chunk))return chunk
+    const amount=chunk.match(/^([1-9])(?:个|路)(?=信号|通信口|通讯口|外部信号|差分)/)
+    if(amount)chunk=chunk.slice(amount[0].length)
     const tag=chunk.match(subject)
     const raw=chunk.slice(tag?.[0].length??0)
     const clause=raw.replace(begin,'')
@@ -27,16 +29,17 @@ export function connectorTerms(text,issues){
       return chunk
     }
     const tags=tag?.[2].split(/、|和|与|及|\+/)??[]
-    rules.push({tags,connector,every:!!tag?.[1]||/^(?:全部|都|均)/.test(raw)})
+    rules.push({tags,connector,count:amount?+amount[1]:null,every:!!amount||!!tag?.[1]||/^(?:全部|都|均)/.test(raw)})
     return ''
   }).join('')
   if(!rules.length)return {text}
   return {text:rest,apply(links){
     if(!links?.length){issues.add('指定接头时需先说明端口类型。');return}
     const chosen=new Map(),result=structuredClone(links)
-    for(const {tags,connector,every} of rules){
+    for(const {tags,connector,every,count} of rules){
       for(const name of tags.length?tags:['信号']){
         const match=result.map((e,i)=>applies(name,e,i)?i:-1).filter(i=>i!==-1)
+        if(count!=null&&count!==match.length)issues.add('接头数量与已定义的信号端口不一致。')
         if(!match.length||match.length>1&&!every&&!all.test(name)&&name!=='差分'){
           issues.add('接头要求未对应唯一的接口。请指定 P 编号、对端设备名，或明确写所有同类口。')
           continue

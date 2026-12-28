@@ -139,6 +139,9 @@ function drawing(board,page){
     const d=board.stm32.drive
     text(15,270,'J1 logic only. J13 dry NC loop. J14 +'+d.motorV+'V / GND. J15 A1 / A2.'+(d.axes===2?' J16 B2 / B1.':'')+' C45 negative stripe up.',2.85,dark,true,
       'J1 只供逻辑。J13 接常闭触点。J14 左 +'+d.motorV+' V 右 GND。J15 左 A1 右 A2。'+(d.axes===2?'J16 左 B2 右 B1。':'')+'C45 负极带朝上。')
+  }else if(board.stm32?.hub?.external5V){
+    text(15,270,'J1 USB bridge only. J4 right pin +5V, left GND. Do not join positive rails. D5 stripe right. SWD VTref only.',2.85,dark,true,
+      'J1 仅供通信桥。J4 右侧 1 脚接 5 V，左侧接地，禁止并接两路正端。D5 条纹向右。J2 首脚仅作电压参考。')
   }else if(board.stm32?.usbLink){
     text(15,270,'J1 USB-B faces right, pin 1 = VBUS, 2 = D-, 3 = D+, 4 = GND. SWD pin 1 = VTref only. J3 open for Flash boot.',2.85,dark,true,
       'J1 USB-B 右出，1 脚 VBUS、2 脚 D-、3 脚 D+、4 脚地。J2 首脚仅供电压参考，正常启动时 J3 断开。')

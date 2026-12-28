@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="/*POLICY*/">
+<title>愿板 · {{heading}} · {{version}}</title>
+<style>
+:root{color-scheme:light;--ink:#0e322e;--dim:#536c69;--brand:#006d59;--edge:#cdded9;--soft:#e7f3ef;--paper:#fbfcfa;--mono:Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f4;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{appearance:none;border:0;background:none}
+a{color:var(--brand)}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #da8511;outline-offset:3px}
+h1,h2,p,h3{margin:0}h1{font-size:clamp(26px,3.4vw,43px);line-height:1.24;letter-spacing:-.04em}
+h2{font-size:20px;line-height:1.4}h3{font-size:16px}
+small,.small{color:var(--dim);font-size:13px}
+.mono,code{font:14px/1.65 var(--mono)}
+main,header>div,footer{margin:auto;width:min(1300px,93%)}
+header{background:#0c302f;color:white}
+header>div,nav,.brand,.actions,.line,.toolbar,.pins,.toolset,.deck{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header>div,.line,.toolbar{justify-content:space-between}
+header>div{min-height:66px;padding:12px 0}
+.brand{font-size:18px;font-weight:700;gap:11px}
+.brand svg{width:32px;height:32px}#version{border-left:1px solid #ffffff45;padding-left:16px;color:#ade6d2;font-size:13px;font-weight:400}
+nav{gap:24px}nav a{color:white;font-size:14px}main{padding:32px 0 24px}
+.lead{margin-bottom:24px;gap:20px}.kicker{font-weight:600;font-size:13px;letter-spacing:.05em;color:var(--brand);margin-bottom:5px}
+.deck{gap:8px 15px;color:var(--dim);margin-top:11px;font-size:14px}
+.deck b{color:var(--ink);font-family:var(--mono)}
+.pill{border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;padding:10px 16px;background:white;border:1px solid var(--edge)}
+.actions{gap:9px}.accent{background:var(--brand);color:white;border-color:var(--brand)}
+.pill:hover{background:#e1f7ee;color:var(--brand);text-decoration:none}
+.accent:hover{color:white;background:#00513f}
+.grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(365px,1fr);gap:20px}
+.card{min-width:0;border:1px solid var(--edge);border-radius:18px;background:white;box-shadow:0 5px 14px #16393105}
+.panel{display:flex;flex-direction:column;overflow:hidden}
+.toolbar{padding:13px 18px;gap:8px}
+.toolset{gap:2px;padding:4px;border-radius:9px;background:#eff4f2}
+.toolset button{padding:5px 12px;font-size:13px;line-height:1.5;border-radius:7px;color:var(--dim)}
+.toolset button[aria-pressed=true]{background:#104e46;color:white}
+#stage{position:relative;isolation:isolate;flex:1 0 360px;display:grid;place-items:center;overflow:hidden;border-block:1px solid #e1ebe5;
+ background:radial-gradient(#c2d9cd 1px,transparent 1px) center / 17px 17px,linear-gradient(120deg,#f2f8f2,#e4efea)}
+#cad,#fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cad{touch-action:none;cursor:grab;filter:drop-shadow(1px 9px 8px #1a463c35)}
+#cad:active{cursor:grabbing}
+#fallback{background:#eff4f3}
+[hidden]{display:none!important}
+.viewerfoot{font-size:13px;color:var(--dim);padding:13px 18px}
+.viewerfoot a{font-weight:600}
+.side{padding:22px}
+.ports{margin:19px 0 17px;display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ports button{border-radius:10px;text-align:left;display:flex;align-items:flex-start;gap:9px;border:1px solid var(--edge);background:var(--paper);padding:11px;line-height:1.4}
+.ports button:hover{border-color:var(--brand)}.ports button[aria-pressed=true]{background:#e4f5ed;border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.tag{border-radius:6px;background:#e2ebe7;padding:4px 6px;font:700 13px var(--mono)}
+[aria-pressed=true]>.tag{background:var(--brand);color:white}
+.ports small{font-size:12px}.rate{display:block;margin-top:3px;color:#486563;font:13px/1.35 var(--mono)}
+#wiring{border-top:1px solid #deebe6;padding-top:15px}
+#wiring h3{margin-bottom:3px}
+.pins{gap:5px;margin:12px 0}
+.pin{background:#f1f6f4;padding:6px 2px;border:1px solid #dfebe4;border-radius:7px;min-width:48px;text-align:center;flex:1}
+.pin:first-child{border-top:3px solid #e2952f;padding-top:4px}
+.pin small,.pin b{display:block;font-family:var(--mono);line-height:1.45}
+.pin small{font-size:12px}.pin b{font-size:16px}
+#wiring p{font-size:14px;color:#405c58;min-height:3.3em}
+.note{margin:18px 0 0;padding:13px 17px;border-radius:9px;background:#fbefd7;color:#694416;font-size:14px}
+.note strong{padding-right:10px}
+.section{margin-top:32px}
+.resources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:15px}
+.resources>a{display:flex;flex-direction:column;gap:5px;padding:17px 18px;color:var(--ink);text-decoration:none;border-radius:12px}
+.resources>a:hover{border-color:#218372;background:#f8fffc}
+.resources b{font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.resources b:after{content:'↗';font-size:18px;color:#218372}
+.resources i{font:600 13px var(--mono);color:var(--brand);font-style:normal;padding-right:9px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0;background:var(--ink);color:white;border-radius:14px;margin-top:17px}
+.metrics div{padding:1px 20px;border-left:1px solid #ffffff28}
+.metrics div:first-child{border:0}
+.metrics b{display:block;font:600 clamp(18px,2.1vw,24px)/1.2 var(--mono)}
+.metrics small{display:block;margin-top:6px;color:#c3ded6}
+.stack{margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack>article{padding:20px}
+.stack p,.body{font-size:14px;color:#405c58;margin:10px 0}
+.stack b,.check{color:var(--brand)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid var(--edge);padding:7px 3px}th:first-child{text-align:left}
+.filelinks{display:flex;gap:7px 17px;flex-wrap:wrap;margin-top:11px;font-size:14px}
+li{margin:.35em 0}ol{padding-left:21px}
+details{overflow-wrap:anywhere;margin-top:17px;padding:14px 20px}summary{cursor:pointer;font-weight:650;color:var(--brand)}
+footer{padding:15px 0 40px;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+#choices{font-size:14px}#choices h3{margin:18px 0 3px}#choices p{color:var(--dim);font-size:13px}#choices h4{margin:10px 0 3px}
+#choices ul{margin:4px 0 12px;padding:0}#choices ul li{display:grid;align-items:center;grid-template-columns:auto 175px 1fr 78px;border-bottom:1px solid var(--edge);gap:10px;padding:7px 0;margin:0}
+.choice{font-size:12px;border-radius:5px;padding:3px 8px;color:var(--dim);background:#edf1ee}.chosen{background:var(--brand);color:white}#choices small{text-align:right;font:14px var(--mono)}
+@media(max-width:750px){#choices ul li{grid-template-columns:auto 1fr auto;gap:4px 8px}#choices li span:nth-child(3){grid-row:2;grid-column:1/-1;font-size:13px}#choices small{font-size:13px}}
+@media(max-width:1030px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}.side{padding:16px}.ports button{gap:6px;padding:8px}.toolset button{padding:6px 9px}.grid{gap:12px}.rate{font-size:12px}.ports small{display:block}.pill{padding:9px 12px}}
+@media(max-width:850px){.grid,.stack{grid-template-columns:1fr}.resources{grid-template-columns:1fr 1fr}.ports small{display:inline}.metrics{grid-template-columns:1fr 1fr;gap:18px 0}.metrics div:nth-child(3){border:0}#stage{flex-basis:clamp(270px,65vw,460px)}.brand{font-size:16px}nav{gap:15px}.lead{gap:13px}.ports button{padding:12px}.toolbar{gap:10px}.small{font-size:13px}}
+@media(max-width:570px){main{padding-top:20px}.resources{grid-template-columns:1fr}.resources>a{padding:12px 14px}.title-note{display:none}.brand{font-size:15px;gap:8px}.brand svg{width:25px}#version{padding-left:9px;font-size:12px}header>div{gap:6px}.actions{width:100%;gap:8px}.actions a{flex:auto;white-space:nowrap}.pill{padding:9px 6px;font-size:13px}.toolbar,.viewerfoot{padding:10px 13px}.toolset button{padding:6px 10px}h2{font-size:18px}.side,.stack>article{padding:14px}.ports button{padding:9px 7px}.ports small{display:block}.pins{gap:3px}.pin{min-width:0}.pin b{font-size:13px}.pin small{font-size:11px}.line{gap:6px}.metrics div{padding-inline:12px}.metrics small{font-size:12px}.deck{gap:4px 11px}.deck b{font-size:13px}.metrics{margin-top:12px}.section{margin-top:25px}.tag{padding:4px;font-size:12px}td,th{font-size:12px}}
+@media print{body{background:white}nav,.actions,.toolset{display:none}.card{box-shadow:none;break-inside:avoid}#stage{min-height:310px}}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#83e5bd" stroke-width="2"><path stroke-linejoin="round" d="M3 6h7l6 10 6-10h7L19 27l-3-6-3 6L3 6Z"/><circle cx="3" cy="6" r="2" fill="#113f36"/><circle cx="16" cy="16" r="2.5" fill="#113f36"/></svg>
+    愿板 WishPCB <span id="version" class="mono">{{version}}</span>
+  </div>
+  <nav aria-label="本页"><a href="#inspect">装配接线</a><a href="#files">工程资料</a><a href="#checks">复验结果</a></nav>
+</div></header>
+<main>
+  <section class="line lead">
+    <div><div class="kicker">{{supply}}　/　共地台架</div>
+      <h1>{{heading}}</h1>
+      <div class="deck"><b>{{chip}}</b><span>{{size}}</span><span>{{layers}} 层 · {{radius}}</span><span>物料估算 ¥{{price}} / 板</span></div>
+    </div>
+    <div class="actions">
+      <a class="pill" href="project/native/schematic.pdf">原理图 PDF ↗</a>
+      <a class="pill" href="project/{{pack}}" download>完整工程 ↓</a>
+      {{zipLink}}
+    </div>
+  </section>
+  <section class="grid" id="inspect">
+    <div class="card panel">
+      <div class="toolbar">
+        <h2>装配预览</h2>
+        <div class="toolset" role="group" aria-label="切换板视图">
+          <button data-view="iso" aria-pressed="true">立体</button>
+          <button data-view="top" aria-pressed="false">俯视</button>
+          <button data-view="bare" aria-pressed="false">裸板</button>
+          <button data-view="back" aria-pressed="false">背面</button>
+        </div>
+      </div>
+      <div id="stage">
+        <canvas id="cad" tabindex="0" aria-label="可拖动的装配模型，可按方向键旋转，按 Home 复位"></canvas>
+        <img id="fallback" hidden alt="原生 PCB 预览" src="project/native/pcb.png">
+      </div>
+      <div class="line viewerfoot"><span id="hint">拖动旋转 · 双击复位 · 器件外形已简化</span><a href="project/fit-3d.html">查看装配净空 ↗</a></div>
+    </div>
+    <div class="card side">
+      <div class="line"><h2>端口接线</h2><a class="small" href="project/bench.html">打印接线卡 ↗</a></div>
+      <div class="ports" role="group" aria-label="选择要核对的接口">{{ports}}</div>
+      <div id="wiring" aria-live="polite"></div>
+    </div>
+  </section>
+  <div class="note"><strong>上电前</strong>{{supplyHint}} 先断电查短路、极性和地电位。限共地低压台架，未做隔离，尚未进行实物验证。</div>
+  <section id="files" class="section">
+    <div class="line"><h2>工程资料</h2><span class="small">解压后保留 project 文件夹</span></div>
+    <div class="resources">
+      <a class="card" href="project/review.html"><b><i>01</i>原理图与 PCB 联查</b><small>按端口、网络和位号联动定位</small></a>
+      <a class="card" href="project/copper.html"><b><i>02</i>铜层与通断</b><small>检查实际铺铜、过孔及探针位置</small></a>
+      <a class="card" href="project/assembly.html"><b><i>03</i>贴装方向</b><small>核对焊盘 1、极性与贴片坐标</small></a>
+      <a class="card" href="project/power.html"><b><i>04</i>供电实测表</b><small>上电顺序、掉电回流和挂起电流</small></a>
+      <a class="card" href="project/bench.html"><b><i>05</i>台架检查</b><small>接线、端接、带宽试算与首板测试</small></a>
+      <a class="card" href="project/firmware/link.html"><b><i>06</i>电脑联调</b><small>收发和记录 · {{binary}}</small></a>
+    </div>
+    <article class="stack">
+      <article class="card">
+        <h3>在嘉立创 EDA 中编辑</h3>
+        <p>用专业版打开 <code>project/WishPCB/WishPCB.eprj3</code>，查看 P1 原理图和 PCB1。建议先复制 WishPCB 文件夹，再保存修改。原有复验结果仅适用于本版。</p>
+        <div class="filelinks"><a href="project/native/pcb.png">原生 PCB 图</a><a href="project/fit-check.pdf">孔位图</a><a href="project/mechanical/board-fit.step" download>STEP</a><a href="project/mechanical/outline-mount.dxf" download>板框 DXF</a><a href="project/selection.json">选型记录</a></div>
+      </article>
+      <article class="card">
+        <h3>制造与采购</h3>
+        <p>原生光绘在 <code>project/native/gerber.zip</code>，请单独使用。不要混入 fab 目录的预览文件。实物投产前仍须核对板厂叠层、封装和装配方向。估价不含板费、线材及组装。</p>
+        <div class="filelinks"><a href="project/native/gerber.zip" download>Gerber 与钻孔</a><a href="project/native/test.ipc" download>IPC 网表</a><a href="project/native/pick.tsv" download>贴装坐标</a><a href="project/BOM.csv" download>BOM</a><a href="project/procurement.csv" download>采购表</a><a href="project/accessories.csv" download>附件</a></div>
+      </article>
+    </article>
+  </section>
+  <section class="section" id="checks">
+    <div class="line"><h2>复验结果</h2><span class="small">嘉立创 EDA 专业版 · {{eda}}</span></div>
+    <div class="metrics">
+      <div><b>{{erc}} / {{drc}}</b><small>ERC / DRC 错误</small></div>
+      <div><b>{{parts}} / {{nets}}</b><small>器件 / 网络</small></div>
+      <div><b>{{pins}} / {{vias}}</b><small>焊盘 / 过孔</small></div>
+      <div><b>{{copper}} mm</b><small>外层走线 · {{signal}} 个信号过孔</small></div>
+    </div>
+    <div class="stack">
+      <article class="card"><h3>选型与布局</h3>
+        <p>{{reason}}</p>
+        <table><thead><tr><th>已布通</th><th>走线总长</th><th>转角</th><th>信号过孔</th></tr></thead><tbody>{{layerRows}}</tbody></table>
+      </article>
+      <article class="card"><h3>固件配置　<b class="mono">{{key}}</b></h3>
+        <p>下载器通过 J2 接入，3V3 仅作电压参考。固件、工程与电脑端配置码应一致。电脑串口设为 921600 8N1。</p>
+        <p>{{guard}} 主板供电正常时，停止心跳 {{idle}} ms 后撤销发送许可。{{drivers}} 适用于低占空比短报文。</p>
+        <div class="filelinks"><a href="project/firmware/BUILD.md">编译说明</a><a href="project/channel-map.csv" download>通道表</a><a href="project/mcu-pins.csv" download>主控引脚</a></div>
+      </article>
+    </div>
+    <details class="card"><summary>查看需求原文、器件取舍和文件校验记录</summary><p class="body">{{prompt}}</p>
+      {{choices}}
+      <div class="filelinks"><a href="project/native-check.json">原生复验</a><a href="project/report.md">设计报告</a><a href="SHA256SUMS.txt">文件摘要</a></div>
+    </details>
+  </section>
+</main>
+<footer class="line"><span>愿板 WishPCB · {{version}}</span><span>本地离线资料 · 打开本页不会连接设备或提交订单</span></footer>
+<script>{{program}}</script>
+</body></html>

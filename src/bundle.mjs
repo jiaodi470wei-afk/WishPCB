@@ -11,6 +11,8 @@ import { Conflict } from './planner.mjs'
 import { comparison } from './metrics.mjs'
 import { inspectionPage } from './eda/review.mjs'
 import {CircuitError} from './hub/circuit-test.mjs'
+import {releaseFiles} from './hub/release.mjs'
+import {powerPage} from './hub/power-check.mjs'
 import {foilPage} from './hub/foil.mjs'
 import {assemblyFile} from './hub/assembly.mjs'
 import {fitFiles} from './hub/fit-view.mjs'
@@ -92,7 +94,7 @@ export async function nativeReport(v, dir = root) {
       catch{manufacturing={ok:false,detail:'原生生产资料有变化，请重新运行原生检查。'}}
     }
     return {
-      ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true && groundMatch && outlineMatch,
+      id:r.id,ok: r.ok === true && ercCount === 0 && drcCount === 0 && netsMatch === true && geometryMatch === true && groundMatch && outlineMatch,
       ercCount,drcCount,netsMatch,version,geometryMatch,traceSegments,pinCount,checkedAt,manufacturing,
       ...(v.board.stackup?{stackMatch:r.stackMatch,stack:r.stack}:{}),
       ...(v.schema>=3?{groundMatch,groundFills}:{}),...(v.schema>=4?{outlineMatch}:{})
@@ -102,7 +104,7 @@ export async function nativeReport(v, dir = root) {
 
 // 工作台、终端和 Skill 从同一份快照导出。严格模式下，不能将预览当成原生验收结果。
 export async function bundle(v, {dir=root, requireNative=false, includeFiles=false}={}) {
-  const files=await readFiles(v,dir)
+  const files=releaseFiles(v,await readFiles(v,dir))
   const result=await review(v,dir)
   files['metrics.json']=Buffer.from(JSON.stringify(result,null,2)+'\n')
   const proof=await nativeReport(v,dir)
@@ -122,6 +124,7 @@ export async function bundle(v, {dir=root, requireNative=false, includeFiles=fal
         Object.assign(files,benchFiles(v),mechanicalFiles(v),fitFiles(v))
         files['assembly.html']=assemblyFile(v,files['native/pick.tsv'])
         files['copper.html']=foilPage(v,files,proof)
+        files['power.html']=powerPage(v,files,proof)
       }
       if(v.spec.surface||v.spec.capture||v.spec.meter||v.spec.hub)files['review.html']=Buffer.from(inspectionPage(v,files))
     }

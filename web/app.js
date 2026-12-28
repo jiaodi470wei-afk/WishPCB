@@ -789,6 +789,25 @@ async function motionTest(button){
   }catch(e){feedback(e.message)}
   finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
 }
+async function downloadDesk(button){
+  const v=design
+  if(!v?.spec.hub||busy||checking||loading||probing||v.invalid)return
+  const label=button.textContent
+  checking=true;pending(true);feedback()
+  button.disabled=true;button.textContent=v.imageBuild?'核对工程并编译固件…':'核对工程与制造资料…'
+  try{
+    const response=await fetch('/api/desk/'+v.id,{method:'POST',headers:{'Content-Type':'application/json','X-WishPCB':'1'},body:'{}'})
+    if(!response.ok)throw new Error((await response.json()).error)
+    const name=response.headers.get('Content-Disposition')?.match(/filename="(WishPCB-v[1-9]\d*-[a-f\d]{12}-desk-[a-f\d]{12}\.zip)"/)?.[1]
+    if(!name?.startsWith('WishPCB-'+v.id+'-desk-'))throw new Error('交付包版本不符。')
+    const url=URL.createObjectURL(await response.blob())
+    const a=document.createElement('a')
+    a.href=url;a.download=name;a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+    feedback('已生成 '+v.id+' 离线交付包。解压后打开 index.html。'+(v.imageBuild?'已附匹配固件，未连接设备。':'附固件源码。本机未启用 ARM 编译器，未生成 BIN。'))
+  }catch(e){feedback(e.message)}
+  finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
+}
 async function downloadImage(button){
   const label=button.textContent,record=button.id==='makeRecorder'
   const kind=record?'recorder':'selftest'
@@ -980,6 +999,7 @@ document.addEventListener('click',e=>{
   }
   if(e.target.closest('[data-ground-locate]'))return focusGround()
   if(e.target.id==='makeMotion')return motionTest(e.target)
+  if(e.target.id==='makeDesk')return downloadDesk(e.target)
   if(e.target.id==='makeImage'||e.target.id==='makeRecorder')return downloadImage(e.target)
   if(e.target.id==='probe')return detectConnection()
   if($('trialDialog').contains(e.target))return

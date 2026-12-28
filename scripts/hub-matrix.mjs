@@ -12,7 +12,7 @@ import {makeSilk} from '../src/stm32/silk.mjs'
 
 const kinds=['RS-485','RS-422','RS-232','3.3 V TTL','1.8 V TTL']
 const variants=['485','422','232','direct','shifted']
-const signature=e=>e.type==='uart'?e.level===3.3?'direct':'shifted':e.type
+const signature=e=>e.type==='uart'?e.level===3.3&&!e.targetRef?'direct':'shifted':e.type
 
 export function sweep(){
   const rows=[]

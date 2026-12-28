@@ -109,6 +109,25 @@ def against_layout(model, design, step):
         return hypot(x-min(max(x,a),c), y-min(max(y,b),d))
 
     parts = {p['ref']:p for p in model['parts']}
+    split = bool(s['hub'].get('external5V'))
+    assert ('xh' in model) == split
+    if split:
+        j = parts['J4']
+        assert (j['kind'], j['part'], j['top']) == ('xh', 'B2B-XH-A(LF)(SN)', 7)
+        assert [parts[k]['kind'] for k in ['D5','U8']] == ['sma','dcu']
+        assert [p['net'] for p in j['pins']] == ['EXT5V','GND']
+        assert [p['d'] for p in j['pins']] == [1,1]
+        assert [p['x'] for p in j['pins']] == [j['x']+1.25,j['x']-1.25]
+        assert [p['y'] for p in j['pins']] == [j['y']]*2
+        lane = model['xh']
+        assert lane['center'] == [j['x'], round(j['y']+.525,6)]
+        assert lane['clear'] and min(lane['edge'],lane['spare']) >= 0
+        assert (lane['margin'],lane['mated'],lane['straight'],lane['top']) == (1,9.8,10,19.8)
+        assert lane['box'] == [round(v+delta,5) for v,delta in zip(j['box'],(-1,-1,1,1))]
+        for header in model['headers']:
+            x0,y0,x1,y1 = parts[header['ref']]['box']
+            left,bottom,right,top = lane['box']
+            assert header['limit'] <= max(left-x1,bottom-y1,x0-right,y0-top)+1e-6
     bores, lands, boxes = [], [], {}
     for c in b['components']:
         ref, body = c['ref'], c['body']
@@ -116,6 +135,15 @@ def against_layout(model, design, step):
         assert (p['x'], p['y']) == loc(c)
         a, d = loc(body)
         boxes[ref] = [a, round(d-body['height'], 6), round(a+body['width'], 6), d]
+        if split and ref in ('U8','D5'):
+            assert p['bodyBox'] == boxes[ref]
+            dx,dy,top = (1.05,1.6,.9) if ref == 'U8' else (2.795,1.46,2.3)
+            x,y = loc(c)
+            boxes[ref] = [round(k,6) for k in (x-dx,y-dy,x+dx,y+dy)]
+            assert p['top'] == top and not p['allocated']
+            assert p['pins'][0]['x'] > x
+            if ref == 'U8':
+                assert p['pins'][0]['y'] > y
         assert p['box'] == boxes[ref], ref
         assert p['part'] == c['source']['mpn']
         assert len(p['pins']) == len(c['pads'])

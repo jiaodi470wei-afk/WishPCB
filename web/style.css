@@ -286,6 +286,7 @@ article.expanded #graphic{inset:1.4% 1.4% 7.5%}
 .serial-links .follow{width:100%;color:var(--green);background:#eef8f5;margin-top:6px}
 
 .measure-card .firmware-link{display:block;padding:8px;border:1px solid var(--line);border-radius:6px;margin:12px 0 6px;text-align:center;color:var(--green);text-decoration:none}
+.measure-card #makeDesk{width:100%;background:#e7f7f0;border-color:#78b5a2;color:#004f41;font-weight:650;line-height:1.55}
 .measure-card .firmware-link:hover{border-color:var(--green);background:#f0f9f5}
 .measure-card .firmware-note{padding:9px;background:#fff4dd;color:#7f4b04;border-radius:6px}
 

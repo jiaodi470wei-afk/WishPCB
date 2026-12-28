@@ -1,3 +1,4 @@
+import {checkSeparate} from '../hub/supply.mjs'
 import {mm,body,smd,th,passive} from '../stm32/parts.mjs'
 import {part} from '../stm32/catalog.mjs'
 import {isDeepStrictEqual as same} from 'node:util'
@@ -91,13 +92,14 @@ export function usbReport(b){
   }
   const n=length('USB_N'),p=length('USB_P')
   const music=b.stm32?.surface?.host==='midi'
+  const split=!!b.stm32?.hub?.external5V
   const good=n>0&&n<16&&Math.abs(n-p)<.05&&traces.length===2&&
     usbTraces(b).every(t=>traces.some(a=>same({...a,locked:false},t)))&&!b.vias.some(v=>isPair(v.net))&&
-    wired('J1',...usbPort.signals)&&(music?wired('U9','GND',null,'MOUT','TX1','3V3','USB_P','USB_N','GND','USB_XI','USB_XO',
+    wired('J1',...usbPort.signals)&&(split?checkSeparate(b):music?wired('U9','GND',null,'MOUT','TX1','3V3','USB_P','USB_N','GND','USB_XI','USB_XO',
       null,null,null,null,null,null,'GND',null,'3V3',null):wired('U9','USB_P','USB_N','GND',null,'3V3','RX1','TX1','3V3'))&&
     (c('D4').source?.mpn===dataClamp.mpn?wired('D4','USB_N','USB_P','GND'):
-      wired('D4','USB_N','GND','USB_P','USB_P','VBUS','USB_N'))&&wired('U10','VBUS','GND','VBUS','RISE',null,'5V')&&
-    (music?wired('C22','3V3','GND')&&wired('C23','GND','3V3'):wired('C22','GND','3V3')&&wired('C23','3V3','GND'))&&wired('C24','VBUS','GND')&&wired('C25','GND','VBUS')&&wired('C26','RISE','GND')&&
-    c('U1')?.pads[29].net==='TX1'&&c('U1')?.pads[30].net==='RX1'&&!c('J4')
+      wired('D4','USB_N','GND','USB_P','USB_P','VBUS','USB_N'))&&(split||wired('U10','VBUS','GND','VBUS','RISE',null,'5V')&&
+    (music?wired('C22','3V3','GND')&&wired('C23','GND','3V3'):wired('C22','GND','3V3')&&wired('C23','3V3','GND'))&&wired('C25','GND','VBUS')&&!c('J4'))&&wired('C24','VBUS','GND')&&wired('C26','RISE','GND')&&
+    c('U1')?.pads[29].net==='TX1'&&c('U1')?.pads[30].net==='RX1'
   return {good,n,p,skew:mm(Math.abs(n-p))}
 }

@@ -22,6 +22,8 @@ function quad(){
   return pins
 }
 function library(code){
+  if(code==='B2B-XH-A(LF)(SN)')return ['XH 1 × 2',[hole(1.25,0,1,1.8),hole(-1.25,0,1,1.8)],'EXT5V GND']
+  if(code==='B240A-13-F')return ['SMA',pair(4,2.5,1.7),'K A']
   if(/^STM32F(?:030|072|103)C[8B]T6$/.test(code))return ['LQFP-48',quad()]
   if(/^JL102-3500[345]G01$/.test(code)){
     const n=Number(code.at(-4))
@@ -41,7 +43,7 @@ function library(code){
   if(/^[RC]C0603/.test(code))return ['0603',pair(1.5,.85,.95)]
   if(/^CC0805/.test(code))return ['0805',pair(1.9,1,1.4)]
   if(/^CC1206/.test(code))return ['1206',pair(2.8,1.3,1.8)]
-  if(/^RC1206/.test(code))return ['1206',pair(2.75,1.25,1.75)]
+  if(/^RC1206/.test(code)||code==='PS06W2F1000T5E')return ['1206',pair(2.75,1.25,1.75)]
   if(code==='AP2112K-3.3TRG1')return ['SOT-25',dual(6,.95,2.4,.55,.8).filter((_,i)=>i!==4),'VIN GND EN NC VOUT']
   if(code==='TPS22918DBVR')return ['DBV-6',dual(6,.95,2.7,.6,1.1),'VIN GND ON CT QOD VOUT']
   if(code==='USBLC6-2SC6')return ['SOT23-6',dual(6,.95,2.3,.6,1.2),'IO1 GND IO2 IO2 VBUS IO1']

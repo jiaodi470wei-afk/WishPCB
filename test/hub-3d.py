@@ -29,7 +29,7 @@ def examine(page, folder, key, screenshots, fallback=False):
     expect(locator('#hash')).to_have_text(model['stepSha256'])
     expect(locator('#pick option')).to_have_count(1+len(model['parts']))
     expect(locator('#holes button')).to_have_count(4)
-    expect(locator('#ports button')).to_have_count(len(model['endpoints']))
+    expect(locator('#ports button')).to_have_count(len(model['endpoints'])+int('xh' in model))
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
     def snap(label):
@@ -75,6 +75,25 @@ def examine(page, folder, key, screenshots, fallback=False):
         if p['peer']:
             expect(locator('#part')).to_contain_text(p['peer'])
         expect(locator('#pins tr')).to_have_count(1+len(next(c for c in model['parts'] if c['ref']==p['ref'])['pins']))
+    if 'xh' in model:
+        page.click('[data-ref=J4]')
+        expect(locator('#pick')).to_have_value('J4')
+        expect(locator('#part')).to_contain_text('塑壳中心')
+        expect(locator('#part')).to_contain_text('右侧 1 脚')
+        expect(locator('#part')).to_contain_text('9.8 / 19.8 mm')
+        expect(locator('#pins tr')).to_have_count(3)
+        if fallback:
+            expect(locator('#harness')).to_have_count(0)
+        else:
+            page.click('#harness')
+            expect(locator('#harness')).to_have_attribute('aria-pressed','true')
+            snap('xh')
+            page.click('#harness')
+            expect(locator('#harness')).to_have_attribute('aria-pressed','false')
+        for ref,mark in [('D5','阴极条纹朝右'),('U8','1 脚在右上')]:
+            page.select_option('#pick',ref)
+            expect(locator('#part')).to_contain_text('含引脚包络')
+            expect(locator('#part')).to_contain_text(mark)
     if model.get('accessTests'):
         assert len(model['accessTests']) == sum(len(o['pins']) for o in model['parts'] if o['kind']=='terminal')
         for n, t in enumerate(model['accessTests']):
@@ -122,6 +141,11 @@ def examine(page, folder, key, screenshots, fallback=False):
     assert download('step','step') == body
     rows = list(csv.reader(io.StringIO(download('save','csv').decode('utf-8-sig'))))
     assert rows[0][1]==model['id']
+    if 'xh' in model:
+        xh = model['xh']
+        lane, = [r for r in rows if len(r)==10 and r[:2]==['J4','9.8']]
+        assert list(map(float,lane[2:5])) == [xh['straight'],xh['top'],xh['margin']]
+        assert lane[5]==xh['nearest'] and list(map(float,lane[6:])) == [xh['spare'],xh['edge'],*xh['center']]
     for line,h in zip(rows[2:6],model['holes']):
         assert line[0]==h['ref']
         assert list(map(float,line[1:4]))==[h['x'],h['y'],h['d']]
