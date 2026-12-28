@@ -8,7 +8,13 @@ export const devices=[
   {model:'STM32F103C8T6',series:'F103',core:'M3',flashKB:64,ramKB:20,maxMHz:72,hsiMaxMHz:64,price:12,lcsc:'C8734',url:f1},
   {model:'STM32F103CBT6',series:'F103',core:'M3',flashKB:128,ramKB:20,maxMHz:72,hsiMaxMHz:64,price:17,lcsc:'C8304',url:f1}
 ]
-export const byName=model=>devices.find(d=>d.model===model)
+// DMA capture has its own peripheral, startup and firmware validation.
+// DS9118 Fig. 4 / RM0316. Only the 40 KiB on the system bus is DMA RAM.
+// The other 8 KiB of CCM is unavailable to this sampler.
+export const timingDevices=[
+  {model:'STM32F303CCT6',series:'F303',core:'M4',flashKB:256,ramKB:40,ccmKB:8,maxMHz:72,hsiMaxMHz:64,price:29.5,lcsc:'C81523',url:st+'stm32f303cc.pdf'}
+]
+export const byName=(model,timing=false)=>devices.find(d=>d.model===model)??(timing?timingDevices.find(d=>d.model===model):undefined)
 
 const f103Pins=[
   'VBAT PC13 PC14 PC15 PD0 PD1 NRST VSSA VDDA PA0 PA1 PA2',
@@ -18,7 +24,8 @@ const f103Pins=[
 ].join(' ').split(' ')
 // DS9773, LQFP48 x8 column. Identical outline does not mean pin-compatible.
 const f030Pins=f103Pins.map((name,i)=>({1:'VDD',5:'PF0',6:'PF1',35:'PF6',36:'PF7'}[i+1]??name))
-export function pinsFor(d){return [...(d.series==='F030'?f030Pins:f103Pins)]}
+const f303Pins=f103Pins.map((name,i)=>({5:'PF0',6:'PF1'}[i+1]??name))
+export function pinsFor(d){return [...(d.series==='F030'?f030Pins:d.series==='F303'?f303Pins:f103Pins)]}
 
 export const releasedJtag=({device,pinout})=>device.series==='F103'?['PA15','PB3','PB4'].filter(p=>pinout[p]?.role==='GPIO'):[]
 

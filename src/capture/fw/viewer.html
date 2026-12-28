@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>愿板 · 时序分析</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:#173748;background:#f0f4f6;--teal:#006f67;--muted:#56717d;--rule:#d6e1e5;--mono:Consolas,"SFMono-Regular",monospace}
+body{margin:0}
+header,main,footer{max-width:1620px;margin:auto;padding:0 clamp(12px,2.3vw,38px)}
+header,section,.row,.wide,#events button,footer{display:flex;align-items:center;gap:10px}
+header{min-height:75px;flex-wrap:wrap;padding-block:12px;gap:14px}
+.logo{width:38px;height:38px;background:#006f67;border-radius:10px;padding:6px;color:white}
+h1{margin:0;font-size:20px;letter-spacing:.01em} h2{font-size:15px;margin:0;font-weight:650}
+small,.dim,footer{color:var(--muted);font-size:12px}kbd{font:12px var(--mono);background:#f1f4f6;padding:2px 5px;border-radius:4px}
+button,select,input{font:inherit;color:inherit;background:#fff;border:1px solid #cfdbe0;border-radius:7px;height:34px;padding:0 10px;max-width:100%}
+button,select{cursor:pointer}button{font-size:13px;font-weight:550;white-space:nowrap}
+button:hover:enabled{color:var(--teal);background:#edf9f7;border-color:#82beb8}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #15b4ac;outline-offset:2px}
+button.primary{background:var(--teal);border-color:var(--teal);color:white}
+button.primary:hover:enabled{background:#004c45;color:#fff}
+input{width:60px;font:14px var(--mono)}
+[hidden]{display:none!important}
+.push{margin-left:auto}
+#source{background:#fff2cc;border-radius:5px;color:#7c4e10;font-size:12px;padding:4px 8px;font-weight:600}
+#source.ok{background:#d1f4ec;color:var(--teal)} #source.file{background:#e5ebfe;color:#3554ac}
+section,article,aside{background:#fff;border:1px solid var(--rule);border-radius:12px}
+section{padding:12px 16px;flex-wrap:wrap}
+.row,.wide{flex-wrap:wrap}.wide{justify-content:space-between}.row{gap:7px}
+label{font-size:13px;color:var(--muted)}select,input{font-size:13px;margin-left:5px;color:#143444}
+#board{color:var(--teal);font:600 13px var(--mono)}
+#status{font-size:13px;color:#486370;overflow-wrap:anywhere}#status.bad{color:#a23918}
+#grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:14px;margin-top:14px}
+article,aside{min-width:0;overflow:hidden}
+.bar{min-height:58px;display:flex;gap:10px;padding:10px 14px;align-items:center;flex-wrap:wrap}
+.bar button{height:30px}
+.scope{background:#102432;color:#e1edef}
+canvas{width:100%;display:block;cursor:crosshair;touch-action:none}
+#slide{width:100%;margin:0;height:14px;accent-color:#59c4b8;border:0;background:transparent;vertical-align:top;padding:0;cursor:ew-resize}
+.slider{padding:6px 18px 12px 120px}
+#measure{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 8px}
+#measure>div{padding:0 14px;border-right:1px solid var(--rule)}#measure>div:last-child{border:0}
+strong{font:600 clamp(15px,1.3vw,20px) var(--mono);white-space:nowrap;display:block;margin-top:3px}
+aside{display:flex;flex-direction:column}
+aside .bar{border-bottom:1px solid var(--rule)}
+#events{overflow:auto;min-height:170px;flex:1 1 0}
+#events button{width:100%;height:37px;border:0;border-radius:0;border-bottom:1px solid #edf1f3;padding:0 11px;font:12px var(--mono);text-align:left;gap:7px}
+#events button.selected{background:#dcf3ef}
+#events button span{color:#526974;min-width:64px;text-align:right}
+#events button em{font:600 11px 'Segoe UI',sans-serif;font-style:normal;background:#eff4f5;border-radius:4px;padding:2px 4px;min-width:36px;color:#226d79;text-align:center}
+#events button em[data-tag=SPI]{color:#735298;background:#f4eefe}
+#events button em[data-tag=UART]{color:#87550d;background:#fff4dd}
+#events button b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#events button.err b{color:#ae3224}
+#record{padding:10px 15px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted);min-height:40px}
+#controls{margin-top:14px;justify-content:space-between}#mapping{display:flex;gap:8px;flex-wrap:wrap}
+footer{padding-block:15px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:1030px){#grid{grid-template-columns:1fr}#events{flex-basis:235px}}
+@media(max-width:680px){header{gap:8px}h1{font-size:16px}#measure{grid-template-columns:1fr 1fr;row-gap:12px}#measure>div:nth-child(2){border:none}.push{margin-left:0}.bar{gap:6px}section{padding:10px 12px}.slider{padding-left:95px}}
+</style>
+<header>
+<svg class="logo" viewBox="0 0 32 32"><path d="M1 22H6V9H12V22H20V9H26V22H31" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.75"/></svg>
+<div><h1>愿板 · 时序分析</h1><small id="board"></small></div>
+<div id="source">合成波形</div><span id="status" role="status"></span>
+<div class="row push"><button id="demo">示例回放</button><button id="file">打开 CSV</button><input id="csvfile" type="file" hidden accept=".csv"><button class="primary" id="serial">连接设备</button></div>
+</header>
+<main>
+<section aria-label="触发设置">
+<h2>触发</h2>
+<select aria-label="触发方式" id="mode"><option value="rise">上升沿</option><option value="fall">下降沿</option><option value="level">组合电平</option><option value="now">立即采集</option></select>
+<select id="channel" aria-label="触发通道"></select>
+<div class="row" id="pattern" hidden><label>掩码<input id="mask" value="01" maxlength="2"></label><label>目标<input id="value" value="01" maxlength="2"></label><small>十六进制</small></div>
+<div class="row"><button id="arm" class="primary" disabled>单次采集</button><button id="stop" disabled>停止等待</button></div>
+<small id="details" class="push"></small>
+</section>
+<div id="grid">
+<article>
+<div class="bar"><h2>数字波形</h2><span id="window" class="dim"></span><div class="row push">
+<button id="zoomout" title="缩小">−</button><button id="zoomin" title="放大">＋</button><button id="home">触发点</button><button id="fit">全帧</button>
+<button id="csv">导出 CSV</button><button id="vcd">VCD</button></div></div>
+<div class="scope"><canvas id="scope" aria-label="数字时序。选择通道测量，滚轮缩放，拖动测量时间差"></canvas><div class="slider"><input type="range" aria-label="水平平移" id="slide" value="0" min="0" max="1" step="1"></div></div>
+<div id="measure">
+<div><small id="high-title">平均高电平</small><strong id="high"></strong></div>
+<div><small>全帧平均频率</small><strong id="frequency"></strong></div>
+<div><small id="pulse-title">光标处脉宽</small><strong id="pulse"></strong></div>
+<div><small>双光标 Δt</small><strong id="delta"></strong></div>
+</div>
+<!--METER--></article>
+<aside><div class="bar"><h2>协议解码</h2><small id="count"></small><select id="filter" class="push" aria-label="筛选协议"><option value="">全部协议</option></select></div>
+<div id="events"></div><div id="record"></div></aside>
+</div>
+<section id="controls"><div class="row" id="mapping">
+<label id="serial-row">UART 8N1<select id="baud" aria-label="UART 波特率"></select></label>
+<label id="spi-row">SPI<select id="spi"><option value="0">模式 0</option><option value="1">模式 1</option><option value="2">模式 2</option><option value="3">模式 3</option></select></label>
+<select id="order" aria-label="SPI 位序"><option value="msb">MSB 优先</option><option value="lsb">LSB 优先</option></select>
+</div>
+<small>点击选择通道和脉冲，拖动测 Δt，滚轮缩放。点击解码事件定位。</small>
+</section>
+</main>
+<footer><div id="safety"></div><div id="fingerprint"></div></footer>
+<script type="module">
+const profile=/*PROFILE*/
+/*METER*//*CODEC*/
+/*CONTROLS*/
+</script>
+</html>

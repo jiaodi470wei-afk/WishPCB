@@ -1,3 +1,4 @@
+import {captureFirmware} from '../capture/firmware.mjs'
 import {surfaceFirmware} from '../console/firmware.mjs'
 import {driveFirmware} from '../drive/firmware.mjs'
 import {readFileSync} from 'node:fs'
@@ -99,7 +100,7 @@ export function toolchain(s){
   const chip=avr?s.mcu.split('-')[0].toLowerCase():s.mcu
   const prefix=s.stm32?'arm-none-eabi-':avr?'avr-':'riscv32-wch-elf-'
   const flags=['-std=gnu11','-Os','-ffunction-sections','-fdata-sections','-Wall','-Wextra','-Werror','-Wl,--gc-sections']
-  if(s.stm32)flags.push('-mcpu='+(s.mcu.startsWith('STM32F030')?'cortex-m0':'cortex-m3'),'-mthumb','-ffreestanding','-fno-builtin',
+  if(s.stm32)flags.push('-mcpu='+(s.mcu.startsWith('STM32F030')?'cortex-m0':s.mcu.startsWith('STM32F303')?'cortex-m4':'cortex-m3'),'-mthumb','-ffreestanding','-fno-builtin',
     '-fno-stack-protector','-nostdlib','-Wl,-T,stm32.ld','main.c','-lgcc')
   else if(avr)flags.push('-mmcu='+chip,'main.c')
   else flags.push('-march=rv32ec','-mabi=ilp32e','-msmall-data-limit=0','-nostdlib','-ffreestanding','-Tch32v003.ld','start.S','main.c','-lgcc')
@@ -107,6 +108,7 @@ export function toolchain(s){
 }
 
 export function coreFirmware(board,s){
+  if(s.capture)return captureFirmware(board,s,toolchain(s))
   if(s.surface)return surfaceFirmware(board,s,toolchain(s))
   if(s.drive)return driveFirmware(board,s,toolchain(s))
   const avr=s.controller==='avr',a=s.accessories

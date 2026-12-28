@@ -1,4 +1,5 @@
 import {readLayers} from './stack.mjs'
+import {captureRequest,parseCapture,capturePrompt} from './capture/intent.mjs'
 import {surfaceRequest,parseSurface,surfacePrompt} from './console/intent.mjs'
 import {driveRequest,parseDrive,drivePrompt} from './drive/intent.mjs'
 import {stm32Request,normalizeStm32,parseStm32,verifyStm32Reply} from './stm32/intent.mjs'
@@ -14,6 +15,12 @@ import { modules,controllers,features } from './catalog.mjs'
 import { isDeepStrictEqual as same } from 'node:util'
 
 function normalizedWish(text,prior){
+  if(captureRequest(text,prior)){
+    const value=text.normalize('NFKC').replace(/((?:D|CH)\d+)\s+(?=(?:D|CH)\d+)/gi,'$1、')
+      .replace(/(?<=\d)\s+(?=\d)/g,'·').replace(/\s/g,'')
+    // 只在新建时将独立的 R3 子句视作半径。改版时还可能是电阻位号。
+    return prior?value:value.replace(/(^|[,;。])R(\d+(?:\.\d+)?(?:mm|毫米)?)(?=[,;。]|$)/gi,'$1板框R$2')
+  }
   if(surfaceRequest(text,prior)||driveRequest(text,prior))return text.normalize('NFKC').replace(/\s/g,'')
   // Do not concatenate a numeric model suffix, a port number and the next numeric constraint.
   if(stm32Request(text,prior)||autoRequest(text,prior))text=normalizeStm32(text)
@@ -210,6 +217,7 @@ function localIntent(text, isRevision, guardOnly = false, prior) {
 
 function circuitIntent(text, isRevision, guardOnly, prior) {
   if(isRevision&&/^(?:请|帮我)?(?:优化|美化)(?:原理图|图纸)(?:和|与|、|及)(?:PCB|布线|走线)(?:设计)?[。!]?$/i.test(text))return {refine:true}
+  if(captureRequest(text,prior))return parseCapture(text,{readLocks,isRevision,prior})
   text=text.replace(/(?<![\d.A-Z])(\d+)v(\d+)(?![\da-z]|[颗个套张件块路盏支粒只键枚片])/gi,'$1.$2V')
   if(surfaceRequest(text,prior))return parseSurface(text,{readLocks,isRevision,prior})
   if(driveRequest(text,prior))return parseDrive(text,{readLocks,isRevision})
@@ -427,7 +435,7 @@ export function validateReply(reply, text, isRevision = false, prior) {
   text = normalizedWish(text,prior);
   const fail = () => { throw new Error('模型结果不符合需求字段规范，请重试或切换本地解析。'); };
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) fail();
-  if(surfaceRequest(text,prior)||driveRequest(text,prior)){
+  if(captureRequest(text,prior)||surfaceRequest(text,prior)||driveRequest(text,prior)){
     const actual=localIntent(text,isRevision,true,prior)
     if(!same(reply,actual))fail()
     return actual
@@ -528,7 +536,8 @@ export async function parseWish(text, {
   }
   const motion=driveRequest(text,prior)
   const surface=surfaceRequest(text,prior)
-  if(motion||surface){
+  const capture=captureRequest(text,prior)
+  if(motion||surface||capture){
     const issues=localIntent(normalized,isRevision,true,prior).unsupported
     if(issues?.length)throw Error(issues.join(' '))
   }
@@ -546,7 +555,7 @@ export async function parseWish(text, {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({
         model, ...config.options, response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: surface?surfacePrompt(isRevision):motion?drivePrompt(isRevision):prompt(isRevision) }, { role: 'user', content: text }],
+        messages: [{ role: 'system', content: capture?capturePrompt(isRevision):surface?surfacePrompt(isRevision):motion?drivePrompt(isRevision):prompt(isRevision) }, { role: 'user', content: text }],
       }),
     });
   } catch {

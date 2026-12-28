@@ -1,3 +1,4 @@
+import {captureOrigin,arrangeCapture} from '../capture/layout.mjs'
 import {origin,arrangeSurface} from '../console/layout.mjs'
 import {locatingHoles} from '../console/catalog.mjs'
 import {arrangeDrive} from '../drive/layout.mjs'
@@ -32,17 +33,17 @@ function resonator(x,y){
 }
 
 export function place(spec){
-  const d=byName(spec.mcu),{map,ports}=assignPins(spec)
+  const d=byName(spec.mcu,!!spec.capture),{map,ports}=assignPins(spec)
   const {widthMm:w,heightMm:h}=spec
   const localH=h-bankHeight(spec)
-  const {x,y}=spec.surface?origin(spec):spec.usbLink?linkOrigin(spec,localH):{x:spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y:Math.round(localH/2)}
+  const {x,y}=spec.capture?captureOrigin(spec):spec.surface?origin(spec):spec.usbLink?linkOrigin(spec,localH):{x:spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y:Math.round(localH/2)}
   const components=[mcu(x,y,d,map)]
   const add=(...parts)=>components.push(...parts)
   const chip=(ref,val,a,b,n1='3V3',n2='GND',v=false)=>add(passive(ref,val,x+a,y+b,n1,n2,v))
   // Every VDD/VBAT has its own short bypass. C5 + C6 serve VDDA/VSSA.
   chip('C1','100nF',-6,-3.5,'GND','3V3',true)
   chip('C2','100nF',3.5,6.125)
-  if(d.series==='F103')chip('C3','100nF',6,-3.5,'GND','3V3',true)
+  if(d.series!=='F030')chip('C3','100nF',6,-3.5,'GND','3V3',true)
   chip('C4','100nF',-3.5,-6.125,'GND','3V3')
   chip('C5',d.series==='F103'?'100nF':'10nF',-6.875,.875,'GND','3V3')
   chip('C6','1uF',-10.375,1.625,'GND','3V3')
@@ -56,7 +57,7 @@ export function place(spec){
   chip('C8','100nF',-12.25,4.5,'NRST','GND',true)
   chip('R1','10K',-10,4.5,'3V3','NRST',true)
   chip('R2','10K',-.25,-9.25,'BOOT0','GND')
-  if(d.series==='F103')chip('R3','10K',.75,9.25,'BOOT1','GND')
+  if(d.series!=='F030')chip('R3','10K',.75,9.25,'BOOT1','GND')
   add(button('SW1',10,y+6,'NRST'))
   if(spec.inputV===5)add(ldo(11,10),passive('C9','4.7uF',7.75,10,'5V','GND',true),
     passive('C10','4.7uF',14.25,10,'3V3','GND',true))
@@ -84,7 +85,8 @@ export function place(spec){
     anchors.J10=[low,h-3]
     anchors.J6=[w-21.25,h-3]
   }
-  if(spec.surface)arrangeSurface(spec,components,ports)
+  if(spec.capture)arrangeCapture(spec,components,ports)
+  else if(spec.surface)arrangeSurface(spec,components,ports)
   else if(spec.usbLink)arrangeLink(spec,localH,components,ports)
   else for(const p of ports)add(header(p,...anchors[p.ref]))
   if(spec.drive)arrangeDrive(spec,components,ports)
@@ -95,7 +97,7 @@ export function place(spec){
     c.mount=c.pads[0].smd?'SMD':'THT'
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:spec.cornerRadiusMm,artwork:{version:1},
-    stm32:{device:d,pinout:map,ports,clock:spec.clock,...(spec.surface?{surface:spec.surface}:{}),...(spec.drive?{drive:spec.drive}:{}),inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
+    stm32:{device:d,pinout:map,ports,clock:spec.clock,...(spec.capture?{capture:spec.capture}:{}),...(spec.surface?{surface:spec.surface}:{}),...(spec.drive?{drive:spec.drive}:{}),inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
       ...(!spec.application&&spec.tidy?{tidy:true}:{}),
       ...(spec.application?{application:true,...(spec.tidy?{tidy:true}:{}),...(spec.tilt?{tiltPart:spec.tiltPart,zeroKey:spec.zeroKey,holdMs:spec.holdMs}:{}),rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}

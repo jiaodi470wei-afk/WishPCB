@@ -1,3 +1,4 @@
+import {captureChannels,capturePort,captureTips} from '../capture/kit.mjs'
 import {channelMap,surfaceTips,surfacePort} from '../console/kit.mjs'
 import {driveTips,drivePort} from '../drive/kit.mjs'
 import {busSummary} from './bus.mjs'
@@ -30,6 +31,10 @@ function usage(s,ref,net){
 function pinTable(board,s){
   return [['接口','用途','序号','网络','信号源引脚','封装脚号','实际功能','接线说明'],
     ...(board.core??board.stm32).ports.flatMap(({ref,label,signals})=>signals.map((net,index)=>{
+      if(s.capture){
+        const row=capturePort(s,ref,label,net,index+1)
+        if(row)return row
+      }
       if(s.surface){
         const row=surfacePort(board,s,ref,label,net,index+1)
         if(row)return row
@@ -51,12 +56,13 @@ export function coreTips(board,s){
   const list=[
     s.usbLink?['J1 供电','USB-B 开口朝右。断电测短路，再用带限流保护的 USB 5 V 电源首测，测 U10.6 的 5 V 和 U2.5 的 3.3 V。U10 控制接通速度，不是限流器。禁止从排针或下载器反供。']:['J1 供电','1 脚接稳压 '+s.inputV+' V，2 脚接地。'+(s.inputV===s.logicV?'直供主控。':'先测 U2 第 5 脚的 3.3 V。')+'无防反接，先断电检查短路和极性，再限流上电。'],
     ['装配方向','元件面顶视，U1 圆点为左上角 1 脚，单排针独立框为 1 脚。G 表示地，灯的横杠标阴极。SW1 按下复位。'],
-    ['J2 下载',s.stm32?(s.usbLink&&s.tidy?'元件面朝上，沿上边从右向左。':'')+'从 1 脚依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 保持断开，从 Flash 启动。':avr?'双排 2×3，奇数在左，1 到 6 脚分别为 MISO、目标电源、SCK、MOSI、RESET、GND。使用匹配 '+s.logicV+' V 的 ISP 下载器。保留 SPIEN 与 RESET，首次使用低速 ISP。':
+    ['J2 下载',s.stm32?(s.usbLink&&(s.tidy||s.capture)?'元件面朝上，沿上边从右向左。':'')+'从 1 脚依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 保持断开，从 Flash 启动。':avr?'双排 2×3，奇数在左，1 到 6 脚分别为 MISO、目标电源、SCK、MOSI、RESET、GND。使用匹配 '+s.logicV+' V 的 ISP 下载器。保留 SPIEN 与 RESET，首次使用低速 ISP。':
       (board.core?.row?'元件面朝上、接口在上边，J2 从右向左编号。':'')+'从 1 脚依次为目标电源、SWIO、GND、NRST。用 WCH-LinkE 的 RISC-V 模式，按信号对接 PD1 和地，独立供电时勿连下载器的供电输出。'],
     ['时钟',s.stm32?(s.clock.source==='HSE'?'外部 8 MHz 晶体':'内部 HSI')+'，程序设置为 '+s.clock.sysMHz+' MHz。上电检查时钟及串口误差。':avr?'内部 8 MHz RC，出厂 CKDIV8 先分频，程序启动时解除分频。不要按外部晶振的 Arduino 板设置熔丝。':
       '内部 24 MHz RC'+(s.clock.pll?' 经 PLL 倍频至 48 MHz。':'，无需外接晶振。')+'串口偏差和温漂需用样板复测。']
   ]
   if(board.stackup)list.push(['四层结构','元件面为 L1，L2 为 GND，L3 为 '+s.rail+'，L4 为底层信号。按 '+board.stackup.reference+' 名义 1.6 mm 叠层，投板前由板厂确认实际叠层和线宽。'])
+  if(s.capture)return [...list,...captureTips(s)]
   if(s.surface)return [...list,...surfaceTips(s)]
   if(s.drive)return [...list,...driveTips(s)]
   if(s.usbLink)list.push(['USB 数据','普通 USB-B 打印机数据线接电脑，选择 CH340 对应串口，9600 8N1。U9 的 TXD 到 PA10，RXD 到 PA9。J1 只作电源和数据，烧录仍走 J2。'],
@@ -96,7 +102,7 @@ export function coreReport({board,spec}){
     '','## 排针接线','',
     ...pinTable(board,spec).flatMap((r,i)=>['| '+r.map(v=>v??'—').join(' | ')+' |',...(!i?['|---|---|---|---|---|---|---|---|']:[])]),
     '','## 器件依据','',
-    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','schottky','isp','accelerometer','usb-b','usb-uart','usb-esd','load-switch','bridge','latch','opto','schmitt','pmos','tvs','screw','io-bank','pot','dac','usb-midi','inverter','din','buffer'].includes(c.kind)||c.polarized)
+    ...board.components.filter(c=>['mcu','ldo','pwm-bank','soic','als','humidity','buzzer','nmos','schottky','isp','accelerometer','usb-b','usb-uart','usb-esd','load-switch','bridge','latch','opto','schmitt','pmos','tvs','screw','io-bank','pot','dac','usb-midi','inverter','din','buffer','receiver','line-esd'].includes(c.kind)||c.polarized)
       .map(c=>'- '+c.ref+'　['+c.source.mpn+']('+c.source.url+')。'+c.source.fit+'。'),
     '','pinout.csv 按排针列出接线，mcu-pins.csv 覆盖 U1 全部引脚。核对 procurement.csv 的料号、来料规格、库存及焊接方向。']
 }
@@ -104,7 +110,8 @@ function assemblyCheck(board){
   const mm=n=>n.toFixed(3)
   const rows=board.components.map(c=>{
     const p=c.pads.find(q=>q.number==='1')
-    const mark=board.stm32?.surface&&['io-bank','pot','dac','usb-midi','inverter','din','buffer','soic','button'].includes(c.kind)?c.source.fit:
+    const mark=board.stm32?.capture&&c.kind==='receiver'?'1 脚朝左下，核对三角标记。'+c.source.fit:
+      board.stm32?.capture&&c.kind==='line-esd'?c.source.fit:board.stm32?.surface&&['io-bank','pot','dac','usb-midi','inverter','din','buffer','soic','button'].includes(c.kind)?c.source.fit:
       board.stm32?.drive&&['bridge','opto','latch','schmitt','pmos','tvs','screw','polar'].includes(c.kind)?c.source.fit:
       ['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)?c.source.fit:
       c.kind==='accelerometer'?'1 脚在左上方三角标记处，LGA 回流':
@@ -120,6 +127,7 @@ function assemblyCheck(board){
 export function coreFiles(board,spec){
   const {pinout,clock}=board.core??board.stm32
   return {'pinout.csv':csv(pinTable(board,spec)),
+    ...(spec.capture?{'channel-map.csv':csv(captureChannels(spec.capture))}:{}),
     ...(spec.surface?{'channel-map.csv':csv(channelMap(board,spec.surface))}:{}),
     ...(spec.tilt||spec.usbLink||spec.surface?{'assembly-check.csv':assemblyCheck(board)}:{}),
     'mcu-pins.csv':csv([['封装脚号','引脚','网络','功能'],...board.components[0].pads.map(p=>[p.number,p.name,p.net??'NC',pinout[p.name]?.role??'未连接'])]),

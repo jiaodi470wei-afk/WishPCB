@@ -1,3 +1,4 @@
+import {capturePins} from '../capture/resources.mjs'
 import {surfacePins} from '../console/resources.mjs'
 import {drivePins} from '../drive/pins.mjs'
 import {usbPort} from '../auto/usb.mjs'
@@ -49,7 +50,7 @@ export function clockFor(d,wish){
   const pll=target!==8, multiplier=pll?target/(ext?8:4):1
   if(pll&&(target<16||!Number.isInteger(multiplier)||multiplier<2||multiplier>16))return null
   return {source:ext?'HSE':'HSI',frequencyMHz:8,pll,multiplier,predivider:!ext&&pll?2:1,
-    sysMHz:target,apb1Divider:d.series==='F103'&&target>36?2:1}
+    sysMHz:target,apb1Divider:d.series!=='F030'&&target>36?2:1}
 }
 
 export function candidates(intent,base,profile,expanded=false){
@@ -102,7 +103,7 @@ export function candidates(intent,base,profile,expanded=false){
 
 
 export function assignPins(spec){
-  const d=byName(spec.mcu)
+  const d=byName(spec.mcu,!!spec.capture)
   const names=pinsFor(d)
   const map={},ports=[]
   const bind=(pin,net,role=net)=>{
@@ -116,6 +117,7 @@ export function assignPins(spec){
   }
   for(const pin of ['NRST','BOOT0'])bind(pin,pin)
   if(d.series==='F103')bind('PB2','BOOT1')
+  if(d.series==='F303')bind('PB2','BOOT1','GPIO_IN') // shared PCB strap, not the nBOOT1 option bit
   if(spec.clock.source==='HSE'){
     bind(names[4],'OSC_IN')
     bind(names[5],'OSC_OUT')
@@ -129,6 +131,10 @@ export function assignPins(spec){
     bind('PA10','RX1','USART1_RX')
     bind('PA9','TX1','USART1_TX')
   }else if(spec.uart1)port('J4','USART1',['GND',bind('PA10','RX1','USART1_RX'),bind('PA9','TX1','USART1_TX')])
+  if(spec.capture){
+    capturePins(spec,bind,port)
+    return {map,ports}
+  }
   if(spec.surface){
     surfacePins(spec,bind,port)
     return {map,ports}

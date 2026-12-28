@@ -16,6 +16,7 @@ function attr(doc, parentId, key, value, position = {}) {
   });
 }
 
+import {captureSymbol,shuntSymbol} from '../capture/symbols.mjs'
 import {surfaceSymbol,rotaryBody} from '../console/symbols.mjs'
 import {driveSymbol,driveBody} from '../drive/symbols.mjs'
 
@@ -27,7 +28,7 @@ function pinLayout(component) {
       return {...pad,x:side*(radius+20),side,y}
     })})
     if(component.feature==='stm32'){
-      const custom=surfaceSymbol(component,symbol)??driveSymbol(component,symbol)
+      const custom=captureSymbol(component,symbol)??surfaceSymbol(component,symbol)??driveSymbol(component,symbol)
       if(custom)return custom
     }
     if(component.feature==='core'&&component.kind==='mcu'){
@@ -142,7 +143,8 @@ function symbolBody(doc, { partId, kind, polarized }, { radius, top, discrete, v
       points: points.map(([x, y]) => vertical ? {x:['thermistor','photoresistor'].includes(kind)?-y:y,y:-x} : { x, y }),
     });
   }
-  if(kind==='pot')rotaryBody(path)
+  if(kind==='line-esd')shuntSymbol(path)
+  else if(kind==='pot')rotaryBody(path)
   else if(discrete&&['pmos','tvs'].includes(kind))driveBody(path,kind)
   else if(vertical && kind==='resistor'){
     path('body',[[-20,7],[20,7],[20,-7],[-20,-7]],true)
@@ -294,7 +296,7 @@ export function schematic(components, ids, board) {
   sheet.add('CANVAS', 'CANVAS', { originX: 0, originY: 0, yAxisDirection: 'up' });
   const layouts=new Map(components.map(c=>{
     const analog=components[0].kind==='comparator'
-    const flip=board?.stm32?.surface&&c.ref==='R16'||board?.stm32?.surface&&/^R2\d$/.test(c.ref)&&Number(c.ref.slice(1))-20<board.stm32.surface.knobs||['core','stm32'].includes(c.feature)&&['R11','R12'].includes(c.ref)||c.feature==='instrument'&&(['C1','R8','R50','R51'].includes(c.ref)||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
+    const flip=board?.stm32?.capture&&/^R[24]\d$/.test(c.ref)||board?.stm32?.surface&&c.ref==='R16'||board?.stm32?.surface&&/^R2\d$/.test(c.ref)&&Number(c.ref.slice(1))-20<board.stm32.surface.knobs||['core','stm32'].includes(c.feature)&&['R11','R12'].includes(c.ref)||c.feature==='instrument'&&(['C1','R8','R50','R51'].includes(c.ref)||(['R1','R2'].includes(c.ref)&&components.some(p=>p.ref==='U3')&&!components.some(p=>p.kind==='humidity')))
     const layout = pinLayout((flip||analog&&c.ref==='R7'||c.feature==='panel'&&c.kind==='button')?{...c,flipSymbol:true}:c);
     // 水平上拉电阻相距 40 个图纸单位，标注居中放在两个符号之间。
     if(c.feature==='instrument'&&/^R[12]$/.test(c.ref)&&components.some(p=>p.kind==='transceiver'))layout.top=8
@@ -302,7 +304,8 @@ export function schematic(components, ids, board) {
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.net==='GND'?1:-1,y:p.net==='GND'?-40:40}))
     }
-    if(board?.stm32?.drive&&(c.kind==='polar'||c.kind==='tvs'||c.ref==='R42'||c.ref==='C42')){
+    if(board?.stm32?.capture&&(c.kind==='line-esd'||/^R3\d$/.test(c.ref))||
+       board?.stm32?.drive&&(c.kind==='polar'||c.kind==='tvs'||c.ref==='R42'||c.ref==='C42')){
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.number==='1'?-1:1,y:p.number==='1'?40:-40}))
     }

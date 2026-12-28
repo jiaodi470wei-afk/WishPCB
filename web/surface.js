@@ -1,3 +1,4 @@
+import {analyzerPreview} from './capture.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const link=t=>({serial:'USB 串口',none:'独立工作',midi:'USB MIDI'}[t.host])+(t.din?' + DIN':'')
 const count=(n,s)=>n?n+s:''
@@ -85,8 +86,9 @@ export function outlinePreview(v){
     const n=Number(c.ref.replace(/^\D+/,''))
     const label=(s,cy,size=2.2,ink='#def9f3')=>'<text x="'+x+'" y="'+cy+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+size+'" font-weight="600" fill="'+ink+'">'+esc(s)+'</text>'
     if(k==='pot')art+=label(t.crossfade&&n===t.knobs?'XF':t.master&&n===t.knobs-Number(!!t.crossfade)?'M':n,y+.9,2.7,'#133e3b')
-    if(k==='button')art+=label(n===1?'R':n>=21?'S'+(n-20):n-2,y+.56,1.55)
-    if(k==='header'&&n>=20)art+=label((n<30?'IN':n<40?'C':n<50?'V':'Q')+(n%10+1),y-2.1,1.55)
+    if(k==='button')art+=label(n===1?'R':v.capture?'A':n>=21?'S'+(n-20):n-2,y+.56,1.55)
+    if(k==='header'&&v.capture&&n>=20)art+=label('D'+(n-20),y-2.5,1.65)
+    else if(k==='header'&&n>=20)art+=label((n<30?'IN':n<40?'C':n<50?'V':'Q')+(n%10+1),y-2.1,1.55)
     if(k==='mcu')art+=label('U1',y+.6,1.7)
     if(k==='usb-b'||k==='din')art+=label(k==='din'?'MIDI':'USB',y+.8,1.95,'#193c3a')
     return '<g><title>'+esc(c.ref+' · '+c.value)+'</title>'+art+'</g>'
@@ -105,6 +107,7 @@ export function previewPanel(v){
   const n=(val,unit)=>val+' '+unit
   const row=(a,b)=>'<div class="row"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>'
   const line=(a,b)=>'<div class="forecast"><strong>'+esc(a)+'</strong><p>'+esc(b)+'</p></div>'
+  if(v.capture)return analyzerPreview(v,row,line)
   const music=t.host==='midi'||t.din
   const mode={toggle:'各键切换状态',momentary:'按下有效，松开停止',first:'先按锁定，复位后重来',radio:'互斥选择',pulse:'每次按下输出约 '+t.pulseMs+' ms 的脉冲'}
   const flow=[

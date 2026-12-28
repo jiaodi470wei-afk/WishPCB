@@ -158,10 +158,19 @@ function nativeInk(collection){
   return '<g pointer-events="none">'+shapes.join('')+labels.join('')+'</g>'
 }
 
+// A path is a view selection, never a new electrical net. Keep input,
+// buffer and MCU nets electrically separate on both drawings.
+const pathIndex=key=>/^通道 D[0-7]$/.test(key)?Number(key.slice(-1)):-1
+function associated(key){
+  const i=pathIndex(key)
+  const nets=i<0?[key]:['IN'+i,'A'+i,'Y'+i,'D'+i]
+  return name=>!!key&&nets.includes(name)
+}
 function pagePreview(view,selected,net){
+  const matches=associated(net)
   const {height:h,width:w,groups}=view
   const page=groups.map(g=>{
-    const active=net&&(net===g.net||g.nets?.includes(net))
+    const active=net&&(matches(g.net)||g.nets?.some(matches))
     const fade=net&&!active&&(g.net||g.ref)
     const hit=g.net?'data-net="'+esc(g.net)+'"':g.ref?'data-ref="'+esc(g.ref)+'"':''
     const chosen=g.ref&&g.ref===selected
@@ -216,6 +225,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
   const region=sub?(layer==='power'?view?.powerPlane:view?.plane):board.stackup?[]:view?.plane
   const {widthMm:w,heightMm:h}=board
   const full=layer==='all', place=view?null:labels(board)
+  const matches=associated(net)
   const plane=!region||layer==='top'||diff?'':region.map(p=>{
     const color=layer==='power'?(p.fill?'#aa5336':'#fff0b0'):bottomGround?(p.fill?'#137b70':'#c0ffe2'):net==='GND'?'#9df8c1':'#49bcdd'
     return '<path d="'+esc(p.path)+'" fill-rule="evenodd" fill="'+(p.fill?color:'none')+'" stroke="'+color+'" stroke-width="'+Number(p.width)+'" stroke-linejoin="round" stroke-linecap="round"/>'
@@ -224,8 +234,8 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
     .sort((a,b)=>Number(a.layer==='top')-Number(b.layer==='top'))
     .map(t=>{
       const color = diff?.newLines.has(t)?'#fff673':t.layer==='top'?'#ffad6c':'#58d6ff'
-      const alpha = net && net!==t.net ? .16 : 1
-      return `<g data-net="${esc(t.net)}" opacity="${alpha}">${polyline(t,net===t.net?'#f8ffa2':color)}</g>`
+      const alpha = net && !matches(t.net) ? .16 : 1
+      return `<g data-net="${esc(t.net)}" opacity="${alpha}">${polyline(t,matches(t.net)?'#f8ffa2':color)}</g>`
     }).join('')
   // 差异视图只高亮变化的四个角。虚线是原轮廓，实线是当前轮廓。
   let cornerMarks=''
@@ -246,7 +256,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
         ${text(c.x,Math.max(1.2,b.y-.6),'− '+c.ref,1.1,'#ffbfaf','middle',labelStyle)}</g>`
       }).join('')}</g>` : ''
   const vias=(board.vias??[]).map(v=>{
-    const hit=net===v.net
+    const hit=matches(v.net)
     return `<g data-net="${esc(v.net)}" opacity="${!net||hit?1:.28}"><title>${esc(v.net)} · 过孔 Ø${v.drill} mm</title>
       ${circle(v.x,v.y,v.diameter/2,hit?'#fff489':'#c6aa63',hit?'#fff6b6':'#f2d681',.055)}
       ${circle(v.x,v.y,v.drill/2,'#042b39')}</g>`
@@ -256,14 +266,14 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
     const b=c.body||fallbackBody(c)
     const kind=kindOf(c)
     const frame = c.ref===selected?'#fff':diff?.added.has(c.ref)?'#fff673':diff?.changed.has(c.ref)?'#d7a9ff':null
-    const marked=net && !c.pads.some(p=>p.net===net)
+    const marked=net && !c.pads.some(p=>matches(p.net))
     const inner=view?nativeInk(view.legend[c.ref]):kind==='controller'?controllerSilk(c,b):partSymbol(c,b)+place(c,b)
     const pads=c.pads.map(p=>{
       const first=!view&&String(p.number)==='1' && kind!=='controller'
       const prior=diff?.rewired.get(p)
       if(p.smd){
         if(layer==='bottom'||sub)return ''
-        const hit=!!net&&net===p.net
+        const hit=matches(p.net)
         return `<g data-pad="${esc(c.ref+'.'+p.number)}" ${p.net?'data-net="'+esc(p.net)+'"':''} opacity="${net&&!hit?.45:1}">
           <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')} · ${p.width} × ${p.height} mm</title>
           ${rect(p.x-p.width/2,p.y-p.height/2,p.width,p.height,.018,hit?'#fff68a':'url(#gold)',prior?'#d7a9ff':hit?'#ffffce':'#ffdf8c',prior||hit?.085:.035)}</g>`
@@ -279,7 +289,7 @@ export function pcb(board,layer='all',selected='',diff=null,net='',view,focus=''
       return `<g ${p.net?'data-net="'+esc(p.net)+'"':''}>
         <title>${esc(c.ref)}.${esc(p.number)} · ${esc(p.name)}${prior?' · '+esc(prior.from||'NC'):''} → ${esc(p.net||'NC')}</title>
         ${prior?circle(p.x,p.y,p.diameter/2+.24,'none','#d7a9ff',.23):''}
-        ${net && net===p.net&&!ground?circle(p.x,p.y,p.diameter/2+.25,'#fff58c'):''}
+        ${matches(p.net)&&!ground?circle(p.x,p.y,p.diameter/2+.25,'#fff58c'):''}
         ${first?rect(p.x-p.diameter/2-.22,p.y-p.diameter/2-.22,p.diameter+.44,p.diameter+.44,0,'none','#f2f5d1',.084):''}
         ${circle(p.x,p.y,p.diameter/2,ground?'#ffc759':'url(#gold)','#ffdf8c',.08)}
         ${circle(p.x,p.y,p.drill/2,'#0b3030','#966c26',.08)}</g>`
@@ -368,8 +378,39 @@ export function thresholdState(trigger,trip,release,input,previous=false){
   return {on:previous,held:true}
 }
 
+function probeRegion(design,key,sheet){
+  const path=pathIndex(key)
+  const n=path>=0?path:Number(/^(?:IN|A|Y|D)([0-7])$/.exec(key)?.[1])
+  if(!design.spec.capture.io[n])return null
+  const matches=associated(key)
+  const target=design.board.components.filter(c=>c.pads.some(p=>matches(p.net)))
+  let points=[]
+  if(sheet){
+    const select=new Set(target.filter(c=>path<0||c.ref!=='U1').map(c=>c.ref))
+    for(const g of design.view?.sheet?.groups??[])if(select.has(g.ref)&&g.bounds){
+      const [x,y,u,v]=g.bounds
+      points.push([x,y],[u,v])
+    }
+    if(path>=0)for(const g of design.view?.sheet?.groups??[])for(const label of g.labels){
+      if(label.text.startsWith('PA'+n+' ')&&label.text.includes('/'))
+        points.push([label.at[0]+label.size*label.text.length*.53,label.at[1]])
+    }
+  }else{
+    for(const c of target){
+      if(c.ref==='U1')points.push(...c.pads.filter(p=>matches(p.net)).map(p=>[p.x,p.y]))
+      else{const b=c.body;points.push([b.x,b.y],[b.x+b.width,b.y+b.height])}
+    }
+    for(const t of design.board.traces)if(matches(t.net))points.push(...t.points)
+  }
+  if(!points.length)return null
+  const [x,u]=extent(points,p=>p[0]),[y,v]=extent(points,p=>p[1])
+  const pad=sheet?85:4.5
+  return [x-pad,y-pad,u-x+2*pad,v-y+2*pad]
+}
+
 // 用原生图框定位输入电路或主控。传感器和存储器变化时，电路所在的行、列也会变化。
 export function channelRegion(design,net,sheet,cpu=false){
+  if(design?.spec?.capture)return probeRegion(design,net,sheet)
   const match=/^(?:ADC|IN)([1-4])$/.exec(net)
   const spi=design?.spec.externalAdc&&/^SPI_(?:CS|CLK|MOSI|MISO)$/.test(net)
   const rtu=design?.spec.rs485&&/^RS_(?:A|B|TX|RX|EN)$/.test(net)

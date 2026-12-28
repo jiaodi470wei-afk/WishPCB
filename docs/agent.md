@@ -1,5 +1,25 @@
 # 用 Codex 宿主生成愿板工程
 
+## 直接描述低压数字测量
+
+只写用途、通道、电平和时基即可。用工作台或 `node scripts/wish.mjs "需求原文"` 都能直接处理中文。宿主可把下述 UTF-8 JSON 送入 `node scripts/wish.mjs --host --open` 的标准输入。加 `--firmware` 还会调用已配置的 Arm GCC，输出与本版关联的程序包。
+
+```json
+{"prompt":"给实验室做台便携逻辑分析仪，8 路同步每路 2 MS/s，前 4 路观察 1.8 V 的 SPI，后 4 路兼容 3.3 V 和 5 V 的 I²C 和串口。一根线连电脑供电和传数据，支持任意通道上升沿、下降沿和多路组合电平触发，触发前后各留 4096 点，等不到信号 5 秒超时。电脑上能看波形、量脉宽和频率、解码这三种协议，导出 CSV 和 VCD。每路带地和静电防护，板上有 1 kHz 自检方波、采集键和状态灯，物料不超过 100 元，板框 R3 圆角，自动选层并优化布局布线。","intent":{"auto":true,"capture":true,"channels":8,"lowChannels":4,"sampleHz":2000000,"pre":4096,"post":4096,"timeoutMs":5000,"protocols":["spi","i2c","uart"],"testHz":1000,"armKey":true,"indicator":true,"budgetCny":100,"cornerRadiusMm":3,"layerCount":"auto","tidy":true}}
+```
+
+追加需求时 `parent` 替换为本机首版号。保持默认的物理约束，只传明确的变数和锁定。
+
+```json
+{"prompt":"把触发前后各加长到 16384 点，保持采样率和板框尺寸，锁定 J1 和 J2，锁定全部走线。","intent":{"auto":true,"capture":true,"lockRefs":["J1","J2"],"lockRoutes":true,"pre":16384,"post":16384},"parent":"v1-bc2fcc827750"}
+```
+
+`sampleHz` 是每路同步采样率，`spiHz`、`i2cHz` 和 `uartBaud` 是被测信号速率。`testHz` 是 J12 独立校验输出。采样前后点数为 `pre`、`post`，总点数另含触发点。K 点以 1,024 计，kS/s 以 1,000 计。低阈值输入从 D0 连续排，1.8 / 2.5 V 限快沿推挽。其余为 3.3 / 5 V 逻辑。协议列表按 spi、i2c、uart、ab、pulse、bus 排列。若输入指定了与默认分配不同的通道，`bindings` 指明各协议对应的从零开始的通道号数组。占空比统计用 `dutyCycle:true`。
+
+只说电平、协议和记录时长也可以。按[自动时基算例](scope-18.json)，四线低压 SPI 和两线常规电平 I²C 无需显式指定总路数。按电平提取 `lowChannels:4`，其余由协议决定，省略 `channels`。SPI 200 kHz、I²C 100 kHz、记录 20 ms 同时成立时，按每位至少八点和存储限制得到 `sampleHz:1600000`、`pre:16000` 和 `post:16000`。不得降低用户指定的采样率。
+
+[七路工位记录](fixture-18.json)给出不同协议组合的完整输入与引脚分配。参见[复验记录和接线边界](engineering-18.md)。`logic.html` 的合成波形只演示协议和界面。不能把 2 MS/s 当作 2 MHz 总线能力，也不能把通过原生检查表述为实测。
+
 ## 直接描述面板和测试工装
 
 在空白工作台直接写功能，或在本机仓库根目录运行 `node scripts/wish.mjs "需求原文"`。宿主也可以按下例通过 UTF-8 标准输入调用 `node scripts/wish.mjs --host --open`，自动完成解析校验、生成、原生复验、导出和打开副本。省略 `--open` 可保留后台处理。`--host` 的改版父版由 JSON 提供。本地原文模式另用 `--parent 版本号`。可选 `--firmware` 需要已配置的交叉编译器，不执行烧录。仅需生成时仍可调用 `node scripts/agent.mjs`。

@@ -1,0 +1,326 @@
+{
+  "id": "v1-1ad146242035",
+  "source": "local",
+  "prompt": "调试样机时我想同时看 1.8 V SPI 和 3.3 V I²C 的波形，SPI 时钟 200 kHz，I²C 100 kHz，每次保留 20 毫秒，故障前后各一半。USB 连电脑，不装采集键和指示灯，单板物料别超过 75 元，板框圆角 R3。",
+  "intent": {
+    "auto": true,
+    "capture": true,
+    "budgetCny": 75,
+    "protocols": [
+      "spi",
+      "i2c"
+    ],
+    "lowChannels": 4,
+    "spiHz": 200000,
+    "i2cHz": 100000,
+    "sampleHz": 1600000,
+    "pre": 16000,
+    "post": 16000,
+    "armKey": false,
+    "indicator": false,
+    "cornerRadiusMm": 3
+  },
+  "computed": {
+    "name": "scope",
+    "title": "6 路混合电平逻辑分析仪",
+    "parts": {
+      "U1": "STM32F303CCT6",
+      "C5": "CC0603KRX7R9BB103",
+      "U2": "AP2112K-3.3TRG1",
+      "U9": "CH340N",
+      "U10": "TPS22918DBVR",
+      "D10": "PESD5V0U1BA,115",
+      "U20": "SN74LV1T34DBVR",
+      "U21": "SN74LV1T34DBVR",
+      "U22": "SN74LV1T34DBVR",
+      "U23": "SN74LV1T34DBVR",
+      "U24": "SN74LVC2G17DBVR"
+    },
+    "unit": 57.16,
+    "components": 70,
+    "layers": 4,
+    "dimensions": [
+      78,
+      62,
+      3
+    ],
+    "profile": {
+      "mcu": "STM32F303CCT6",
+      "baud": 115200,
+      "sampleHz": 1600000,
+      "channels": 6,
+      "lowChannels": 4,
+      "pre": 16000,
+      "post": 16000,
+      "frame": 32001,
+      "timeoutMs": 5000,
+      "testHz": 0,
+      "indicator": false,
+      "armKey": false,
+      "decode": {
+        "i2c": [
+          4,
+          5
+        ],
+        "spi": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "protocols": [
+        "spi",
+        "i2c"
+      ],
+      "lsbFirst": false,
+      "i2cHz": 100000,
+      "spiHz": 200000,
+      "receivers": [
+        "SN74LV1T34DBVR",
+        "SN74LV1T34DBVR",
+        "SN74LV1T34DBVR",
+        "SN74LV1T34DBVR",
+        "SN74LVC2G17DBVR"
+      ],
+      "key": "573A82CFF7C7"
+    },
+    "ring": 33280,
+    "bytes": 35328,
+    "receivers": 2,
+    "processors": [
+      [
+        "CH32V003F4P6",
+        "rejected"
+      ],
+      [
+        "ATmega168PA-AU",
+        "rejected"
+      ],
+      [
+        "ATmega328P-AU",
+        "rejected"
+      ],
+      [
+        "STM32F030C8T6",
+        "rejected"
+      ],
+      [
+        "STM32F103C8T6",
+        "rejected"
+      ],
+      [
+        "STM32F103CBT6",
+        "rejected"
+      ],
+      [
+        "STM32F303CCT6",
+        "selected"
+      ]
+    ],
+    "terminals": {
+      "pins": 228,
+      "nc": 31,
+      "nets": 40
+    },
+    "routes": 144,
+    "segments": 206,
+    "quality": {
+      "entry": 3.16,
+      "length": 547.59,
+      "bottom": 3.17,
+      "bends": 62,
+      "short": 3,
+      "sharp": 0,
+      "vias": 68,
+      "returns": 50,
+      "power": 16,
+      "supply": 2,
+      "changes": 0
+    },
+    "paths": [
+      40.34,
+      36.95,
+      32.62,
+      31.85,
+      35.57,
+      37.83
+    ],
+    "probeVias": 0,
+    "crystal": 17.45,
+    "placement": {
+      "offset": 3,
+      "fan": -1,
+      "pack": 0
+    },
+    "layouts": 5,
+    "routed": 5,
+    "attempts": 40,
+    "complete": 40,
+    "checks": [
+      "mcu",
+      "mapped",
+      "rails",
+      "boot",
+      "frequency",
+      "budget",
+      "outline",
+      "mixed-clearance",
+      "mixed-holes",
+      "planes",
+      "mixed-nets",
+      "capture",
+      "f3",
+      "receiver",
+      "paths",
+      "operate",
+      "usb"
+    ],
+    "geometry": "f1b01dfb9280804d48ed3537ad15331a965ff4f6e6bdaaa38f509bc99de4e5b5",
+    "channels": "480c9441ae07ffdd3393492f850521a022d4a43bc5197ae02bc9871bacc4ccf8",
+    "viewer": "655383a48a49010452bf6dca109e51e24a1db344054040eaa0ac203ef4805199",
+    "pinout": "71eee833fa1d73a9d5a17456e9533da1820dd002e4f037127e67901a219f2925"
+  },
+  "native": {
+    "version": "4.1.126.e878aa07",
+    "checkedAt": "2026-12-28T07:04:44.327Z",
+    "erc": 0,
+    "drc": 0,
+    "nets": true,
+    "geometry": true,
+    "ground": true,
+    "stack": {
+      "copperLayers": 4,
+      "thicknessMm": 1.5862,
+      "layers": [
+        [
+          1,
+          "TOP",
+          0.035
+        ],
+        [
+          361,
+          "PP 7628 A",
+          0.2104
+        ],
+        [
+          15,
+          "L2 GND",
+          0.0152
+        ],
+        [
+          362,
+          "FR4 CORE",
+          1.065
+        ],
+        [
+          16,
+          "L3 3V3",
+          0.0152
+        ],
+        [
+          363,
+          "PP 7628 B",
+          0.2104
+        ],
+        [
+          2,
+          "BOTTOM",
+          0.035
+        ]
+      ],
+      "powerFills": 9
+    },
+    "stackMatch": true,
+    "manufacturing": {
+      "ok": true,
+      "plated": 95,
+      "nonPlated": 4,
+      "segments": 206,
+      "ipcPins": 228,
+      "components": 70,
+      "smd": 201,
+      "paste": 201,
+      "vias": 68,
+      "ipcVias": 68,
+      "outline": {
+        "cornerRadiusMm": 3,
+        "arcs": 4,
+        "lines": 4,
+        "closed": true
+      },
+      "plane": {
+        "net": "GND",
+        "layer": 15,
+        "areaMm2": 4468.57,
+        "regions": 1,
+        "thermalSpokes": 43,
+        "groundPads": 11,
+        "groundVias": 50,
+        "usbReturn": {
+          "launchMm": 1.35,
+          "checks": [
+            {
+              "net": "USB_N",
+              "stations": 467,
+              "coveredMm": 11.619,
+              "widthMm": 0.3
+            },
+            {
+              "net": "USB_P",
+              "stations": 467,
+              "coveredMm": 11.619,
+              "widthMm": 0.3
+            }
+          ]
+        },
+        "gridMm": 0.025
+      },
+      "powerPlane": {
+        "net": "3V3",
+        "layer": 16,
+        "areaMm2": 4421.98,
+        "regions": 1,
+        "thermalSpokes": 8,
+        "powerPads": 2,
+        "powerVias": 16,
+        "gridMm": 0.025
+      },
+      "legend": {
+        "shapes": 708,
+        "textSegments": 3455,
+        "minMaskGapMm": 0.1
+      }
+    },
+    "gerberSha256": "7baf68d856e5d6636f949c2905c5bba4a022e89cd6c97b9e74f93b928ce4a097",
+    "ipcDataSha256": "efa6ee6a00d7996dd14b4776e0164346b9c1a28dc7b99b627fba7e0033e5646d"
+  },
+  "test": {
+    "tests": [
+      "now",
+      "rise",
+      "fall",
+      "level",
+      "cancel",
+      "overrun",
+      "fault",
+      "stall",
+      "replay"
+    ],
+    "points": 32001,
+    "events": 10,
+    "stimulus": "3ffc496830dc145bab6c6a26f538cc6651c7f027c132731ef743d12e30aed35b",
+    "uart": "c75eb027e5ffb833c0b4fa747cd624ad5525dcf327b6808fda34ea7afd052df9",
+    "csv": "78c853996463638f1fffc960264c719d522570a700ec31211c37a001d79d6a5e",
+    "vcd": "e05f27868ef0867d698466fc48c2df4cb1c59919ed041a9ec82869ed35099996"
+  },
+  "build": {
+    "compiler": "arm-none-eabi-gcc 14.3.1",
+    "sourceSha256": "1347c2e070ea7a86b7d0c310e733057142b57b8565612810d067ee9c371dfae2",
+    "imageSha256": "d504078cba3ea4c87ead244325d3010ee2b6c92375c1bd7a4a9b9f567b175b4e",
+    "flashBytes": 2472,
+    "staticRamBytes": 33300,
+    "mode": "default",
+    "zip": "6ccd06ef5442fcfd852a0fab70ac6a98cf0b8890d1ea70a4aee1b6e43944cbde"
+  }
+}

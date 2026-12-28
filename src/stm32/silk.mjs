@@ -1,3 +1,4 @@
+import {captureInk,captureLegend} from '../capture/silk.mjs'
 import {surfaceInk,faceplate} from '../console/silk.mjs'
 import {driveInk} from '../drive/silk.mjs'
 import {gap,land,segment,copper} from './geometry.mjs'
@@ -36,6 +37,7 @@ export function makeSilk(board){
       reserved.push(...segments)
     }
     function line(points,width){draw(points.map(([a,d])=>[x+a,y+d]),width)}
+    if(info.capture&&captureInk(c,board,g,{line,text,free,glyph}))continue
     if(info.surface&&surfaceInk(c,board,g,{line,text,free,glyph}))continue
     if(info.drive&&driveInk(c,info.drive,g,{line,text}))continue
     if(kind==='header'||kind==='button'){
@@ -46,7 +48,7 @@ export function makeSilk(board){
       if(kind==='button'){
         paths.push({circle:[x,y,1.28],width:.15})
         if(info.usbLink){
-          const label=c.ref==='SW1'?'RESET':info.drive?'ARM':info.zeroKey?'ZERO':info.alarm?'MUTE':'KEY'
+          const label=c.ref==='SW1'?'RESET':info.drive||info.capture?'ARM':info.zeroKey?'ZERO':info.alarm?'MUTE':'KEY'
           const places=c.ref==='SW1'?[[0,-4.36],[0,4.36]]:[[-.48,4.4],[0,-4.4],[0,4.4]]
           for(const [u,v] of places)if(free(glyph(x+u,y+v,label,.95))){text(g,x+u,y+v,label,.95,.15);break}
           g.label={x,y}
@@ -189,8 +191,8 @@ export function makeSilk(board){
   // On an assembled board these labels remain visible outside the switches.
   // Reserve a clean patch of laminate, not a position across bus traces.
   const traces=copper(board).filter(p=>p.kind==='via'||p.kind==='track')
-  let branded=info.surface?faceplate(board,result,base,{text,free,box,glyph,reserved}):false
-  if(info.usbLink&&!info.surface){
+  let branded=info.capture?captureLegend(board,result,base,{text,free,box,glyph,reserved}):info.surface?faceplate(board,result,base,{text,free,box,glyph,reserved}):false
+  if(info.usbLink&&!info.capture&&!info.surface){
     for(const g of result.values())for(const p of g.paths)if(p.circle){
       const [x,y,r]=p.circle
       reserved.push(segment(x,y,x,y,r+p.width/2))

@@ -114,7 +114,7 @@ export function checkStm(board,spec,old){
   const checks=[]
   const check=(...args)=>checks.push(result(...args))
   const ref=s=>board.components.find(c=>c.ref===s)
-  const d=byName(spec.mcu)
+  const d=byName(spec.mcu,!!spec.capture)
   if(!d||!board.stm32||!ref('U1'))return [bad('mcu','主控型号','缺少可核验的 STM32 芯片。')]
   const pins=ref('U1').pads
   const on=(n,net)=>pins.find(p=>+p.number===n)?.net===net
@@ -129,8 +129,8 @@ export function checkStm(board,spec,old){
     model.components.every(c=>same(c,{...ref(c.ref),locked:c.locked}))&&same(board.ground?.keepouts,model.ground.keepouts),
     '按封装表逐个核对网络、贴片方向、引脚号和采购型号。')
   const common=[1,9,24,48].every(n=>on(n,'3V3'))&&[8,23,47].every(n=>on(n,'GND'))
-  const family=d.series==='F103'?on(35,'GND')&&on(36,'3V3')&&on(20,'BOOT1'):(on(35,null)||on(35,'PF6'))&&(on(36,null)||on(36,'PF7'))&&!ref('R3')
-  const bypass=[[1,'C1'],[24,'C2'],[48,'C4'],[9,'C5'],...(d.series==='F103'?[[36,'C3']]:[])]
+  const family=d.series!=='F030'?on(35,'GND')&&on(36,'3V3')&&on(20,'BOOT1'):(on(35,null)||on(35,'PF6'))&&(on(36,null)||on(36,'PF7'))&&!ref('R3')
+  const bypass=[[1,'C1'],[24,'C2'],[48,'C4'],[9,'C5'],...(d.series!=='F030'?[[36,'C3']]:[])]
   check('rails','供电与去耦',common&&family&&bypass.every(([n,id])=>{
     const c=ref(id),p=c?.pads.find(q=>q.net==='3V3')
     return p&&pair(pins[n-1],p)<2.4&&c.pads.some(q=>q.net==='GND')

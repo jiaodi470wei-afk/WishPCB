@@ -1,6 +1,6 @@
 {
   "name": "wishpcb",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "description": "愿板 · 支持约束锁定与增量改版的硬件设计智能体",
@@ -8,6 +8,9 @@
   "scripts": {
     "start": "node src/server.mjs",
     "wish": "node scripts/wish.mjs",
+    "auto:capture": "node scripts/capture-test.mjs",
+    "auto:capture-audit": "node scripts/capture-audit.mjs",
+    "auto:capture-matrix": "node scripts/capture-matrix.mjs",
     "auto:surface-audit": "node scripts/surface-audit.mjs",
     "auto:surface-language": "node scripts/surface-language.mjs",
     "demo": "node src/cli.mjs demo",

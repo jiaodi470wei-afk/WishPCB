@@ -369,6 +369,10 @@ function groundTaps(pads,nav,board,ground='GND'){
       bypass['U9.19']='C23'
     }
   }
+  if(local&&board.stm32?.capture)for(const g of board.stm32.capture.banks){
+    const ic=board.components.find(c=>c.ref===g.ref)
+    bypass[g.ref+'.'+ic.pads.find(p=>p.name==='VCC').number]=g.cap
+  }
   if(local&&board.stm32?.drive)Object.assign(bypass,{'U11.20':'C43','U12.8':'C46','U14.5':'C47'})
   const rank=p=>p.key.startsWith('U1.')?2:local&&bypass[p.key]?1:0
   // Start from each local bypass capacitor; nearby ground pins can share its short return.

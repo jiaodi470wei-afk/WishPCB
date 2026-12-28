@@ -1,12 +1,30 @@
 # 愿板 WishPCB
 
-**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
+**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算同步采样时基、触发存储、输入电平分组、正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.18 混合电平逻辑分析与波形回放](docs/engineering-18.md) · [0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
 ## 只给功能，让愿板决定电路
 
 双击 [WishPCB-New.cmd](WishPCB-New.cmd) 直接进入空白输入框。写下用途、通道、外部设备、供电和目标动作，点一次「生成工程」。输入过程中可以看本地解析、器件位置草图和预计成本。这个入口默认勾选自动复验和通过后打开 EDA。需要本机嘉立创 EDA 专业版与同版本 CLI 已连接，允许操作本地工程。愿板在独立副本打开原理图和 PCB。
+
+### 低压数字时序测量
+
+> 给实验室做台便携逻辑分析仪，8 路同步每路 2 MS/s，前 4 路观察 1.8 V 的 SPI，后 4 路兼容 3.3 V 和 5 V 的 I²C 和串口。一根线连电脑供电和传数据，支持任意通道上升沿、下降沿和多路组合电平触发，触发前后各留 4096 点，等不到信号 5 秒超时。电脑上能看波形、量脉宽和频率、解码这三种协议，导出 CSV 和 VCD。每路带地和静电防护，板上有 1 kHz 自检方波、采集键和状态灯，物料不超过 100 元，板框 R3 圆角，自动选层并优化布局布线。
+
+愿板按采样协议分配通道，试算主控和输入缓冲器，再分别布通双层和四层。首版选出 STM32F103C8T6，四层、82 × 62 mm，R3 圆角。D0 至 D3 是低压推挽输入，D4 至 D7 通过施密特缓冲器接常规逻辑。在「概览」点整路可追踪接口、保护、缓冲器与主控。打开 `firmware/logic.html` 可离线读波形，点解码事件跳到对应时刻。
+
+> 把触发前后各加长到 16384 点，保持采样率和板框尺寸，锁定 J1 和 J2，锁定全部走线。
+
+新深度的环形区与运行预留合计需 36,096 B。愿板换至 STM32F303CCT6，C5 改为 10 nF。88 个器件、53 个网络，全部 172 条走线与 77 个过孔保留，零信号换层孔。单板用料按样例估算从 44.81 元变为 62.31 元。两版嘉立创原生 ERC、DRC 全部为 0。仅做过软件与原生文件验证，尚未打样。共地低压、单帧采后上传，2 MS/s 是每路采样率。
+
+也可以只说“想同时看 1.8 V 的 SPI 和 3.3 V 的 I²C 波形，SPI 最高 200 kHz，I²C 100 kHz，单次记录 20 毫秒”。愿板推导出六个探头、每路 1.6 MS/s 和 32,001 点。见[自动时基与电平分组](docs/scope-18.json)。
+
+[八路原理图](docs/sheet-18.svg) · [八路 PCB](docs/board-18.svg) · [七路产线时序板](docs/fixture-18.svg) · [接线、验证与使用范围](docs/engineering-18.md) · [44 组本地复算](docs/matrix-18.json)
+
+![八路逻辑分析仪的四层布线，八组输入沿下边排列](docs/board-18.svg)
+
+### 操作面板和测试工装
 
 > 给直播和现场演出做一台八路桌面调音控制台，每路一个音量旋钮和一个静音键，分别显示静音和等待接管。另加总音量和交叉淡化。用一根线连电脑供电，音乐软件能直接识别、双向同步，不装常驻转发程序。再单独接一台外部合成器，通道音量、静音和总音量同时发给它，交叉淡化只发给电脑。四个场景键，短按调用，长按 1.5 秒保存，断电保留。电脑回写或调用后，转到目标才接管，上电不自动发送。旋钮中心间距至少 20 mm，板框四角 R3，物料预算 220 元，自动选层并优化布局布线。
 

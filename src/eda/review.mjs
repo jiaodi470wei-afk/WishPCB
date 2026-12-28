@@ -14,7 +14,8 @@ function interact(){
   const selector=$('lookup')
   const byRef=new Map(parts.map(([ref,name])=>[ref,name]))
   const byNet=new Set(pins.map(t=>t.net).filter(Boolean))
-  const items=[...byNet,...byRef.keys()].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+  const asRef=ref=>byNet.has(ref)?'@'+ref:ref
+  const items=[...byNet,...[...byRef.keys()].map(asRef)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
   for(const text of items)$('choices').append(new Option(text,text))
   function fit(root,index,box){
     const svg=root.querySelector('svg')
@@ -25,12 +26,14 @@ function interact(){
     svg.setAttribute('viewBox',[box.x+box.width/2-width/2,box.y+box.height/2-height/2,width,height].join(' '))
   }
   function draw(token='',center=true){
+    const entry=token
     const net=byNet.has(token)
+    if(token.startsWith('@'))token=token.slice(1)
     if(token&&!net&&!byRef.has(token)){
       $('message').textContent='没有这个位号或网络。'
       return
     }
-    selector.value=token
+    selector.value=entry
     const group=pins.filter(p=>net?p.net===token:p.ref===token)
     const refs=new Set(group.map(p=>p.ref))
     const nets=new Set(group.map(p=>p.net).filter(Boolean))
@@ -55,14 +58,14 @@ function interact(){
       const b=document.createElement('button')
       b.textContent=p.ref+'.'+p.n+' '+p.role+' → '+(p.net||'NC')
       b.disabled=!net&&!p.net
-      b.onclick=()=>draw(net?p.ref:p.net)
+      b.onclick=()=>draw(net?asRef(p.ref):p.net)
       $('links').append(b)
     }
   }
   for(const [i,root] of pages.entries()){
     root.querySelector('svg').addEventListener('click',e=>{
       const g=e.target.closest('[data-net],[data-ref]')
-      draw(g?.dataset.net||g?.dataset.ref||'')
+      draw(g?.dataset.net||asRef(g?.dataset.ref)||'')
     })
     for(const b of root.querySelectorAll('button'))b.onclick=()=>{
       const f=Number(b.value),svg=root.querySelector('svg')
@@ -96,7 +99,7 @@ main{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}section{border:1px s
 .faint{opacity:.2!important}.picked{opacity:1!important}#layout .picked>polyline{stroke:#ffff88;stroke-width:.48}#layout [data-ref].picked>rect:first-of-type{stroke:#fff799;stroke-width:.2}#layout [data-net].picked>rect,#layout [data-net].picked>circle:first-of-type{fill:#fefe67}
 #sheet .picked>rect{fill:#abdfa8;fill-opacity:.32}#sheet .picked text{paint-order:stroke;stroke:#f5fff4;stroke-width:.85px}#sheet .picked polyline:not([stroke="transparent"]){stroke:#10705d;stroke-width:2}
 @media(max-width:900px){main{grid-template-columns:1fr}svg{height:40vh}body{font-size:14px}h1{font-size:20px}}`
-  const quick=['U1','J1','GND','3V3','SDA','AIN0','KEY1','BIT1','EXT_TX'].filter(k=>parts.some(([ref,,list])=>ref===k||list.some(q=>q[2]===k)))
+  const quick=['U1','J1','GND','3V3','SDA','AIN0','KEY1','BIT1','EXT_TX','IN0','A0','Y0','D0','ARM_N','RUN_N','CAL'].filter(k=>parts.some(([ref,,list])=>ref===k||list.some(q=>q[2]===k)))
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'sha256-'+hash+'\'; base-uri \'none\'; form-action \'none\'">'+
     '<title>愿板 · 图板联查</title><style>'+css+'</style></head><body><h1>愿板　/　'+escape(v.title)+'</h1><small>'+
@@ -104,7 +107,7 @@ main{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}section{border:1px s
     '<form id="find"><input id="lookup" aria-label="位号或网络" placeholder="输入位号或网络" list="choices" autocomplete="off"><datalist id="choices"></datalist><button type="submit">定位</button><button type="button" id="reset">复位</button>'+
     quick.map(k=>'<button type="button" data-target="'+k+'">'+k+'</button>').join('')+'</form>'+
     '<p id="message"></p><main>'+section('sheet','P1 原理图',left)+section('layout','PCB1 外层布线',right)+'</main><div id="links"></div>'+
-    '<small>灰显为无关端点。选择信号后点击引脚跳转器件，选择器件后点击引脚追踪网络。内层铜区请在 EDA 查看。尚未实物验证。</small>'+
+    '<small>位号与网络重名时，位号前加 @。灰显为无关端点。选择信号后点击引脚跳转器件，选择器件后点击引脚追踪网络。内层铜区请在 EDA 查看。尚未实物验证。</small>'+
     '<details><summary>需求原文</summary>'+escape(v.prompt)+'</details><div hidden id="parts">'+escape(JSON.stringify(parts))+'</div>'+
     '<script>'+script+'</script></body></html>'
 }

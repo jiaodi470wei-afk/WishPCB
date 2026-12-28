@@ -9,7 +9,7 @@ import {instrumentFacts} from './instrument.mjs'
 import { modules } from './catalog.mjs'
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const types={'usb-midi':'USB 音乐控制桥','io-bank':'数字输入输出扩展',inverter:'施密特反相器',buffer:'输出缓冲器',dac:'数模转换器',pot:'线性旋钮',din:'五针乐器接口',
+const types={'line-esd':'探头瞬态抑制','receiver':'数字输入缓冲器','usb-midi':'USB 音乐控制桥','io-bank':'数字输入输出扩展',inverter:'施密特反相器',buffer:'输出缓冲器',dac:'数模转换器',pot:'线性旋钮',din:'五针乐器接口',
   bridge:'双路电机驱动',latch:'许可锁存器',opto:'动力检测光耦',schmitt:'施密特缓冲器',screw:'螺钉端子',tvs:'瞬态抑制',pmos:'P 沟道 MOSFET',
   'usb-b':'USB-B 插座','usb-uart':'USB 串口桥','usb-esd':'静电保护','load-switch':'负载开关',accelerometer:'三轴加速度计',soic:'板载 I²C 器件',mcu:'微控制器',ldo:'稳压器',crystal:'晶体',converter:'模数转换器',humidity:'温湿度计',memory:'存储器',sink:'风扇驱动',terminal:'接线口',comparator:'双比较器',thermistor:'热敏电阻',controller:'主控',upstream:'上游主机',power:'直流输入',transceiver:'RS-485 收发器',timer:'定时器',polar:'极性电容',
   led:'指示灯',button:'常开按键',header:'外接端口',thermometer:'温度计',resistor:'电阻',capacitor:'电容',photoresistor:'光敏电阻'}

@@ -31,6 +31,8 @@ function avr(series,flashKB,ramKB,nvm,price){
 }
 export const micros=[ch,avr('168PA',16,1,512,12.8),avr('328P',32,2,1024,18.6)]
 export const families=[...micros,...st.map(d=>({...d,family:'st',bits:12,nvm:0}))]
+import {timingDevices} from '../stm32/catalog.mjs'
+export const captureFamilies=[...families,...timingDevices.map(d=>({...d,family:'st',bits:12,nvm:0}))]
 export const byMicro=name=>micros.find(d=>d.model===name)
 export const parts={
   pwm:part('NXP','PCA9685PW,118','TSSOP28 SOT361-1，0.65 mm 脚距，A0～A5 及 EXTCLK 接地，0x40，OE 低有效',

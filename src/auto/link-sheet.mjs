@@ -12,7 +12,7 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
     musicSheet(board,l,end,{block,put,tag,connect,earth,note,info})
     n++
   }else{
-  block(n++,l,1010,end,615,'USB 数据通道与静电防护','USB-B    /    UART  '+(m.drive||m.surface?115200:9600)+'  8N1')
+  block(n++,l,1010,end,615,'USB 数据通道与静电防护','USB-B    /    UART  '+(m.drive||m.surface||m.capture?115200:9600)+'  8N1')
   put('J1',x(80),855)
   put('D4',x(305),855)
   put('U9',x(550),855)
@@ -58,7 +58,7 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
   note(x(535),431,'QOD 不接，停用快速放电。')
   note(x(535),398,'输出 5V 供给 U2'+(board.components.some(c=>c.ref==='BZ1')?' 和 BZ1':'')+'。')
   note(x(535),365,'上电前检查极性和短路。')
-  if(m.drive||m.surface)return
+  if(m.drive||m.surface||m.capture)return
   const pins=Object.entries(m.pinout).filter(([,q])=>q.net.startsWith('AIN'))
     .sort((a,b)=>+a[1].net.slice(3)-Number(b[1].net.slice(3)))
   let top=290
