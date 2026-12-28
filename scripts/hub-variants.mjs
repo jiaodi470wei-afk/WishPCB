@@ -44,7 +44,7 @@ export function expanded(){
   assert.equal(new Set(all.map(t=>t.prompt)).size,293)
   return all
 }
-// One policy per board. A fixed 3.3 V port needs one TX gate. A port
+// Uniform policy per board in the first two groups. A fixed 3.3 V port needs one TX gate. A port
 // with an external logic supply needs two translators in opposite directions.
 // Their order code is the same, so distinguish the actual receive circuit.
 export const circuitKey=(row,parts=expectations(row))=>parts.map((part,i)=>
@@ -58,10 +58,40 @@ export function guarded(core=expanded()){
   assert.equal(rows.length,174)
   return rows
 }
-export function complete(){
+export function uniform(){
   const core=expanded(),all=[...core,...guarded(core)]
   assert.equal(new Set(all.map(r=>circuitKey(r))).size,467)
   assert.equal(new Set(all.map(r=>r.prompt)).size,467)
+  return all
+}
+// A 3.3 V or translated TTL port can also use a jumper while another port
+// on the same board uses OE. Enumerate every mixed assignment and keep the
+// first logical ordering per multiset, even on three identical UARTs.
+export function mixed(core=expanded()){
+  const rows=new Map()
+  for(const row of core){
+    const pins=row.types.flatMap((t,i)=>['direct','shifted'].includes(t)?[i]:[])
+    for(let mask=1;mask<2**pins.length-1;mask++){
+      const expected=expectations(row).slice()
+      const clauses=pins.map((i,k)=>{
+        const gate=!!(mask&1<<k)
+        if(gate)expected[i]='TXU0101DBVR'
+        return 'P'+(i+1)+(gate?' 未许可时 TX 高阻':' 只用跳帽断开 TX')
+      })
+      const key=circuitKey(row,expected)
+      if(rows.has(key))continue
+      rows.set(key,{id:468+rows.size,prompt:row.prompt+clauses.join('，')+'。',types:row.types,expected})
+    }
+  }
+  assert.equal(rows.size,108)
+  return [...rows.values()]
+}
+// Seven ordinary circuits, zero or one of two fast transceivers and three
+// CAN choices. At most three async ports. 3 * (120 + 2 * 36) - 1 = 575.
+export function complete(){
+  const all=[...uniform(),...mixed()]
+  assert.equal(new Set(all.map(r=>circuitKey(r))).size,575)
+  assert.equal(new Set(all.map(r=>r.prompt)).size,575)
   return all
 }
 export async function preflight(tasks=expanded()){
@@ -104,12 +134,13 @@ export async function solveTask(task,cache){
   return result
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  const hi=process.argv.includes('--highz')
+  const hi=process.argv.includes('--highz'),mix=process.argv.includes('--mixed')
+  assert.ok(!(hi&&mix),'请一次选择一组电路。')
   if(!process.argv.includes('--solve')){
-    console.log(JSON.stringify(await preflight(process.argv.includes('--complete')?complete():hi?guarded():expanded())))
+    console.log(JSON.stringify(await preflight(process.argv.includes('--complete')?complete():mix?mixed():hi?guarded():expanded())))
   }else{
     const arg=key=>process.argv.find(a=>a.startsWith('--'+key+'='))?.slice(key.length+3)
-    const dataset=hi?guarded():expanded().slice(111)
+    const dataset=mix?mixed():hi?guarded():expanded().slice(111)
     const cache=arg('cache')&&resolve(arg('cache'))
     if(cache)await mkdir(cache,{recursive:true})
     const rows=[]
@@ -121,8 +152,8 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     }
     assert.ok(rows.length)
     if(process.argv.includes('--compare')){
-      assert.deepEqual(rows,JSON.parse(await readFile(new URL(hi?'../docs/hub-highz-20.json':'../docs/hub-variants-20.json',import.meta.url),'utf8')))
-      console.log('已核对 '+rows.length+(hi?' 组独立关断发送的组合。':' 组高速或无独立静默脚的组合。'))
+      assert.deepEqual(rows,JSON.parse(await readFile(new URL(mix?'../docs/hub-mixed-20.json':hi?'../docs/hub-highz-20.json':'../docs/hub-variants-20.json',import.meta.url),'utf8')))
+      console.log('已核对 '+rows.length+(mix?' 组分口控制逻辑 TX 的组合。':hi?' 组独立关断发送的组合。':' 组高速或无独立静默脚的组合。'))
     }else console.log(JSON.stringify(rows,null,2))
   }
 }

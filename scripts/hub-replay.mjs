@@ -41,7 +41,8 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const ids=option('ids')?await saved(option('ids')):null
   if(option('ids'))assert.ok(ids,'找不到工程版本表')
   const keys=process.argv.includes('--complete')?complete().map(t=>t.id):
-    process.argv.includes('--highz')?complete().slice(293).map(t=>t.id):
+    process.argv.includes('--highz')?complete().slice(293,467).map(t=>t.id):
+    process.argv.includes('--mixed')?complete().slice(467).map(t=>t.id):
     process.argv.includes('--expanded')?expanded().map(t=>t.id):
     process.argv.includes('--matrix')?expanded().slice(0,111).map(t=>t.id):caseNames
   // Bound expensive, independent matrix jobs without skipping a parent revision.

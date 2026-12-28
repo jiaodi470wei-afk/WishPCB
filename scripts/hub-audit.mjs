@@ -137,7 +137,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(['main','guard','compact','line','mount','lab','wire'].includes(key)){
+  if(['main','guard','compact','line','mount','lab','wire','pair'].includes(key)){
     const text=(key==='guard'?caseText.main:caseText[key])
       .replace('自动选层','四层板').replace('优化布局布线','常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
@@ -162,13 +162,15 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       usb:s.usbCenterY,minRadius:Math.min(...h.holes.map(o=>o.radius))}
     assert.ok(facts.support.minRadius>=facts.support.diameter/2+facts.support.requested)
   }
-  if(['wire','clamp'].includes(key)){
+  if(['wire','clamp','pair','both'].includes(key)){
+    const dual=key==='pair'||key==='both'
     const {accessTests:a}=mountModel(v),all=key==='clamp'
-    assert.equal(a.length,all?15:11)
+    assert.equal(a.length,dual?6:all?15:11)
     assert.ok(a.every(t=>t.spare>=0&&t.nearest!==t.ref&&t.radius===2&&t.slope===.5))
     assert.ok(v.checks.some(t=>t.id==='hub-tools'&&t.ok))
     assert.deepEqual(s.hub.io.map(e=>e.slot),[0,1,2,3])
-    const parts=['JL102-35003G01','JL102-35005G01',all?'JL102-35004G01':'TSW-104-07-G-S','JL102-35003G01']
+    const parts=dual?['TSW-104-07-G-S','TSW-103-07-G-S','JL102-35003G01','JL102-35003G01']:
+      ['JL102-35003G01','JL102-35005G01',all?'JL102-35004G01':'TSW-104-07-G-S','JL102-35003G01']
     facts.connectors=parts.map((mpn,i)=>{
       const ref='J'+(11+i),p=b.components.find(c=>c.ref===ref)
       const screw=mpn.startsWith('JL102-')
@@ -222,17 +224,38 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       assert.deepEqual(delta('vias').map(t=>t.net),['GND'])
     }
   }
-  if(key==='clamp'||key==='swap'){
+  if(key==='clamp'||key==='swap'||key==='both'){
     // The modified port owns its jumper. In clamp it stays in place but
     // was deliberately not part of the nine explicitly locked objects.
-    facts.lockedJacks=fixedJacks(base,v,key==='clamp'?['J13','J23']:['J13'])
-    for(const n of [0,1,3])assert.deepEqual(s.hub.links[n],base.v.spec.hub.links[n])
+    facts.lockedJacks=fixedJacks(base,v,key==='both'?['J12','J22']:key==='clamp'?['J13','J23']:['J13'])
+    for(const n of key==='both'?[0,2,3]:[0,1,3])assert.deepEqual(s.hub.links[n],base.v.spec.hub.links[n])
+    if(key==='both'){
+      assert.equal(base.v.spec.hub.links[1].txHiZ,false)
+      assert.deepEqual(s.hub.links[1],{...base.v.spec.hub.links[1],txHiZ:true})
+      assert.notEqual(facts.firmware.profile,base.facts.firmware.profile)
+      assert.ok(s.hub.io.slice(0,2).every(e=>e.txHiZ&&e.en))
+    }
     const kept=k=>strip(base.v.board[k]).filter(a=>strip(b[k]).some(z=>equalObject(a,z))).length
     facts.kept={traces:kept('traces'),vias:kept('vias')}
   }
-  if(['guard','highz','trioz'].includes(key)||s.hub.txHiZ){
-    const pins=ref=>b.components.find(c=>c.ref===ref)?.pads.map(p=>p.net)
-    const channels=s.hub.io.filter(e=>e.type==='uart')
+  const logic=s.hub.io.filter(e=>e.type==='uart')
+  const manual=logic.filter(e=>!e.txHiZ)
+  const pins=ref=>b.components.find(c=>c.ref===ref)?.pads.map(p=>p.net)
+  for(const e of logic){
+    const i=e.i,n='P'+(i+1)+'_',ext=e.level!==3.3
+    assert.equal(Boolean(e.txHiZ),s.hub.links[i].txHiZ??s.hub.txHiZ??false)
+    assert.deepEqual(pins('R'+(51+i)),[n+(ext||e.txHiZ?'BOUT':'DIN'),n+'JTX'])
+    assert.deepEqual(pins('R'+(61+i)),[n+(ext?'BIN':'DOUT'),n+'RX'])
+    assert.deepEqual(pins('J'+(21+i)),[n+'JTX',n+'TX'])
+    if(e.txHiZ)continue
+    assert.ok(!e.en&&e.part===(ext?'TXU0202DCUR':'3V3'))
+    assert.equal(pins('R'+(81+i)),undefined)
+    assert.equal(pins('U'+(21+i)),undefined)
+    assert.deepEqual(pins('U'+(11+i)),ext?[n+'BIN','GND','3V3',n+'DOUT',n+'DIN','3V3',n+'REF',n+'BOUT']:undefined)
+  }
+  if(s.hub.links.some(e=>'txHiZ' in e)&&manual.length)facts.manual=manual.map(e=>'P'+(e.i+1))
+  if(['guard','highz','trioz'].includes(key)||s.hub.txHiZ||logic.some(e=>e.txHiZ)){
+    const channels=logic.filter(e=>e.txHiZ)
     assert.ok(channels.length)
     facts.highImpedance=channels.map(e=>{
       const port='P'+(e.i+1),n=port+'_',ext=e.level!==3.3
@@ -285,6 +308,10 @@ export async function audit({folder=home,ids,keys=caseNames,consume=async()=>{}}
     if(keys.some(k=>typeof k==='number'&&k>293)){
       const more=await saved('docs/hub-highz-20.json')
       if(more&&extra)reference.push(...more)
+      if(keys.some(k=>typeof k==='number'&&k>467)){
+        const mix=await saved('docs/hub-mixed-20.json')
+        if(mix&&more&&extra)reference.push(...mix)
+      }
     }
   }
   const rows=[]
@@ -302,8 +329,8 @@ export async function audit({folder=home,ids,keys=caseNames,consume=async()=>{}}
 export async function inputs(){
   const ids=option('ids')?await saved(option('ids')):undefined
   if(option('ids'))assert.ok(ids,'找不到工程版本表')
-  const count=Number(option('count',process.argv.includes('--complete')?467:process.argv.includes('--expanded')?293:111))
-  assert.ok(Number.isInteger(count)&&count>=1&&count<=467)
+  const count=Number(option('count',process.argv.includes('--complete')?575:process.argv.includes('--expanded')?293:111))
+  assert.ok(Number.isInteger(count)&&count>=1&&count<=575)
   const keys=[...(!process.argv.includes('--matrix-only')?caseNames:[]),
     ...(!process.argv.includes('--cases-only')?complete().slice(0,count).map(t=>t.id):[])]
   assert.ok(keys.length)

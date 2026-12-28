@@ -23,7 +23,8 @@ const titles={
   mount:'四口联调 · 避让 7 mm 绝缘垫圈',
   swapic:'保留铜线 · 扩展共模与缓边沿',boost:'保留铜线 · 485 提速并保留共模要求',
   lab:'紧凑四口 · 收发器与结构联合选型',lab2:'紧凑四口 · 固定双层对照版',
-  wire:'四口联调 · 差分螺钉端子与 TTL 排针',clamp:'锁定改版 · 四口全部改用螺钉端子'
+  wire:'四口联调 · 差分螺钉端子与 TTL 排针',clamp:'锁定改版 · 四口全部改用螺钉端子',
+  pair:'双电平联调 · 1.8 V 自动高阻与 3.3 V 手动跳帽',both:'锁定改版 · 两路 TX 未许可时均高阻'
 }
 const text=name=>readFile(new URL('../src/hub/tools/'+name,import.meta.url),'utf8')
 export async function libraryPage(records){

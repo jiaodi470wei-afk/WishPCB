@@ -30,7 +30,7 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 - 只提取用户明示的速率 `rate`，单位 bit/s，串口格式用 `format`。仅 TTL 口设置 `level`，数值为 1.8、2.5、3.3、5 或跟随目标板参考的字符串 `ref`。省略的速率和电平由规划器补齐并列在设计假设中。多口速率归属不清时，不能静默补默认值或随意分配。
 - 指定螺钉端子或线缆直接拧紧时在对应的 `links` 项填 `connector:"screw"`，明确排针时填 `connector:"header"`。分别为 3.50 mm 和 2.54 mm。未指定则省略。差分口指 RS-485、RS-422 和 CAN。改速率时保留已指定的接头。
 - 只给 RS-485 端口填写明示的收发器对称共模范围，±20 V 对应 `cmV:20`。RS-485 与 RS-422 的缓边沿选型用 `slowEdge:true`，要求上升与下降时间均至少若干纳秒时用 `edgeNs` 正整数。归属有歧义时不要猜测，改速率保留原条件。器件限值不能作为整板允许的端口电压。
-- 自动选层用 `layerCount:"auto"`，明确板边次序用 `ordered:true`。按键许可、活动灯、端接与断联超时分别用 `armKey`、`activity`、`termination`、`idleMs`。TTL 发送端未许可时独立高阻、接收常开用 `txHiZ:true`。无此电路时要拔下 TX 跳帽才物理断开。USB 与对端共地，不能把共地调试器当成隔离产品。
+- 自动选层用 `layerCount:"auto"`，明确板边次序用 `ordered:true`。按键许可、活动灯、端接与断联超时分别用 `armKey`、`activity`、`termination`、`idleMs`。所有 TTL 在未许可时释放 TX、接收常开用顶层 `txHiZ:true`。逐口条件填对应的 `links[i].txHiZ`，未许可时高阻为 `true`，仅用跳帽断开 TX 为 `false`。逐口与顶层只选一种写法。各口共用发送许可。无此电路时要拔下 TX 跳帽才物理断开。USB 与对端共地，不能把共地调试器当成隔离产品。
 - 给尺寸上限用 `maxWidthMm`、`maxHeightMm`，精确板框用 `widthMm`、`heightMm`。尽量小用 `compact:true`。板框不包含接头外伸、插拔余量和壳壁。请按 `mechanical/` 核对板框与插座投影。
 - 安装孔径 `drillMm`、圆形绝缘支承外径 `supportMm`、单侧预留 `supportMarginMm` 分别按毫米提取，仅传明示值。改版保留原孔位，无法容纳时说明冲突。`fit-3d.html` 和 `mechanical/board-fit.step` 是装配空间示意，需另核实际封装、高度和公差。
 - 改版以父版为基准。锁所有接口包含 USB、SWD、BOOT、外部口与跳帽，按父版真实位号传 `lockRefs`。只锁接口时不要擅自锁线。替换一口并保留其余接口时，原位改对应的逻辑槽，锁住其他接口及相应跳帽，不能先删口再给后续端口重新编号。元件封装或接线变化与已锁对象冲突时报告冲突。见 [宿主示例](../../../docs/agent.md)。

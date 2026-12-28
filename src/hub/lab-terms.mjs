@@ -40,7 +40,7 @@ const roleTags={PLC:'PLC',HMI:'HMI',打印机:'PRN',扫码枪:'SCAN',条码枪:'
   控制器:'CTRL',读头:'HEAD',主机板:'HOST',显示器:'DISP',驱动器:'DRV',仪表:'MTR',电子秤:'SCL',
   定位模块:'GNSS',导航模块:'NAV',无线模块:'RF',工控机:'IPC'}
 export const peerNames=Object.keys(roleTags)
-const numbered='[甲乙丙丁ABC](?:端|设备|模块|机|口)'
+export const numbered='[甲乙丙丁ABC](?:端|设备|模块|机|口)'
 const named='(?:'+Object.keys(roleTags).join('|')+'|'+numbered+')'
 export const peerTag=e=>Object.hasOwn(roleTags,e?.peer)?roleTags[e.peer]:undefined
 export const peerLabel=e=>e?.peer?' · '+e.peer:''
@@ -76,7 +76,7 @@ export function namedRevision(text,old,issues,bound=new Set()){
 }
 const relation='(?:的|是|走|通过|要用|使用|采用|用|为|接|接入|:|=)'
 const namedSetting=new RegExp('(^|[,;。、])('+named+')(?:这边|那边|端|口)?(?:的)?(?:速率|波特率|串口)?(?:为|是|用|跑|要|设为|使用|设成|都是|均为|:|=)?(?=(?:\\d{4,6}|\\d+(?:\\.\\d+)?[KM](?!M)|8[ENO][12]))','g')
-export function byEndpoint(text,prior,issues,bindings){
+export function byEndpoint(text,prior,issues,bindings,aliases){
   if(prior||!new RegExp(named).test(text))return text
   text=expandNames(text)
     .replace(new RegExp('[和与及](?='+named+'(?:串口|波特率|速率)?(?:用|跑|为|设为|设成)?'+endpointNumber+')','g'),',')
@@ -107,8 +107,9 @@ export function byEndpoint(text,prior,issues,bindings){
       issues.add(name+' 被分配到多个端口，请区分对端设备或使用端口号。')
       continue
     }
-    if(!Object.hasOwn(roleTags,name))continue
     const index=[...indexes][0]-1
+    aliases?.set(name,index)
+    if(!Object.hasOwn(roleTags,name))continue
     if(bindings.has(index)&&bindings.get(index).peer!==name)
       issues.add('同一接口出现两个设备名，请分别说明各设备接哪个端口。')
     bindings.set(index,{peer:name,type:portType(ports[index][0])})
@@ -160,7 +161,7 @@ export function explicitGating(text,links,issues){
     if(/(?:RX|接收(?:脚|端)?)(?:在|未许可|没授权|未授权|时|上电|默认|必须|保持|要|也|为|处于|自动|应|需)*(?:高阻|三态|悬空|浮空)/.test(text))
       issues.add('高阻控制面向逻辑发送脚，接收端保持工作。')
     if(count>1&&/(?:P\d+|第\d+(?:路|口)|只有|仅|单独)(?:那路|的|口|逻辑|串口|TTL|UART|在|未许可|没授权|未授权|默认|上电|发射端|发送端?|TX|时|要|保持|自动)*(?:高阻|三态|悬空|浮空)|常驱动/.test(text))
-      issues.add('本版全部逻辑串口共用高阻策略，不能逐口混合配置。')
+      issues.add('逐口配置请另写完整条件，例如“P1 未许可时 TX 高阻，P2 只用跳帽断开 TX”。')
   }
 }
 

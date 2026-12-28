@@ -12,7 +12,7 @@ const modes=r=>{
   const flags=new Map()
   for(const [type,rate,,,part] of r.info.ports){
     if(type==='uart'){
-      if(r.info.highImpedance)flags.set('gated','TX 自动高阻')
+      if(part==='TXU0101DBVR')flags.set('gated','TX 自动高阻')
       else flags.set('manual','TX 跳帽')
     }
     if(type==='can'){
@@ -21,12 +21,13 @@ const modes=r=>{
     }
     if(type!=='can'&&rate>230400)flags.set('fast',(type==='uart'?'TTL':type)+' · '+rate)
   }
+  if(flags.has('manual')&&flags.has('gated'))flags.set('mixed','TTL 分口控制')
   return flags
 }
 const logicPairs=new Map()
 for(const entry of records){
   entry.modes=modes(entry)
-  if(entry.group!=='matrix'||!entry.info.ports.some(([t])=>t==='uart'))continue
+  if(entry.group!=='matrix'||entry.modes.has('mixed')||!entry.info.ports.some(([t])=>t==='uart'))continue
   const key=JSON.stringify(entry.info.ports.map(([t,rate,level,fmt,part])=>[t,rate,level,fmt,t==='uart'?'':part]))
   const peer=logicPairs.get(key)
   if(peer){entry.peer=peer.ref;peer.peer=entry.ref}
@@ -69,7 +70,7 @@ function searchTerms(input){
     })
     .replace(/(\d+(?:\.\d+)?)\s+V\b/g,'$1V')
   for(const token of s.split(/[\s,，、+与和及]+/))if(normalize(token))terms.push(normalize(token))
-  return r=>fit.accept(r.fit)&&accept(r.info)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
+  return r=>fit.accept(r.fit)&&accept(r.info,r.ports)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
 }
 const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.info.endpoints??[],...r.modes.values(),
   ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack,q.connector,q.connector?.startsWith('JL102-')?'螺钉端子 螺丝端子 3.5mm':'排针 2.54mm'])].join('·'))]))
@@ -123,13 +124,15 @@ function select(r,scroll=false){
     ['元件 / 网络',f.parts+' / '+f.nets],['单板物料',money(r)],['信号过孔',q.signalVias+' 个'],['固件配置码',u.profile]]
     .map(([k,s],i)=>'<div><span>'+k+'</span><b class="'+(!i?'part':'')+'">'+escapeHTML(s)+'</b></div>').join('')
   $('links').innerHTML=r.ports.map(c=>'<tr><td>'+escapeHTML(c.code+' · '+c.jack)+(c.connector?'<br><small>'+escapeHTML(c.connector)+'</small>':'')+(f.endpoints?'<br><small>'+escapeHTML(f.endpoints[Number(c.code.slice(1))-1])+'</small>':'')+'</td><td>'+escapeHTML(c.bus)+
+    (r.info.ports[Number(c.code.slice(1))-1][0]==='uart'?'<br><small>'+(c.part==='TXU0101DBVR'?'TX 自动高阻':'TX 手动跳帽')+'</small>':'')+
     (c.voltage&&c.bus!=='3.3 V TTL'?'<br><small>'+escapeHTML(c.voltage)+'</small>':'')+'</td><td>'+[c.pins,c.speed,c.part,c.tx+' / '+c.rx].map(escapeHTML).join('</td><td>')+'</td></tr>').join('')
   const rail=$('guardrails'),peer=byId(r.peer)
   rail.replaceChildren()
   if(r.info.highImpedance){
-    rail.append('上电和撤销许可后 TTL 的 TX 高阻，RX 保持接收。'+r.info.highImpedance.map(g=>g.port+' 使能 '+g.en+'，下拉 '+g.pullDown).join('。')+'。')
-  }else if(r.modes.has('manual')){
-    rail.append('TTL 口停止发送数据时可能保持空闲高电平。监听时断开 TX 跳帽。')
+    rail.append('上电和撤销许可后 '+r.info.highImpedance.map(g=>g.port).join('、')+' 的 TX 高阻，RX 保持接收。'+r.info.highImpedance.map(g=>g.port+' 使能 '+g.en+'，下拉 '+g.pullDown).join('。')+'。')
+  }
+  if(r.modes.has('manual')){
+    rail.append((r.info.manual?.join('、')||'TTL 口')+' 停止发送数据时可能保持空闲高电平。监听时断开 TX 跳帽。')
   }
   if(peer){
     const link=document.createElement('a')

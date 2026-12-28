@@ -40,7 +40,9 @@ export function lockText(text,old,out,issues){
   const fixed=['J1','J2','J3'],connectors=[...fixed,...sockets(old.io)]
   if(/解锁|解除锁定|撤销锁定|(?:不要|不用|无需|不必|别|不)(?:再)?(?:锁定|锁住|固定)/.test(raw))return raw
   raw=raw.replace(keepOther,()=>{
-    const edited=new Set(old.io.filter(e=>out.links&&!same(old.links[e.i],out.links[e.i])).map(e=>e.i))
+    const effective=(e,global)=>e?.type==='uart'?{...e,txHiZ:e.txHiZ??global??false}:e
+    const edited=new Set(old.io.filter(e=>out.links&&!same(
+      effective(old.links[e.i],old.txHiZ),effective(out.links[e.i],out.txHiZ??old.txHiZ))).map(e=>e.i))
     if(out.links?.length<old.links.length&&edited.size>1)issues.add('删口后会改变后续端口号，不能保留其它接口，请指定原位替换。')
     if(!edited.size){
       const targets=[...raw.matchAll(/P(\d+)|第(\d+)(?:路|口)/g)]

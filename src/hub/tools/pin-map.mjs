@@ -42,7 +42,8 @@
   if(some('uart')||some('232'))notes.push('TX 接对端 RX，RX 接对端 TX。'+
     (some('232')?'RS-232 与 TTL 不可混接。':'')+
     (ports.some(e=>e.type==='uart'&&e.wires.includes('REF'))?'REF 由目标板按标注电平供电，不能用作输出。':''))
-  if(ports.some(e=>e.type==='uart'&&e.txHiZ))notes.push('逻辑口撤销许可时 TX 高阻，RX 保持接收。取下 TX 跳帽可物理断开发送。')
+  if(model.policy)notes.push(model.policy)
+  else if(ports.some(e=>e.type==='uart'&&e.txHiZ))notes.push('逻辑口撤销许可时 TX 高阻，RX 保持接收。取下 TX 跳帽可物理断开发送。')
   if(some('can'))notes.push('CAN 的 L 接 CANL，H 接 CANH。只用经典 CAN，获准后会参与应答。')
   $('pc-checks').innerHTML=notes.map(s=>'<li>'+esc(s)+'</li>').join('')
 

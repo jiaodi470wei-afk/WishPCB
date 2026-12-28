@@ -19,6 +19,8 @@ function endpointRequest(types,config){
   const terms=['给电脑配个共地的USB联调器',io.join('、'),...data.reverse(),'四层板','用按键确认后才发送','各口独立活动灯','优化布线','R3']
   if(config.silent===false)terms.push('CAN只用控制器监听，不要硬件静默')
   if(config.txHiZ)terms.push('没授权时逻辑口TX不能驱动对端，接收常开')
+  for(const [i,e] of config.links.entries())if(e.txHiZ!=null)
+    terms.push('J'+(i+11)+(e.txHiZ?'上电、复位和撤销许可后 TX 自动高阻':'用跳帽断开发送'))
   if(config.ordered)terms.push('从左到右与输入顺序一致')
   return terms.join('，')+'。'
 }
@@ -39,14 +41,14 @@ async function checked(prompt){
   return intent
 }
 
-test('通信台 · 467 种电路用设备名绑定、逆序写波特率，与逐口直述的约束一致',async()=>{
+test('通信台 · 575 种电路用设备名绑定、逆序写波特率，与逐口直述的约束一致',async()=>{
   const unique=new Set()
   for(const item of complete()){
     const expected=await parsed(item),prompt=endpointRequest(item.types,expected)
     assert.deepEqual(await checked(prompt),expected,prompt)
     unique.add(prompt)
   }
-  assert.equal(unique.size,467)
+  assert.equal(unique.size,575)
 })
 test('通信台 · 741 种基本板边排列用左右位置描述，必须保持实际口序',async()=>{
   const unique=new Set()

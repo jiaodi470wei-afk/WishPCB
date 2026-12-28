@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {expanded,expectations,complete,circuitKey} from '../scripts/hub-variants.mjs'
+import {expanded,expectations,complete,uniform,circuitKey} from '../scripts/hub-variants.mjs'
 import {projectedPaths} from '../scripts/hub-reference.mjs'
 import {orderedRequests} from '../scripts/hub-permutations.mjs'
 import {parsed,sweep} from '../scripts/hub-matrix.mjs'
@@ -34,7 +34,7 @@ test('通信台 · 不依赖物料排序，检查全部 293 种前端组合与 9
 })
 
 test('通信台 · 逻辑 TX 许可门控额外 174 种，不把同型号的一颗和两颗当作一个电路',async()=>{
-  const all=complete(),d=families.find(m=>m.model==='STM32F072C8T6')
+  const all=uniform(),d=families.find(m=>m.model==='STM32F072C8T6')
   assert.equal(all.length,467)
   const keys=new Set(all.slice(0,293).map(row=>circuitKey(row)))
   for(const row of all.slice(293)){
@@ -65,7 +65,7 @@ test('通信台 · 布线对比按同一份需求配对，接插件的实际顺�
 
 test('通信台 · 467 份本地布线记录按需求、实际前端与主控核对，包括 174 份逻辑发送门控',async()=>{
   const sheets=(await Promise.all(['matrix','variants','highz'].map(load))).flat()
-  const all=complete(),keys=new Set()
+  const all=uniform(),keys=new Set()
   assert.equal(sheets.length,all.length)
   for(const [index,row] of sheets.entries()){
     const expected=all[index]

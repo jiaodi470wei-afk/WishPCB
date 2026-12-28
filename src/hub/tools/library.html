@@ -82,12 +82,12 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 <aside aria-label="检索工程">
 <div class="picker"><div class="flex"><h2>按功能找板</h2><button type="button" class="ghost" id="clear">重置筛选</button></div>
 <input id="search" aria-label="搜索用途、接口或料号" placeholder="搜接口、速率、板框、垫圈或预算" title="例如 PLC 9600 8E1 控制器 250k，或 ≤100×70 mm 65元 R3，或 孔径3.2mm 垫圈7mm 单侧0.25mm。只搜垫圈默认单侧留 0.2 mm">
-<details class="howto"><summary>怎么按口序和速率找板？</summary><p>输入「左起 485 232 422 CAN」匹配整排接口，输入「PLC 9600 8E1 控制器 250k」匹配指定设备。可按端口号查「P2 19200」，也可组合使用「2路485 65元 R3」。</p></details>
+<details class="howto"><summary>怎么按口序和速率找板？</summary><p>输入「P1 1.8V 高阻 P2 3.3V 跳帽 J13 螺钉端子」核对电平、TX 和接头。输入「左起 485 232 422 CAN」匹配整排接口，输入「PLC 9600 8E1 控制器 250k」匹配指定设备。可按端口号查「P2 19200」，也可组合使用「2路485 65元 R3」。</p></details>
 <div class="segment" id="groups"><button data-group="" aria-pressed="true">全部</button><button data-group="case">典型需求</button><button data-group="matrix">组合覆盖</button></div>
 <div id="buses" aria-label="同时包含所选接口"></div>
 <div class="row"><select id="count" aria-label="端口数"><option value="">全部口数</option><option value="1">单口</option><option value="2">双口</option><option value="3">三口</option><option value="4">四口</option></select>
 <select id="sort" aria-label="排序方法"><option value="default">默认顺序</option><option value="unit">物料估价低优先</option><option value="area">板面积小优先</option><option value="signalVias">信号过孔少优先</option><option value="mm">走线总长短优先</option></select></div>
-<div class="row"><select id="mode" aria-label="电路特性"><option value="">全部电路特性</option><option value="gated">TTL 自动高阻</option><option value="manual">TTL 手动断开</option><option value="silent">CAN 硬件静默</option><option value="soft">CAN 软件监听</option><option value="fast">高速异步口</option></select>
+<div class="row"><select id="mode" aria-label="电路特性"><option value="">全部电路特性</option><option value="gated">TTL 自动高阻</option><option value="manual">TTL 手动断开</option><option value="mixed">TTL 分口控制</option><option value="silent">CAN 硬件静默</option><option value="soft">CAN 软件监听</option><option value="fast">高速异步口</option></select>
 <select id="layers" aria-label="板层数"><option value="">全部层数</option><option value="2">双层板</option><option value="4">四层板</option></select></div>
 <p id="number" role="status"></p></div><div id="matches"></div></aside>
 <article id="empty" hidden><h2>没有匹配的工程</h2><p>可以减少接口条件，或回到愿板工作台写一条新的需求。</p></article>

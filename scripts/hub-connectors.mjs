@@ -119,8 +119,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
       console.log('端口接头组合与布线记录一致。')
     }else console.log(JSON.stringify(groups,null,2))
   }else{
-    const from=Number(arg('from',1)),through=Number(arg('through',467))
-    assert.ok(Number.isInteger(from)&&Number.isInteger(through)&&1<=from&&from<=through&&through<=467)
+    const from=Number(arg('from',1)),through=Number(arg('through',575))
+    assert.ok(Number.isInteger(from)&&Number.isInteger(through)&&1<=from&&from<=through&&through<=575)
     for(const row of assignments()){
       if(row.id<from||row.id>through)continue
       try{console.log(JSON.stringify(await verifyAssignment(row)))}

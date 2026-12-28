@@ -141,11 +141,38 @@ with sync_playwright() as pw:
                     p.click('#parent')
                     expect(p.locator('#title')).to_contain_text('PLC')
                     p.click('#clear')
+                if any(r['key']=='pair' for r in rows):
+                    p.click('#clear')
+                    if p.is_visible('#groups'):
+                        p.click('[data-group=case]')
+                    p.select_option('#mode','mixed')
+                    assert items.count()==1 and items.first.get_attribute('data-key')=='pair'
+                    expect(p.locator('#guardrails')).to_contain_text('P1 的 TX 高阻')
+                    expect(p.locator('#guardrails')).to_contain_text('P2 停止发送')
+                    assert 'TX 手动跳帽' in p.inner_text('#links')
+                    p.fill('#search','P1 1.8V 高阻 P2 3.3V 跳帽 J13 螺钉端子')
+                    assert items.count()==1
+                    snap('pair')
+                    p.fill('#search','P2 高阻')
+                    assert items.count()==0
+                    p.select_option('#mode','gated')
+                    p.fill('#search','J12 3.3V 高阻 P1 1.8V 高阻 J13 螺钉端子')
+                    assert items.count()==1 and items.first.get_attribute('data-key')=='both'
+                    p.click('#parent')
+                    expect(p.locator('#guardrails')).to_contain_text('P2 停止发送')
+                    p.click('#clear')
                 if any(isinstance(r['key'],int) and r['key']>293 for r in rows):
                     p.click('#clear')
                     p.click('[data-group=matrix]')
                     p.select_option('#mode','gated')
                     assert items.count()==sum(bool(r.get('highImpedance')) for r in rows if isinstance(r['key'],int))
+                    if any(isinstance(r['key'],int) and r['key']>467 for r in rows):
+                        p.select_option('#mode','mixed')
+                        assert items.count()==sum(isinstance(r['key'],int) and r['key']>467 for r in rows)
+                        p.click('#matches button[data-key=c468]')
+                        assert not p.locator('#peer').count()
+                        expect(p.locator('#guardrails')).to_contain_text('跳帽')
+                        p.select_option('#mode','gated')
                     p.click('#matches button[data-key=c294]')
                     assert '接收' in p.inner_text('#guardrails')
                     p.click('#peer')

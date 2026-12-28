@@ -11,11 +11,33 @@ export function channelQuery(text,names=[]){
   const qualify='(?:'+[...tokens,'P[1-4]','J1[1-4]',bus].join('|')+')'
   const rule=new RegExp('(^|[ ,，、+与和及])('+qualify+')'+
     String.raw`\s*(?:的)?(?:速率|波特率)?\s*(?:[:=@]|设为|用|跑|为|是)?\s*(\d+(?:\.\d+)?)\s*([KM]?)(?:BIT\/S|BPS|波特|BAUD)?(?:\s*(8[ENO][12]))?(?=$|[ ,，、+与和及])`,'g')
+  // Specific logical ports can be combined with a separate baud constraint.
+  // Identify physical headers through the audited J number, not left-to-right
+  // slot order. A 120-ohm terminator jumper is never a TTL TX jumper.
+  const target='(?:'+[...tokens,'P[1-4]','J1[1-4]'].join('|')+')'
+  const gate=String.raw`(?:TX\s*)?(?:(?:自动)?高阻|三态|(?:手动)?跳帽|手动断开)`
+  const socket='(?:螺钉端子|螺丝端子|排针)'
+  const condition=new RegExp('(^|[ ,，、+与和及])('+target+')'+
+    String.raw`\s*(?:的)?\s*(?:用|为|是|接|[:=@])?\s*(?:(\d+(?:\.\d+)?)\s*V\s*|((?:外部)?参考电平|REF)\s*|(?=`+gate+'|'+socket+'))'+
+    String.raw`(`+gate+String.raw`)?\s*(`+socket+String.raw`)?(?=$|[ ,，、+与和及])`,'g')
   const specs=[]
   const rest=text.normalize('NFKC').toUpperCase()
     .replace(order,(_,list)=>{
       const sequence=[...list.matchAll(new RegExp(bus,'g'))].map(m=>kind(m[0])).join('/')
       tests.push(({ports})=>ports.slice().sort((a,b)=>a[5]-b[5]).map(p=>p[0]).join('/')===sequence)
+      return ' '
+    })
+    .replace(condition,(_,before,tag,volts,ref,mode,plug)=>{
+      tests.push(({ports,endpoints,connectors},jacks)=>ports.some(([type,,level,,part],i)=>{
+        if(!(endpoints?.[i]===tag||tag==='P'+(i+1)||tag==='J'+(i+11)))return false
+        if((volts||ref||mode)&&type!=='uart')return false
+        if(volts&&Number(volts)!==level||ref&&level!=='ref')return false
+        if(mode&&/高阻|三态/.test(mode)!==(part==='TXU0101DBVR'))return false
+        if(!plug)return true
+        const jack='J'+(i+11)
+        const mpn=jacks?.find(e=>e.jack===jack)?.connector??connectors?.find(e=>e.ref===jack)?.mpn
+        return !!mpn&&mpn.startsWith(plug==='排针'?'TSW-':'JL102-')
+      }))
       return ' '
     })
     .replace(rule,(full,before,tag,value,unit,format)=>{
@@ -37,7 +59,7 @@ export function channelQuery(text,names=[]){
     }
     return specs.length<=ports.length&&assign(0,0)
   })
-  return {rest,accept:info=>tests.every(fn=>fn(info))}
+  return {rest,accept:(info,jacks)=>tests.every(fn=>fn(info,jacks))}
 }
 
 // Check the actual minimum clearance across all four mounting holes,

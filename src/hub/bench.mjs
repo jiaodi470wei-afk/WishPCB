@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {screw,socketName} from './connection.mjs'
+import {localPolicy} from './ttl-policy.mjs'
 import {pinMap} from './pin-map.mjs'
 import {hubProfile} from './firmware.mjs'
 import {ids,jumper} from './catalog.mjs'
@@ -55,14 +56,16 @@ export function benchData(v){
 const csv=table=>'\ufeff'+table.map(a=>a.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
 export function benchFiles(v){
   const model=benchData(v)
+  const policy=localPolicy(v.spec.hub)
+  if(policy)model.policy=policy
   model.map=pinMap(v.board,model.profile.ports)
   const html=load('bench.html').replace('/*MODEL*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
     .replace('/*PINSTYLE*/',()=>load('pin-map.css'))
     .replace('/*PINUI*/',()=>load('pin-map.mjs'))
     .replace('/*CALC*/',()=>load('limits.mjs').replace(/^export /gm,''))
-    .replace('/*UI*/',()=>load('bench-ui.mjs').replace('/*TTL_IDLE*/',v.spec.hub.txHiZ?
+    .replace('/*UI*/',()=>load('bench-ui.mjs').replace('/*TTL_IDLE*/',policy||(v.spec.hub.txHiZ?
       'TTL 门控发送，上电及撤销许可后 TX 高阻，RX 保持启用。跳帽是附加物理断点。':
-      'TTL 跳帽短接时，TX 空闲仍然为高。'))
+      'TTL 跳帽短接时，TX 空闲仍然为高。')))
   return {'bench.html':Buffer.from(html),
     'accessories.csv':Buffer.from(csv([['外部辅件','规格建议','每套数量','位置','说明（不计入 PCB 贴装物料估价）','候选链接'],...model.accessories])),
     'first-article.csv':Buffer.from(csv([['工程','配置码','首板项目','核对方法','实测结果','结论'],...model.tasks.map(([k,v])=>[model.id,model.profile.key,k,v,'','待测'])]))}

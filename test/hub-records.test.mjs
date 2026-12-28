@@ -81,11 +81,11 @@ function playback(v,repeat,loop){
   for(const k of ['ports','rx','tx'])assert.equal(loop[k],ports.length)
   assert.equal(loop.csvRows,ports.length*2)
 }
-test('通信台 · 28 次原生导出记录与 28 次重算、浏览器收发及锁定结果交叉核对',async()=>{
+test('通信台 · 30 次原生导出记录与 30 次重算、浏览器收发及锁定结果交叉核对',async()=>{
   const {configurations:cases,control}=await load('cases')
   assert.deepEqual(cases.map(v=>v.key),caseNames)
   assert.equal(control.mismatchBlocked,true)
-  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),99)
+  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),107)
   assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard','compact'])
   for(const v of cases){
     assert.equal(v.request,caseText[v.key])
@@ -198,6 +198,36 @@ test('通信台 · 28 次原生导出记录与 28 次重算、浏览器收发及
         assert.deepEqual(v.repeat.trials,[[2,1389.02],[4,1174.81]])
         assert.deepEqual([v.baseline.mm,v.baseline.bends,v.baseline.signalVias],[1188.75,187,10])
         assert.deepEqual([v.routing.mm,v.routing.bends],[1174.81,152])
+      }
+    }
+    if(['pair','both'].includes(v.key)){
+      const high=v.key==='both'
+      assert.deepEqual(v.size,[104,74])
+      assert.deepEqual([v.parts,v.pins,v.nets,v.layers,v.radius],high?[80,262,55,4,4]:[75,248,53,4,4])
+      assert.deepEqual(v.connectors.map(c=>c.mpn),['TSW-104-07-G-S','TSW-103-07-G-S','JL102-35003G01','JL102-35003G01'])
+      assert.equal(v.tool.count,6)
+      assert.ok(v.tool.spare>=0&&v.support.minRadius>=3.5)
+      assert.deepEqual(v.ports.map(p=>p[0]),['uart','uart','485','can'])
+      assert.deepEqual(v.ports.map(p=>p[5]),[1,2,3,4])
+      assert.deepEqual(v.ports.map(p=>p[4]),['TXU0101DBVR',high?'TXU0101DBVR':'3V3','THVD1410DR','TCAN330DR'])
+      assert.deepEqual(v.highImpedance[0],{port:'P1',en:'PA5',pullDown:'R81',receiver:'U21'})
+      assert.equal(v.routing.maxSkew,0)
+      assert.equal(v.routing.signalVias,4)
+      assert.equal(v.unit,high?62.80:59.38)
+      assert.equal(v.loop.expiryMs,1000)
+      if(high){
+        assert.deepEqual(v.highImpedance[1],{port:'P2',en:'PA7',pullDown:'R82',receiver:'3V3'})
+        assert.equal(v.manual,undefined)
+        assert.deepEqual(v.lockedJacks,['J1','J11','J13','J14','J2','J21','J23','J24','J3'])
+        assert.deepEqual(v.kept,{traces:162,vias:67})
+        assert.deepEqual([v.routing.mm,v.routing.bends],[1159.61,134])
+        assert.notEqual(v.firmware.profile,cases.find(r=>r.key==='pair').firmware.profile)
+      }else{
+        assert.equal(v.highImpedance.length,1)
+        assert.deepEqual(v.manual,['P2'])
+        assert.deepEqual(v.repeat.trials,[[2,1334.36],[4,1108.17]])
+        assert.deepEqual([v.baseline.mm,v.baseline.bends,v.baseline.signalVias],[1130.16,175,8])
+        assert.deepEqual([v.routing.mm,v.routing.bends],[1108.17,127])
       }
     }
     if(v.key==='retime'){

@@ -39,11 +39,20 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             p.click('#content button[data-net="P4_EN"]')
             assert p.input_value('#net')=='P4_EN'
             assert p.locator('#graphic [data-net="P4_EN"]').count()>0
+        dual='P1_EN' in p.locator('#content').inner_html() and '1.8 V' in p.inner_text('#content')
+        if dual:
+            assert 'TXU0101DBVR × 2' in p.inner_text('#content')
+            assert '未许可时 TX 高阻' in p.inner_text('#content')
+            manual='TX 需手动拔帽断开' in p.inner_text('#content')
+            assert manual == ('P2_EN' not in p.locator('#content').inner_html())
+            p.click('#content button[data-net="P1_EN"]')
+            assert p.input_value('#net')=='P1_EN'
+            assert p.locator('#graphic [data-net="P1_EN"]').count()>0
         snap('workbench')
         station='PLC' in p.inner_text('#content')
         if station:
             assert all(v in p.inner_text('#content') for v in ['打印机','HMI','控制器'])
-        for i in ([1,2,3,4] if station or compact_lab else [4,2,3,1]):
+        for i in ([1,2,3,4] if station or compact_lab or dual else [4,2,3,1]):
             key='通道 P'+str(i)
             p.click('#content button[data-net="'+key+'"]')
             assert p.input_value('#net')==key
@@ -102,6 +111,11 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         p.wait_for_selector('#content:has-text("STM32F072C8T6"):has-text("螺钉端子"):has-text("排针")')
         assert '线缆直接拧紧' in p.input_value('#prompt') and 'JL102' not in p.input_value('#prompt')
         snap('terminals')
+        p.get_by_role('button',name='两路逻辑口分别控制 TX',exact=True).click()
+        p.wait_for_selector('#content:has-text("TXU0101DBVR × 2"):has-text("TX 需手动拔帽断开"):has-text("未许可时 TX 高阻")')
+        assert '100 Ω 直连' in p.inner_text('#content')
+        assert 'STM32' not in p.input_value('#prompt') and 'TXU' not in p.input_value('#prompt')
+        snap('logic')
         p.get_by_role('button',name="按收发器条件选型",exact=True).click()
         p.wait_for_selector('#content:has-text("STM32F072C8T6"):has-text("SN65HVD1470DR"):has-text("THVD2410DR")')
         assert '±20 V' in p.input_value('#prompt') and 'THVD' not in p.input_value('#prompt')

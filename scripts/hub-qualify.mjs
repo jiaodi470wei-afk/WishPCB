@@ -68,9 +68,10 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
         process.argv.includes('--matrix')&&t.id<=111||
         process.argv.includes('--extra')&&t.id>111&&t.id<=293||
         process.argv.includes('--expanded')&&t.id<=293||
-        process.argv.includes('--highz')&&t.id>293).map(t=>[String(t.id),t])
+        process.argv.includes('--highz')&&t.id>293&&t.id<=467||
+        process.argv.includes('--mixed')&&t.id>467).map(t=>[String(t.id),t])
   ]
-  if(!tasks.length)throw Error('请指定 --cases、--one=1 至 467、--matrix、--extra、--expanded、--highz 或 --all。需要本机专业版和 WISH_ARM_BIN。')
+  if(!tasks.length)throw Error('请指定 --cases、--one=1 至 575、--matrix、--extra、--expanded、--highz、--mixed 或 --all。需要本机专业版和 WISH_ARM_BIN。')
   for(const k of ['runs','info','images'])await mkdir(join(folder,k),{recursive:true})
   for(const [key,test]of tasks){
     const {id,proof,manifest}=await runOne(folder,key,test)

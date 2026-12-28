@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {localPolicy} from './ttl-policy.mjs'
 import {peerLabel} from './lab-terms.mjs'
 import {stmRuntime} from '../stm32/firmware.mjs'
 import {label,rateText,levelText,lines,titleFor} from './catalog.mjs'
@@ -64,9 +65,9 @@ export function linkFor(s){
   const app=s.hub.io.some(e=>e.connector==='screw')?source('link.mjs').replace('排针按 1 脚开始排列','接线按 1 脚开始排列'):source('link.mjs')
   return source('link.html').replace('/*PROFILE*/',()=>JSON.stringify(hubProfile(s)))
     .replace('/*CODEC*/',()=>source('codec.mjs').replace(/^export /gm,''))
-    .replace('/*APP*/',()=>app.replace('/*TTL_POLICY*/',s.hub.txHiZ?
+    .replace('/*APP*/',()=>app.replace('/*TTL_POLICY*/',localPolicy(s.hub)||(s.hub.txHiZ?
       'TTL 未许可及复位时 TX 高阻，RX 常开。拔帽可额外断开 TX。带 REF 的端口需接目标板参考电源。':
-      'TTL 口拔掉 TX 跳帽才是物理断开发送。REF 接目标板参考电源，严禁反供。'))
+      'TTL 口拔掉 TX 跳帽才是物理断开发送。REF 接目标板参考电源，严禁反供。')))
 }
 
 export function hubFirmware(b,s,chain){
@@ -80,7 +81,7 @@ export function hubFirmware(b,s,chain){
     '按装配说明接线，只能连接共地台架。用支持 Web Serial 的桌面浏览器打开 link.html，选择本板串口。上电只听。'+
     (p.keyPin?'连接成功后按一下 SW2，在 5 秒内点允许发送。再次按键可撤销。':'本版无实体许可键。只在确认接线和端口后点允许发送。')+
     '电脑心跳中断 '+p.idleMs+' ms 后自动撤销。所有口共用发送许可。'+
-    (s.hub.txHiZ?'独立使能脚关闭时 TTL 发送高阻，接收常开。断开 TX 跳帽可另行切断物理通路。':'断开 TTL 口的 TX 跳帽才能物理断开发送线。')+'CAN 许可后将参与应答。','',
+    (localPolicy(s.hub)||(s.hub.txHiZ?'独立使能脚关闭时 TTL 发送高阻，接收常开。断开 TX 跳帽可另行切断物理通路。':'断开 TTL 口的 TX 跳帽才能物理断开发送线。'))+'CAN 许可后将参与应答。','',
     source('protocol.md')].join('\n')
   return {...hubSources(b,s),'firmware/link.html':linkFor(s),'firmware/BUILD.md':build}
 }

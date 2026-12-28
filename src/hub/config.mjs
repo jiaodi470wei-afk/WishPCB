@@ -39,7 +39,7 @@ export function parameters(intent,base){
   if(![2,4,'auto'].includes(r.layerCount)||!mountingDrills.includes(r.drillMm))throw Error('请核对叠层与安装孔。')
   if(!Array.isArray(r.links)||!r.links.length||r.links.length>4)throw Error('请给出 1 至 4 个通信端口及对应速率。')
   r.links=r.links.map((e,i)=>{
-    if(!e||typeof e.type!=='string'||!Object.hasOwn(label,e.type)||Object.keys(e).some(k=>!['type','rate','format','level','peer','connector',...criteria].includes(k)))
+    if(!e||typeof e.type!=='string'||!Object.hasOwn(label,e.type)||Object.keys(e).some(k=>!['type','rate','format','level','peer','connector','txHiZ',...criteria].includes(k)))
       throw Error('第 '+(i+1)+' 口类型或参数不支持。')
     e=linkDefaults(e)
     const {type,rate}=e
@@ -50,6 +50,11 @@ export function parameters(intent,base){
     if('connector' in e){
       if(!['screw','header'].includes(e.connector))throw Error('信号口请选 3.5 mm 螺钉端子或 2.54 mm 直排针。')
       peer.connector=e.connector
+    }
+    if('txHiZ' in e){
+      if(type!=='uart'||typeof e.txHiZ!=='boolean')throw Error('只有 TTL 发送线支持按口指定高阻或手动跳帽。')
+      if('txHiZ' in intent&&intent.links)throw Error('不能同时指定全局和逐口 TX 高阻。')
+      if(!('txHiZ' in intent))peer.txHiZ=e.txHiZ
     }
     if(type==='can'){
       if('format'in e||'level'in e||![10000,20000,50000,100000,125000,250000,500000,800000,1000000].includes(rate))
@@ -65,6 +70,10 @@ export function parameters(intent,base){
       throw Error('P'+(i+1)+' 找不到同时满足速率、共模输入与差分边沿要求的 '+label[type]+' 收发器。')
     return {type,rate,format:e.format??'8N1',...(type==='uart'?{level:e.level}:{}),...peer,...driver}
   })
+  if(r.links.some(e=>'txHiZ' in e)){
+    for(const e of r.links)if(e.type==='uart'&&r.txHiZ!=null)e.txHiZ??=r.txHiZ
+    delete r.txHiZ
+  }
   const serial=r.links.filter(e=>e.type!=='can')
   if(serial.length>3||r.links.length-serial.length>1)throw Error('组合上限为 1 路经典 CAN 和 3 路独立异步串口。')
   if(r.txHiZ&&!r.links.some(e=>e.type==='uart'))throw Error('独立发送高阻需要至少一个 TTL 逻辑串口。')

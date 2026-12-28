@@ -5,6 +5,7 @@ import {canon} from '../rail/quantities.mjs'
 import {lockText,preserveSlots} from './locks.mjs'
 import {parameters} from './config.mjs'
 import {phrasing,applySettings} from './phrases.mjs'
+import {txTerms} from './ttl-policy.mjs'
 import {connectorTerms} from './connector-terms.mjs'
 import {driverTerms,carryCriteria} from './driver-terms.mjs'
 import {readSupport} from './support.mjs'
@@ -18,6 +19,7 @@ const tidy=s=>interfaceTerms(benchWords(frameWords(labNotes(phrasing(beforeCount
   .replace(/(?<=\d)欧(?:姆)?/g,'Ω').replace(/串行通信/g,'串口通信').replace(/TTL(?:电平)?(?:串口|UART)|UART(?:TTL|串口)/g,'TTL')
   .replace(/(UART|TTL)(\d+(?:\.\d+)?V)(?:电平)?串口/g,'TTL$2')
   .replace(/(\d+(?:\.\d+)?V)(?:电平)?串口(?!调试)/g,'$1TTL')
+  .replace(/((?:\d+(?:\.\d+)?V)?(?:TTL|UART|RS485|RS232|RS422))(2400|4800|9600|14400|19200|38400|57600|115200|230400|460800|576000|921600)([2-9])路(?=[,;。、]|$)/g,'$3路$1$2')
   .replace(/(RS485|RS422|RS232|TTL|CAN|UART)[×*X]([1-9])(?!\d)/g,'$2路$1')
   .replace(/(\d+)(?:条|组)(?=独立|经典CAN|RS|UART|TTL|CAN)/g,'$1路')
 export function hubRequest(raw,prior){
@@ -197,6 +199,7 @@ function readLinks(text,old,put,issues,bound){
         const entry={type,...(list.length?{rate:list[k]??list[0]}:{}),...(format?{format}:{}),...(type==='uart'&&volts!=null?{level:volts}:{})}
         carryCriteria(current,entry)
         if(current?.connector)entry.connector=current.connector
+        if(type==='uart'&&current?.txHiZ!=null)entry.txHiZ=current.txHiZ
         if(current?.peer&&(current.type===type||bound.has(assigned)))entry.peer=current.peer
         if(assigned!==null)edit(assigned,entry,{type,rate:entry.rate,format:fmt,level})
         else{ports.push(entry);touched=true}
@@ -241,7 +244,8 @@ function readLinks(text,old,put,issues,bound){
 export function parseHub(raw,{readLocks,isRevision,prior}){
   const out={auto:true,hub:true},issues=new Set(),refs=new Set()
   const bound=new Set()
-  const driver=driverTerms(tidy(raw),issues,prior?.hub)
+  const gates=txTerms(tidy(raw),issues)
+  const driver=driverTerms(gates.text,issues,prior?.hub)
   const socket=connectorTerms(driver.text,issues)
   const t=preserveSlots(namedRevision(socket.text,prior?.hub,issues,bound),prior?.hub,issues)
   const put=(k,v)=>{
@@ -322,8 +326,8 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
   if(/可变电平|可调电平|切换电平|电平可调/.test(t)&&!/跟随|外部参考|VREF/.test(t))
     issues.add('请写明由对端提供逻辑参考电压，或指定固定电平。板上没有电平选择开关。')
   hardLimits(rest,issues)
-  const bindings=new Map()
-  readLinks(byEndpoint(portWords(clean),prior?.hub,issues,bindings),prior?.hub,put,issues,bound)
+  const bindings=new Map(),aliases=new Map()
+  readLinks(byEndpoint(portWords(clean),prior?.hub,issues,bindings,aliases),prior?.hub,put,issues,bound)
   for(const [i,{type,peer}]of bindings){
     if(out.links?.[i]?.type===type)out.links[i].peer=peer
     else issues.add('不能唯一确定 '+peer+' 的端口，请分别写清接口。')
@@ -336,6 +340,8 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
     const next=socket.apply(out.links??prior?.hub?.links)
     if(next)out.links=next
   }
+  if(gates.apply)gates.apply(out,prior?.hub,aliases)
+  else if(out.txHiZ!=null&&out.links&&prior?.hub)for(const e of out.links)delete e.txHiZ
   explicitGating(t,out.links??prior?.hub?.links,issues)
   const locks=lockText(t,prior?.hub,out,issues)
   readLocks(locks.replace(/(?:优化|美化|规整)(?:布局(?:和|与|、)?)?(?:布线|走线)/g,''),refs,issues,put,isRevision)
@@ -353,7 +359,7 @@ export function hubPrompt(revision){
     '明确信号口需要直接拧线或螺钉端子时在相应 links 条目给 connector:"screw"，明确保留排针时给 connector:"header"。仅支持 3.5 mm 螺钉式或 2.54 mm 直排针。',
     '只在明确指名设备与特定端口时，在对应 links 对象上传 peer，如 PLC、HMI、打印机、控制器。改速率保留原来的 peer。',
     '要求尽量紧凑才传 compact:true。明确上限传 maxWidthMm / maxHeightMm，确切宽高传 widthMm / heightMm。',
-    'TTL 发送按许可独立高阻、接收常开用 txHiZ:true。',
+    '所有 TTL 发送统一按许可高阻、接收常开用顶层 txHiZ:true。若单独指定端口，在相应 links 项上给 txHiZ，未许可时高阻为 true，只用跳帽断开 TX 为 false。全局与逐口不能并写。',
     '用户明确要求绝缘垫圈或圆形支承外径时给 supportMm，明确单侧或径向余量才给 supportMarginMm，单位 mm。',
     '按需给 ordered、activity、armKey、indicator、termination、silent、idleMs、bufferBytes、flashKB、ramKB、budgetCny、quantity、layerCount、widthMm、heightMm、maxWidthMm、maxHeightMm、compact、drillMm、cornerRadiusMm、tidy、refine、lockRefs、lockRoutes。',
     revision?'只提取改动，改变端口时给出完整端口数组。':'仅给明示字段。','不支持的要求放 unsupported。'].join('\n')

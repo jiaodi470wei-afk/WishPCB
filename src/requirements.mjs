@@ -43,7 +43,7 @@ export async function understand(prompt,previous){
     if(f.maxHeightMm)labels.push('板高 ≤ '+f.maxHeightMm+' mm')
     for(const [i,entry] of (f.links??[]).entries()){
       const e=linkDefaults(entry)
-      labels.push('P'+(i+1)+(e.peer?' · '+e.peer:'')+' · '+protocol[e.type]+' '+rateText(e)+' '+levelText(e)+(e.connector?' · '+socketName(e):'')+(requestedText(e)?' · '+requestedText(e):'')+(inferred(entry,i)?' · 含自动配置':''))
+      labels.push('P'+(i+1)+(e.peer?' · '+e.peer:'')+' · '+protocol[e.type]+' '+rateText(e)+' '+levelText(e)+(e.connector?' · '+socketName(e):'')+(requestedText(e)?' · '+requestedText(e):'')+(e.txHiZ==null?'':e.txHiZ?' · 未许可时 TX 高阻':' · TX 手动跳帽')+(inferred(entry,i)?' · 含自动配置':''))
     }
     for(const [key,name] of [['txHiZ','TTL 发送高阻'],['armKey','许可键'],['activity','活动灯'],['termination','120 Ω 端接'],['indicator','状态灯']])
       if(f[key]!==undefined)labels.push((f[key]?'带':'无')+name)

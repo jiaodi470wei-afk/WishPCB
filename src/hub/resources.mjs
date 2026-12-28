@@ -60,7 +60,7 @@ export function allocate(r,d,pose){
     if(peer)e.peer=peer
     if(r.links[i].connector)e.connector=r.links[i].connector
     Object.assign(e,electricalParams(r.links[i]))
-    if(type==='uart'&&r.txHiZ)e.txHiZ=true
+    if(type==='uart'&&(r.links[i].txHiZ??r.txHiZ))e.txHiZ=true
     const choices=alternatives(e,r.silent)
     const choice=choices.find(c=>!c.reason)
     if(!choice)throw Error(label[type]+' 无匹配收发器。')

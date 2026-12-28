@@ -28,6 +28,12 @@ def read(folder):
     assert [view[n] for n in ['w','h','r']] == [b[n] for n in ['widthMm','heightMm','cornerRadiusMm']]
     assert view['holes'] == [[o['x'],o['y'],o['drill']] for o in b['holes']]
     ports = model['profile']['ports']
+    if any('txHiZ' in e for e in design['spec']['hub']['links']):
+        for high, message in [(True,' 未许可时 TX 自动高阻'),(False,' 只靠拔掉 TX 跳帽')]:
+            names = '、'.join('P'+str(e['i']+1) for e in ports if e['type']=='uart' and bool(e.get('txHiZ'))==high)
+            if names:
+                assert names+message in model['policy']
+        assert model['policy'] in (folder/'firmware/link.html').read_text(encoding='utf8')
     lookup = {c['ref']:c for c in b['components']}
     assert len(view['parts']) == len(b['components']) == len(lookup)
     for c in view['parts']:
@@ -57,6 +63,8 @@ def browser_check(page, folder, data, exercise, destination):
     page.wait_for_selector('#pc-art svg')
     loc = page.locator
     assert loc('#pinout').is_visible()
+    if 'policy' in model:
+        assert model['policy'] in loc('#pc-checks').inner_text()
     assert loc('#pc-code').inner_text().find(model['profile']['key']) >= 0
     assert loc('#pc-ports .pc-bank').count() == len(jacks)
     buttons = loc('#pinout [data-pin]')
@@ -145,7 +153,7 @@ if __name__ == '__main__':
     parser.add_argument('folder',type=Path)
     parser.add_argument('--channel')
     parser.add_argument('--all',action='store_true')
-    parser.add_argument('--keys',nargs='+',default=['main','wire','clamp','mini','guard','lab2'])
+    parser.add_argument('--keys',nargs='+',default=['main','wire','clamp','mini','guard','lab2','pair','both'])
     parser.add_argument('--pdf',type=Path)
     parser.add_argument('--save',nargs='+',default=['wire','clamp'])
     run(parser.parse_args())

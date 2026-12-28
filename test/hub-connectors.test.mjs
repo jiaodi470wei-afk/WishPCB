@@ -139,10 +139,11 @@ test('通信台 · 接线卡区分上边下载口与底边口的 1 脚，拒绝�
 })
 test('通信台 · 逐个端口指定接头，按原文顺序覆盖每个接线组合',async()=>{
   const jobs=[...assignments()]
-  assert.equal(jobs.length,5174)
+  assert.equal(jobs.length,6534)
+  assert.equal(jobs.filter(e=>e.id<=467).length,5174)
   assert.equal(new Set(jobs.map(j=>j.prompt)).size,jobs.length)
   const grouped=Map.groupBy(jobs,j=>j.id)
-  assert.equal(grouped.size,467)
+  assert.equal(grouped.size,575)
   for(const group of grouped.values()){
     const n=group[0].types.length
     assert.equal(group.length,2**n)
