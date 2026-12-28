@@ -1,4 +1,5 @@
 import {isDeepStrictEqual as same} from 'node:util'
+import {fitting,panelClearance} from './frame.mjs'
 import {makeSilk} from '../stm32/silk.mjs'
 import {hubMark} from './silk.mjs'
 import {usbReport} from '../auto/usb.mjs'
@@ -39,6 +40,10 @@ export function checkHub(b,s,old){
   const out=checkStm(b,s,old)
   if(out.some(c=>!c.ok))return out
   const add=(id,label,ok,detail)=>out.push({id,label,ok:!!ok,detail})
+  if(fitting(s.requirements)){
+    const space=panelClearance(b)
+    add('hub-fit','接口与机壳空间',space.ok,space.ok?space.count+' 组排针和跳帽，距相邻器件至少 '+space.gap+' mm，端口分区要求至少 '+space.pitch+' mm。':space.problems.join('，'))
+  }
   const part=id=>b.components.find(c=>c.ref===id)
   const wire=(id,...nets)=>same(part(id)?.pads.map(p=>p.net),nets)
   const passive=(ref,value,...nets)=>part(ref)?.value===value&&same(part(ref)?.pads.map(p=>p.net).sort(),nets.sort())

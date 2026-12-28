@@ -2,11 +2,13 @@ import {clockFor} from '../stm32/config.mjs'
 import {mountingDrills,cornerInset,mounting} from '../stm32/mechanics.mjs'
 import {label,linkDefaults} from './catalog.mjs'
 import {allocate} from './resources.mjs'
+import {frameFor,fitting} from './frame.mjs'
 
 export const fields={idleMs:['许可超时 ms',500,30000],bufferBytes:['接收缓存 B',128,4096],
   flashKB:['Flash KiB',0,128],ramKB:['SRAM KiB',0,20],quantity:['数量',1,10000],
-  widthMm:['板宽 mm',82,180],heightMm:['板高 mm',69,140],budgetCny:['物料预算 元',1,10000]}
-const flags=['txHiZ','ordered','silent','activity','indicator','armKey','termination','tidy']
+  widthMm:['板宽 mm',82,180],heightMm:['板高 mm',68,140],
+  maxWidthMm:['板宽上限 mm',82,300],maxHeightMm:['板高上限 mm',68,300],budgetCny:['物料预算 元',1,10000]}
+const flags=['compact','txHiZ','ordered','silent','activity','indicator','armKey','termination','tidy']
 export function parameters(intent,base){
   if(intent.unsupported?.length)throw Error(intent.unsupported.join(' '))
   if(base&&!base.spec.hub)throw Error('请从通信调试台改版。')
@@ -19,7 +21,7 @@ export function parameters(intent,base){
     if(!Object.hasOwn(fields,k)&&![...flags,'links','layerCount','drillMm'].includes(k))throw Error('通信调试台不支持 '+k+'。')
     r[k]=v
   }
-  for(const k of flags)if(!(k==='txHiZ'&&!Object.hasOwn(r,k))&&typeof r[k]!=='boolean')throw Error('请明确是否启用 '+k+'。')
+  for(const k of flags)if(!(['compact','txHiZ'].includes(k)&&!Object.hasOwn(r,k))&&typeof r[k]!=='boolean')throw Error('请明确是否启用 '+k+'。')
   if(intent.refine)r.tidy=true
   for(const [k,[title,lo,hi]] of Object.entries(fields)){
     if(!(k in r))continue
@@ -50,19 +52,31 @@ export function parameters(intent,base){
   if(r.txHiZ&&!r.links.some(e=>e.type==='uart'))throw Error('独立发送高阻需要至少一个 TTL 逻辑串口。')
   if(serial.filter(e=>e.rate>230400).length>1)throw Error('最多一口设为 230400 以上，仅支持短帧调试。')
   if(base){
+    if(intent.compact&&!base.spec.requirements.compact)throw Error('改版保留原板框。需要缩小外形时请另建紧凑工程。')
     if(['widthMm','heightMm','drillMm'].some(k=>intent[k]!=null&&r[k]!==base.spec[k]))throw Error('改版保留板框与孔位。')
     if(r.layerCount!=='auto'&&r.layerCount!==base.spec.layerCount)throw Error('改版保留原叠层。')
   }
+  frameFor(r,base)
   return r
 }
 const poseSet=[[0,0,0,0,0],[0,0,1,0,0],[3,0,1,1,0],[-3,0,1,1,1],[0,1,1,0,1],[2,2,1,1,0],[-4,2,1,0,0],[4,0,1,0,1],
   [-2,0,1,2,1],[3,0,1,2,0],[0,0,1,3,0],[2,2,1,3,1],[0,0,1,4,0],[3,0,1,4,1],[-2,2,1,3,0],[5,2,1,3,1],[0,2,1,3,0],[3,2,1,2,1],
   [8,2,1,5,1],[5,2,1,5,1],[2,0,1,5,0],[0,1,1,5,1],[8,0,1,5,1],[8,2,1,6,1]]
   .map(([offset,assign,sort,fan,depth])=>({offset,assign,sort,fan,depth}))
+// Place RUN on the far side of ARM on the compact panel. Try all six
+// independent permutations where three external USARTs are available.
+const compactPoses=[0,1,2,3,4,5].flatMap(assign=>[8,9].map(offset=>({offset,assign,sort:1,fan:7,depth:1})))
+poseSet.push(...compactPoses)
 export const validPose=p=>p&&Object.keys(p).length===5&&poseSet.some(a=>Object.keys(a).every(k=>a[k]===p[k]))
 export function poses(r,base,refine){
   if(base&&(!refine||base.board.traces.some(t=>t.locked)))return [base.spec.placement]
-  if(!r.tidy)return [poseSet[0]]
+  const top=r.activity&&frameFor(r,base).heightMm<70
+  const fit=fitting(r),pump=fit&&r.links.some(e=>e.type==='232')
+  // Do not put a pump capacitor or port LED under a reference label on short boards.
+  if(!r.tidy){
+    if(fit&&r.activity)return [r.links.length>=3?poseSet[22]:compactPoses[0]]
+    return [poseSet[top?9:pump?3:0]]
+  }
   // The short list retains the direct input order as a baseline. Also
   // compare UART channel permutations and both LED placement strategies.
   const slots=r.links.length===1?[0,1,2,10]:r.links.length===2?[0,1,2,4,8,10,12]:
@@ -70,15 +84,17 @@ export function poses(r,base,refine){
   // A contiguous north-side GPIO bank reduces crossovers to the port LEDs.
   // Only the four-port F072 needs PB4. Leave F1 JTAG pins unassigned.
   if(r.activity)slots.push(...(r.links.length===1?[20]:r.links.length===2?[20,21]:[18,19,20,21,22,23]))
-  return slots.map(i=>poseSet[i])
+  const list=slots.map(i=>poseSet[i]).filter(p=>!top||p.fan===2||p.fan===3||p.fan>=5)
+  if(fit&&r.activity){
+    const n=r.links.filter(e=>e.type!=='can').length
+    list.push(...compactPoses.filter(p=>p.assign<(n===3?6:n===2?2:1)))
+  }
+  // With a short board, leave a full row of silk above C1+ and DIN.
+  return list.filter(p=>!pump||p.depth>0)
 }
 export function hubSpec(r,d,layerCount,profile,placement,base){
   const hub={...r,...allocate(r,d,placement)}
-  const minW=Math.max(86,16+25*hub.io.length)
-  const minH=72
-  const widthMm=base?.spec.widthMm??r.widthMm??minW
-  const heightMm=base?.spec.heightMm??r.heightMm??minH
-  if(widthMm<minW||heightMm<minH)throw Error('端口和跳帽操作空间至少需 '+minW+' × '+minH+' mm。')
+  const {widthMm,heightMm}=frameFor(r,base)
   const inset=base?mounting(base.spec).inset:cornerInset(r.drillMm,profile.cornerRadiusMm)
   if(inset<cornerInset(r.drillMm,profile.cornerRadiusMm)||inset>cornerInset(r.drillMm,6)||!Number.isInteger(8*inset))
     throw Error('圆角与安装孔冲突。')

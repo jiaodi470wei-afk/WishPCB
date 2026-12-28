@@ -3,7 +3,7 @@ import {captureFamilies} from '../auto/catalog.mjs'
 import {routeQuality} from '../auto/quality.mjs'
 import {place} from '../stm32/layout.mjs'
 import {checkMixed,costing,sameLocks} from '../stm32/check.mjs'
-import {routeBoard} from '../stm32/route.mjs'
+import {evaluateRoute} from './parallel-route.mjs'
 
 // Shared placement → clearance → budget → routing → post-route checks
 // for bench instruments. A compatible locked parent always wins over a
@@ -79,7 +79,7 @@ export function benchSearch({key,families=captureFamilies,parameters,poses,makeS
           stats.reused=true
         }else{
           const report={}
-          try{routeBoard(board,old,0,report,refine)}
+          try{evaluateRoute(board,old,report,refine)}
           finally{stats.attempts+=report.attempts??1;stats.complete+=report.complete??0}
         }
         const checks=check(board,spec,old)
@@ -110,5 +110,9 @@ export function benchSearch({key,families=captureFamilies,parameters,poses,makeS
     }
     fail(rows)
   }
-  return {estimate,choose}
+  function firstBoards(r,count,profile){
+    const row=candidates(r,null,count,profile,false).find(a=>!a.reason)
+    return row?.layouts.filter(p=>p.unit===row.unit).map(p=>p.board)??[]
+  }
+  return {estimate,choose,firstBoards}
 }

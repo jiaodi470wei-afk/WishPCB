@@ -51,14 +51,18 @@ export function arrangeBench(s,parts,ports,t){
   if(t.indicator)add(passive('D1','RED',w-37,24,'RUN_N','LED_A'),passive('R6','2K2',w-37,21.5,'3V3','LED_A'))
   if(row){
     const plus=s.placement.fan===6
-    const keyX=plus?w-27:w-29,keyY=plus?26.25:25
+    // On a compact panel PA8 escapes above PB15. Put the run lamp to
+    // the right of the push button so the two traces can stay in order.
+    const stagger=s.placement.fan===7
+    const keyX=stagger?w-33:plus?w-27:w-29,keyY=stagger?25.75:plus?26.25:25
     if(t.armKey){
       move(ref('SW2'),keyX,keyY)
       move(ref('R8'),keyX-2.5,keyY-4.75)
     }
     if(t.indicator){
-      move(ref('D1'),w-34,plus?29:28.5)
-      move(ref('R6'),w-34,plus?26.5:26)
+      const lampX=stagger?w-26.5:w-34,lampY=stagger?24.5:plus?29:28.5
+      move(ref('D1'),lampX,lampY)
+      move(ref('R6'),lampX,lampY-2.5)
     }
   }
   for(const c of parts)if(c.source.mpn==='CC0603JRNPO9BN180')c.source={...c.source,lcsc:'C107040'}

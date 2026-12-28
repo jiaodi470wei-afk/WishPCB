@@ -22,6 +22,12 @@
 
 这里锁住接口的器件、焊盘、位置与网络。允许在锁外增加独立收发与下拉电阻并调整布线。若还要求锁住全部走线，必须报告冲突。需要控制接收时，请勿把 `txHiZ` 当作能关闭 RX 的选项。不得把高阻等同于隔离。
 
+新工程也可以直接给机壳余量。板框上限用 `maxWidthMm` 和 `maxHeightMm`，明确要求精确尺寸才用 `widthMm` 和 `heightMm`。上限只约束裸板，外壳、突出接头和线缆需另留空间。
+
+```json
+{"prompt":"给研发做个USB调试小板，同时接CAN、485、232和TTL，先只听，断联TTL发送高阻，装进10×7厘米盒子，尽量小。","intent":{"auto":true,"hub":true,"compact":true,"maxWidthMm":100,"maxHeightMm":70,"txHiZ":true,"links":[{"type":"can"},{"type":"485"},{"type":"232"},{"type":"uart"}]}}
+```
+
 命令使用本机 EDA CLI 复验，`--firmware` 另需 `WISH_ARM_BIN` 指向 Arm GNU Toolchain 的 bin 目录。若用户要求查看，追加 `--open` 让程序只打开新副本。已经生成并验收的版本可运行 `node src/cli.mjs open 版本号`。详情见[通信调试台工程记录](engineering-20.md)。
 
 ## 从各路的电压与电流量程开始

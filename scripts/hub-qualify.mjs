@@ -13,10 +13,10 @@ import {verifySaved} from './verify-native.mjs'
 import {buildForWorkspace} from './auto-image.mjs'
 import {inspect} from './hub-matrix.mjs'
 import {complete,expectations} from './hub-variants.mjs'
-import {primary,requests,revisions} from './hub-cases.mjs'
+import {primary,requests,enclosures,panelChanges,parentOf} from './hub-cases.mjs'
 
-export const caseNames=['main',...Object.keys(requests)]
-export const caseText={main:primary,...requests}
+export const caseNames=['main',...Object.keys(requests),...Object.keys(enclosures),...Object.keys(panelChanges)]
+export const caseText={main:primary,...requests,...enclosures,...panelChanges}
 export const home=resolve('.scratch','hub-20')
 export const option=(name,def)=>process.argv.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3)??def
 const json=x=>JSON.stringify(x,null,2)+'\n'
@@ -38,7 +38,7 @@ export async function inspectVersion(v,dir,prompt,parent=null){
 export async function runOne(folder,key,test=null){
   const dir=join(folder,'workspace'),stamp=join(folder,'runs',key+'.json')
   const prompt=test?test.prompt:caseText[key]
-  const parent=revisions.includes(key)?await loadDesign((await saved(join(folder,'runs/main.json'))).id,dir):null
+  const parent=parentOf[key]?await loadDesign((await saved(join(folder,'runs',parentOf[key]+'.json'))).id,dir):null
   const started=await saved(stamp)
   const v=started?await loadDesign(started.id,dir):await generate({prompt,parent:parent?.id??null},{dir})
   if(!started)await writeFile(stamp,json({id:v.id}),{flag:'wx'})

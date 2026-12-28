@@ -10,7 +10,9 @@ import { segments } from './eda/records.mjs'
 import { Conflict } from './planner.mjs'
 import { comparison } from './metrics.mjs'
 import { inspectionPage } from './eda/review.mjs'
+import {foilPage} from './hub/foil.mjs'
 import {assemblyFile} from './hub/assembly.mjs'
+import {mechanicalFiles} from './hub/mechanical.mjs'
 import { benchFiles } from './hub/bench.mjs'
 
 export async function review(v,dir=root) {
@@ -115,8 +117,9 @@ export async function bundle(v, {dir=root, requireNative=false, includeFiles=fal
       }
       Object.assign(files,production)
       if(v.spec.hub){
-        Object.assign(files,benchFiles(v))
+        Object.assign(files,benchFiles(v),mechanicalFiles(v))
         files['assembly.html']=assemblyFile(v,files['native/pick.tsv'])
+        files['copper.html']=foilPage(v,files,proof)
       }
       if(v.spec.surface||v.spec.capture||v.spec.meter||v.spec.hub)files['review.html']=Buffer.from(inspectionPage(v,files))
     }

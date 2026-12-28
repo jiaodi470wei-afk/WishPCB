@@ -1,0 +1,120 @@
+"""Cross-check a generated engineering library with independent transcripts.
+
+Read only raw JSON or JSON-lines produced by the commands in engineering-20.
+A combination number alone is not an identity. Use the gerber, IPC, outline,
+firmware and local version identifiers to keep each run bound to its files.
+"""
+import argparse
+import json
+from hashlib import sha256
+from pathlib import Path
+from zipfile import ZipFile
+
+
+def require(ok, what):
+    if not ok:
+        raise ValueError(what)
+
+
+def transcript(file):
+    return [json.loads(line) for line in file.read_text('utf-8-sig').splitlines() if line.strip()]
+
+
+def keyed(items, key='case'):
+    result = {}
+    for record in items:
+        require(record[key] not in result, 'repeated ' + str(record[key]))
+        result[record[key]] = record
+    return result
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def one(folder, pattern):
+    paths = list(folder.glob(pattern))
+    require(len(paths) == 1, str(folder) + ' ' + pattern)
+    return paths[0]
+
+
+def artifacts(folder, row, cam, fit):
+    k = row['key']
+    f, n = row['firmware'], row['native']
+    project = one(folder, 'WishPCB-v?-????????????-????????????.zip')
+    binary = one(folder, 'WishPCB-v*-link-*.zip')
+    for path in [project, binary]:
+        require(digest(path.read_bytes())[:12] == path.stem.split('-')[-1], 'package mismatch')
+    with ZipFile(project) as z, ZipFile(binary) as firmware:
+        m = json.loads(firmware.read('manifest.json'))
+        d = json.loads(z.read('design.json'))
+        proof = json.loads(z.read('native-check.json'))
+        require(proof['id'] == d['id'] == m['project'], k)
+        require(proof['ok'] and proof['manufacturing']['ok'] and n['erc'] == n['drc'] == 0, k)
+        require(d['spec']['mcu'] == row['mcu'] == m['mcu'], k)
+        require(d['parsed']['source'] == row['source'], k)
+        require(m['hub']['key'] == f['profile'], k)
+        require(digest(firmware.read(m['file'])) == f['fileSha256'] == m['fileSha256'], k)
+        require(m['gerberSha256'] == n['gerberSha256'], k)
+        for key, name in [('gerberSha256', 'gerber.zip'), ('ipcSha256', 'test.ipc')]:
+            require(n[key] == cam[key] == digest(z.read('native/' + name)) == proof['manufacturing']['hashes'][name], k)
+        require(fit['outlineSha256'] == digest(z.read('mechanical/outline-mount.dxf')), k)
+        require(z.read('firmware/link.html') == firmware.read('link.html'), k)
+        require(z.read('channel-map.csv') == firmware.read('channel-map.csv'), k)
+        require(z.read('copper.html') == (folder / 'copper.html').read_bytes(), k)
+        return d
+
+
+def merged(args):
+    records = json.loads((args.library / 'records.json').read_text('utf-8'))
+    configs = keyed(records, 'key')
+    repeat = keyed([v for file in args.replay for v in transcript(file)], 'key')
+    loop, fit = transcript(args.loop), transcript(args.mechanical)
+    control, meta = loop.pop(), fit.pop()
+    loops, locations, copper = keyed(loop), keyed(fit), keyed(transcript(args.copper))
+    require(control == {'mismatchBlocked': True}, 'no evidence of blocking a mismatched device')
+    require(len(records) == len(loops) == len(copper) == len(locations) == meta['verified'], 'unequal totals')
+    for label in ['npth', 'pth', 'locations']:
+        require(sum(item[label] for item in fit) == meta[label], 'mechanical sum ' + label)
+    keep = [k for k in configs if (type(k) is int) == args.matrix]
+    require(len(keep) == (467 if args.matrix else 19), 'incomplete series')
+    require(set(keep) <= repeat.keys(), 'missing replays')
+    rows = []
+    for k in keep:
+        row = configs[k]
+        name = f'c{k:03d}' if args.matrix else k
+        wire, geometry, cam = loops[name], locations[name], copper[name]
+        folder = one(args.library / 'projects', name + '-*')
+        d = artifacts(folder, row, cam, geometry)
+        require(row['size'] == geometry['size'], name)
+        require(row['pins'] == cam['pins'] == row['native']['ipcPins'] and
+                row['nets'] == cam['nets'] and row['nc'] == cam['nc'], name)
+        require(row['routing']['vias'] == cam['vias'] == row['native']['ipcVias'], name)
+        require(cam['npth'] == geometry['npth'] == 4, name)
+        require(cam['pth'] == geometry['pth'] + cam['vias'] == row['native']['plated'], name)
+        require(wire['profile'] == row['firmware']['profile'] and wire['source'] == 'virtual-peripherals', name)
+        require(wire['rx'] == wire['tx'] == len(row['ports']) == wire['ports'] and
+                wire['csvRows'] == 2 * wire['rx'] and wire['expiryMs'] == d['spec']['hub']['idleMs'], name)
+        require(all(repeat[k][field] == row[field] for field in ('parts','mcu','layers')), name)
+        require(repeat[k]['files'] == 4 and repeat[k]['mm'] == row['routing']['mm'], name)
+        extra = {} if args.matrix else {'revision': d['revision'], 'request': d['prompt'], 'parsed': d['parsed']}
+        rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry,
+                     'copper':{n: item for n, item in cam.items() if n not in ('gerberSha256','ipcSha256')}})
+    return {'configurations':rows, 'control':control}
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('library', type=Path)
+    for arg in ['loop','mechanical','copper']:
+        ap.add_argument('--' + arg, required=True, type=Path)
+    ap.add_argument('--replay', required=True, nargs='+', type=Path)
+    ap.add_argument('--matrix', action='store_true')
+    ap.add_argument('--compare', type=Path)
+    args = ap.parse_args()
+    evidence = merged(args)
+    if args.compare:
+        require(json.loads(args.compare.read_text('utf-8-sig')) == evidence, 'records differ')
+        print('verified', len(evidence['configurations']))
+    else:
+        print(json.dumps(evidence, ensure_ascii=False, indent=2))

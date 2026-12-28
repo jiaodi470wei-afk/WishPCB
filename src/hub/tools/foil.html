@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>愿板 · 铜层与探针</title>
+<style>
+:root{--ink:#132e3a;--muted:#526775;--edge:#d3dfe3;--bg:#eef3f5;--main:#026e63;--tint:#e6f5f1;--dark:#102a35;--mono:Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.56 "Segoe UI","Microsoft YaHei",sans-serif}
+h1,h2,p{margin:0}
+button,select,input{color:inherit;font:inherit;border-radius:7px;border:1px solid #cddcde;background:white;padding:7px 11px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #4dcac4;outline-offset:2px}
+button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--tint);color:#006454;border-color:#76b7ae}
+button:disabled,select:disabled{opacity:.4;cursor:default}
+strong{font-weight:650}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1770px;margin:auto;padding:0 clamp(14px,2vw,36px)}
+header{background:#0d3740;color:white}
+header .wrap,.flex,.spread,.mark{display:flex;align-items:center;gap:10px}
+header .wrap,.spread{justify-content:space-between}
+header .wrap{min-height:62px}
+.mark svg{width:32px;margin-right:2px}
+.mark strong{font-size:17px;white-space:nowrap}
+.mark strong span{color:#81e4cc}
+.mark i{width:1px;height:21px;background:#53747e;margin:0 8px}
+.mark b{font-size:15px;font-weight:500}
+#meta{color:#b2d1d8;font:14px var(--mono)}
+#head{margin:19px 0 13px;align-items:end;flex-wrap:wrap}
+#head p{color:var(--muted);font-size:13px}
+#head h1{font-size:25px;letter-spacing:-.5px;line-height:1.32;margin-bottom:4px}
+#export{background:var(--main);color:#fff;border-color:var(--main);font-weight:600;padding:9px 16px;white-space:nowrap}
+#export:hover{background:#08534c}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(318px,25vw,397px);gap:16px;align-items:start}
+.card{min-width:0;border-radius:14px;background:white;border:1px solid var(--edge);overflow:hidden}
+#layers{display:flex;gap:5px;flex:1;min-width:0}
+#layers button{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:8px;font-weight:550;color:#536675;white-space:nowrap}
+#layers button b{font:600 14px var(--mono)}
+#layers button[aria-pressed=true]{color:#fff;background:#153c49}
+#layers button:hover{border-color:#9bbcc2}
+#layers i{display:block;width:10px;height:10px;border-radius:3px;background:var(--tone);box-shadow:inset 0 0 0 1px #13182015}
+.bar{padding:10px 13px;flex-wrap:wrap}
+.bar button{font-size:13px}
+.zoom{gap:5px}
+.zoom button{padding:6px 10px;font-weight:500;min-width:33px}
+#frame{position:relative;background-color:#102632;background-image:radial-gradient(#234153 .75px,transparent .75px);background-size:16px 16px;color:#b7d0d7;border-block:1px solid #153946}
+#drawing{display:block;width:100%;height:clamp(430px,min(47vw,65vh),920px);touch-action:none;cursor:grab;user-select:none}
+#drawing:active{cursor:grabbing}
+#drawing [data-p],#drawing [data-net]{cursor:crosshair}
+#drawing [data-p]:hover{stroke:#e0ffff;stroke-width:.12}
+#drawing .ring{pointer-events:none}
+#coords,#scale{font:13px var(--mono);pointer-events:none;position:absolute;bottom:10px;letter-spacing:.15px}
+#coords{left:13px}
+#scale{right:13px}
+#status{padding:10px 15px;border-bottom:1px solid var(--edge);font-size:13px;background:#f9fbfc;min-height:44px;flex-wrap:wrap;gap:4px}
+#status span:first-child{font-family:var(--mono);color:#34515c}
+#netInfo{padding:15px 18px}
+#netTitle{font-size:19px;font-weight:650;overflow-wrap:anywhere}
+#netTitle span{font-size:12px;font-weight:500;margin-left:9px;color:var(--main);padding:2px 8px;background:var(--tint);border-radius:5px;white-space:nowrap}
+#netText{color:var(--muted);font-size:13px;margin-top:6px}
+#jump{padding:5px 9px;font-size:13px;white-space:nowrap}
+section{padding:15px 17px}
+section+section{border-top:1px solid var(--edge)}
+h2{font-size:16px;letter-spacing:.1px}
+.minor,.sub{color:var(--muted);font-size:12px}
+.ghost{border:0;background:none;color:var(--main);padding:2px 0;font-size:13px}
+.ghost:hover{background:none;text-decoration:underline}
+#nets,#search{width:100%;margin-top:10px}
+#nets{font:15px var(--mono);padding:9px}
+#pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+#pills button{font:600 13px var(--mono);padding:6px 8px}
+#search{font-size:13px;background:#f7fafb}
+#count{margin:10px 1px 7px}
+#list{height:clamp(156px,26vh,360px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;border-block:1px solid var(--edge)}
+#list button{border-radius:2px;display:flex;align-items:center;width:100%;gap:10px;background:#fff;justify-content:space-between;padding:7px 5px;font-size:13px;border:0;border-bottom:1px solid #edf0f1;text-align:left}
+#list button:hover,#list button[aria-pressed=true]{background:var(--tint)}
+#list b{font:600 14px var(--mono)}
+#list .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .spot{text-align:right;white-space:nowrap;color:#59717a;font:12px var(--mono)}
+#list em{display:inline-block;font:600 11px var(--mono);font-style:normal;background:#104351;color:white;padding:2px 5px;border-radius:3px}
+#list p{color:var(--muted);margin:15px 4px;font-size:13px}
+#pick{display:grid;gap:7px;margin-top:10px}
+.loc{color:#fff;flex:0 0 24px;display:grid;place-items:center;border-radius:6px;background:#007c72;font:600 14px var(--mono);height:24px}
+.loc.b{background:#a35c18}
+#pick button{display:flex;align-items:center;gap:10px;text-align:left;border:0;padding:7px 8px;background:#f3f7f9}
+#pick button strong{font:600 14px var(--mono);overflow-wrap:anywhere}
+#pick button small{margin-left:auto;font:12px var(--mono);color:#536674;text-align:right;min-width:0;overflow-wrap:anywhere}
+#expect{background:var(--tint);color:#046052;margin:10px 0 7px;padding:10px;border-radius:8px;line-height:1.52;font-size:13px;overflow-wrap:anywhere}
+#expect.other{background:#fff3dd;color:#7c4614}
+#expect.pending{background:transparent;color:var(--muted);padding:0}
+footer{padding:15px 0 22px;color:var(--muted);font-size:13px}
+footer details{margin-top:6px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--main)}
+footer code{font:12px var(--mono);color:#314e5a}
+[hidden]{display:none!important}
+@media(max-width:1150px){#layers button{padding:7px 8px;font-size:12px;gap:5px}.bar{gap:7px}.mark strong{font-size:16px}main{gap:10px}#drawing{height:clamp(365px,43vw,610px)}#layers{flex:1 0 100%}.zoom{margin-left:auto}}
+@media(max-width:840px){main{grid-template-columns:minmax(0,1fr)}#drawing{height:66vw;min-height:290px}.bar{gap:6px}#layers button{flex:1}#head h1{font-size:23px}header .wrap{min-height:55px}#meta{font-size:12px}aside{display:grid;grid-template-columns:1fr 1fr}section+section{border-top:0;border-left:1px solid var(--edge)}#list{height:218px}}
+@media(max-width:600px){#meta{display:none}#head{margin:14px 0 12px;align-items:start}#head h1{font-size:21px}#export{font-size:12px;padding:7px 11px}#head p{font-size:12px}.wrap{padding-inline:11px}aside{display:block}section+section{border-left:0;border-top:1px solid var(--edge)}.bar{padding:8px}#layers{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}#layers button{border-color:#dce6eb;justify-content:flex-start;padding-left:13px}#scale,#coords{font-size:11px;bottom:6px}#netInfo{padding:12px}#netTitle{font-size:16px}#status{padding:8px 11px;font-size:12px}#list{height:190px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="mark"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#058776"/><path d="M8 10v8l8 8 9-15h3" stroke="white" stroke-width="2" fill="none"/><g fill="white"><circle cx="8" cy="10" r="2.6"/><circle cx="16" cy="26" r="2.6"/><circle cx="28" cy="11" r="2.6"/></g></svg><strong>愿板 <span>WishPCB</span></strong><i></i><b>铜层与探针</b></div>
+<div id="meta"></div>
+</div></header>
+<div class="wrap">
+<div id="head" class="spread">
+<div><h1 id="name"></h1><p id="summary"></p></div><button id="export">下载探针坐标 CSV ↓</button>
+</div>
+<main>
+<div class="card">
+<div class="bar spread"><div id="layers" aria-label="选择铜层"></div>
+<div class="flex zoom"><button id="mirror" aria-pressed="false">翻到底面</button><button id="out" aria-label="缩小">−</button><button id="fit">全板</button><button id="in" aria-label="放大">＋</button></div></div>
+<div id="frame"><svg id="drawing" role="img" aria-label="按实际铺铜和钻孔排列的各层图形"></svg><span id="coords" style="max-width:82%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span id="scale"></span></div>
+<div class="spread" id="status"><span id="file"></span><span id="layerNote"></span></div>
+<div id="netInfo"><div class="spread"><h2 id="netTitle"></h2><button id="jump" hidden></button></div><p id="netText"></p></div>
+</div>
+<aside class="card">
+<section>
+<div class="spread"><h2>网络与焊盘</h2><button id="all" class="ghost">看全部</button></div>
+<select id="nets" aria-label="选择网络"></select><div id="pills"></div>
+<input id="search" type="search" placeholder="查位号、网络或器件，如 J11.2" aria-label="检索引脚">
+<div class="spread minor" id="count"><span id="total"></span><span>中心 X / Y · mm</span></div><div id="list"></div>
+</section>
+<section>
+<div class="spread"><h2>裸板通断预期</h2><button class="ghost" id="clear">清除两点</button></div>
+<div id="pick"><button id="a"></button><button id="b"></button></div>
+<p id="expect" aria-live="polite"></p>
+<p class="minor">仅在断电、未装器件的裸板上测量。已装件、跳帽和外部接线会改变通断。过孔可能盖油，优先选裸露焊盘。</p>
+</section>
+</aside>
+</main>
+<footer>
+按元件面左下角计坐标，X 向右、Y 向上。翻面只改变视向。可滚轮缩放、拖动平移，双击回到全板。
+<details><summary>核对制造数据来源</summary>
+<p id="provenance"></p>
+<p>此页用于看图和选点，尺寸按名义设计值标注。制板使用同一工程包内的 native/gerber.zip。</p>
+<p id="hashes"></p>
+</details></footer>
+</div>
+<script>
+'use strict'
+const data=/*BOARD*/
+/*SCRIPT*/
+</script>
+</body>
+</html>

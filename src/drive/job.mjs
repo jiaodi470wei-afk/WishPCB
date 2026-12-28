@@ -1,4 +1,5 @@
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
+import {freshHubJob} from '../hub/plan.mjs'
 import {plan,Conflict} from '../planner.mjs'
 
 // One routing job per active HTTP request. The server already serializes
@@ -16,7 +17,10 @@ export async function interactivePlan(intent,base){
 
 if(!isMainThread&&workerData?.motionJob){
   try{
-    parentPort.postMessage({result:plan(workerData.intent,workerData.base)})
+    const {intent,base}=workerData
+    const run=()=>plan(intent,base)
+    const result=intent.hub&&!base?await freshHubJob(intent,run):run()
+    parentPort.postMessage({result})
   }catch(e){
     if(!(e instanceof Conflict))throw e
     parentPort.postMessage({error:e.message,checks:e.checks})

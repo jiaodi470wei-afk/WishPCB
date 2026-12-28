@@ -13,7 +13,9 @@ export const hubChips=[
   ['多协议通信调试台','研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。分口显示时间戳、收发十六进制，能筛选并导出 CSV。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。'],
   ['多路总线自动配速','做一块共地 USB 通信调试板，帮我同时调试一条经典 CAN、两路 RS-485 和目标板的 TTL 串口，能看每口收发记录，按键确认后才允许发送，板框 R3，自动选层。'],
   ['全双工与半双工联调','一块共地 USB 通信调试板，同时收发 RS-422 230400 8N1 和 RS-485 57600 8E1，跳帽终端，独立活动灯，按键许可发送，R3，自动选层。'],
-  ['三电平串口调试','USB 转串口调试板，三路分别为 1.8 V TTL 115200、3.3 V TTL 57600、5 V TTL 9600，按输入顺序排列，R3 圆角，自动选层。']
+  ['三电平串口调试','USB 转串口调试板，三路分别为 1.8 V TTL 115200、3.3 V TTL 57600、5 V TTL 9600，按输入顺序排列，R3 圆角，自动选层。'],
+  ['紧凑四口通信台','研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框不超过 100 × 70 mm，尽量紧凑。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。'],
+  ['紧凑两层联调板','USB 通信调试板，要在电脑上一边看 9600 波特的 485，一边看目标板 3V3 串口 115200，收发短帧，逻辑口撤销许可后 TX 自动高阻并保持接收，单板物料 65 元内，板框尽量紧凑，四角 R3，双层板，优化布局布线。']
 ]
 export function hubEdits(t){
   const opts=[]
@@ -47,6 +49,7 @@ export function hubPreview(v,row,item){
     row('电脑通信','USB-B · 921600 8N1')+row('超时禁发',t.idleMs+' ms')+
     '<p>仅共地低压台架。每口独立收发，USB 共享带宽，适合短帧调试。</p></section>'+
     '<section><h3>资源初选</h3>'+row('主控',v.model)+row('含预留 SRAM',t.ram+' B')+row('叠层',v.layers==='auto'?'实布后比较双层与四层':v.layers+' 层')+
+    row('板框',v.width+' × '+v.height+' mm · R'+v.radius)+
     row('单板估价','¥'+v.price.toFixed(2))+'<details class="compare-chips"><summary>比较 '+v.choices.length+' 款主控</summary>'+
     v.choices.map(d=>item(d.model,d.reason||'初选合格 · ¥'+d.unit.toFixed(2))).join('')+'</details></section>'
 }
@@ -64,9 +67,12 @@ export function hubPanel(d,button,row){
   return '<h3>通信调试台 <small>共地 · 默认只听</small></h3>'+row('电脑端','USB-B · 921600 8N1')+
     row('发送许可',(t.armKey?'SW2 + 电脑':'电脑')+' · '+t.idleMs+' ms 超时')+
     (t.need?row('每串口接收缓存',t.rxSize+' B'):'')+(q.pairs.length?row('差分对',q.pairs.length+' 组 · 最大线长差 '+q.skew+' mm'):'')+
-    '<p>按板上从左到右排列。点整路联查原理图和 PCB。USB 共享带宽，适合短帧调试。'+
+    row('板边从左到右',[...t.io].sort((a,b)=>a.slot-b.slot).map(e=>code(e)+' '+bus(e)).join(' → '))+
+    '<p>元件面朝上，USB-B 朝右。点整路联查原理图和 PCB。USB 共享带宽，适合短帧调试。'+
     (t.txHiZ?'TTL 发送单独门控，未许可时高阻，接收常开。':t.io.some(e=>e.type==='uart')?'TTL 口需拔掉 TX 跳帽才能物理断开发送。':'')+'</p>'+body+
     (d.native?.ok&&d.native.manufacturing?.ok?'<a class="firmware-link" download href="/api/bench/'+esc(d.id)+'">下载接线图、带宽试算与首板记录页 ↓</a>'+
+      '<a class="firmware-link" download href="/api/copper/'+esc(d.id)+'">下载铜层与探针页 · 分层查看实际铺铜 ↓</a>'+
+      '<a class="firmware-link" download href="/api/mechanical/'+esc(d.id)+'">下载板框、孔位与接口图 · DXF / CSV / PDF ↓</a>'+
       '<a class="firmware-link" download href="/api/assembly/'+esc(d.id)+'">下载装配方向核对图 · 逐颗查 1 脚 ↓</a>':'')+
     (/^v\d+-[a-f0-9]{12}$/.test(d.id??'')?'<a class="firmware-link" download href="/api/link/'+d.id+'">下载电脑端调试页 · 支持离线示例 ↓</a>':'')
 }

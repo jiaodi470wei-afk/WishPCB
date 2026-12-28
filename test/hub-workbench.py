@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         print(p.inner_text('#title'),p.inner_text('#content')[:380],p.inner_text('#feedback')[:100])
         assert 'WishPCB' in p.inner_text('#release')
         assert '通信调试台' in p.inner_text('#content')
-        if design.startswith('v2-'):
+        if 'P4_EN' in p.locator('#content').inner_html():
             assert '高阻' in p.inner_text('#content')
             p.click('#content button[data-net="P4_EN"]')
             assert p.input_value('#net')=='P4_EN'
@@ -56,6 +56,16 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         with p.expect_download() as down:p.click('[href="/api/assembly/'+design+'"]')
         assembly=Path(down.value.path()).read_bytes()
         assert len(assembly)>10000 and design.encode() in assembly
+        with p.expect_download() as down:p.click('[href="/api/copper/'+design+'"]')
+        copper=Path(down.value.path()).read_bytes()
+        assert design.encode() in copper
+        with p.expect_download() as down:p.click('[href="/api/mechanical/'+design+'"]')
+        with ZipFile(down.value.path()) as z:
+            assert z.testzip()==None
+            assert set(z.namelist())=={'fit-check.pdf','mechanical/outline-mount.dxf','mechanical/access-map.dxf','mechanical/access.csv','mechanical/README.txt'}
+            drawings={name:z.read(name) for name in z.namelist()}
+            assert drawings['fit-check.pdf'].startswith(b'%PDF-')
+            assert design.encode() in drawings['mechanical/README.txt']
         for panel in ['selection','bom','checks','overview']:
             p.click('.tabs [data-panel='+panel+']')
             print(panel,p.inner_text('#content')[:80])
@@ -64,6 +74,8 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             assert z.testzip()==None and z.read('native/gerber.zip')
             assert z.read('bench.html')==bench
             assert z.read('assembly.html')==assembly
+            assert z.read('copper.html')==copper
+            for name,data in drawings.items():assert z.read(name)==data,name
             (root/'review.html').write_bytes(z.read('review.html'))
             print('exported',len(z.filelist))
         p.click('#new')
@@ -71,6 +83,9 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         p.get_by_role('button',name="多协议通信调试台",exact=True).click()
         p.wait_for_selector('#content:has-text("通信接口"):has-text("STM32F072C8T6")')
         snap('preview')
+        p.get_by_role('button',name='紧凑四口通信台',exact=True).click()
+        p.wait_for_selector('#content:has-text("96 × 68 mm"):has-text("STM32F072C8T6")')
+        snap('compact')
         p.fill('#prompt','USB 转单路 3.3V TTL，9600，双层板，不要灯，不要按键，常规布局。')
         p.wait_for_selector('#content:has-text("通信接口"):has-text("STM32F030C8T6")')
         p.click('#trial')

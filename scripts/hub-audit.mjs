@@ -17,7 +17,8 @@ import {buildForWorkspace} from './auto-image.mjs'
 import {inspect} from './hub-matrix.mjs'
 import {complete,expectations} from './hub-variants.mjs'
 import {caseNames,caseText,home,saved,inspectVersion,option} from './hub-qualify.mjs'
-import {revisions} from './hub-cases.mjs'
+import {isDeepStrictEqual as equalObject} from 'node:util'
+import {parentOf} from './hub-cases.mjs'
 import {placementData} from '../src/hub/assembly.mjs'
 import {inspectReference} from './hub-reference.mjs'
 export const digest=data=>createHash('sha256').update(data).digest('hex')
@@ -46,8 +47,8 @@ export function verifyImage(v,files,proof,image){
   assert.equal(digest(image.packed),image.sha256)
 }
 
-function fixedJacks(base,v){
-  const refs=base.v.board.components.filter(c=>c.ref.startsWith('J')).map(c=>c.ref).sort()
+function fixedJacks(base,v,except=[]){
+  const refs=base.v.board.components.filter(c=>c.ref.startsWith('J')&&!except.includes(c.ref)).map(c=>c.ref).sort()
   assert.deepEqual(v.parsed.intent.lockRefs,refs)
   for(const ref of refs){
     const a=base.v.board.components.find(c=>c.ref===ref),b=v.board.components.find(c=>c.ref===ref)
@@ -71,7 +72,7 @@ function locked(base,v,files){
     const old=part(base.v,c.ref)
     return c.source.mpn===old.source.mpn?[]:[{ref:c.ref,before:old.source.mpn,after:c.source.mpn}]
   })
-  assert.equal(changes.length,1)
+  assert.equal(changes.length,caseText.retime===v.prompt?0:1)
   return {traces:v.board.traces.length,vias:v.board.vias.length,connectors:v.parsed.intent.lockRefs.length,plots,changes}
 }
 
@@ -124,8 +125,8 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(key==='main'||key==='guard'){
-    const text=caseText.main.replace('自动选层，优化布局布线','四层板，常规布局')+
+  if(key==='main'||key==='guard'||key==='compact'){
+    const text=(key==='compact'?caseText.compact:caseText.main).replace('自动选层，优化布局布线','四层板，常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
     const a=plan((await parseWish(text)).intent)
     assert.equal(a.spec.mcu,s.mcu)
@@ -139,9 +140,17 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     facts.baseline=route(a.selection.routing)
     for(const k of ['mm','bends','signalVias'])assert.ok(facts.routing[k]<facts.baseline[k])
   }
-  if(['fast','alt','deep'].includes(key))facts.preserved=locked(base,v,files)
+  if(['fast','alt','deep','retime'].includes(key))facts.preserved=locked(base,v,files)
   if(key==='implicit')assert.equal(v.selection.defaults.length,4)
   if(key==='guard')facts.lockedJacks=fixedJacks(base,v)
+  if(key==='swap'){
+    facts.lockedJacks=fixedJacks(base,v,['J13'])
+    assert.deepEqual(s.hub.links.map(e=>e.type),['can','485','485','uart'])
+    assert.equal(s.hub.links[2].rate,38400)
+    for(const n of [0,1,3])assert.deepEqual(s.hub.links[n],base.v.spec.hub.links[n])
+    const kept=k=>strip(base.v.board[k]).filter(a=>strip(b[k]).some(z=>equalObject(a,z))).length
+    facts.kept={traces:kept('traces'),vias:kept('vias')}
+  }
   if(['guard','highz','trioz'].includes(key)||s.hub.txHiZ){
     const pins=ref=>b.components.find(c=>c.ref===ref)?.pads.map(p=>p.net)
     const channels=s.hub.io.filter(e=>e.type==='uart')
@@ -170,7 +179,7 @@ export async function examine(key,{folder=home,ids,base,reference}={}){
   const id=external?ids[key]:state?.id
   assert.ok(id,'未找到已复验的 '+key)
   const v=await loadDesign(id,dir)
-  const parent=revisions.includes(key)?base.v:null
+  const parent=parentOf[key]?base.v:null
   await inspectVersion(v,dir,test?.prompt??caseText[key],parent)
   if(test){
     const current=inspect(test,v)
@@ -200,10 +209,11 @@ export async function audit({folder=home,ids,keys=caseNames,consume=async()=>{}}
     }
   }
   const rows=[]
-  let base
+  const bases=new Map()
   for(const key of keys){
+    const base=bases.get(parentOf[key])
     const result=await examine(key,{folder,ids,base,reference})
-    if(key==='main')base=result
+    if(Object.values(parentOf).includes(key))bases.set(key,result)
     await consume(result)
     rows.push(result.facts)
     console.error(key,result.facts.mcu,result.facts.native.erc,result.facts.native.drc,result.facts.firmware.flashBytes)

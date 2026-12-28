@@ -11,7 +11,7 @@ import {buildEda} from '../src/eda/index.mjs'
 import {prepareGround} from '../src/eda/ground.mjs'
 import {interactivePlan} from '../src/drive/job.mjs'
 import {caseNames,caseText,home,option,saved} from './hub-qualify.mjs'
-import {revisions} from './hub-cases.mjs'
+import {parentOf} from './hub-cases.mjs'
 import {expanded,complete} from './hub-variants.mjs'
 
 const normalized=value=>JSON.parse(JSON.stringify(value))
@@ -44,13 +44,19 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     process.argv.includes('--highz')?complete().slice(293).map(t=>t.id):
     process.argv.includes('--expanded')?expanded().map(t=>t.id):
     process.argv.includes('--matrix')?expanded().slice(0,111).map(t=>t.id):caseNames
-  let main
-  for(const key of keys){
+  // Bound expensive, independent matrix jobs without skipping a parent revision.
+  const from=Number(option('from',1)), through=Number(option('through',keys.length))
+  if(option('from')!==undefined||option('through')!==undefined){
+    assert.ok(process.argv.includes('--complete'),'分段复算只适用于 --complete')
+    assert.ok(Number.isInteger(from)&&Number.isInteger(through)&&1<=from&&from<=through&&through<=keys.length,'复算编号范围无效')
+  }
+  const bases=new Map()
+  for(const key of keys.slice(from-1,through)){
     const workspace=ids&&typeof key==='string'
     const id=workspace?ids[key]:(await saved(join(folder,'runs',key+'.json')))?.id
     assert.ok(id,'未找到工程 '+key)
-    const {v,report}=await replay(key,workspace?root:join(folder,'workspace'),id,revisions.includes(key)?main:null)
-    if(key==='main')main=v
+    const {v,report}=await replay(key,workspace?root:join(folder,'workspace'),id,bases.get(parentOf[key])??null)
+    if(Object.values(parentOf).includes(key))bases.set(key,v)
     console.log(JSON.stringify(report))
   }
 }

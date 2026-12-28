@@ -143,7 +143,7 @@ test('通信台 · 预留上位机、缓存、预算、顺序和可选前端约�
   assert.equal(models.size,5)
   assert.equal(b.hub.rxSize,2048)
   assert.equal(b.model,'STM32F072CBT6')
-  for(const patch of [{budgetCny:10},{widthMm:90},{heightMm:70},{bufferBytes:4096},{ramKB:20}])assert.throws(()=>estimateHub({...i,...patch}))
+  for(const patch of [{budgetCny:10},{widthMm:90},{heightMm:67},{bufferBytes:4096},{ramKB:20}])assert.throws(()=>estimateHub({...i,...patch}))
   const {cornerRadiusMm,...rest}=i,r=parameters(rest)
   for(const d of ['STM32F030C8T6','STM32F103CBT6'])assert.throws(()=>allocate(r,device(d),{}),/串口/)
   for(const [type,rate,mpn]of [['485',115200,'THVD1410DR'],['485',921600,'THVD1450DR'],['422',115200,'THVD1452DR'],

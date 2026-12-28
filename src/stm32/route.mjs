@@ -521,9 +521,14 @@ function compareRoutes(board,old,nets,report,refine){
     groups.splice(1,4,[...row,...bus,...serial],[...bus,...row,...serial],[...serial,...bus,...row],[...row.reverse(),...serial,...bus])
   }
   const offers=board.stm32?.surface?[[0,0],[1,3],[2,0],[3,5],[4,4],[0,3]]:[[0,0],[1,7],[2,3],[0,5],[0,2],[3,7],[4,3],[0,7],[1,3]]
+  const small=board.stm32?.hub&&(board.stm32.hub.compact||board.heightMm<72)
   if(board.stm32?.hub){
     // When a bundle fails, try its order first in a fresh A* pass.
     offers.splice(0,offers.length,[5,0],[5,7],[1,2],[3,6],[2,4],[4,5],[4,7],[0,1])
+    // The short panel brings the USB UART escape close to the direction
+    // controls. Compare additional data-first paths before changing layers.
+    if(small&&board.stackup)
+      offers.push([5,1],[5,2],[5,3],[5,5],[1,1],[3,3],[4,1],[1,5])
   }
   // On the 48-pin base board also try lower bend penalties before smoothing.
   // Dense fanout can otherwise push a long supply branch onto the bottom.
@@ -551,7 +556,7 @@ function compareRoutes(board,old,nets,report,refine){
       // A branch or a change in the return plane vetoes smoothing.
       if(checkMixed(board).some(t=>!t.ok)||stitchCheck(board))board.traces=raw
       if(checkMixed(board).some(t=>!t.ok))continue
-      const q=routeQuality(board),score=routeScore(q)
+      const q=routeQuality(board),score=routeScore(q)+(small?26*q.changes:0)
       report.complete++
       if(!best||score<best.score)best={score,traces:board.traces,vias:board.vias}
       // In incremental mode preserve parent routing before changing the score.
@@ -589,8 +594,10 @@ export function routeBoard(board,old,order=0,report={},refine=false){
     const priority=seed.slice()
     for(let j=0;j<8;j++){
       try{
+        if(!tidy&&board.stm32?.hub)report.attempts=(report.attempts??0)+1
         const {narrow,split}=build(board,old,nets,i,priority,lockedOnly)
         if(!narrow){
+          if(!tidy&&board.stm32?.hub)report.complete=1
           if(tidy){report.complete=1;report.fallback=true}
           return board
         }

@@ -35,8 +35,23 @@ for(const entry of records){
 if(byId('main')&&byId('guard')){byId('main').peer='guard';byId('guard').peer='main'}
 // Port multiplicity is exact. Additional unmentioned interface types are OK.
 function searchTerms(input){
-  const terms=[],counts=new Map()
+  const terms=[],counts=new Map(),rules=[]
   const s=input.normalize('NFKC').toUpperCase()
+    .replace(/(?:^|[\s,，、+])(?:板框|板子|尺寸|外形)?\s*(≤|<=|不超过|最大|不超)?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)?\s*[×*X乘]\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)?\s*(以内|之内|内)?(?=$|[\s,，、+])/g,
+      (_,cap,a,u,b,v,tail)=>{
+        const mm=(x,unit)=>Number(x)*(['CM','厘米'].includes(unit)?10:1)
+        const width=mm(a,u||v),height=mm(b,v||u)
+        rules.push(({info:{size:[w,h]}})=>cap||tail?w<=width&&h<=height:w===width&&h===height)
+        return ' '
+      })
+    .replace(/(?:^|[\s,，、+])(?:圆角)?R(\d+(?:\.\d+)?)(?:MM|毫米)?(?=$|[\s,，、+])/g,(_,r)=>{
+      rules.push(e=>e.info.radius===Number(r))
+      return ' '
+    })
+    .replace(/(?:^|[\s,，、+])(?:单板|物料|预算|成本)?\s*(?:≤|<=|不超过|最多|不超)?\s*[¥￥]?(\d+(?:\.\d+)?)\s*元(?:以内|内)?(?=$|[\s,，、+])/g,(_,n)=>{
+      rules.push(e=>e.info.unit<=Number(n))
+      return ' '
+    })
     .replace(/([一二两三四双单])(?=(?:RS)?(?:232|422|485)|CAN|TTL|UART)/g,'$1路')
     .replace(/[一二两三四双单](?=\s*(?:路|个|口|×|\*))/g,
       c=>({'一':1,'二':2,'两':2,'三':3,'四':4,'双':2,'单':1})[c])
@@ -50,7 +65,7 @@ function searchTerms(input){
     })
     .replace(/(\d+(?:\.\d+)?)\s+V\b/g,'$1V')
   for(const token of s.split(/[\s,，、+与和及]+/))if(normalize(token))terms.push(normalize(token))
-  return r=>[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
+  return r=>rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
 }
 const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.modes.values(),
   ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack])].join('·'))]))
@@ -92,9 +107,14 @@ function select(r,scroll=false){
   document.title=r.title+' · 愿板通信工程库'
   $('type').textContent=(r.group==='case'?(parent?'增量改版':'典型需求'):'组合 '+r.ref.slice(1))+'　/　'+f.layers+' 层　/　'+r.id
   $('proof').textContent='原生 ERC '+p.erc+'　DRC '+p.drc+'　网表一致'
-  const links={project:r.pack,image:r.file,review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',
+  $('fitDetail').textContent='板框 '+f.size.join(' × ')+' mm，'+(f.radius?'R'+f.radius:'直角')+'。按实际大小打印，核量 50 mm 标尺。DXF 以左下角为原点，接口图仅供叠合。USB-B 向右伸出 2.81 mm，另留插头和线材空间。'
+  const links={fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',
     console:'firmware/link.html',map:'channel-map.csv',stock:'procurement.csv',extras:'accessories.csv'}
   for(const [id,tail]of Object.entries(links))$(id).href=r.folder+'/'+tail
+  for(const [k,id]of ['outline','access'].entries()){
+    $(id).href='data:application/octet-stream;base64,'+drawings[r.drawings[k]]
+    $(id).download=r.id+'-'+links[id].split('/').at(-1)
+  }
   $('facts').innerHTML=[['主控',f.mcu],['板框',f.size.join(' × ')+' mm'],['圆角','R'+f.radius+' mm'],
     ['元件 / 网络',f.parts+' / '+f.nets],['单板物料',money(r)],['信号过孔',q.signalVias+' 个'],['固件配置码',u.profile]]
     .map(([k,s],i)=>'<div><span>'+k+'</span><b class="'+(!i?'part':'')+'">'+escapeHTML(s)+'</b></div>').join('')
@@ -131,6 +151,7 @@ function select(r,scroll=false){
     ...(f.baseline?[['同层常规方案',f.baseline.mm+' mm，'+f.baseline.bends+' 处转角，'+f.baseline.signalVias+' 个信号过孔。']]:[]),
     ...(f.lockedJacks?[['锁定接口',f.lockedJacks.length+' 个位置及焊盘逐一比对一致。'+f.lockedJacks.join('、')+'。']]:[]),
     ...(p.reference?.stations?[['参考铜抽查','按 '+p.reference.pitchMm+' mm 间距核查差分线中心和两边，'+amount(p.reference.stations)+' 处，发现缺口 '+p.reference.missing+' 处。略过插针避空，未测量阻抗。']]:[]),
+    ...(f.kept?[['原位替换',f.kept.traces+' 条原走线和 '+f.kept.vias+' 个原过孔保持不变。']]:[]),
     ...(f.preserved?[['锁定改版',f.preserved.connectors+' 个接口，'+f.preserved.traces+' 条走线，'+f.preserved.vias+' 个过孔，'+f.preserved.plots.files+' 个制造文件的绘制指令均保持一致。']]:[]),
     ['程序',u.compiler+' · 代码 '+amount(u.flashBytes)+' B · 静态 RAM '+amount(u.staticRamBytes)+' B · 未烧录'],
     ['工程包 SHA-256',r.archive],['固件包 SHA-256',r.firmware],['Gerber SHA-256',p.gerberSha256]
@@ -151,6 +172,10 @@ function filter(){
   const matches=records.filter(r=>(!group||r.group===group)&&(!n||r.ports.length===n)&&
     (!mode||r.modes.has(mode))&&(!layers||r.info.layers===layers)&&
     [...filters].every(bus=>r.ports.some(e=>e.bus===bus))&&accepts(r))
+  if(sort==='area'){
+    const area=r=>r.info.size[0]*r.info.size[1]
+    matches.sort((a,b)=>area(a)-area(b)||a.info.unit-b.info.unit)
+  }
   if(sort==='unit')matches.sort((a,b)=>a.info.unit-b.info.unit)
   if(['mm','signalVias'].includes(sort))matches.sort((a,b)=>a.info.routing[sort]-b.info.routing[sort])
   for(const b of buttons('buses'))b.setAttribute('aria-pressed',String(filters.has(b.textContent)))
@@ -168,7 +193,7 @@ function filter(){
     b.dataset.key=entry.ref
     const badge=entry.group==='case'?entry.parent?'改版':'新建':entry.ref.toUpperCase()
     b.innerHTML='<strong><em>'+badge+'</em>'+escapeHTML(entry.title)+'</strong><div class="flex"><small>'+escapeHTML(entry.info.mcu)+
-      ' · '+entry.info.layers+' 层</small><small class="price">'+money(entry)+'</small></div>'
+      ' · '+entry.info.layers+' 层 · '+entry.info.size.join('×')+'</small><small class="price">'+money(entry)+'</small></div>'
     if(entry.modes.size&&entry.group==='matrix'){
       const tags=document.createElement('span')
       tags.className='tagline';tags.textContent=[...entry.modes.values()].join('  /  ')

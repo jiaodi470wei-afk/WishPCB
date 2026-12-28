@@ -179,12 +179,16 @@ function grid(board,net,zone){
 
 const xy=(board,p)=>[p.x,board.heightMm-p.y]
 
-export function checkPlane(board,text,layer=2,net='GND',observe){
-  const zone=net==='GND'?'地铜':'电源铜'
+export function pourGeometry(text){
   const sections=[...text.matchAll(/G04 Copper Start\*\r?\n([\s\S]*?)G04 Copper End\*/g)]
   const count=Number(text.match(/G04 Copper Areas: (\d+)\*/)?.[1])
   assert(count>0&&sections.length===1,'缺少原生实铺铜区')
-  const {regions,lines}=decode(text,sections[0][1]),g=grid(board,net,zone)
+  return {...decode(text,sections[0][1]),count,section:sections[0][0]}
+}
+
+export function checkPlane(board,text,layer=2,net='GND',observe){
+  const zone=net==='GND'?'地铜':'电源铜'
+  const {regions,lines,count,section}=pourGeometry(text),g=grid(board,net,zone)
   const pads=board.components.flatMap(c=>c.pads.map(p=>({...p,key:c.ref+'.'+p.number})))
   const grounded=pads.filter(p=>!p.smd&&p.net===net)
   const vias=board.vias??[]
@@ -245,7 +249,7 @@ export function checkPlane(board,text,layer=2,net='GND',observe){
   g.verifyConnected(board.stm32||board.core?seeds.slice(0,1):seeds)
   const anchors=net==='GND'?{groundPads:grounded.length,...(board.stm32||board.core?{groundVias:taps.length}:{})}:
     {powerPads:grounded.length,powerVias:taps.length}
-  return {plain:text.replace(sections[0][0],''),plane:{net,layer,areaMm2:+area.toFixed(2),
+  return {plain:text.replace(section,''),plane:{net,layer,areaMm2:+area.toFixed(2),
     regions:regions.length,thermalSpokes:spokes,...anchors,...usb,gridMm:.025}}
 }
 

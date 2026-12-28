@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile, rename, rm, readdir, lstat } from 'node:fs/
 import { join, dirname, resolve } from 'node:path'
 import { parseWish, validateReply } from './intent.mjs'
 import { plan, Conflict, designSchema } from './planner.mjs'
+import {interactivePlan} from './drive/job.mjs'
 import { buildEda } from './eda/index.mjs'
 import { verifyEda } from './eda/verify.mjs'
 import { prepareGround } from './eda/ground.mjs'
@@ -176,7 +177,10 @@ export async function listDesigns(dir = root) {
   return {versions, invalid}
 }
 
-export async function generate({ prompt, parent = null, provider = 'local', hostIntent }, {dir = root, verify = verifyEda, copper=verify===verifyEda, solve=plan} = {}) {
+// The command line and host use the same bounded worker pool as the workbench.
+const solveDefault=(intent,base)=>intent.hub&&!base?interactivePlan(intent,base):plan(intent,base)
+
+export async function generate({ prompt, parent = null, provider = 'local', hostIntent }, {dir = root, verify = verifyEda, copper=verify===verifyEda, solve=solveDefault} = {}) {
   const previous = parent === null ? null : await loadDesign(parent, dir)
   const priorFiles=previous?await readFiles(previous,dir):null
   let parsed

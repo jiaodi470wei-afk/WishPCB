@@ -57,9 +57,33 @@
 4. [40 个立创编号与厂商型号](hub-parts-20.json) 已按公开产品页核对。另用[独立焊盘表](../src/hub/lands.mjs)逐脚核对本项目采用的焊盘尺寸、间距、孔径与顺序，禁止镜像。表中尺寸用于回归检查，仍须按下单批次的厂商图纸复核。核对型号的日期为 2026-12-28，不提供实时库存和报价。
 5. 贴装表的角度以自定义封装为基准。U14 和 U24 的原生角度同为 0°，但从元件面看，1 脚分别在右上和左下。装配页按实际焊盘计算，1 脚坐标分别为 (17.575, 26.300) mm 和 (23.425, 23.700) mm，原点是板框左下角。只以贴装角度一列猜方向会出错。
 
+## 机壳约束与紧凑版
+
+> 研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框不超过 100 × 70 mm，尽量紧凑。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。
+
+![96 × 68 mm 四口通信台](compact-20.svg)
+
+[放大查看紧凑版原理图](compact-sheet-20.svg) · [尺寸计算](../src/hub/frame.mjs) · [锁定规则](../src/hub/locks.mjs)
+
+板框上限与精确指定的长宽分别处理。紧凑模式根据接口数量、针距、端口文字、两侧留边和上半区深度计算尺寸下限。若排针和操作空间已经放不下，会在布线前报告需要的空间。这个例子在 **96 × 68 mm** 布通，四角 R3，板框矩形占地比 116 × 72 mm 版减少 21.84%。板框尺寸不含接头外伸量、线缆弯折和机壳壁厚。USB-B 沿右边缘伸出 2.81 mm，仍须给插头和开口留余量。
+
+元件面朝上，USB-B 朝右。下缘从左到右是 **P3（J13，RS-232）、P2（J12，485）、P4（J14，TTL）、P1（J11，CAN）**。与上面的高阻版分别核对接线，不要按逻辑编号顺次插线。P4 的 REF 由目标板提供，只作电平转换侧的参考供电。U14 的使能改用 PB1，独立接收器 U24 保持工作。配置码 `AC885E816F7F`。
+
+两层试排未完成，四层 21 种布局里有 20 种能布通，336 次搜索中完成 288 次。与同样 96 × 68 mm、相同物料和叠层的常规布局对照，走线总长从 1118.99 降至 1084.96 mm，转角从 194 减到 140，信号过孔从 8 减到 4。81 个过孔中另有 47 个 GND、28 个 3V3 与 2 个 VBUS。CAN 和 485 两对线都在顶层，每条分别为 21.951 和 21.744 mm。USB 两条线各 12.969 mm。这里统计的是走线中心线长度，板厂具体叠层的阻抗、波形与串扰待确认。
+
+- 在紧凑版上把 232 换成第二路 485、要求其他接口不动，程序识别原来的 P3 位置，保留 9 个接插件、159 / 187 条走线和 67 / 81 个过孔。
+- 在同一父版上只改 P1 和 P3 的速率、P3 帧格式和许可超时，锁住 10 个接插件、187 条走线和 81 个过孔。16 份生产图层与钻孔的有效命令一致，需要更新对应的固件。
+
+### 机械核对与裸板连通
+
+1. 将 `mechanical/outline-mount.dxf` 导入机械 CAD，只有闭合圆角板框与四个非金属化安装孔。另用 `access-map.dxf` 和 `access.csv` 查看按钮、灯、跳帽与连接器位置，不能直接拿它们切割面板。按实际尺寸打印 `fit-check.pdf` 并量 50 mm 校核线。导出参照 Autodesk 的 [LWPOLYLINE 圆弧和闭合标志](https://help.autodesk.com/cloudhelp/2017/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)和[毫米单位设置](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-A85E8E67-27CD-4C59-BE61-4DC9FADBE74A.htm)。[机械检查](../test/hub-mechanical.py)会独立读取 DXF、PDF 和生产文件。
+2. 打开 `copper.html` 切换铜层，选网络或选两个焊盘核对预期通断，导出探针坐标。这里检查的是未装元件的裸板，装上芯片、电阻或跳帽后的阻值不能直接套用。
+3. [独立铜层复算](../test/hub_cam.py)以嘉立创实际导出的 [Gerber](https://www.ucamco.com/en/gerber/downloads/)、钻孔、IPC-D-356 和探针记录为输入，重建各层铜图形并通过金属化孔连接。紧凑版核对了 270 个焊盘、81 个过孔、59 个网络与 16 个 NC，异网铜最近间距约 0.1822 mm。该值是图形近似测量，不包含加工公差。当前读取器针对本项目的导出子集，未知指令会中止检查。
+4. [故障试验](../test/hub-copper.py)只在内存副本中改动制造文件，断线、短接、孤铜、缺失孔环、漏钻、探针网络不符和不支持的绘图指令七种情况均被拦截。
+
 ## 除了这块四口板，还有哪些设计
 
-[13 组工程与复验记录](hub-cases-20.json)包括 8 个新工程和 5 次增量改版。每个工程均单独完成 EDA 检查、生产文件回读和固件编译。首版、未给速率的输入和首版的高阻改版来自 Codex 宿主传入的原文和结构化意图。其余输入来自[本地回归用例](../scripts/hub-cases.mjs)。全部原文均用本地解析器重新求解，对比电路、布局、布线、BOM 和检查结论。几何一致后应用该版自己的原生铺铜，再对比四个工程源文件的 SHA-256。
+[19 组工程与复验记录](hub-cases-20.json)包括 12 个新工程和 7 次增量改版。每个工程均单独完成 EDA 检查、生产文件回读和固件编译。首版、未给速率的输入、首版的高阻改版和紧凑版来自 Codex 宿主传入的原文和结构化意图。其余输入来自[本地回归用例](../scripts/hub-cases.mjs)。全部原文均用本地解析器重新求解，对比电路、布局、布线、BOM 和检查结论。几何一致后应用该版自己的原生铺铜，再对比四个工程源文件的 SHA-256。
 
 | 代号 | 需求或变更 | 主控 | 层数 | 件数 | 单板物料估算，元 |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -76,6 +100,12 @@
 | guard | 首版保留接口，逻辑发送独立门控 | STM32F072C8T6 | 4 | 79 | 64.72 |
 | highz | 单路 3.3 V，高阻监听 | STM32F030C8T6 | 2 | 44 | 27.49 |
 | trioz | 三种电平同时高阻监听，自动选层 | STM32F072C8T6 | 4 | 76 | 52.37 |
+| compact | 四口独立门控，板框不超过 100 × 70 mm | STM32F072C8T6 | 4 | 79 | 64.72 |
+| exact | 精确 100 × 70 mm，R5，安装孔 3.2 mm | STM32F072C8T6 | 4 | 79 | 64.72 |
+| duplex | 98 × 68 mm，CAN、422、485 与 3.3 V 逻辑口 | STM32F072C8T6 | 4 | 74 | 62.47 |
+| mini | 86 × 68 mm，485 与 3.3 V 逻辑口 | STM32F103C8T6 | 2 | 55 | 39.33 |
+| swap | 紧凑版 P3 换成第二路 485，其他接口保留 | STM32F072C8T6 | 4 | 77 | 62.05 |
+| retime | 紧凑版改速率、帧格式和许可超时，保留所有接口和布线 | STM32F072C8T6 | 4 | 79 | 64.72 |
 
 估价不含 PCB、组装、税费、运费、跳帽、线缆和下载器等外部附件。fast、alt、deep 以 main 为父版，锁定 10 个接口、176 条走线和 77 个过孔。分别更换一处物料 U12、U13、U1。按工艺数据逐文件比较，16 份图层和钻孔文件的有效命令均相同。trioz 的两层与四层都能布通，候选总长分别为 1150.36 和 965.46 mm，自动选择四层。
 
@@ -94,7 +124,7 @@
 2. 经 SWD 写入匹配的 BIN，正常启动后用桌面 Edge 或 Chrome 打开 `firmware/link.html`。选择本板串口，主机端 921600 8N1。连接时先撤销许可。高阻版按下 SW2，在有效的 5 秒内从页面请求发送许可。电脑仍供电但停止心跳 2 秒后，固件撤销许可。匹配码用来防止误配工程，不是身份认证。参见[协议、状态和时间戳定义](../src/hub/fw/protocol.md)。
 3. 先用共地、已知电平的测试设备逐口验证。用示波器核对上电、复位、失联时的 TX 释放与接收状态。CAN 发送测试需要另一正常应答节点。再进行并发收发、长时间运行和故障测试。车载、长线、户外、不同地电位、高压和工业现场须另作隔离与防护设计。
 4. 固件针对低占空比的短报文。串口分块时间和 CAN 取 FIFO 时间以毫秒记录。主机串口线速折算上限为 92160 B/s，包含协议开销。联调页提供收发筛选、错误计数、序号与 CSV 导出。高阻版 4768 B Flash、4832 B 静态 RAM，配置码 `DF3303E526D4`。
-5. 在浏览器与实际编译的 ARM 指令之间模拟串口和外设，13 版共检查 41 个端口、82 个收发事件、许可超时和错误配置拦截。此项验证软件行为。实物上的振荡器、波形、信号完整性、抗扰、供电、温升、ESD 与插拔仍待测试。
+5. 在浏览器与实际编译的 ARM 指令之间模拟串口和外设，19 版共检查 63 个端口、126 个收发事件、许可超时和错误配置拦截。此项验证软件行为。实物上的振荡器、波形、信号完整性、抗扰、供电、温升、ESD 与插拔仍待测试。
 
 ### 可复现命令
 
@@ -114,15 +144,24 @@ node scripts/hub-compare.mjs --compare
 node scripts/hub-variants.mjs --complete
 ```
 
-批量复验会在独立目录生成大量工程。先做 13 个典型项目，默认保存在 `.scratch/hub-20`。需要全量时，把第一行的 `--cases` 换成 `--all`，额外运行一次带 `--complete` 的第二行，并把第三行的 `--cases-only` 换成 `--complete`。保持 CLI 串行，选择新的输出目录。可用 `--one=编号` 单验一项，或按 `--matrix`、`--extra`、`--highz` 分段执行第一行。
+将 `WISH_ROUTE_WORKERS` 设为 1 至 4 可限制新设计并发试排数。实际并发会随空闲内存和 CPU 调整，选择顺序不变，EDA 仍串行运行。
+
+工程库复查还需 Python 的 ezdxf、PyMuPDF 与 Shapely（本次 2.0.7）。以下按 PowerShell 7 的 UTF-8 输出编写。批量复验会在独立目录生成大量工程。先做 19 个典型项目，默认保存在 `.scratch/hub-20`。需要全量时，把第一行的 `--cases` 换成 `--all`，额外运行 `node scripts/hub-replay.mjs --complete > matrix.jsonl`，并把第三行的 `--cases-only` 换成 `--complete`。可给全量复算传 `--from=1 --through=111` 等连续区间，按编号顺序合并输出。在新输出目录运行，保持 CLI 串行。可用 `--one=编号` 单验一项，或按 `--matrix`、`--extra`、`--highz` 分段执行第一行。
 
 ```powershell
 node scripts/hub-qualify.mjs --cases
-node scripts/hub-replay.mjs
+node scripts/hub-replay.mjs > replay.jsonl
 node scripts/hub-pack.mjs --cases-only --out=artifacts/LinkLab
-python -X utf8 test/hub-mcu.py artifacts/LinkLab
-python -X utf8 test/hub-loop.py artifacts/LinkLab --channel msedge --all
-python -X utf8 test/hub-library.py artifacts/LinkLab --channel msedge
-python -X utf8 scripts/hub-compress.py artifacts/LinkLab
-python -X utf8 scripts/hub-compress.py artifacts/LinkLab --verify
+python -X utf8 -B test/hub-mcu.py artifacts/LinkLab
+python -X utf8 -B test/hub-loop.py artifacts/LinkLab --channel msedge --all > loop.jsonl
+python -X utf8 -B test/hub-library.py artifacts/LinkLab --channel msedge
+python -X utf8 -B test/hub-foil.py artifacts/LinkLab --channel msedge
+python -X utf8 -B test/hub-mechanical.py artifacts/LinkLab > mechanical.jsonl
+python -X utf8 -B test/hub-copper.py artifacts/LinkLab > copper.jsonl
+python -X utf8 -B test/hub-copper.py artifacts/LinkLab --challenge
+python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl > cases.json
+python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab
+python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab --verify
 ```
+
+全量归档时再给记录脚本传 `--matrix`，把 `--replay replay.jsonl` 换成 `--replay matrix.jsonl`。本机工程编号和原生导出时间可能变化。比较本次存档时可传 `--compare 文件名`，不要把另一批制造文件的校验值套到新工程。

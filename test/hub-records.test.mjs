@@ -32,14 +32,24 @@ function receipt(v){
   assert.equal(a.smd+a.tht,v.parts)
   assert.match(f.profile,/^[0-9A-F]{12}$/)
   assert.ok(f.flashBytes>0&&f.staticRamBytes>0)
-  for(const h of [a.pickSha256,n.gerberSha256,n.ipcSha256,n.schematicSha256,n.pcbSha256,f.sourceSha256,f.fileSha256])digest(h)
+  const {mechanical:m,copper:c}=v
+  assert.deepEqual(m.size,v.size)
+  assert.equal(m.case,c.case)
+  assert.equal(m.pth+c.vias,c.pth)
+  assert.equal(m.npth,4)
+  assert.deepEqual([c.pins,c.nc,c.nets,c.vias,c.npth,c.pth],[v.pins,v.nc,v.nets,r.vias,4,n.plated])
+  assert.equal(Object.keys(c.layers).length,v.layers)
+  assert.ok(c.minGapMm>0&&m.locations>0)
+  assert.equal(c.minGapMm,Math.min(...Object.values(c.closest).map(e=>e[0])))
+  for(const [key,[gap,x,y]]of Object.entries(c.closest))assert.ok(c.layers[key]>0&&gap>0&&x!==y)
+  for(const h of [m.outlineSha256,a.pickSha256,n.gerberSha256,n.ipcSha256,n.schematicSha256,n.pcbSha256,f.sourceSha256,f.fileSha256])digest(h)
 }
 function playback(v,repeat,loop){
   const {key,mcu,layers,parts,routing,ports,firmware}=v
   const {trials,...rest}=repeat
   assert.deepEqual(rest,{key,mcu,layers,parts,files:4,mm:routing.mm})
   if(trials)assert.ok(trials.some(([n,d])=>n===layers&&d===routing.mm))
-  assert.equal(loop.case,key)
+  assert.equal(loop.case,typeof key==='number'?'c'+String(key).padStart(3,'0'):key)
   assert.equal(loop.model,mcu)
   assert.equal(loop.profile,firmware.profile)
   assert.ok(loop.expiryMs>0)
@@ -47,12 +57,12 @@ function playback(v,repeat,loop){
   for(const k of ['ports','rx','tx'])assert.equal(loop[k],ports.length)
   assert.equal(loop.csvRows,ports.length*2)
 }
-test('通信台 · 13 次原生导出记录与 13 次重算、浏览器收发及锁定结果交叉核对',async()=>{
+test('通信台 · 19 次原生导出记录与 19 次重算、浏览器收发及锁定结果交叉核对',async()=>{
   const {configurations:cases,control}=await load('cases')
   assert.deepEqual(cases.map(v=>v.key),caseNames)
   assert.equal(control.mismatchBlocked,true)
-  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),41)
-  assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard'])
+  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),63)
+  assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard','compact'])
   for(const v of cases){
     assert.equal(v.request,caseText[v.key])
     assert.equal(v.revision,revisions.includes(v.key)?2:1)
@@ -60,6 +70,28 @@ test('通信台 · 13 次原生导出记录与 13 次重算、浏览器收发及
     assert.ok(v.parsed.intent.hub)
     receipt(v)
     playback(v,v.repeat,v.loop)
+    if(v.key==='compact'){
+      assert.deepEqual(v.size,[96,68])
+      assert.deepEqual([v.parts,v.pins,v.nets,v.nc,v.layers,v.radius],[79,270,59,16,4,3])
+      assert.deepEqual([v.baseline.mm,v.baseline.bends,v.baseline.signalVias],[1118.99,194,8])
+      assert.deepEqual([v.routing.mm,v.routing.bends,v.routing.signalVias],[1084.96,140,4])
+      assert.deepEqual(v.highImpedance,[{port:'P4',en:'PB1',pullDown:'R84',receiver:'U24'}])
+      assert.deepEqual(v.ports.toSorted((a,b)=>a[5]-b[5]).map(p=>p[0]),['232','485','uart','can'])
+      assert.deepEqual(v.repeat.trials,[[2,null],[4,1084.96]])
+      assert.equal(v.copper.minGapMm,.1822)
+    }
+    if(v.key==='swap'){
+      assert.deepEqual(v.ports.map(e=>e[0]),['can','485','485','uart'])
+      assert.equal(v.ports[2][1],38400)
+      assert.deepEqual(v.kept,{traces:159,vias:67})
+      assert.ok(v.lockedJacks.length===9&&!v.lockedJacks.includes('J13'))
+    }
+    if(v.key==='retime'){
+      const p=v.preserved
+      assert.deepEqual([p.connectors,p.traces,p.vias,p.plots.files],[10,187,81,16])
+      assert.ok(p.plots.match&&!p.plots.changed.length&&!p.changes.length)
+      assert.equal(v.loop.expiryMs,1000)
+    }
     if(['fast','alt','deep'].includes(v.key)){
       const p=v.preserved
       assert.deepEqual([p.connectors,p.traces,p.vias,p.plots.files],[10,176,77,16])

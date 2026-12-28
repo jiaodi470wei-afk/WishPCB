@@ -219,6 +219,55 @@
         "tx": 4,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "main",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "main",
+        "pins": 260,
+        "vias": 77,
+        "pth": 113,
+        "npth": 4,
+        "nets": 58,
+        "nc": 17,
+        "layers": {
+          ".GTL": 160,
+          ".G1": 60,
+          ".G2": 84,
+          ".GBL": 110
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -421,6 +470,55 @@
         "tx": 4,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "implicit",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 38,
+        "locations": 18,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "implicit",
+        "pins": 248,
+        "vias": 73,
+        "pth": 111,
+        "npth": 4,
+        "nets": 53,
+        "nc": 16,
+        "layers": {
+          ".GTL": 150,
+          ".G1": 61,
+          ".G2": 83,
+          ".GBL": 108
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -649,6 +747,55 @@
         "tx": 4,
         "expiryMs": 1000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "fast",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "fast",
+        "pins": 260,
+        "vias": 77,
+        "pth": 113,
+        "npth": 4,
+        "nets": 58,
+        "nc": 17,
+        "layers": {
+          ".GTL": 160,
+          ".G1": 60,
+          ".G2": 84,
+          ".GBL": 110
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -876,6 +1023,55 @@
         "tx": 4,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "alt",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "alt",
+        "pins": 260,
+        "vias": 77,
+        "pth": 113,
+        "npth": 4,
+        "nets": 58,
+        "nc": 17,
+        "layers": {
+          ".GTL": 160,
+          ".G1": 60,
+          ".G2": 84,
+          ".GBL": 110
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -1083,6 +1279,55 @@
         "tx": 4,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "deep",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "deep",
+        "pins": 260,
+        "vias": 77,
+        "pth": 113,
+        "npth": 4,
+        "nets": 58,
+        "nc": 17,
+        "layers": {
+          ".GTL": 160,
+          ".G1": 60,
+          ".G2": 84,
+          ".GBL": 110
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -1294,6 +1539,55 @@
         "tx": 4,
         "expiryMs": 3000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "quiet",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "quiet",
+        "pins": 258,
+        "vias": 75,
+        "pth": 111,
+        "npth": 4,
+        "nets": 57,
+        "nc": 20,
+        "layers": {
+          ".GTL": 160,
+          ".G1": 59,
+          ".G2": 83,
+          ".GBL": 108
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.234,
+            "3V3",
+            "GND"
+          ],
+          ".G2": [
+            0.234,
+            "3V3",
+            "GND"
+          ],
+          ".GBL": [
+            0.234,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -1448,6 +1742,43 @@
         "tx": 1,
         "expiryMs": 1000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "uart",
+        "size": [
+          86,
+          72
+        ],
+        "npth": 4,
+        "pth": 20,
+        "locations": 6,
+        "outlineSha256": "be4a87c28b2de7fa9a05f29ede4058dc70b9107a3e3700f98f7dacf1339c2290"
+      },
+      "copper": {
+        "case": "uart",
+        "pins": 136,
+        "vias": 28,
+        "pth": 48,
+        "npth": 4,
+        "nets": 20,
+        "nc": 34,
+        "layers": {
+          ".GTL": 86,
+          ".GBL": 16
+        },
+        "minGapMm": 0.185,
+        "closest": {
+          ".GTL": [
+            0.185,
+            "3V3",
+            "NRST"
+          ],
+          ".GBL": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ]
+        }
       }
     },
     {
@@ -1637,6 +1968,55 @@
         "tx": 3,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "mix",
+        "size": [
+          91,
+          72
+        ],
+        "npth": 4,
+        "pth": 34,
+        "locations": 15,
+        "outlineSha256": "f18ef3483b3b40f002abeaca3a58f50bba7828394f61a027611d5f541d0a1923"
+      },
+      "copper": {
+        "case": "mix",
+        "pins": 226,
+        "vias": 70,
+        "pth": 104,
+        "npth": 4,
+        "nets": 45,
+        "nc": 21,
+        "layers": {
+          ".GTL": 142,
+          ".G1": 57,
+          ".G2": 79,
+          ".GBL": 100
+        },
+        "minGapMm": 0.185,
+        "closest": {
+          ".GTL": [
+            0.185,
+            "BOOT1",
+            "P3_EN"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -1810,6 +2190,55 @@
         "tx": 2,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "wide",
+        "size": [
+          86,
+          72
+        ],
+        "npth": 4,
+        "pth": 30,
+        "locations": 12,
+        "outlineSha256": "be4a87c28b2de7fa9a05f29ede4058dc70b9107a3e3700f98f7dacf1339c2290"
+      },
+      "copper": {
+        "case": "wide",
+        "pins": 203,
+        "vias": 59,
+        "pth": 89,
+        "npth": 4,
+        "nets": 39,
+        "nc": 26,
+        "layers": {
+          ".GTL": 131,
+          ".G1": 47,
+          ".G2": 67,
+          ".GBL": 87
+        },
+        "minGapMm": 0.185,
+        "closest": {
+          ".GTL": [
+            0.185,
+            "LED_A",
+            "RUN_N"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -1994,6 +2423,55 @@
         "tx": 3,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "three",
+        "size": [
+          91,
+          72
+        ],
+        "npth": 4,
+        "pth": 34,
+        "locations": 15,
+        "outlineSha256": "f18ef3483b3b40f002abeaca3a58f50bba7828394f61a027611d5f541d0a1923"
+      },
+      "copper": {
+        "case": "three",
+        "pins": 215,
+        "vias": 61,
+        "pth": 95,
+        "npth": 4,
+        "nets": 46,
+        "nc": 22,
+        "layers": {
+          ".GTL": 137,
+          ".G1": 53,
+          ".G2": 71,
+          ".GBL": 92
+        },
+        "minGapMm": 0.185,
+        "closest": {
+          ".GTL": [
+            0.185,
+            "3V3",
+            "P1_DIN"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -2215,6 +2693,55 @@
         "tx": 4,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "guard",
+        "size": [
+          116,
+          72
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "copper": {
+        "case": "guard",
+        "pins": 270,
+        "vias": 82,
+        "pth": 118,
+        "npth": 4,
+        "nets": 59,
+        "nc": 16,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 62,
+          ".G2": 89,
+          ".GBL": 114
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     },
     {
@@ -2378,6 +2905,43 @@
         "tx": 1,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "highz",
+        "size": [
+          86,
+          72
+        ],
+        "npth": 4,
+        "pth": 22,
+        "locations": 9,
+        "outlineSha256": "be4a87c28b2de7fa9a05f29ede4058dc70b9107a3e3700f98f7dacf1339c2290"
+      },
+      "copper": {
+        "case": "highz",
+        "pins": 162,
+        "vias": 39,
+        "pth": 61,
+        "npth": 4,
+        "nets": 27,
+        "nc": 30,
+        "layers": {
+          ".GTL": 98,
+          ".GBL": 20
+        },
+        "minGapMm": 0.185,
+        "closest": {
+          ".GTL": [
+            0.185,
+            "3V3",
+            "NRST"
+          ],
+          ".GBL": [
+            0.2037,
+            "3V3",
+            "RX1"
+          ]
+        }
       }
     },
     {
@@ -2599,6 +3163,1657 @@
         "tx": 3,
         "expiryMs": 2000,
         "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "trioz",
+        "size": [
+          91,
+          72
+        ],
+        "npth": 4,
+        "pth": 34,
+        "locations": 15,
+        "outlineSha256": "f18ef3483b3b40f002abeaca3a58f50bba7828394f61a027611d5f541d0a1923"
+      },
+      "copper": {
+        "case": "trioz",
+        "pins": 249,
+        "vias": 76,
+        "pth": 110,
+        "npth": 4,
+        "nets": 50,
+        "nc": 19,
+        "layers": {
+          ".GTL": 151,
+          ".G1": 58,
+          ".G2": 84,
+          ".GBL": 106
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "RX1",
+            "TX1"
+          ],
+          ".G1": [
+            0.225,
+            "GND",
+            "P3_DOUT"
+          ],
+          ".G2": [
+            0.225,
+            "GND",
+            "P3_DOUT"
+          ],
+          ".GBL": [
+            0.2037,
+            "GND",
+            "P3_DOUT"
+          ]
+        }
+      }
+    },
+    {
+      "key": "compact",
+      "revision": 1,
+      "request": "研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框不超过 100 × 70 mm，尽量紧凑。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "layerCount": "auto",
+          "compact": true,
+          "maxWidthMm": 100,
+          "maxHeightMm": 70,
+          "budgetCny": 160,
+          "idleMs": 2000,
+          "armKey": true,
+          "activity": true,
+          "termination": true,
+          "txHiZ": true,
+          "tidy": true,
+          "links": [
+            {
+              "type": "can",
+              "rate": 500000
+            },
+            {
+              "type": "485",
+              "rate": 115200
+            },
+            {
+              "type": "232",
+              "rate": 57600
+            },
+            {
+              "type": "uart",
+              "rate": 115200,
+              "level": "ref"
+            }
+          ],
+          "cornerRadiusMm": 3
+        },
+        "source": "host"
+      },
+      "source": "host",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        96,
+        68
+      ],
+      "radius": 3,
+      "ports": [
+        [
+          "can",
+          500000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ],
+        [
+          "485",
+          115200,
+          "",
+          "8N1",
+          "THVD1410DR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "232",
+          57600,
+          "",
+          "8N1",
+          "TRS3221EIPWR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "uart",
+          115200,
+          "ref",
+          "8N1",
+          "TXU0101DBVR",
+          3,
+          "PB10",
+          "PB11"
+        ]
+      ],
+      "parts": 79,
+      "unit": 64.72,
+      "pins": 270,
+      "nc": 16,
+      "nets": 59,
+      "checks": 23,
+      "routing": {
+        "mm": 1084.96,
+        "bends": 140,
+        "signalVias": 4,
+        "groundVias": 47,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0,
+        "busVias": 0,
+        "pump": 4.28,
+        "attempts": 336,
+        "complete": 288,
+        "traces": 187,
+        "vias": 81,
+        "placements": 21,
+        "routed": 20
+      },
+      "assembly": {
+        "parts": 79,
+        "unique": 30,
+        "pins": 270,
+        "smd": 67,
+        "tht": 12,
+        "directions": 27,
+        "different": [
+          "D1",
+          "D11",
+          "D12",
+          "D13",
+          "U14",
+          "U24",
+          "D14"
+        ],
+        "pickSha256": "24dcf338db44f6b2980b5e1a95929f45fa8d76617709c0e809d0ed91160e0f71"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T13:24:02.059Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 4,
+          "stations": 3148,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 327,
+        "ipcPins": 270,
+        "ipcVias": 81,
+        "plated": 117,
+        "nonPlated": 4,
+        "groundAreaMm2": 6076.14,
+        "powerAreaMm2": 6046.8,
+        "gerberSha256": "c2b0f2ea379a0ed14d48dc04685897eec5c56908dd2c12c82fc511bb65f9cef8",
+        "ipcSha256": "8635f2666c74ffd32dd88bec1a2138845a3da69289816aa3c72a6cfc9bbd357c",
+        "schematicSha256": "d541f0e7a22a3c61b9fe2a4c81c28f0dacabe0db3bf8e11d6de1483521b6084c",
+        "pcbSha256": "acd7bea20745eeafbdc38273109f7929087848834a7ca2bffc8342c361beca54"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4768,
+        "staticRamBytes": 4832,
+        "profile": "AC885E816F7F",
+        "sourceSha256": "e833eb20ede5cf90f0e315cc17c32b6732704aa84d0cf21f52d5cd06193c369a",
+        "fileSha256": "e6f2bfe9472286ebfa6f846b364faba229fefd452084edb69bf1a492a5289189"
+      },
+      "baseline": {
+        "mm": 1118.99,
+        "bends": 194,
+        "signalVias": 8,
+        "groundVias": 47,
+        "powerVias": 34,
+        "vbusVias": 2,
+        "sharp": 0
+      },
+      "highImpedance": [
+        {
+          "port": "P4",
+          "en": "PB1",
+          "pullDown": "R84",
+          "receiver": "U24"
+        }
+      ],
+      "repeat": {
+        "key": "compact",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 79,
+        "mm": 1084.96,
+        "files": 4,
+        "trials": [
+          [
+            2,
+            null
+          ],
+          [
+            4,
+            1084.96
+          ]
+        ]
+      },
+      "loop": {
+        "case": "compact",
+        "model": "STM32F072C8T6",
+        "profile": "AC885E816F7F",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 2000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "compact",
+        "size": [
+          96,
+          68
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "bef50ab757b4d230d99d529c354c79b020bbc981bc4d8f3adfcdba39d9a660dd"
+      },
+      "copper": {
+        "case": "compact",
+        "pins": 270,
+        "vias": 81,
+        "pth": 117,
+        "npth": 4,
+        "nets": 59,
+        "nc": 16,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 61,
+          ".G2": 88,
+          ".GBL": 113
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
+    },
+    {
+      "key": "exact",
+      "revision": 1,
+      "request": "研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框精确为 100 × 70 mm。单板物料 160 元以内，四角 R5，四个 3.2 mm 非金属化安装孔，四层板，优化布局布线。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "layerCount": 4,
+          "drillMm": 3.2,
+          "widthMm": 100,
+          "heightMm": 70,
+          "budgetCny": 160,
+          "idleMs": 2000,
+          "armKey": true,
+          "activity": true,
+          "termination": true,
+          "txHiZ": true,
+          "tidy": true,
+          "links": [
+            {
+              "type": "can",
+              "rate": 500000
+            },
+            {
+              "type": "485",
+              "rate": 115200
+            },
+            {
+              "type": "232",
+              "rate": 57600
+            },
+            {
+              "type": "uart",
+              "rate": 115200,
+              "level": "ref"
+            }
+          ],
+          "cornerRadiusMm": 5
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        100,
+        70
+      ],
+      "radius": 5,
+      "ports": [
+        [
+          "can",
+          500000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ],
+        [
+          "485",
+          115200,
+          "",
+          "8N1",
+          "THVD1410DR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "232",
+          57600,
+          "",
+          "8N1",
+          "TRS3221EIPWR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "uart",
+          115200,
+          "ref",
+          "8N1",
+          "TXU0101DBVR",
+          3,
+          "PB10",
+          "PB11"
+        ]
+      ],
+      "parts": 79,
+      "unit": 64.72,
+      "pins": 270,
+      "nc": 16,
+      "nets": 59,
+      "checks": 23,
+      "routing": {
+        "mm": 1125.55,
+        "bends": 139,
+        "signalVias": 4,
+        "groundVias": 47,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0,
+        "busVias": 0,
+        "pump": 4.28,
+        "attempts": 352,
+        "complete": 310,
+        "traces": 187,
+        "vias": 81,
+        "placements": 22,
+        "routed": 18
+      },
+      "assembly": {
+        "parts": 79,
+        "unique": 30,
+        "pins": 270,
+        "smd": 67,
+        "tht": 12,
+        "directions": 27,
+        "different": [
+          "D1",
+          "D11",
+          "D12",
+          "D13",
+          "U14",
+          "U24",
+          "D14"
+        ],
+        "pickSha256": "b4ff03517ba570412e3cb9b05552d0275186d693c22f998f5899ee631310b73b"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T13:26:18.406Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 4,
+          "stations": 3148,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 326,
+        "ipcPins": 270,
+        "ipcVias": 81,
+        "plated": 117,
+        "nonPlated": 4,
+        "groundAreaMm2": 6518.45,
+        "powerAreaMm2": 6489.11,
+        "gerberSha256": "1a12f266d7041569454192a5eedb89d0228e87211fd1ac89b2ec5c4ad45f6133",
+        "ipcSha256": "b5e32915f10d5eeaf186003f6beb48daf1b42f20c8a5448ebee9277f6950ba3b",
+        "schematicSha256": "2155c89cbea49ac0dbb9a31c8367a1db4d070e718fbea23edab6465a89a71b16",
+        "pcbSha256": "afff0dbd0b4d897929e03a511a285510646dec14462442c3775c5fa393e5ea1f"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4768,
+        "staticRamBytes": 4832,
+        "profile": "AC885E816F7F",
+        "sourceSha256": "e833eb20ede5cf90f0e315cc17c32b6732704aa84d0cf21f52d5cd06193c369a",
+        "fileSha256": "e6f2bfe9472286ebfa6f846b364faba229fefd452084edb69bf1a492a5289189"
+      },
+      "highImpedance": [
+        {
+          "port": "P4",
+          "en": "PB1",
+          "pullDown": "R84",
+          "receiver": "U24"
+        }
+      ],
+      "repeat": {
+        "key": "exact",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 79,
+        "mm": 1125.55,
+        "files": 4
+      },
+      "loop": {
+        "case": "exact",
+        "model": "STM32F072C8T6",
+        "profile": "AC885E816F7F",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 2000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "exact",
+        "size": [
+          100,
+          70
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "d4b07443fa81be859832775806248d79ebcd53df2575c09ce8585b49e6b6e0b2"
+      },
+      "copper": {
+        "case": "exact",
+        "pins": 270,
+        "vias": 81,
+        "pth": 117,
+        "npth": 4,
+        "nets": 59,
+        "nc": 16,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 61,
+          ".G2": 88,
+          ".GBL": 113
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
+    },
+    {
+      "key": "duplex",
+      "revision": 1,
+      "request": "在小型机壳中用一块 USB 通信调试板收发一条 250k 的 CAN、全双工 RS-422 230400 8N2、半双工 RS-485 19200 8E1 和 3.3V TTL 115200，逻辑口监听时 TX 高阻，按键允许发送，独立活动灯，差分对跳帽端接，自动选层，板框不超过 10 × 7 cm，尽量紧凑，四角 R3。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "layerCount": "auto",
+          "compact": true,
+          "maxWidthMm": 100,
+          "maxHeightMm": 70,
+          "armKey": true,
+          "activity": true,
+          "txHiZ": true,
+          "links": [
+            {
+              "type": "can",
+              "rate": 250000
+            },
+            {
+              "type": "422",
+              "rate": 230400,
+              "format": "8N2"
+            },
+            {
+              "type": "485",
+              "rate": 19200,
+              "format": "8E1"
+            },
+            {
+              "type": "uart",
+              "rate": 115200,
+              "level": 3.3
+            }
+          ],
+          "cornerRadiusMm": 3
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        98,
+        68
+      ],
+      "radius": 3,
+      "ports": [
+        [
+          "can",
+          250000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ],
+        [
+          "422",
+          230400,
+          "",
+          "8N2",
+          "THVD1452DR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "485",
+          19200,
+          "",
+          "8E1",
+          "THVD1410DR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "uart",
+          115200,
+          3.3,
+          "8N1",
+          "TXU0101DBVR",
+          3,
+          "PB10",
+          "PB11"
+        ]
+      ],
+      "parts": 74,
+      "unit": 62.47,
+      "pins": 255,
+      "nc": 17,
+      "nets": 54,
+      "checks": 23,
+      "routing": {
+        "mm": 1092.92,
+        "bends": 145,
+        "signalVias": 2,
+        "groundVias": 43,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0.052,
+        "busVias": 0,
+        "pump": 0,
+        "attempts": 368,
+        "complete": 304,
+        "traces": 174,
+        "vias": 75,
+        "placements": 23,
+        "routed": 22
+      },
+      "assembly": {
+        "parts": 74,
+        "unique": 29,
+        "pins": 255,
+        "smd": 61,
+        "tht": 13,
+        "directions": 27,
+        "different": [
+          "J2",
+          "D1",
+          "D11",
+          "J12",
+          "D12",
+          "D13",
+          "D14"
+        ],
+        "pickSha256": "dd2a730c726ad4ca55168cf3d43553b975ede253482c692a353935f363cb7d74"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T13:28:28.104Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 8,
+          "stations": 6367,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 319,
+        "ipcPins": 255,
+        "ipcVias": 75,
+        "plated": 114,
+        "nonPlated": 4,
+        "groundAreaMm2": 6199.73,
+        "powerAreaMm2": 6174.63,
+        "gerberSha256": "8faad4f2ce3fa656eeda46b7c783cf7a65dfc040e13e742cf2194fbcbe071020",
+        "ipcSha256": "867efd4a8277d11986f6750614809f39b462ac24ecf1934bb11a97b790037ff6",
+        "schematicSha256": "78d661342e87381fef3bfaab9f5e9f6309581e98d8c420450b0dd0ee8e4e767d",
+        "pcbSha256": "33ddbc9110531cc6273e9d192e0740d983113e0e92816ddaac285d89f354950e"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4768,
+        "staticRamBytes": 4832,
+        "profile": "2A7E7DEE7DCD",
+        "sourceSha256": "a564ddac7b0785c30d9b256040ba07caf7dbe3ed95f8e2410734380ad620103b",
+        "fileSha256": "d8b0c3cfbd590f5f3baa68ba064053137acc20b5e676210f811f20f43ae5dd51"
+      },
+      "highImpedance": [
+        {
+          "port": "P4",
+          "en": "PB1",
+          "pullDown": "R84",
+          "receiver": "3V3"
+        }
+      ],
+      "repeat": {
+        "key": "duplex",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 74,
+        "mm": 1092.92,
+        "files": 4,
+        "trials": [
+          [
+            2,
+            1337.27
+          ],
+          [
+            4,
+            1092.92
+          ]
+        ]
+      },
+      "loop": {
+        "case": "duplex",
+        "model": "STM32F072C8T6",
+        "profile": "2A7E7DEE7DCD",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 2000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "duplex",
+        "size": [
+          98,
+          68
+        ],
+        "npth": 4,
+        "pth": 39,
+        "locations": 18,
+        "outlineSha256": "288c579153b9f71a547e55a0a86c2f4c3da4f11bab6ea4283207819606e47681"
+      },
+      "copper": {
+        "case": "duplex",
+        "pins": 255,
+        "vias": 75,
+        "pth": 114,
+        "npth": 4,
+        "nets": 54,
+        "nc": 17,
+        "layers": {
+          ".GTL": 155,
+          ".G1": 62,
+          ".G2": 85,
+          ".GBL": 111
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
+    },
+    {
+      "key": "mini",
+      "revision": 1,
+      "request": "USB 通信调试板，要在电脑上一边看 9600 波特的 485，一边看目标板 3V3 串口 115200，收发短帧，逻辑口撤销许可后 TX 自动高阻并保持接收，单板物料 65 元内，板框尽量紧凑，四角 R3，双层板，优化布局布线。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "layerCount": 2,
+          "compact": true,
+          "budgetCny": 65,
+          "txHiZ": true,
+          "tidy": true,
+          "links": [
+            {
+              "type": "485",
+              "rate": 9600
+            },
+            {
+              "type": "uart",
+              "rate": 115200,
+              "level": 3.3
+            }
+          ],
+          "cornerRadiusMm": 3
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F103C8T6",
+      "layers": 2,
+      "size": [
+        86,
+        68
+      ],
+      "radius": 3,
+      "ports": [
+        [
+          "485",
+          9600,
+          "",
+          "8N1",
+          "THVD1410DR",
+          1,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "uart",
+          115200,
+          3.3,
+          "8N1",
+          "TXU0101DBVR",
+          2,
+          "PB10",
+          "PB11"
+        ]
+      ],
+      "parts": 55,
+      "unit": 39.33,
+      "pins": 191,
+      "nc": 23,
+      "nets": 36,
+      "checks": 21,
+      "routing": {
+        "mm": 824.78,
+        "bends": 125,
+        "signalVias": 4,
+        "groundVias": 35,
+        "powerVias": 0,
+        "vbusVias": 0,
+        "sharp": 0,
+        "maxSkew": 0,
+        "busVias": 0,
+        "pump": 0,
+        "attempts": 64,
+        "complete": 54,
+        "traces": 127,
+        "vias": 39,
+        "placements": 8,
+        "routed": 8
+      },
+      "assembly": {
+        "parts": 55,
+        "unique": 25,
+        "pins": 191,
+        "smd": 46,
+        "tht": 9,
+        "directions": 18,
+        "different": [
+          "D1",
+          "D11",
+          "D12"
+        ],
+        "pickSha256": "19f058d3b9b98000b43f4fa8a21373feac223c16bf270e2555a9f14ae3d906a6"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T13:29:51.233Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 2,
+          "stations": 1562,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": null,
+        "ground": true,
+        "outline": true,
+        "segments": 252,
+        "ipcPins": 191,
+        "ipcVias": 39,
+        "plated": 66,
+        "nonPlated": 4,
+        "groundAreaMm2": 5458.48,
+        "powerAreaMm2": null,
+        "gerberSha256": "f8fb47d5177ffe66ca3060f9b9cc09b9e3ce7b447693799efb68558c6d2e13ce",
+        "ipcSha256": "b8e4a7d33936926c2bab5d42bd91dd67f98e31f50b90717eec262de2b1e75830",
+        "schematicSha256": "1f0f18ca6468df27580e84a4ddfef5f634ec466c2ea02551a44451c923efcc73",
+        "pcbSha256": "aa1c766f1050c4c1246f859058543d3f9504867ca2cf05deb2989fdf8c98d21c"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 3484,
+        "staticRamBytes": 3600,
+        "profile": "EE87B7EEF34D",
+        "sourceSha256": "68c2d84ba27c9b03ada84ceaf46494aed6014a45d4267873fe979bc5d51c41b4",
+        "fileSha256": "79d033ed6fbc17f4703492e12d033dbc19d1b851890e799f53ab5cdd0acd8457"
+      },
+      "highImpedance": [
+        {
+          "port": "P2",
+          "en": "PA7",
+          "pullDown": "R82",
+          "receiver": "3V3"
+        }
+      ],
+      "repeat": {
+        "key": "mini",
+        "mcu": "STM32F103C8T6",
+        "layers": 2,
+        "parts": 55,
+        "mm": 824.78,
+        "files": 4
+      },
+      "loop": {
+        "case": "mini",
+        "model": "STM32F103C8T6",
+        "profile": "EE87B7EEF34D",
+        "ports": 2,
+        "csvRows": 4,
+        "rx": 2,
+        "tx": 2,
+        "expiryMs": 2000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "mini",
+        "size": [
+          86,
+          68
+        ],
+        "npth": 4,
+        "pth": 27,
+        "locations": 12,
+        "outlineSha256": "547810668655cdf29cb5e79a3f63c66694661fa8afe4bf206a03f04971fca60a"
+      },
+      "copper": {
+        "case": "mini",
+        "pins": 191,
+        "vias": 39,
+        "pth": 66,
+        "npth": 4,
+        "nets": 36,
+        "nc": 23,
+        "layers": {
+          ".GTL": 104,
+          ".GBL": 21
+        },
+        "minGapMm": 0.1747,
+        "closest": {
+          ".GTL": [
+            0.1747,
+            "3V3",
+            "RX1"
+          ],
+          ".GBL": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ]
+        }
+      }
+    },
+    {
+      "key": "swap",
+      "revision": 2,
+      "request": "去掉 RS-232，再增加一个 RS-485 接口跑 38400，其他接口不要动，继续优化布局布线。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "lockRefs": [
+            "J1",
+            "J11",
+            "J12",
+            "J14",
+            "J2",
+            "J21",
+            "J22",
+            "J24",
+            "J3"
+          ],
+          "tidy": true,
+          "refine": true,
+          "links": [
+            {
+              "type": "can",
+              "rate": 500000
+            },
+            {
+              "type": "485",
+              "rate": 115200,
+              "format": "8N1"
+            },
+            {
+              "type": "485",
+              "rate": 38400,
+              "format": "8N1"
+            },
+            {
+              "type": "uart",
+              "rate": 115200,
+              "format": "8N1",
+              "level": "ref"
+            }
+          ]
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        96,
+        68
+      ],
+      "radius": 3,
+      "ports": [
+        [
+          "can",
+          500000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ],
+        [
+          "485",
+          115200,
+          "",
+          "8N1",
+          "THVD1410DR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "485",
+          38400,
+          "",
+          "8N1",
+          "THVD1410DR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "uart",
+          115200,
+          "ref",
+          "8N1",
+          "TXU0101DBVR",
+          3,
+          "PB10",
+          "PB11"
+        ]
+      ],
+      "parts": 77,
+      "unit": 62.05,
+      "pins": 258,
+      "nc": 15,
+      "nets": 54,
+      "checks": 24,
+      "routing": {
+        "mm": 1056.31,
+        "bends": 132,
+        "signalVias": 4,
+        "groundVias": 44,
+        "powerVias": 27,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0,
+        "busVias": 0,
+        "pump": 0,
+        "attempts": 19,
+        "complete": 17,
+        "traces": 181,
+        "vias": 77,
+        "placements": 2,
+        "routed": 1
+      },
+      "assembly": {
+        "parts": 77,
+        "unique": 29,
+        "pins": 258,
+        "smd": 64,
+        "tht": 13,
+        "directions": 28,
+        "different": [
+          "D1",
+          "D11",
+          "D12",
+          "D13",
+          "U14",
+          "U24",
+          "D14"
+        ],
+        "pickSha256": "dd91687d88320df942e55725e6f53f89bfc0a69eb3e0e07cd43c2a4cf16f944f"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T13:31:16.140Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 6,
+          "stations": 4710,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 313,
+        "ipcPins": 258,
+        "ipcVias": 77,
+        "plated": 115,
+        "nonPlated": 4,
+        "groundAreaMm2": 6069.18,
+        "powerAreaMm2": 6041.96,
+        "gerberSha256": "b5dcc540216891e47931c5d70a5d9fe620879d354fd836218d4cd0c08e545620",
+        "ipcSha256": "a6c9abf463c1ca765302e83119bfe796e50fcaecf73b3c06f1231a15faf1b830",
+        "schematicSha256": "e0644ea71ccd4674eec1451c972233ffcb0409197acab8a75c0a77a450c329de",
+        "pcbSha256": "362ea5e0ca63f64154d53868166479adad04718f67f335e6a2d932426aa00863"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4768,
+        "staticRamBytes": 4832,
+        "profile": "C47AC32C9518",
+        "sourceSha256": "eb8604b720dee12368c1a5dbe6a063897638c903fbd2b5509871271a3743f10e",
+        "fileSha256": "307776d25e12767e854067f94e67a06b18dd3a403d29af70323f7f28aa98e8f2"
+      },
+      "lockedJacks": [
+        "J1",
+        "J11",
+        "J12",
+        "J14",
+        "J2",
+        "J21",
+        "J22",
+        "J24",
+        "J3"
+      ],
+      "kept": {
+        "traces": 159,
+        "vias": 67
+      },
+      "highImpedance": [
+        {
+          "port": "P4",
+          "en": "PB1",
+          "pullDown": "R84",
+          "receiver": "U24"
+        }
+      ],
+      "repeat": {
+        "key": "swap",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 77,
+        "mm": 1056.31,
+        "files": 4
+      },
+      "loop": {
+        "case": "swap",
+        "model": "STM32F072C8T6",
+        "profile": "C47AC32C9518",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 2000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "swap",
+        "size": [
+          96,
+          68
+        ],
+        "npth": 4,
+        "pth": 38,
+        "locations": 18,
+        "outlineSha256": "bef50ab757b4d230d99d529c354c79b020bbc981bc4d8f3adfcdba39d9a660dd"
+      },
+      "copper": {
+        "case": "swap",
+        "pins": 258,
+        "vias": 77,
+        "pth": 115,
+        "npth": 4,
+        "nets": 54,
+        "nc": 15,
+        "layers": {
+          ".GTL": 154,
+          ".G1": 62,
+          ".G2": 87,
+          ".GBL": 111
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
+    },
+    {
+      "key": "retime",
+      "revision": 2,
+      "request": "接口和走线都保持不动，P1 改为 250K，P3 改为 19200 8E1，电脑断联 1 秒撤销许可。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "lockRoutes": true,
+          "lockRefs": [
+            "J1",
+            "J11",
+            "J12",
+            "J13",
+            "J14",
+            "J2",
+            "J21",
+            "J22",
+            "J24",
+            "J3"
+          ],
+          "idleMs": 1000,
+          "links": [
+            {
+              "type": "can",
+              "rate": 250000
+            },
+            {
+              "type": "485",
+              "rate": 115200,
+              "format": "8N1"
+            },
+            {
+              "type": "232",
+              "rate": 19200,
+              "format": "8E1"
+            },
+            {
+              "type": "uart",
+              "rate": 115200,
+              "format": "8N1",
+              "level": "ref"
+            }
+          ]
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        96,
+        68
+      ],
+      "radius": 3,
+      "ports": [
+        [
+          "can",
+          250000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ],
+        [
+          "485",
+          115200,
+          "",
+          "8N1",
+          "THVD1410DR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "232",
+          19200,
+          "",
+          "8E1",
+          "TRS3221EIPWR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "uart",
+          115200,
+          "ref",
+          "8N1",
+          "TXU0101DBVR",
+          3,
+          "PB10",
+          "PB11"
+        ]
+      ],
+      "parts": 79,
+      "unit": 64.72,
+      "pins": 270,
+      "nc": 16,
+      "nets": 59,
+      "checks": 24,
+      "routing": {
+        "mm": 1084.96,
+        "bends": 140,
+        "signalVias": 4,
+        "groundVias": 47,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0,
+        "busVias": 0,
+        "pump": 4.28,
+        "attempts": 0,
+        "complete": 0,
+        "traces": 187,
+        "vias": 81,
+        "placements": 1,
+        "routed": 1
+      },
+      "assembly": {
+        "parts": 79,
+        "unique": 30,
+        "pins": 270,
+        "smd": 67,
+        "tht": 12,
+        "directions": 27,
+        "different": [
+          "D1",
+          "D11",
+          "D12",
+          "D13",
+          "U14",
+          "U24",
+          "D14"
+        ],
+        "pickSha256": "24dcf338db44f6b2980b5e1a95929f45fa8d76617709c0e809d0ed91160e0f71"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T13:32:55.667Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 4,
+          "stations": 3148,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 327,
+        "ipcPins": 270,
+        "ipcVias": 81,
+        "plated": 117,
+        "nonPlated": 4,
+        "groundAreaMm2": 6076.14,
+        "powerAreaMm2": 6046.8,
+        "gerberSha256": "55d6c955f66d0cf162594c3a26c1e969dc99d027cd901342dc655facd498e5ee",
+        "ipcSha256": "9e0bbb4591efb95900f56d04382dd13f55da89c25b4b7a446abac843c9845161",
+        "schematicSha256": "2d2f7d0b3fcd40a25b5315f0adc02acbcdfd9139a03db185861ec568d4cfe969",
+        "pcbSha256": "2a5b5747b9c4a3bf065907e1d630c6daa79065073933aa63ae191ff4ea9b05df"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4768,
+        "staticRamBytes": 4832,
+        "profile": "2D2297CD9100",
+        "sourceSha256": "8124cbc8c3ee82243b895798e38b15f4f8593f0aa4092226731f3277c9be1ba7",
+        "fileSha256": "981b96f11e53a5a90791a382ef2c8518e71bf571025ad8af90fabb6df3e56c4f"
+      },
+      "preserved": {
+        "traces": 187,
+        "vias": 81,
+        "connectors": 10,
+        "plots": {
+          "files": 16,
+          "changed": [],
+          "match": true
+        },
+        "changes": []
+      },
+      "highImpedance": [
+        {
+          "port": "P4",
+          "en": "PB1",
+          "pullDown": "R84",
+          "receiver": "U24"
+        }
+      ],
+      "repeat": {
+        "key": "retime",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 79,
+        "mm": 1084.96,
+        "files": 4
+      },
+      "loop": {
+        "case": "retime",
+        "model": "STM32F072C8T6",
+        "profile": "2D2297CD9100",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 1000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "retime",
+        "size": [
+          96,
+          68
+        ],
+        "npth": 4,
+        "pth": 36,
+        "locations": 17,
+        "outlineSha256": "bef50ab757b4d230d99d529c354c79b020bbc981bc4d8f3adfcdba39d9a660dd"
+      },
+      "copper": {
+        "case": "retime",
+        "pins": 270,
+        "vias": 81,
+        "pth": 117,
+        "npth": 4,
+        "nets": 59,
+        "nc": 16,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 61,
+          ".G2": 88,
+          ".GBL": 113
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P1_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
       }
     }
   ],

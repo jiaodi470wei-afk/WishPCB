@@ -1,6 +1,8 @@
 import {isDeepStrictEqual as same} from 'node:util'
 import {benchSearch} from '../auto/bench-plan.mjs'
 import {routeScore,routeSummary} from '../auto/quality.mjs'
+import {defaultRadius,validRadius} from '../outline.mjs'
+import {jobCount,withRoutes} from '../auto/parallel-route.mjs'
 import {stackSelection} from '../stack.mjs'
 import {assemblyDelta} from '../../web/capture.js'
 import {parameters,poses,hubSpec,fields} from './config.mjs'
@@ -8,16 +10,32 @@ import {checkHub,pathQuality} from './check.mjs'
 import {families,titleFor,label,ids,rateText,levelText,inferred,alternatives as frontEnds} from './catalog.mjs'
 
 export const scoreHub=q=>routeScore(q)+q.changes*26+q.data*.33+q.crystal*2+q.skew*20+q.short*2+q.sharp*100
-const {estimate:estimateHub,choose}=benchSearch({key:'hub',families,parameters,poses,makeSpec:hubSpec,
+const {estimate:estimateHub,choose,firstBoards}=benchSearch({key:'hub',families,parameters,poses,makeSpec:hubSpec,
   compatible:(a,b)=>same(a.io.map(p=>[p.controller,p.en,p.led]),b.io.map(p=>[p.controller,p.en,p.led])),
   titleFor,check:checkHub,pathQuality,scoreBoard:scoreHub})
 export {estimateHub}
+
+// Preparation can fail on an incomplete or impossible request. The normal
+// planner alone owns all input checks and error messages.
+export async function freshHubJob(intent,run){
+  const jobs=jobCount()
+  if(jobs<2||!intent?.hub||intent.refine||intent.lockRefs||intent.lockRoutes)return run()
+  let boards
+  try{
+    const {cornerRadiusMm=defaultRadius,...rest}=intent,r=parameters(rest)
+    if(r.tidy&&validRadius(cornerRadiusMm)&&r.links.length>=2){
+      const counts=r.layerCount==='auto'?[2,4]:[r.layerCount]
+      boards=counts.flatMap(l=>firstBoards(r,l,{cornerRadiusMm}))
+    }
+  }catch{}
+  return boards?.length?withRoutes(boards,run,jobs):run()
+}
 
 function notes(base,spec,board){
   if(!base)return [board.components.length+' 个元件，'+spec.widthMm+' × '+spec.heightMm+' mm。']
   const result=assemblyDelta(board,base.board)
   const a=base.spec.requirements,b=spec.requirements
-  const method={txHiZ:'TTL 发送独立高阻',idleMs:'失联撤销许可 ms',ordered:'保持端口顺序',armKey:'发送许可键',indicator:'许可指示灯',
+  const method={compact:'紧凑尺寸',txHiZ:'TTL 发送独立高阻',idleMs:'失联撤销许可 ms',ordered:'保持端口顺序',armKey:'发送许可键',indicator:'许可指示灯',
     activity:'活动灯',termination:'差分端接',silent:'CAN 硬件静默',tidy:'优化布线'}
   for(const [k,v] of Object.entries(b)){
     if(k==='links'||same(v,a[k]))continue

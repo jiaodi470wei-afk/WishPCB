@@ -79,11 +79,11 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 <main class="wide">
 <aside aria-label="检索工程">
 <div class="picker"><div class="flex"><h2>按功能找板</h2><button type="button" class="ghost" id="clear">重置筛选</button></div>
-<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜料号或组合，如 CAN 2路485">
+<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜接口、尺寸、料号或预算" title="例如 CAN 2路485，或 ≤100×70 mm 65元 R3">
 <div class="segment" id="groups"><button data-group="" aria-pressed="true">全部</button><button data-group="case">典型需求</button><button data-group="matrix">组合覆盖</button></div>
 <div id="buses" aria-label="同时包含所选接口"></div>
 <div class="row"><select id="count" aria-label="端口数"><option value="">全部口数</option><option value="1">单口</option><option value="2">双口</option><option value="3">三口</option><option value="4">四口</option></select>
-<select id="sort" aria-label="排序方法"><option value="default">默认顺序</option><option value="unit">物料估价低优先</option><option value="signalVias">信号过孔少优先</option><option value="mm">走线总长短优先</option></select></div>
+<select id="sort" aria-label="排序方法"><option value="default">默认顺序</option><option value="unit">物料估价低优先</option><option value="area">板面积小优先</option><option value="signalVias">信号过孔少优先</option><option value="mm">走线总长短优先</option></select></div>
 <div class="row"><select id="mode" aria-label="电路特性"><option value="">全部电路特性</option><option value="gated">TTL 自动高阻</option><option value="manual">TTL 手动断开</option><option value="silent">CAN 硬件静默</option><option value="soft">CAN 软件监听</option><option value="fast">高速异步口</option></select>
 <select id="layers" aria-label="板层数"><option value="">全部层数</option><option value="2">双层板</option><option value="4">四层板</option></select></div>
 <p id="number" role="status"></p></div><div id="matches"></div></aside>
@@ -97,12 +97,15 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 <div class="specs" id="facts"></div></div>
 <div class="under"><a id="review" target="_blank" rel="noopener"><strong>双图联查</strong><small>整路与单网高亮</small></a>
 <a id="sheet" target="_blank" rel="noopener"><strong>原生原理图</strong><small>嘉立创导出 PDF</small></a>
+<a id="copper" target="_blank" rel="noopener"><strong>铜层与探针</strong><small>实铺铜与通断预期</small></a>
 <a id="assembly" target="_blank" rel="noopener"><strong>装配核对</strong><small>1 脚与同料朝向</small></a>
 <a id="bench" target="_blank" rel="noopener"><strong>首板联调</strong><small>接线、流量与实测表</small></a>
 <a id="console" target="_blank" rel="noopener"><strong>电脑端收发</strong><small>可试用离线示例</small></a></div>
 </div>
 <div class="panel">
-<div class="lead"><h2>实际排针顺序</h2><div class="ports-links"><a id="map" download>端口表 ↓</a><a id="stock" download>备料表 ↓</a><a id="extras" download>辅件 ↓</a></div></div>
+<div class="lead"><h2>装配空间</h2><div class="ports-links"><a id="fit" target="_blank" rel="noopener">1∶1 孔位图 ↗</a><a id="outline" download>板框 DXF ↓</a><a id="access" download>接口 DXF ↓</a><a id="points" download>孔位表 ↓</a></div></div>
+<p class="note" id="fitDetail"></p>
+<div class="lead" style="margin-top:20px"><h2>实际排针顺序</h2><div class="ports-links"><a id="map" download>端口表 ↓</a><a id="stock" download>备料表 ↓</a><a id="extras" download>辅件 ↓</a></div></div>
 <div class="scroll"><table><thead><tr><th>从左到右</th><th>接口</th><th>1 脚起</th><th>速率</th><th>收发方案</th><th>主控 TX / RX</th></tr></thead><tbody id="links"></tbody></table></div>
 <div id="guardrails"></div><p class="note">元件面朝上，USB-B 朝右。仅用于共地低压台架。主机链路共享带宽，请按实际流量核算。物料为估价，不含制板、装配、下载器、线缆和跳帽。</p></div>
 <div class="panel"><div class="lead"><h2 id="request">输入需求</h2><button class="ghost" id="copy">复制需求</button></div>
@@ -115,6 +118,7 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 </main>
 <script>
 'use strict'
+const drawings=/*DRAWINGS*/
 const records=/*RECORDS*/
 /*LIBRARY*/
 </script>

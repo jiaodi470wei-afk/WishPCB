@@ -64,12 +64,32 @@ with sync_playwright() as pw:
                 p.select_option('#mode','gated')
                 assert items.count()>=3
                 p.select_option('#layers','2')
-                assert items.count()==1 and '两层单口' in p.inner_text('#title')
+                assert items.count()==sum(r['layers']==2 and bool(r.get('highImpedance')) for r in rows)
+                p.click('#matches button[data-key=highz]')
+                assert '两层单口' in p.inner_text('#title')
                 p.click('#clear')
                 for query in ['CAN 2路485 TTL','TTL 双485 CAN','CAN + RS-485×2 + TTL']:
                     p.fill('#search',query)
                     assert items.count()>=1,query
                     assert p.locator('#matches button[data-key=implicit]').count()==1
+                if any(r['key']=='compact' for r in rows):
+                    p.click('#clear')
+                    for query in ['≤100×70 mm 65元 R3','10×7厘米以内 65元以内 R3','板框不超100x70 预算65元 圆角R3']:
+                        p.fill('#search',query)
+                        assert items.count()==sum(r['unit']<=65 and r['size'][0]<=100 and r['size'][1]<=70 and r['radius']==3 for r in rows),query
+                        assert p.locator('#matches button[data-key=compact]').count()==1
+                    p.fill('#search','96 × 68 mm 63元 2路485')
+                    assert items.count()==1
+                    assert '原位替换' in p.inner_text('#title')
+                    p.click('#parent')
+                    expect(p.locator('#title')).to_have_text('紧凑四口研发台架')
+                    assert p.inner_text('#links').startswith('P3')
+                    p.fill('#search','R5 100x70')
+                    assert p.locator('#matches button[data-key=exact]').count()==1
+                    p.fill('#search','')
+                    p.select_option('#sort','area')
+                    assert items.first.get_attribute('data-key')=='mini'
+                    p.click('#clear')
                 if any(isinstance(r['key'],int) and r['key']>293 for r in rows):
                     p.click('#clear')
                     p.click('[data-group=matrix]')
@@ -96,8 +116,17 @@ with sync_playwright() as pw:
                     assert 'bench.html' in z.namelist()
                     assert 'native/gerber.zip' in z.namelist()
                     project=json.loads(z.read('design.json'))['id']
+                    if p.locator('#outline').count():
+                        for key,filename in [('outline','outline-mount.dxf'),('access','access-map.dxf'),('points','access.csv')]:
+                            with p.expect_download() as request:
+                                p.click('#'+key)
+                            assert request.value.path().read_bytes()==z.read('mechanical/'+filename)
+                        assert p.locator('#fit').get_attribute('href').endswith('fit-check.pdf')
+                        assert '2.81 mm' in p.inner_text('#fitDetail')
                 else:assert json.loads(z.read('manifest.json'))['project']==project
-        for k,match in [('review','[data-lane]'),('bench','#strip button'),('assembly','#board g[data-ref]'),('console','#demo')]:
+        tools=[('review','[data-lane]'),('bench','#strip button'),('assembly','#board g[data-ref]'),('console','#demo')]
+        if p.locator('#copper').count():tools.append(('copper','#drawing [data-p]'))
+        for k,match in tools:
             with p.expect_popup() as pending:p.click('#'+k)
             new=pending.value
             new.wait_for_selector(match)

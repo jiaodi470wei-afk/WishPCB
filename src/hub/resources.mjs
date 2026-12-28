@@ -48,6 +48,12 @@ export function allocate(r,d,pose){
   const peripherals=[...hw.serial]
   if(pose.assign===1)peripherals.reverse()
   if(pose.assign===2)peripherals.push(peripherals.shift())
+  if(pose.assign>=3){
+    if(peripherals.length!==3||pose.assign>5)throw Error('当前串口数量无法使用此引脚排列。')
+    // The remaining three permutations of the independent F072 UARTs.
+    const [a,b,c]=peripherals
+    peripherals.splice(0,3,...[[a,c,b],[b,a,c],[c,a,b]][pose.assign-3])
+  }
   const io=r.links.map(({type,rate,level,format},i)=>{
     const e={type,rate,i,...(level?{level}:{}),...(format?{format}:{})}
     if(type==='uart'&&r.txHiZ)e.txHiZ=true

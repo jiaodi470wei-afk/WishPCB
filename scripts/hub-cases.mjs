@@ -1,4 +1,4 @@
-// Functional requests only. Each revision below branches directly from the main design.
+// Functional requests only. Revision parents are explicit so a compact design never inherits the larger board.
 export const primary="研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。分口显示时间戳、收发十六进制，能筛选并导出 CSV。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。"
 export const requests={
   "implicit":"做一块共地 USB 通信调试板，帮我同时调试一条经典 CAN、两路 RS-485 和目标板的 TTL 串口，能看每口收发记录，按键确认后才允许发送，板框 R3，自动选层。",
@@ -14,4 +14,15 @@ export const requests={
   "highz": "共地 USB 转单路 3.3 V TTL 串口，监听时 TX 高阻，许可后发短帧，接收保持开启。按键许可，独立活动灯，9600，R3 圆角，双层板，优化布线。",
   "trioz": "USB 转串口调试板，三路分别为 1.8 V TTL 115200、3.3 V TTL 57600、5 V TTL 9600，全部逻辑发送端撤销许可时自动高阻，接收常开。按输入顺序排列，R3 圆角，自动选层，优化布线。"
 }
-export const revisions=['fast','alt','deep','quiet','guard']
+export const enclosures={
+  "compact": "研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框不超过 100 × 70 mm，尽量紧凑。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。",
+  "exact": "研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框精确为 100 × 70 mm。单板物料 160 元以内，四角 R5，四个 3.2 mm 非金属化安装孔，四层板，优化布局布线。",
+  "duplex": "在小型机壳中用一块 USB 通信调试板收发一条 250k 的 CAN、全双工 RS-422 230400 8N2、半双工 RS-485 19200 8E1 和 3.3V TTL 115200，逻辑口监听时 TX 高阻，按键允许发送，独立活动灯，差分对跳帽端接，自动选层，板框不超过 10 × 7 cm，尽量紧凑，四角 R3。",
+  "mini": "USB 通信调试板，要在电脑上一边看 9600 波特的 485，一边看目标板 3V3 串口 115200，收发短帧，逻辑口撤销许可后 TX 自动高阻并保持接收，单板物料 65 元内，板框尽量紧凑，四角 R3，双层板，优化布局布线。"
+}
+export const panelChanges={
+  "swap": "去掉 RS-232，再增加一个 RS-485 接口跑 38400，其他接口不要动，继续优化布局布线。",
+  "retime": "接口和走线都保持不动，P1 改为 250K，P3 改为 19200 8E1，电脑断联 1 秒撤销许可。"
+}
+export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact'}
+export const revisions=Object.keys(parentOf)

@@ -83,8 +83,12 @@ function drawing(board,page){
   text(68,ruler,'50 mm',3,blue,true)
   circle(95,ruler-1,.82,copper,.1,copper)
   text(98,ruler,'Pin 1',3,quiet,false,'1 脚')
-  text(117,ruler,'H1-H4    /    '+holes[0].drill+' mm    /    '+n(w-6)+' x '+n(h-6)+' mm',3,quiet,false,
-    '安装孔    '+holes[0].drill+' mm    /    中心距    '+n(w-6)+' × '+n(h-6)+' mm')
+  // The centres move inwards for larger mounting holes and corner radii.
+  // Exclude locating pins and unplated holes belonging to components.
+  const mounts=holes.filter(p=>!p.owner).slice(0,4)
+  const pitch=k=>n(Math.max(...mounts.map(p=>p[k]))-Math.min(...mounts.map(p=>p[k])))
+  text(117,ruler,'H1-H4    /    '+mounts[0].drill+' mm    /    '+pitch('x')+' x '+pitch('y')+' mm',3,quiet,false,
+    '安装孔    '+mounts[0].drill+' mm    /    中心距    '+pitch('x')+' × '+pitch('y')+' mm')
   const rowY=ruler+14
   const instrument=components[0].feature==='instrument'
   const panel=instrument||!!board.stm32||!!board.core||components[0].feature==='panel'
