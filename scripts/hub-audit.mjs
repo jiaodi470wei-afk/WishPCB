@@ -21,6 +21,7 @@ import {caseNames,caseText,home,saved,inspectVersion,option} from './hub-qualify
 import {isDeepStrictEqual as equalObject} from 'node:util'
 import {parentOf} from './hub-cases.mjs'
 import {placementData} from '../src/hub/assembly.mjs'
+import {mountModel} from '../src/hub/mount.mjs'
 import {inspectReference} from './hub-reference.mjs'
 export const digest=data=>createHash('sha256').update(data).digest('hex')
 const sourcing=new Map(JSON.parse(await readFile(new URL('../docs/hub-parts-20.json',import.meta.url),'utf8')).map(p=>[p.lcsc,p]))
@@ -135,8 +136,8 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(['main','guard','compact','line'].includes(key)){
-    const text=(key==='line'?caseText.line:key==='compact'?caseText.compact:caseText.main)
+  if(['main','guard','compact','line','mount'].includes(key)){
+    const text=(key==='guard'?caseText.main:caseText[key])
       .replace('自动选层','四层板').replace('优化布局布线','常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
     const a=plan((await parseWish(text)).intent)
@@ -151,11 +152,20 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     facts.baseline=route(a.selection.routing)
     for(const k of ['mm','bends','signalVias'])assert.ok(facts.routing[k]<facts.baseline[k])
   }
-  if(['line','shift'].includes(key)){
+  if(key==='mount'){
+    const h=mountModel(v)
+    assert.equal(h.contacts.length,0)
+    assert.equal(h.holes.length,4)
+    assert.ok(v.checks.some(c=>c.id==='hub-support'&&c.ok))
+    facts.support={diameter:s.hub.supportMm,requested:s.hub.supportMarginMm,inset:s.mountingInsetMm,
+      usb:s.usbCenterY,minRadius:Math.min(...h.holes.map(o=>o.radius))}
+    assert.ok(facts.support.minRadius>=facts.support.diameter/2+facts.support.requested)
+  }
+  if(['line','shift','mount'].includes(key)){
     facts.endpoints=s.hub.io.map(e=>e.peer)
     assert.deepEqual(facts.endpoints,['PLC','打印机','HMI','控制器'])
     assert.deepEqual(s.hub.io.map(e=>e.slot),[0,1,2,3])
-    assert.deepEqual(s.hub.io.map(e=>e.rate),key==='line'?[9600,19200,115200,250000]:[115200,19200,115200,500000])
+    assert.deepEqual(s.hub.io.map(e=>e.rate),key!=='shift'?[9600,19200,115200,250000]:[115200,19200,115200,500000])
     for(const name of facts.endpoints)assert.ok(files['WishPCB/sch/Schematic1/P1.esch2'].toString().includes(name))
   }
   if(['fast','alt','deep','retime','shift'].includes(key))facts.preserved=locked(base,v,files)

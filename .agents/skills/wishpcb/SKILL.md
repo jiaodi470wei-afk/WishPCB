@@ -30,6 +30,7 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 - 只提取用户明示的速率 `rate`，单位 bit/s，串口格式用 `format`。仅 TTL 口设置 `level`，数值为 1.8、2.5、3.3、5 或跟随目标板参考的字符串 `ref`。省略的速率和电平由规划器补齐并列在设计假设中。多口速率归属不清时，不能静默补默认值或随意分配。
 - 自动选层用 `layerCount:"auto"`，明确板边次序用 `ordered:true`。按键许可、活动灯、端接与断联超时分别用 `armKey`、`activity`、`termination`、`idleMs`。TTL 发送端未许可时独立高阻、接收常开用 `txHiZ:true`。无此电路时要拔下 TX 跳帽才物理断开。USB 与对端共地，不能把共地调试器当成隔离产品。
 - 给尺寸上限用 `maxWidthMm`、`maxHeightMm`，精确板框用 `widthMm`、`heightMm`。尽量小用 `compact:true`。板框不包含接头外伸、插拔余量和壳壁。请按 `mechanical/` 核对板框与插座投影。
+- 安装孔径 `drillMm`、圆形绝缘支承外径 `supportMm`、单侧预留 `supportMarginMm` 分别按毫米提取，仅传明示值。改版保留原孔位，无法容纳时说明冲突。`fit-3d.html` 和 `mechanical/board-fit.step` 是装配空间示意，需另核实际封装、高度和公差。
 - 改版以父版为基准。锁所有接口包含 USB、SWD、BOOT、外部口与跳帽，按父版真实位号传 `lockRefs`。只锁接口时不要擅自锁线。替换一口并保留其余接口时，原位改对应的逻辑槽，锁住其他接口及相应跳帽，不能先删口再给后续端口重新编号。元件封装或接线变化与已锁对象冲突时报告冲突。见 [宿主示例](../../../docs/agent.md)。
 - 使用 `node scripts/wish.mjs --host --firmware --open` 可生成配套工程、程序和可见副本。只在用户要求打开时加 `--open`。交付时区分专业版复验、虚拟外设回放和实板实测。附上 `copper.html` 铜层、按接口选测点与裸板通断检查表、`assembly.html` 装配核对、`bench.html` 接线和带宽试算、`firmware/link.html` 电脑端工具。程序与电脑端按配置码配对。需要控制发送时说明按键、许可和心跳超时。
 

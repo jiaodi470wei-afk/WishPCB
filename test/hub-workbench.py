@@ -62,10 +62,18 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         with p.expect_download() as down:p.click('[href="/api/copper/'+design+'"]')
         copper=Path(down.value.path()).read_bytes()
         assert design.encode() in copper
+        with p.expect_popup() as popup:p.click('[href="/api/fit3d/'+design+'"]')
+        viewer=popup.value
+        viewer.wait_for_selector('#holes button')
+        assert viewer.inner_text('#version')==design
+        with viewer.expect_download() as f:viewer.click('#step')
+        step=Path(f.value.path()).read_bytes()
+        viewer.close()
         with p.expect_download() as down:p.click('[href="/api/mechanical/'+design+'"]')
         with ZipFile(down.value.path()) as z:
             assert z.testzip()==None
-            assert set(z.namelist())=={'fit-check.pdf','mechanical/outline-mount.dxf','mechanical/access-map.dxf','mechanical/access.csv','mechanical/README.txt'}
+            assert set(z.namelist())=={'fit-check.pdf','mechanical/outline-mount.dxf','mechanical/access-map.dxf','mechanical/access.csv','mechanical/README.txt','fit-3d.html','mechanical/board-fit.step'}
+            assert step==z.read('mechanical/board-fit.step')
             drawings={name:z.read(name) for name in z.namelist()}
             assert drawings['fit-check.pdf'].startswith(b'%PDF-')
             assert design.encode() in drawings['mechanical/README.txt']

@@ -14,6 +14,7 @@ TOP = {"index.html", "README.txt", "records.json"}
 FILES = {"pcb.svg", "sheet.svg", "review.html", "bench.html", "assembly.html", "native/pcb.png",
          "native/schematic.pdf", "firmware/link.html", "channel-map.csv",
          "procurement.csv", "accessories.csv", "native-check.json"}
+SOLID = {"mechanical/board-fit.step", "fit-3d.html"}
 MECHANICAL = {"fit-check.pdf", "mechanical/outline-mount.dxf", "mechanical/access-map.dxf",
               "mechanical/access.csv", "mechanical/README.txt"}
 ENTRY = re.compile(r"projects/([a-z]+|c\d{3})-([a-f0-9]{12})/(.+)")
@@ -50,7 +51,7 @@ def inventory(folder):
         ref, signature, leaf = info.groups()
         group = parts.setdefault(ref, {"dir": signature, "files": set()})
         require(group["dir"] == signature, name)
-        if leaf in FILES or leaf in MECHANICAL or leaf == 'copper.html':
+        if leaf in FILES or leaf in MECHANICAL or leaf in SOLID or leaf == 'copper.html':
             group["files"].add(leaf)
         else:
             archive = ARCHIVE.fullmatch(leaf)
@@ -68,6 +69,8 @@ def inventory(folder):
     contents = FILES | MECHANICAL if any(item["files"] & MECHANICAL for item in parts.values()) else FILES
     if any('copper.html' in item['files'] for item in parts.values()):
         contents = contents | {'copper.html'}
+    if any(item['files'] & SOLID for item in parts.values()):
+        contents = contents | SOLID
     for key in keys:
         ref = "c%03d" % key if isinstance(key, int) else key
         item = parts.get(ref)

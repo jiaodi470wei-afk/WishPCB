@@ -1,5 +1,6 @@
 import {clockFor} from '../stm32/config.mjs'
-import {mountingDrills,cornerInset,mounting} from '../stm32/mechanics.mjs'
+import {supportPlan} from './support.mjs'
+import {mountingDrills} from '../stm32/mechanics.mjs'
 import {label,linkDefaults} from './catalog.mjs'
 import {peerTag} from './lab-terms.mjs'
 import {allocate} from './resources.mjs'
@@ -7,6 +8,7 @@ import {frameFor,fitting} from './frame.mjs'
 
 export const fields={idleMs:['许可超时 ms',500,30000],bufferBytes:['接收缓存 B',128,4096],
   flashKB:['Flash KiB',0,128],ramKB:['SRAM KiB',0,20],quantity:['数量',1,10000],
+  supportMm:['绝缘支承外径 mm',3.5,8],supportMarginMm:['支承单侧预留 mm',0,1],
   widthMm:['板宽 mm',82,180],heightMm:['板高 mm',68,140],
   maxWidthMm:['板宽上限 mm',82,300],maxHeightMm:['板高上限 mm',68,300],budgetCny:['物料预算 元',1,10000]}
 const flags=['compact','txHiZ','ordered','silent','activity','indicator','armKey','termination','tidy']
@@ -26,9 +28,12 @@ export function parameters(intent,base){
   if(intent.refine)r.tidy=true
   for(const [k,[title,lo,hi]] of Object.entries(fields)){
     if(!(k in r))continue
-    if(!Number.isFinite(r[k])||k!=='budgetCny'&&!Number.isInteger(r[k])||r[k]<lo||r[k]>hi)
+    const hundredths=['supportMm','supportMarginMm'].includes(k)
+    if(!Number.isFinite(r[k])||k!=='budgetCny'&&(hundredths?+r[k].toFixed(2)!==r[k]:!Number.isInteger(r[k]))||r[k]<lo||r[k]>hi)
       throw Error(title+' 范围为 '+lo+' 至 '+hi+'。')
   }
+  if('supportMarginMm' in r&&!r.supportMm)throw Error('支承余量需要同时给出垫圈或螺钉头外径。')
+  if(r.supportMm)r.supportMarginMm??=.2
   if(![2,4,'auto'].includes(r.layerCount)||!mountingDrills.includes(r.drillMm))throw Error('请核对叠层与安装孔。')
   if(!Array.isArray(r.links)||!r.links.length||r.links.length>4)throw Error('请给出 1 至 4 个通信端口及对应速率。')
   r.links=r.links.map((e,i)=>{
@@ -60,7 +65,8 @@ export function parameters(intent,base){
     if(['widthMm','heightMm','drillMm'].some(k=>intent[k]!=null&&r[k]!==base.spec[k]))throw Error('改版保留板框与孔位。')
     if(r.layerCount!=='auto'&&r.layerCount!==base.spec.layerCount)throw Error('改版保留原叠层。')
   }
-  frameFor(r,base)
+  const {widthMm,heightMm}=frameFor(r,base)
+  if(base&&r.supportMm)supportPlan(r,base.spec.cornerRadiusMm,widthMm,heightMm,base)
   return r
 }
 const poseSet=[[0,0,0,0,0],[0,0,1,0,0],[3,0,1,1,0],[-3,0,1,1,1],[0,1,1,0,1],[2,2,1,1,0],[-4,2,1,0,0],[4,0,1,0,1],
@@ -99,14 +105,12 @@ export function poses(r,base,refine){
 export function hubSpec(r,d,layerCount,profile,placement,base){
   const hub={...r,...allocate(r,d,placement)}
   const {widthMm,heightMm}=frameFor(r,base)
-  const inset=base?mounting(base.spec).inset:cornerInset(r.drillMm,profile.cornerRadiusMm)
-  if(inset<cornerInset(r.drillMm,profile.cornerRadiusMm)||inset>cornerInset(r.drillMm,6)||!Number.isInteger(8*inset))
-    throw Error('圆角与安装孔冲突。')
+  const mounting=supportPlan(r,profile.cornerRadiusMm,widthMm,heightMm,base)
   const requested={oscillator:'hse',clockMHz:d.maxMHz}
   return {auto:true,stm32:true,controller:'stm32',application:true,usbLink:true,mcu:d.model,requested,clock:clockFor(d,requested),
     logicV:3.3,inputV:5,rail:'3V3',baud:921600,uart1:true,uart2:false,i2c:false,spi:0,adc:0,pwm:0,gpio:0,
     buzzer:false,userKey:false,statusLed:false,powerLed:false,light:false,humidity:false,alarm:null,
     widthMm,heightMm,drillMm:r.drillMm,flashKB:r.flashKB,ramKB:r.ramKB,
     ...(layerCount===2?{usbProtector:'TPD2E2U06QDBZRQ1'}:{}),
-    quantity:r.quantity,budgetCny:r.budgetCny,layerCount,...profile,tidy:r.tidy,hub,placement,requirements:r,mountingInsetMm:inset}
+    quantity:r.quantity,budgetCny:r.budgetCny,layerCount,...profile,tidy:r.tidy,hub,placement,requirements:r,...mounting}
 }

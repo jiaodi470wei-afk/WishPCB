@@ -37,7 +37,8 @@ if(byId('main')&&byId('guard')){byId('main').peer='guard';byId('guard').peer='ma
 const endpointNames=[...new Set(records.flatMap(r=>r.info.endpoints??[]))]
 function searchTerms(input){
   const terms=[],counts=new Map(),rules=[]
-  const {rest,accept}=channelQuery(input,endpointNames)
+  const fit=fitQuery(input)
+  const {rest,accept}=channelQuery(fit.rest,endpointNames)
   const s=rest
     .replace(/(?:^|[\s,，、+])(?:板框|板子|尺寸|外形)?\s*(≤|<=|不超过|最大|不超)?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)?\s*[×*X乘]\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)?\s*(以内|之内|内)?(?=$|[\s,，、+])/g,
       (_,cap,a,u,b,v,tail)=>{
@@ -67,7 +68,7 @@ function searchTerms(input){
     })
     .replace(/(\d+(?:\.\d+)?)\s+V\b/g,'$1V')
   for(const token of s.split(/[\s,，、+与和及]+/))if(normalize(token))terms.push(normalize(token))
-  return r=>accept(r.info)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
+  return r=>fit.accept(r.fit)&&accept(r.info)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
 }
 const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.info.endpoints??[],...r.modes.values(),
   ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack])].join('·'))]))
@@ -109,8 +110,8 @@ function select(r,scroll=false){
   document.title=r.title+' · 愿板通信工程库'
   $('type').textContent=(r.group==='case'?(parent?'增量改版':'典型需求'):'组合 '+r.ref.slice(1))+'　/　'+f.layers+' 层　/　'+r.id
   $('proof').textContent='原生 ERC '+p.erc+'　DRC '+p.drc+'　网表一致'
-  $('fitDetail').textContent='板框 '+f.size.join(' × ')+' mm，'+(f.radius?'R'+f.radius:'直角')+'。按实际大小打印，核量 50 mm 标尺。DXF 以左下角为原点，接口图仅供叠合。USB-B 向右伸出 2.81 mm，另留插头和线材空间。'
-  const links={fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',
+  $('fitDetail').textContent='板框 '+f.size.join(' × ')+' mm，'+(f.radius?'R'+f.radius:'直角')+'。四孔 Ø'+r.fit.drill+' mm，居中绝缘支承外径上限 '+(Math.floor(200*r.fit.radius+1e-7)/100).toFixed(2)+' mm，尚未扣除装配余量。按实际大小打印，核量 50 mm 标尺。DXF 以左下角为原点，接口图仅供叠合。USB-B 向右伸出 2.81 mm，另留插头和线材空间。'
+  const links={solid:'fit-3d.html',fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',
     console:'firmware/link.html',map:'channel-map.csv',stock:'procurement.csv',extras:'accessories.csv'}
   for(const [id,tail]of Object.entries(links))$(id).href=r.folder+'/'+tail
   for(const [k,id]of ['outline','access'].entries()){

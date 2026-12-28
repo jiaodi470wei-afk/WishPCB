@@ -93,9 +93,19 @@ with sync_playwright() as pw:
                 if any(r['key']=='line' for r in rows):
                     p.click('#clear')
                     p.fill('#search','左起 RS-485 232 422 CAN R4')
-                    assert items.count()==2
+                    with_mount=any(r['key']=='mount' for r in rows)
+                    assert items.count()==2+with_mount
                     p.fill('#search','PLC 9600 8E1 控制器跑 250k')
-                    assert items.count()==1 and items.first.get_attribute('data-key')=='line'
+                    assert items.count()==1+with_mount and items.first.get_attribute('data-key')=='line'
+                    if with_mount:
+                        p.fill('#search','PLC 9600 垫圈7mm 单侧0.25mm')
+                        assert items.count()==1 and items.first.get_attribute('data-key')=='mount'
+                        assert '7.58 mm' in p.inner_text('#fitDetail')
+                        p.fill('#search','PLC 9600 垫圈7mm 单侧0.3mm')
+                        assert items.count()==0
+                        p.fill('#search','PLC 9600 孔径3.2mm')
+                        assert items.count()==2
+                        p.click('#matches button[data-key=line]')
                     for idx,name in enumerate(['PLC','打印机','HMI','控制器']):
                         assert name in p.locator('#links tr').nth(idx).inner_text()
                     p.fill('#search','PLC 115200 8N2')
@@ -141,6 +151,7 @@ with sync_playwright() as pw:
                 else:assert json.loads(z.read('manifest.json'))['project']==project
         tools=[('review','[data-lane]'),('bench','#strip button'),('assembly','#board g[data-ref]'),('console','#demo')]
         if p.locator('#copper').count():tools.append(('copper','#drawing [data-p]'))
+        if p.locator('#solid').count():tools.append(('solid','#holes button'))
         for k,match in tools:
             with p.expect_popup() as pending:p.click('#'+k)
             new=pending.value

@@ -81,7 +81,7 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 <main class="wide">
 <aside aria-label="检索工程">
 <div class="picker"><div class="flex"><h2>按功能找板</h2><button type="button" class="ghost" id="clear">重置筛选</button></div>
-<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜接口、速率、板框或预算" title="例如 PLC 9600 8E1 控制器 250k，或 ≤100×70 mm 65元 R3">
+<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜接口、速率、板框、垫圈或预算" title="例如 PLC 9600 8E1 控制器 250k，或 ≤100×70 mm 65元 R3，或 孔径3.2mm 垫圈7mm 单侧0.25mm。只搜垫圈默认单侧留 0.2 mm">
 <details class="howto"><summary>怎么按口序和速率找板？</summary><p>输入「左起 485 232 422 CAN」匹配整排接口，输入「PLC 9600 8E1 控制器 250k」匹配指定设备。可按端口号查「P2 19200」，也可组合使用「2路485 65元 R3」。</p></details>
 <div class="segment" id="groups"><button data-group="" aria-pressed="true">全部</button><button data-group="case">典型需求</button><button data-group="matrix">组合覆盖</button></div>
 <div id="buses" aria-label="同时包含所选接口"></div>
@@ -106,7 +106,7 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 <a id="console" target="_blank" rel="noopener"><strong>电脑端收发</strong><small>可试用离线示例</small></a></div>
 </div>
 <div class="panel">
-<div class="lead"><h2>装配空间</h2><div class="ports-links"><a id="fit" target="_blank" rel="noopener">1∶1 孔位图 ↗</a><a id="outline" download>板框 DXF ↓</a><a id="access" download>接口 DXF ↓</a><a id="points" download>孔位表 ↓</a></div></div>
+<div class="lead"><h2>装配空间</h2><div class="ports-links"><a id="solid" target="_blank" rel="noopener">三维预览与 STEP ↗</a><a id="fit" target="_blank" rel="noopener">1∶1 孔位图 ↗</a><a id="outline" download>板框 DXF ↓</a><a id="access" download>接口 DXF ↓</a><a id="points" download>孔位表 ↓</a></div></div>
 <p class="note" id="fitDetail"></p>
 <div class="lead" style="margin-top:20px"><h2>实际排针顺序</h2><div class="ports-links"><a id="map" download>端口表 ↓</a><a id="stock" download>备料表 ↓</a><a id="extras" download>辅件 ↓</a></div></div>
 <div class="scroll"><table><thead><tr><th>从左到右</th><th>接口</th><th>1 脚起</th><th>速率</th><th>收发方案</th><th>主控 TX / RX</th></tr></thead><tbody id="links"></tbody></table></div>

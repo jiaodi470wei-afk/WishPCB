@@ -242,6 +242,13 @@
         "locations": 17,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
       },
+      "solid": {
+        "case": "main",
+        "solids": 76,
+        "holes": 40,
+        "volumeMm3": 13257.1114,
+        "stepSha256": "e5730cef302054a60bbe6b02a6bb2d4e9847390000385209702531b8813b29ee"
+      },
       "copper": {
         "case": "main",
         "pins": 260,
@@ -503,6 +510,13 @@
         "pth": 38,
         "locations": 18,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "solid": {
+        "case": "implicit",
+        "solids": 74,
+        "holes": 42,
+        "volumeMm3": 13254.49659,
+        "stepSha256": "59555cee887b05a43c5a1ce9ca378f3f6a22c26e4fa582a903c72e235e811302"
       },
       "copper": {
         "case": "implicit",
@@ -792,6 +806,13 @@
         "locations": 17,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
       },
+      "solid": {
+        "case": "fast",
+        "solids": 76,
+        "holes": 40,
+        "volumeMm3": 13257.1114,
+        "stepSha256": "a798e5c664cd0a0378526062d40cc768cb218b5ce305d7d281257fc2c3629840"
+      },
       "copper": {
         "case": "fast",
         "pins": 260,
@@ -1079,6 +1100,13 @@
         "locations": 17,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
       },
+      "solid": {
+        "case": "alt",
+        "solids": 76,
+        "holes": 40,
+        "volumeMm3": 13257.1114,
+        "stepSha256": "430bfd71ffb021a74a0410bc58da796d5adb65168cd7ac71aca39e8b556e3c6e"
+      },
       "copper": {
         "case": "alt",
         "pins": 260,
@@ -1345,6 +1373,13 @@
         "pth": 36,
         "locations": 17,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
+      },
+      "solid": {
+        "case": "deep",
+        "solids": 76,
+        "holes": 40,
+        "volumeMm3": 13257.1114,
+        "stepSha256": "ec0be8990c52c8c0b3b466832fc63d1f72937674ae894562d7f432e9d0f1d05a"
       },
       "copper": {
         "case": "deep",
@@ -1617,6 +1652,13 @@
         "locations": 17,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
       },
+      "solid": {
+        "case": "quiet",
+        "solids": 75,
+        "holes": 40,
+        "volumeMm3": 13257.1114,
+        "stepSha256": "1532a2b05dfb38a5422fee8b3bfebc0f86a19a4ed886b0359222822a0fcb2e30"
+      },
       "copper": {
         "case": "quiet",
         "pins": 258,
@@ -1830,6 +1872,13 @@
         "pth": 20,
         "locations": 6,
         "outlineSha256": "be4a87c28b2de7fa9a05f29ede4058dc70b9107a3e3700f98f7dacf1339c2290"
+      },
+      "solid": {
+        "case": "uart",
+        "solids": 34,
+        "holes": 24,
+        "volumeMm3": 9822.18596,
+        "stepSha256": "a4bcce073186b717b688798ef02b01176b77e8fdc5d6d60eb9aab208e82a82f0"
       },
       "copper": {
         "case": "uart",
@@ -2068,6 +2117,13 @@
         "locations": 15,
         "outlineSha256": "f18ef3483b3b40f002abeaca3a58f50bba7828394f61a027611d5f541d0a1923"
       },
+      "solid": {
+        "case": "mix",
+        "solids": 63,
+        "holes": 38,
+        "volumeMm3": 10379.72621,
+        "stepSha256": "7b1dc3452ad80788f31266fec2d4be1b5b8eff22f6f298d9d8e6e09304cd71b9"
+      },
       "copper": {
         "case": "mix",
         "pins": 226,
@@ -2300,6 +2356,13 @@
         "pth": 30,
         "locations": 12,
         "outlineSha256": "be4a87c28b2de7fa9a05f29ede4058dc70b9107a3e3700f98f7dacf1339c2290"
+      },
+      "solid": {
+        "case": "wide",
+        "solids": 55,
+        "holes": 34,
+        "volumeMm3": 9808.95583,
+        "stepSha256": "fdee0e86819c9039de49420e4cf3084f5dbbae3ff048fc4e4ab17f90152abd31"
       },
       "copper": {
         "case": "wide",
@@ -2544,6 +2607,13 @@
         "pth": 34,
         "locations": 15,
         "outlineSha256": "f18ef3483b3b40f002abeaca3a58f50bba7828394f61a027611d5f541d0a1923"
+      },
+      "solid": {
+        "case": "three",
+        "solids": 64,
+        "holes": 38,
+        "volumeMm3": 10379.72621,
+        "stepSha256": "add38d218229b6b6f4258cf4f0f0dbb1b11e811016cd100ae5ca27b897663ea5"
       },
       "copper": {
         "case": "three",
@@ -2826,6 +2896,13 @@
         "locations": 17,
         "outlineSha256": "8b91efd8f74dfbc5cfa8f04fb1dd4060488b2a2ff945841859eab9c04c606705"
       },
+      "solid": {
+        "case": "guard",
+        "solids": 80,
+        "holes": 40,
+        "volumeMm3": 13257.1114,
+        "stepSha256": "6663d607b3b9060eabfaf7a88e15dae8bbb069054c2669cc827c9cc455367281"
+      },
       "copper": {
         "case": "guard",
         "pins": 270,
@@ -3048,6 +3125,13 @@
         "pth": 22,
         "locations": 9,
         "outlineSha256": "be4a87c28b2de7fa9a05f29ede4058dc70b9107a3e3700f98f7dacf1339c2290"
+      },
+      "solid": {
+        "case": "highz",
+        "solids": 45,
+        "holes": 26,
+        "volumeMm3": 9819.41508,
+        "stepSha256": "fe520535281e3a83cf47ff05e7d4cde7daa991c4ccfdcfcdd69c0c12964a1a00"
       },
       "copper": {
         "case": "highz",
@@ -3317,6 +3401,13 @@
         "pth": 34,
         "locations": 15,
         "outlineSha256": "f18ef3483b3b40f002abeaca3a58f50bba7828394f61a027611d5f541d0a1923"
+      },
+      "solid": {
+        "case": "trioz",
+        "solids": 77,
+        "holes": 38,
+        "volumeMm3": 10379.72621,
+        "stepSha256": "3b3015a1165457231d448f10a8b628ad17ec6459e4fb44d236d3b79a26060682"
       },
       "copper": {
         "case": "trioz",
@@ -3613,6 +3704,13 @@
         "locations": 17,
         "outlineSha256": "bef50ab757b4d230d99d529c354c79b020bbc981bc4d8f3adfcdba39d9a660dd"
       },
+      "solid": {
+        "case": "compact",
+        "solids": 80,
+        "holes": 40,
+        "volumeMm3": 10338.7114,
+        "stepSha256": "705c90e42555706d4f821cf90b7dec8110e52a6c0d0d4146e91ba45d6d1b8bb6"
+      },
       "copper": {
         "case": "compact",
         "pins": 270,
@@ -3888,6 +3986,13 @@
         "pth": 36,
         "locations": 17,
         "outlineSha256": "d4b07443fa81be859832775806248d79ebcd53df2575c09ce8585b49e6b6e0b2"
+      },
+      "solid": {
+        "case": "exact",
+        "solids": 80,
+        "holes": 40,
+        "volumeMm3": 11057.10786,
+        "stepSha256": "042353b3a818d0b5b3b6f6b91a35837ee1d4a1289b3f572bf11325a61269c2ea"
       },
       "copper": {
         "case": "exact",
@@ -4173,6 +4278,13 @@
         "locations": 18,
         "outlineSha256": "288c579153b9f71a547e55a0a86c2f4c3da4f11bab6ea4283207819606e47681"
       },
+      "solid": {
+        "case": "duplex",
+        "solids": 75,
+        "holes": 43,
+        "volumeMm3": 10552.38919,
+        "stepSha256": "74a7a41ba1d11fcc022aee29d99b11354aaa63539811f9ec8159148e73f19b27"
+      },
       "copper": {
         "case": "duplex",
         "pins": 255,
@@ -4410,6 +4522,13 @@
         "pth": 27,
         "locations": 12,
         "outlineSha256": "547810668655cdf29cb5e79a3f63c66694661fa8afe4bf206a03f04971fca60a"
+      },
+      "solid": {
+        "case": "mini",
+        "solids": 56,
+        "holes": 31,
+        "volumeMm3": 9262.47805,
+        "stepSha256": "93623c72995b52d45c82d471a4305bda167c119de1b013820a629eb919a8e4f3"
       },
       "copper": {
         "case": "mini",
@@ -4693,6 +4812,13 @@
         "pth": 38,
         "locations": 18,
         "outlineSha256": "bef50ab757b4d230d99d529c354c79b020bbc981bc4d8f3adfcdba39d9a660dd"
+      },
+      "solid": {
+        "case": "swap",
+        "solids": 78,
+        "holes": 42,
+        "volumeMm3": 10336.09659,
+        "stepSha256": "defec99012ff0d258fe51db2ef492235a3dcfb315d5c25800294b299bee22d0f"
       },
       "copper": {
         "case": "swap",
@@ -4985,6 +5111,13 @@
         "pth": 36,
         "locations": 17,
         "outlineSha256": "bef50ab757b4d230d99d529c354c79b020bbc981bc4d8f3adfcdba39d9a660dd"
+      },
+      "solid": {
+        "case": "retime",
+        "solids": 80,
+        "holes": 40,
+        "volumeMm3": 10338.7114,
+        "stepSha256": "f89c9c646a5c8dbd7ee05add94449097ba079b3150eb9c67347b5a49cc6fd073"
       },
       "copper": {
         "case": "retime",
@@ -5285,6 +5418,13 @@
         "locations": 17,
         "outlineSha256": "1cd1dd59b4e844c95ca3b484a9b77f01279ac62c951634c4efcb26ec21451201"
       },
+      "solid": {
+        "case": "line",
+        "solids": 74,
+        "holes": 41,
+        "volumeMm3": 12540.16152,
+        "stepSha256": "9dbb610ab1113780c8d7fe7df92c64f9bac49e91c4fd2234897deb8540416413"
+      },
       "copper": {
         "case": "line",
         "pins": 263,
@@ -5578,8 +5718,330 @@
         "locations": 17,
         "outlineSha256": "1cd1dd59b4e844c95ca3b484a9b77f01279ac62c951634c4efcb26ec21451201"
       },
+      "solid": {
+        "case": "shift",
+        "solids": 74,
+        "holes": 41,
+        "volumeMm3": 12540.16152,
+        "stepSha256": "8cfcad2e918711ac3c49192aff123f585ba35cb05fdb37234ccd716d237cb420"
+      },
       "copper": {
         "case": "shift",
+        "pins": 263,
+        "vias": 82,
+        "pth": 119,
+        "npth": 4,
+        "nets": 58,
+        "nc": 18,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 65,
+          ".G2": 90,
+          ".GBL": 114
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P4_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
+    },
+    {
+      "key": "mount",
+      "revision": 1,
+      "request": "实验室要做一块共地 USB 联调器，PLC 走 RS485、打印机走 RS232、HMI 接全双工 RS422、控制器走经典 CAN。打印机用 19200 8N1，PLC 用 9600 8E1，控制器跑 250k，HMI 用 115200 8N2。按输入顺序从左到右排，四口独立活动灯，按键许可发送，断联 1.5 秒撤销许可，差分口可选 120 Ω 端接。自动选层，板框不超过 110 × 72 mm，四角 R4，四个 3.2 mm 非金属化安装孔，单板预算 90 元，优化布局布线。四个安装孔都要容纳外径 7 mm 的绝缘垫圈，单侧预留 0.25 mm。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "layerCount": "auto",
+          "supportMm": 7,
+          "supportMarginMm": 0.25,
+          "drillMm": 3.2,
+          "maxWidthMm": 110,
+          "maxHeightMm": 72,
+          "budgetCny": 90,
+          "idleMs": 1500,
+          "armKey": true,
+          "activity": true,
+          "termination": true,
+          "ordered": true,
+          "tidy": true,
+          "links": [
+            {
+              "type": "485",
+              "rate": 9600,
+              "format": "8E1",
+              "peer": "PLC"
+            },
+            {
+              "type": "232",
+              "rate": 19200,
+              "format": "8N1",
+              "peer": "打印机"
+            },
+            {
+              "type": "422",
+              "rate": 115200,
+              "format": "8N2",
+              "peer": "HMI"
+            },
+            {
+              "type": "can",
+              "rate": 250000,
+              "peer": "控制器"
+            }
+          ],
+          "cornerRadiusMm": 4
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        110,
+        72
+      ],
+      "radius": 4,
+      "ports": [
+        [
+          "485",
+          9600,
+          "",
+          "8E1",
+          "THVD1410DR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "232",
+          19200,
+          "",
+          "8N1",
+          "TRS3221EIPWR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "422",
+          115200,
+          "",
+          "8N2",
+          "THVD1452DR",
+          3,
+          "PB10",
+          "PB11"
+        ],
+        [
+          "can",
+          250000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ]
+      ],
+      "parts": 73,
+      "unit": 66.51,
+      "pins": 263,
+      "nc": 18,
+      "nets": 58,
+      "checks": 24,
+      "routing": {
+        "mm": 1201.56,
+        "bends": 152,
+        "signalVias": 7,
+        "groundVias": 45,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0.052,
+        "busVias": 0,
+        "pump": 4.28,
+        "attempts": 176,
+        "complete": 135,
+        "traces": 182,
+        "vias": 82,
+        "placements": 22,
+        "routed": 18
+      },
+      "assembly": {
+        "parts": 73,
+        "unique": 27,
+        "pins": 263,
+        "smd": 61,
+        "tht": 12,
+        "directions": 26,
+        "different": [
+          "J2",
+          "D1",
+          "D11",
+          "D12",
+          "J13",
+          "D13",
+          "D14"
+        ],
+        "pickSha256": "15681534ae252ad1a99ce604d18b16454c665df664d0e02c881a1063d7efa735"
+      },
+      "connectionTest": {
+        "parts": 73,
+        "pins": 263,
+        "nets": 58,
+        "nc": 18,
+        "ports": 4,
+        "joined": 52,
+        "separate": 9,
+        "bomSha256": "5ef4283978abaf706aa9b8dd0be30377cfbd74321af4dd73894f2e63465d853a",
+        "headerSha256": "a037c2083366c26cad487e7ebeeadb9bc7f24b15a63a64b623b983300c136b73"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T15:38:15.959Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 8,
+          "stations": 6367,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 334,
+        "ipcPins": 263,
+        "ipcVias": 82,
+        "plated": 119,
+        "nonPlated": 4,
+        "groundAreaMm2": 7421.44,
+        "powerAreaMm2": 7394.22,
+        "gerberSha256": "ea0b88c6d7391fc15493f08ac770e2b7442581ceb47321f39202c410f583d059",
+        "ipcSha256": "e1ab2151611bb93c81bbcaed9717c6f276fd42f6baa6b5f24c6e2da353578d14",
+        "schematicSha256": "f6d412292cce53de846de09feb52b2a2ac28233bcc1605bb0d601de911a54c7e",
+        "pcbSha256": "3a1cbaca3ab221fcfcf7330ee5b508f4fb956a9a223600cab90428299998f1cd"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4772,
+        "staticRamBytes": 4832,
+        "profile": "5AEEE7C62CE5",
+        "sourceSha256": "ee92c5c914d5b66a7769fe2ac52cfdc36c6c66e333f903cbd290a4ca4d29052f",
+        "fileSha256": "d43e8156f4b53ffdd453786f89eb58a0233128a5d95340bc6d4c62b8bf8fb8a2"
+      },
+      "baseline": {
+        "mm": 1228.79,
+        "bends": 202,
+        "signalVias": 10,
+        "groundVias": 45,
+        "powerVias": 33,
+        "vbusVias": 2,
+        "sharp": 0
+      },
+      "support": {
+        "diameter": 7,
+        "requested": 0.25,
+        "inset": 3.875,
+        "usb": 13.75,
+        "minRadius": 3.79414
+      },
+      "endpoints": [
+        "PLC",
+        "打印机",
+        "HMI",
+        "控制器"
+      ],
+      "repeat": {
+        "key": "mount",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 73,
+        "mm": 1201.56,
+        "files": 4,
+        "trials": [
+          [
+            2,
+            null
+          ],
+          [
+            4,
+            1201.56
+          ]
+        ]
+      },
+      "loop": {
+        "case": "mount",
+        "model": "STM32F072C8T6",
+        "profile": "5AEEE7C62CE5",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 1500,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "mount",
+        "size": [
+          110,
+          72
+        ],
+        "npth": 4,
+        "pth": 37,
+        "locations": 17,
+        "outlineSha256": "38d01874cfcfedbce8d90ac20bd8f9c41e99bb98b5cca29e01d6996ce24d3828"
+      },
+      "solid": {
+        "case": "mount",
+        "solids": 74,
+        "holes": 41,
+        "volumeMm3": 12540.16152,
+        "stepSha256": "17363c0028a95b058b105c4d0e8c610e4f31c67fcfe3befa170b6585c2ba7f30"
+      },
+      "copper": {
+        "case": "mount",
         "pins": 263,
         "vias": 82,
         "pth": 119,

@@ -39,3 +39,26 @@ export function channelQuery(text,names=[]){
   })
   return {rest,accept:info=>tests.every(fn=>fn(info))}
 }
+
+// Check the actual minimum clearance across all four mounting holes,
+// including boards whose original requests did not mention a washer.
+export function fitQuery(text){
+  const tests=[],dimensions={}
+  let ok=true
+  const assign=(k,n,u)=>{
+    const v=Number((Number(n)*(/^(CM|厘米)$/.test(u)?10:1)).toFixed(6))
+    if(k in dimensions&&dimensions[k]!==v)ok=false
+    dimensions[k]=v
+    return ' '
+  }
+  const rest=text.normalize('NFKC').toUpperCase()
+    .replace(/(?:^|[\s,、+])(?:孔径|安装孔|钻孔|NPTH)\s*[ØΦ⌀]?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)(?=$|[\s,、+])/g,(_,n,u)=>assign('d',n,u))
+    .replace(/(?:^|[\s,、+])(?:绝缘|尼龙)?(?:垫圈|垫片|支承面)(?:外径|直径)?\s*[ØΦ⌀]?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)(?=$|[\s,、+])/g,(_,n,u)=>assign('w',n,u))
+    .replace(/(?:^|[\s,、+])(?:外径)?\s*[ØΦ⌀]?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)\s*(?:绝缘|尼龙)?(?:垫圈|垫片)(?=$|[\s,、+])/g,(_,n,u)=>assign('w',n,u))
+    .replace(/(?:^|[\s,、+])(?:单边|单侧|每侧|径向)(?:预留|留|余量|间距)?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)(?=$|[\s,、+])/g,(_,n,u)=>assign('m',n,u))
+  const {d,w,m}=dimensions
+  if(d!==undefined)tests.push(q=>q?.drill===d)
+  if(w!==undefined)tests.push(q=>w>q?.drill&&q.radius+1e-7>=w/2+(m??.2))
+  if(m!==undefined&&w===undefined)ok=false
+  return {rest,accept:q=>ok&&tests.every(test=>test(q))}
+}

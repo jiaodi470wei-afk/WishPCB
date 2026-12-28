@@ -37,7 +37,12 @@ function receipt(v){
   assert.equal(a.smd+a.tht,v.parts)
   assert.match(f.profile,/^[0-9A-F]{12}$/)
   assert.ok(f.flashBytes>0&&f.staticRamBytes>0)
-  const {mechanical:m,copper:c}=v
+  const {mechanical:m,copper:c,solid:t}=v
+  assert.equal(t.case,m.case)
+  assert.equal(t.solids,v.parts+1)
+  assert.equal(t.holes,m.npth+m.pth)
+  assert.ok(t.volumeMm3>0&&t.volumeMm3<=v.size[0]*v.size[1]*1.6)
+  digest(t.stepSha256)
   assert.deepEqual(m.size,v.size)
   assert.equal(m.case,c.case)
   assert.equal(m.pth+c.vias,c.pth)
@@ -62,11 +67,11 @@ function playback(v,repeat,loop){
   for(const k of ['ports','rx','tx'])assert.equal(loop[k],ports.length)
   assert.equal(loop.csvRows,ports.length*2)
 }
-test('通信台 · 21 次原生导出记录与 21 次重算、浏览器收发及锁定结果交叉核对',async()=>{
+test('通信台 · 22 次原生导出记录与 22 次重算、浏览器收发及锁定结果交叉核对',async()=>{
   const {configurations:cases,control}=await load('cases')
   assert.deepEqual(cases.map(v=>v.key),caseNames)
   assert.equal(control.mismatchBlocked,true)
-  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),71)
+  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),75)
   assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard','compact'])
   for(const v of cases){
     assert.equal(v.request,caseText[v.key])
@@ -92,13 +97,18 @@ test('通信台 · 21 次原生导出记录与 21 次重算、浏览器收发及
       assert.deepEqual(v.kept,{traces:159,vias:67})
       assert.ok(v.lockedJacks.length===9&&!v.lockedJacks.includes('J13'))
     }
-    if(['line','shift'].includes(v.key)){
+    if(['line','shift','mount'].includes(v.key)){
       assert.deepEqual(v.endpoints,['PLC','打印机','HMI','控制器'])
       assert.deepEqual(v.ports.map(p=>p[5]),[1,2,3,4])
       assert.deepEqual(v.ports.map(p=>p[0]),['485','232','422','can'])
       assert.deepEqual([v.size,v.radius,v.parts,v.layers],[[110,72],4,73,4])
-      assert.deepEqual([v.routing.mm,v.routing.bends,v.routing.signalVias],[1200.73,152,7])
-      if(v.key==='line'){
+      assert.deepEqual([v.routing.mm,v.routing.bends,v.routing.signalVias],[v.key==='mount'?1201.56:1200.73,152,7])
+      if(v.key==='mount'){
+        assert.deepEqual(v.support,{diameter:7,requested:.25,inset:3.875,usb:13.75,minRadius:3.79414})
+        assert.deepEqual(v.ports.map(p=>p[1]),[9600,19200,115200,250000])
+        assert.equal(v.loop.expiryMs,1500)
+        for(const k of ['mm','bends','signalVias'])assert.ok(v.routing[k]<v.baseline[k])
+      }else if(v.key==='line'){
         assert.deepEqual([v.baseline.mm,v.baseline.bends,v.baseline.signalVias],[1227.92,203,10])
         assert.deepEqual(v.ports.map(p=>p[1]),[9600,19200,115200,250000])
         assert.equal(v.loop.expiryMs,1500)

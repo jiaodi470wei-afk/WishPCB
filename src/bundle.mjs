@@ -13,6 +13,7 @@ import { inspectionPage } from './eda/review.mjs'
 import {CircuitError} from './hub/circuit-test.mjs'
 import {foilPage} from './hub/foil.mjs'
 import {assemblyFile} from './hub/assembly.mjs'
+import {fitFiles} from './hub/fit-view.mjs'
 import {mechanicalFiles} from './hub/mechanical.mjs'
 import { benchFiles } from './hub/bench.mjs'
 
@@ -118,7 +119,7 @@ export async function bundle(v, {dir=root, requireNative=false, includeFiles=fal
       }
       Object.assign(files,production)
       if(v.spec.hub){
-        Object.assign(files,benchFiles(v),mechanicalFiles(v))
+        Object.assign(files,benchFiles(v),mechanicalFiles(v),fitFiles(v))
         files['assembly.html']=assemblyFile(v,files['native/pick.tsv'])
         files['copper.html']=foilPage(v,files,proof)
       }

@@ -5,6 +5,7 @@ import {canon} from '../rail/quantities.mjs'
 import {lockText,preserveSlots} from './locks.mjs'
 import {parameters} from './config.mjs'
 import {phrasing,applySettings} from './phrases.mjs'
+import {readSupport} from './support.mjs'
 import {interfaceTerms,beforeCounts,byEndpoint,namedRevision,edgeOrder,hardLimits,explicitGating,detachedLevel} from './lab-terms.mjs'
 import {labNotes,frameWords,benchWords,portWords} from './notes.mjs'
 
@@ -241,7 +242,7 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
     if(Object.hasOwn(out,k)&&!same(out[k],v))issues.add('条件矛盾，请核对 '+k+'。')
     out[k]=v;return ''
   }
-  let clean=readMounting(readLayers(t,put,issues),put,issues)
+  let clean=readMounting(readSupport(readLayers(t,put,issues),put,issues,prior?.hub),put,issues)
   const take=(re,fn)=>{clean=clean.replace(re,(...m)=>{fn(...m);return ','})}
   const mm=(n,u)=>Number((+n*(u==='CM'?10:1)).toFixed(6))
   if(/(?<!不|无需|不要|不必)(?:紧凑|尽可能小|尽量小|越小越好|能小就小|占地最小|最小尺寸|尽量缩小)/.test(t))put('compact',true)
@@ -337,6 +338,7 @@ export function hubPrompt(revision){
     '只在明确指名设备与特定端口时，在对应 links 对象上传 peer，如 PLC、HMI、打印机、控制器。改速率保留原来的 peer。',
     '要求尽量紧凑才传 compact:true。明确上限传 maxWidthMm / maxHeightMm，确切宽高传 widthMm / heightMm。',
     'TTL 发送按许可独立高阻、接收常开用 txHiZ:true。',
+    '用户明确要求绝缘垫圈或圆形支承外径时给 supportMm，明确单侧或径向余量才给 supportMarginMm，单位 mm。',
     '按需给 ordered、activity、armKey、indicator、termination、silent、idleMs、bufferBytes、flashKB、ramKB、budgetCny、quantity、layerCount、widthMm、heightMm、maxWidthMm、maxHeightMm、compact、drillMm、cornerRadiusMm、tidy、refine、lockRefs、lockRoutes。',
     revision?'只提取改动，改变端口时给出完整端口数组。':'仅给明示字段。','不支持的要求放 unsupported。'].join('\n')
 }

@@ -35,6 +35,7 @@ export async function understand(prompt,previous){
   if(f.lockRefs?.length)labels.push('锁定 '+f.lockRefs.join('、'))
   for(const [k,n]of [['idleMs',f.hub?'断联撤销许可':'断联清零'],['pulseMs','脉宽'],['reportMs','上报'],['holdMs','长按']])if(f[k])labels.push(n+' '+f[k]+' ms')
   if(f.hub){
+    if(f.supportMm)labels.push('圆形绝缘支承 Ø'+f.supportMm+' mm'+(f.supportMarginMm!=null?'，单侧预留 '+f.supportMarginMm+' mm':''))
     if(f.compact)labels.push('优先缩小板框')
     if(f.maxWidthMm)labels.push('板宽 ≤ '+f.maxWidthMm+' mm')
     if(f.maxHeightMm)labels.push('板高 ≤ '+f.maxHeightMm+' mm')

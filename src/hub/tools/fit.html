@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="/*POLICY*/">
+<title>愿板 · 装配与净空</title>
+<style>
+:root{font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:#172e36;background:#f1f4f3;--ink:#142c32;--muted:#587073;--teal:#09695d;--line:#dce4e1;--mono:"Consolas","Cascadia Mono",monospace}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit;min-width:0}button,select{cursor:pointer}button{border:1px solid #ccd9d5;border-radius:7px;background:#fff;padding:7px 11px;font-weight:600}
+button:hover{border-color:#53958d;color:#035c51}button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #d18b20;outline-offset:2px}
+button[aria-pressed=true],button.primary{background:#126459;color:#fff;border-color:#126459}
+button.primary:hover{background:#0c5149}
+header{background:#102f33;color:#fff}
+header>div{max-width:1760px;display:flex;align-items:center;gap:18px;margin:auto;padding:14px 26px}
+header .logo{font-size:19px;letter-spacing:.05em;font-weight:750;display:flex;gap:10px;align-items:center}
+.logo svg{width:33px;fill:none;stroke:#65debd;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header small{color:#a6cec7;font:13px var(--mono);border-left:1px solid #3c5b61;padding-left:18px}
+header button.primary{margin-left:auto;color:#103730;background:#acebd3;border-color:#acebd3;display:flex;align-items:center;gap:8px}
+header button.primary:hover{background:#c5f9e8}
+main{max-width:1760px;margin:0 auto;padding:22px 26px 32px}
+.title{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:24px;letter-spacing:.02em;line-height:1.4}
+.title p{color:var(--muted);margin-top:4px}
+#spec{font:600 14px var(--mono);color:#125f57;text-align:right}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 364px;align-items:start;gap:18px}
+article,aside{min-width:0;background:white;border-radius:13px;border:1px solid var(--line);box-shadow:0 2px 6px #123a3010}
+article{overflow:hidden;position:sticky;top:12px}
+.bar,.controls,.cluster,#ports,.line,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{padding:13px 16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.bar button{font-size:13px;padding:6px 12px}
+.cluster{gap:2px;border-radius:8px;padding:3px;background:#edf3f1}
+.cluster button{border-color:transparent;background:transparent}
+.cluster button[aria-pressed=true]{background:#fff;color:var(--teal);box-shadow:0 1px 4px #1e38331c}
+.viewport{position:relative;height:clamp(390px,calc(100vh - 377px),790px);isolation:isolate;background:radial-gradient(#a0b3ae52 .75px,transparent .8px) 0 0/16px 16px,radial-gradient(ellipse at 50% 32%,#f9fbf9 2%,#edf2ef 77%,#e8eeea)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cad{cursor:grab;touch-action:none;filter:drop-shadow(0 14px 9px #23372f30)}
+#cad:active{cursor:grabbing}#labels{pointer-events:none}
+#state,.zoom,#scale{position:absolute;background:#ffffffed;border:1px solid #d3dfda;border-radius:7px;font-size:12px;padding:5px 10px}
+#state{top:14px;left:14px;color:#34524e;pointer-events:none;max-width:calc(100% - 28px)}
+.zoom{bottom:14px;right:14px;display:flex;gap:5px;align-items:center;padding:3px}
+.zoom button{font-size:18px;min-width:31px;border:0;background:transparent;padding:0 6px}
+.zoom button:hover{background:#e6f0ed}
+.zoom output{font:600 12px var(--mono);min-width:38px;text-align:center}
+#scale{bottom:14px;left:14px;font:12px var(--mono);color:var(--teal);pointer-events:none}
+#scale i{display:inline-block;height:6px;vertical-align:2px;border:1px solid #39786d;border-top:0;margin-right:8px}
+#hint{color:var(--muted);padding:10px 16px;font-size:12px;border-top:1px solid var(--line)}
+#ports{padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border-top:1px solid var(--line)}
+#ports button{text-align:left;display:flex;flex-direction:column;gap:2px;font-size:13px}
+#ports b{font-size:14px}#ports span{font-weight:400;opacity:.83;font-size:12px}
+aside section{padding:17px 18px}aside section+section{border-top:1px solid var(--line)}
+h2{font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h2 small{font-size:12px;color:var(--muted);font-weight:400}
+#pick{width:100%;padding:7px 8px;border:1px solid #bfd1cb;border-radius:6px;background:white}
+#part{display:grid;gap:6px;margin-top:10px}
+.line{justify-content:space-between;font-size:13px;color:#52686a}
+.line b{color:#143635;font-variant-numeric:tabular-nums;text-align:right}
+.between{justify-content:space-between}
+input[type=range]{width:100%;accent-color:#117665;margin:11px 0}
+output{font:600 13px var(--mono);color:var(--teal)}
+#holes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+#holes button{display:flex;flex-direction:column;align-items:center;gap:1px;background:#eff6f3;padding:6px 1px;font-size:12px;color:#246357;border:1px solid #daebe2}
+#holes button.active{outline:2px solid #187867}
+#holes button.fail,#limits.fail{color:#932e1c;background:#fff1eb;border-color:#e1c3b7}
+#holes button span{font:600 12px var(--mono)}
+#limits{font-size:13px;background:#edf7f2;padding:10px;border-radius:7px;color:#165a46;margin:10px 0 6px}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px}
+#pins{max-height:155px;overflow:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font:12px var(--mono)}
+td,th{padding:4px 4px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+td:last-child,th:last-child{text-align:right}
+th{position:sticky;top:0;background:#eff5f3}
+details{margin-top:10px;font-size:13px}
+summary{cursor:pointer;font-weight:600;color:#0d695d}
+ul{padding-left:18px}li+li{margin-top:5px}
+#save{width:100%;margin-top:12px}
+footer{color:var(--muted);margin:15px 2px 0;font-size:12px;line-height:1.8}
+footer code{font:12px var(--mono);overflow-wrap:anywhere}
+a{color:#14665b}
+@media(max-width:1110px){.grid{grid-template-columns:minmax(0,1fr) 310px;gap:12px}main{padding:17px 14px}.viewport{height:clamp(350px,49vw,560px)}.bar{padding:10px}.bar button{padding:5px 8px}.title{gap:6px}#ports{padding:10px;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.grid{grid-template-columns:1fr}article{position:static}.viewport{height:clamp(320px,67vw,560px)}.title{display:block}.title p{font-size:13px}#spec{text-align:left;margin-top:8px}header>div{padding:12px 14px;gap:8px}header small{display:none}#ports{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}h1{font-size:21px}}
+@media(max-width:450px){main{padding:13px 8px}.title{padding:0 4px}#spec{font-size:12px}header .logo{font-size:17px}#state{font-size:11px;top:8px;left:8px}.bar button{font-size:12px;padding:5px 7px}#ports{grid-template-columns:repeat(2,1fr)}.bar{gap:5px}#hint{line-height:1.7}#ports button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 7h9l4 10 4-10h9l-9 21-4-8-4 8Z"/><circle cx="7" cy="7" r="2"/><circle cx="24" cy="17" r="2"/></svg>愿板 WISHPCB</div>
+<small id="version"></small><button id="step" class="primary">下载 STEP <span aria-hidden="true">↓</span></button></div></header>
+<main>
+<div class="title"><div><h1>装配与净空</h1><p id="intro"></p></div><div id="spec"></div></div>
+<div class="grid">
+<article>
+<div class="bar">
+<div class="cluster" aria-label="模型"><button data-mode="assembly" aria-pressed="true">装配示意</button><button data-mode="space" aria-pressed="false">空间包络</button><button data-mode="bare" aria-pressed="false">裸板</button></div>
+<div class="controls"><button data-view="iso">立体</button><button data-view="top">俯视</button><button data-view="bottom">背面</button><button data-view="side">侧视</button></div>
+</div>
+<div class="viewport" id="window">
+<canvas id="cad" tabindex="0" aria-label="装配图，方向键旋转，Home 恢复全板。"></canvas>
+<canvas id="labels" aria-hidden="true"></canvas>
+<span id="state" role="status"></span>
+<div id="scale"><i></i><span></span></div>
+<div class="zoom"><button id="minus" aria-label="缩小">−</button><output id="scaleText"></output><button id="plus" aria-label="放大">+</button><button id="home" aria-label="恢复全板" title="恢复全板">⌂</button></div>
+</div>
+<div id="hint">拖动旋转 · 滚轮缩放 · 按住 Shift 拖动平移 · 点器件查看焊盘 · 双击放大</div>
+<div id="ports"></div>
+</article>
+<aside>
+<section>
+<h2>器件定位 <small>单位 mm</small></h2>
+<select id="pick" aria-label="选择位号"></select>
+<div id="part"></div>
+<details id="pinList"><summary>展开焊盘坐标与网络</summary><div id="pins"></div></details>
+</section>
+<section>
+<h2>安装孔支承 <small>同心圆形接触面</small></h2>
+<label class="between" for="diameter">头部或垫圈外径<output id="dout"></output></label>
+<input id="diameter" type="range" min="3.5" max="9" step="0.01" value="5">
+<div class="between"><label for="margin">单侧预留</label><output id="mout"></output></div>
+<input id="margin" type="range" min="0" max="1" step="0.01" value="0.2">
+<div id="holes"></div>
+<div id="limits" role="status"></div><button id="restore" hidden>恢复设计要求</button>
+<div id="holeDetails" class="note"></div>
+<p class="note">正值为扣除预留后的径向余量。只核对支承范围、器件本体、焊盘和过孔。不能据此判断金属件是否绝缘，实物装配需单独检查。</p>
+</section>
+<section>
+<h2>插拔与高度 <small>自板面向上</small></h2>
+<div id="heights"></div>
+<label class="between" for="collar">排针插头每边扩展<output id="cout"></output></label>
+<input id="collar" type="range" min="0" max="6" step="0.1" value="0.8">
+<p class="note" id="plug"></p>
+<details><summary>模型范围与尺寸依据</summary>
+<ul>
+<li>坐标原点为元件面板框外接矩形左下角，Z = 0 为板顶。板厚为标称值。</li>
+<li>STEP 是板体、安装孔、器件通孔与独立矩形包络。没有布线、过孔、引脚、焊点、线缆或跳帽的三维实体。通孔引脚伸出与底部净空请另量。</li>
+<li>预览中的引脚和外观按封装示意。被动件与指示灯按 2 mm 预留，其余贴片按 3 mm 预留，待按订购批次图纸核对。请另留加工及装配公差。</li>
+<li>USB-B 插座按 10.90 mm，排针按 8.38 mm，按键按 5 mm 标称高度。插头检查取绝缘座顶面以上，所有排针同时等量扩展，未计外壳、插拔工具、线缆转弯及板边限制。</li>
+<li><a target="_blank" rel="noreferrer" href="https://datasheet.lcsc.com/datasheet/pdf/611ecd58d5ea81460478dba520547db5.pdf?productCode=C498173">USB-B01</a> · <a target="_blank" rel="noreferrer" href="https://suddendocs.samtec.com/catalog_english/tsw_th.pdf">Samtec TSW</a> · <a target="_blank" rel="noreferrer" href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf">Omron B3F</a></li>
+</ul></details>
+<button id="save">导出当前核对表 CSV</button>
+</section>
+</aside>
+</div>
+<footer>外观、颜色与焊脚为示意。裸板显示走线与焊盘，不含实际覆铜。电气与制板请查同版的铜层页和原生制造文件。<br>STEP SHA-256　<code id="hash"></code></footer>
+</main>
+<script type="text/plain" id="step-file">/*FILE*/</script>
+<script>
+'use strict'
+const model=/*MODEL*/
+/*RENDER*/
+/*SCRIPT*/
+</script>
+</body>
+</html>

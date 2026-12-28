@@ -2,6 +2,7 @@ import {isDeepStrictEqual as same} from 'node:util'
 import {fitting,panelClearance} from './frame.mjs'
 import {makeSilk} from '../stm32/silk.mjs'
 import {hubMark} from './silk.mjs'
+import {mountModel} from './mount.mjs'
 import {usbReport} from '../auto/usb.mjs'
 import {checkStm} from '../stm32/check.mjs'
 import {parameters,hubSpec,validPose,fields} from './config.mjs'
@@ -40,6 +41,14 @@ export function checkHub(b,s,old){
   const out=checkStm(b,s,old)
   if(out.some(c=>!c.ok))return out
   const add=(id,label,ok,detail)=>out.push({id,label,ok:!!ok,detail})
+  if(s.hub.supportMm){
+    const m=mountModel({id:'verify',board:b,spec:s})
+    const radius=s.hub.supportMm/2,min=Math.min(...m.holes.map(o=>o.radius))
+    const left=+(min-radius).toFixed(6)
+    const ok=!m.contacts.length&&left>=s.hub.supportMarginMm&&b.components.find(c=>c.ref==='J1')?.y===s.usbCenterY
+    add('hub-support','安装孔支承与 USB 避让',ok,'绝缘面 Ø'+s.hub.supportMm+' mm，中心内移至距相邻直边 '+s.mountingInsetMm+
+      ' mm。扣除外径后最小径向余量 '+left+' mm，要求 '+s.hub.supportMarginMm+' mm。USB 中心距上边 '+s.usbCenterY+' mm。')
+  }
   if(fitting(s.requirements)){
     const space=panelClearance(b)
     add('hub-fit','接口与机壳空间',space.ok,space.ok?space.count+' 组排针和跳帽，距相邻器件至少 '+space.gap+' mm，端口分区要求至少 '+space.pitch+' mm。':space.problems.join('，'))

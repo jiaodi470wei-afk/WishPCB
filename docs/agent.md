@@ -28,6 +28,8 @@
 {"prompt":"给研发做个USB调试小板，同时接CAN、485、232和TTL，先只听，断联TTL发送高阻，装进10×7厘米盒子，尽量小。","intent":{"auto":true,"hub":true,"compact":true,"maxWidthMm":100,"maxHeightMm":70,"txHiZ":true,"links":[{"type":"can"},{"type":"485"},{"type":"232"},{"type":"uart"}]}}
 ```
 
+安装孔径 `drillMm`、绝缘垫圈外径 `supportMm` 与单侧预留 `supportMarginMm` 分开提取，按毫米换算。例如「四孔 Φ3.2 mm，7 mm 尼龙垫圈，每侧 0.25 mm」给 `{"drillMm":3.2,"supportMm":7,"supportMarginMm":0.25}`。省略余量就不传。原版孔位或锁定的 USB 插座不够空间时报告冲突。新建可自动避让。详见[三维装配范围与实例](engineering-20.md#把安装空间写进需求)。
+
 若明确指出「PLC 走 485、打印机走 232」，给对应的 `links` 条目分别加 `"peer":"PLC"` 和 `"peer":"打印机"`。只记录原文明确绑定到一个端口的[受支持设备名称](../src/hub/lab-terms.mjs)。不要从名称猜制式、目标板电平、速率或负载。改速率保留设备名。按设备名锁定时把对应物理接口与跳帽都列入 `lockRefs`，分不清同名设备时先确认端口号。[四口输入与复验](engineering-20.md#按现场设备名联合调试)
 
 命令使用本机 EDA CLI 复验，`--firmware` 另需 `WISH_ARM_BIN` 指向 Arm GNU Toolchain 的 bin 目录。若用户要求查看，追加 `--open` 让程序只打开新副本。已经生成并验收的版本可运行 `node src/cli.mjs open 版本号`。详情见[通信调试台工程记录](engineering-20.md)。

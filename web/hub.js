@@ -48,6 +48,7 @@ export function hubPreview(v,row,item){
   const t=v.hub
   return '<section><h3>通信接口 <small>初选</small></h3>'+t.io.map(e=>item(short(e),e.part+' · '+e.tx+' / '+e.rx)).join('')+
     row('电脑通信','USB-B · 921600 8N1')+row('超时禁发',t.idleMs+' ms')+
+    (t.supportMm?row('安装支承','Ø'+t.supportMm+' mm · 单侧预留 '+t.supportMarginMm+' mm'):'')+
     '<p>仅共地低压台架。每口独立收发，USB 共享带宽，适合短帧调试。</p></section>'+
     '<section><h3>资源初选</h3>'+row('主控',v.model)+row('含预留 SRAM',t.ram+' B')+row('叠层',v.layers==='auto'?'实布后比较双层与四层':v.layers+' 层')+
     row('板框',v.width+' × '+v.height+' mm · R'+v.radius)+
@@ -68,12 +69,15 @@ export function hubPanel(d,button,row){
   return '<h3>通信调试台 <small>共地 · 默认只听</small></h3>'+row('电脑端','USB-B · 921600 8N1')+
     row('发送许可',(t.armKey?'SW2 + 电脑':'电脑')+' · '+t.idleMs+' ms 超时')+
     (t.need?row('每串口接收缓存',t.rxSize+' B'):'')+(q.pairs.length?row('差分对',q.pairs.length+' 组 · 最大线长差 '+q.skew+' mm'):'')+
+    (t.supportMm?row('安装支承','Ø'+t.supportMm+' mm · 单侧预留 '+t.supportMarginMm+' mm')+
+      row('孔中心距板边',d.spec.mountingInsetMm+' mm · USB 距上边 '+d.spec.usbCenterY+' mm'):'')+
     row('板边从左到右',[...t.io].sort((a,b)=>a.slot-b.slot).map(e=>code(e)+' '+bus(e)).join(' → '))+
     '<p>元件面朝上，USB-B 朝右。点整路联查原理图和 PCB。USB 共享带宽，适合短帧调试。'+
     (t.txHiZ?'TTL 发送单独门控，未许可时高阻，接收常开。':t.io.some(e=>e.type==='uart')?'TTL 口需拔掉 TX 跳帽才能物理断开发送。':'')+'</p>'+body+
     (d.native?.ok&&d.native.manufacturing?.ok?'<a class="firmware-link" download href="/api/bench/'+esc(d.id)+'">下载接线图、带宽试算与首板记录页 ↓</a>'+
       '<a class="firmware-link" download href="/api/copper/'+esc(d.id)+'">下载铜层与探针页 · 分层查看实际铺铜 ↓</a>'+
-      '<a class="firmware-link" download href="/api/mechanical/'+esc(d.id)+'">下载板框、孔位与接口图 · DXF / CSV / PDF ↓</a>'+
+      '<a class="firmware-link" target="_blank" rel="noopener" href="/api/fit3d/'+esc(d.id)+'">三维装配预览 · 查器件、安装孔与插头净空 ↗</a>'+
+      '<a class="firmware-link" download href="/api/mechanical/'+esc(d.id)+'">下载装配包 · STEP / DXF / 孔位图 / 离线预览 ↓</a>'+
       '<a class="firmware-link" download href="/api/assembly/'+esc(d.id)+'">下载装配方向核对图 · 逐颗查 1 脚 ↓</a>':'')+
     (/^v\d+-[a-f0-9]{12}$/.test(d.id??'')?'<a class="firmware-link" download href="/api/link/'+d.id+'">下载电脑端调试页 · 支持离线示例 ↓</a>':'')
 }

@@ -1,4 +1,5 @@
 import {foilPage} from './hub/foil.mjs'
+import {fitFiles,fitPolicy} from './hub/fit-view.mjs'
 import {mechanicalFiles} from './hub/mechanical.mjs'
 import {assemblyFile} from './hub/assembly.mjs'
 import {benchFiles} from './hub/bench.mjs'
@@ -84,11 +85,11 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail|link|bench|assembly|mechanical|copper)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail|link|bench|assembly|mechanical|fit3d|copper)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
-          if(['bench','assembly','mechanical','copper'].includes(match[1])){
+          if(['bench','assembly','mechanical','fit3d','copper'].includes(match[1])){
             if(!v.spec.hub)return send({error:'本版没有该配套工具。'},404)
             const proof=await nativeReport(v,dir)
             if(!proof?.ok||!proof.manufacturing?.ok)return send({error:'请先复验本版制造文件。'},409)
@@ -101,12 +102,20 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
                 'Content-Disposition':'attachment; filename="'+v.id+'-copper.html"'})
               return res.end(page)
             }
+            if(tool==='fit3d'){
+              await readFiles(v,dir)
+              await readFabrication(join(dir,'..','artifacts'),v.id,proof)
+              const page=fitFiles(v)['fit-3d.html']
+              res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
+                'Content-Security-Policy':fitPolicy(page)+";frame-ancestors 'none'"})
+              return res.end(page)
+            }
             if(tool==='mechanical'){
               const files=await readFiles(v,dir)
               await readFabrication(join(dir,'..','artifacts'),v.id,proof)
               const pdf=files['fit-check.pdf']
               if(!pdf)return send({error:'本版没有孔位图。'},404)
-              const zipped=archive({'fit-check.pdf':Buffer.from(pdf),...mechanicalFiles(v)})
+              const zipped=archive({'fit-check.pdf':Buffer.from(pdf),...mechanicalFiles(v),...fitFiles(v)})
               res.writeHead(200,{'Content-Type':'application/zip',
                 'Content-Disposition':'attachment; filename="'+v.id+'-mechanical.zip"'})
               return res.end(zipped)

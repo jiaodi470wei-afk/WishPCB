@@ -42,7 +42,7 @@ export function arrangeBench(s,parts,ports,t){
   }
   move(ref('SW1'),s.tidy?6.25:7,s.tidy?reset:12.5,s.tidy)
   const swd=header(port('J2'),x+(row?10.17:4),3.25)
-  add(move(swd,swd.x,swd.y,true),header(port('J3'),x-(row?16.5:12),3.25),...linkParts(s,12.5))
+  add(move(swd,swd.x,swd.y,true),header(port('J3'),x-(row?16.5:12),3.25),...linkParts(s,s.hub?s.usbCenterY??12.5:12.5))
   move(ref('U2'),w-28,10,true)
   move(ref('C9'),w-24.75,10,true)
   move(ref('C10'),w-31.25,10,true)
