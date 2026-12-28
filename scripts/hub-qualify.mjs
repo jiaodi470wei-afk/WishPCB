@@ -10,6 +10,7 @@ import {parseWish,validateReply} from '../src/intent.mjs'
 import {checkDesign} from '../src/planner.mjs'
 import {checkFab} from '../src/fab.mjs'
 import {verifySaved} from './verify-native.mjs'
+import {withEdaDirectoryCache} from '../src/eda/client.mjs'
 import {buildForWorkspace} from './auto-image.mjs'
 import {inspect} from './hub-matrix.mjs'
 import {complete,expectations} from './hub-variants.mjs'
@@ -73,8 +74,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   ]
   if(!tasks.length)throw Error('请指定 --cases、--one=1 至 575、--matrix、--extra、--expanded、--highz、--mixed 或 --all。需要本机专业版和 WISH_ARM_BIN。')
   for(const k of ['runs','info','images'])await mkdir(join(folder,k),{recursive:true})
-  for(const [key,test]of tasks){
-    const {id,proof,manifest}=await runOne(folder,key,test)
-    console.log(key,id,proof.version,proof.ercCount,proof.drcCount,manifest.mcu,manifest.flashBytes)
+  const run=async()=>{
+    for(const [key,test]of tasks){
+      const {id,proof,manifest}=await runOne(folder,key,test)
+      console.log(key,id,proof.version,proof.ercCount,proof.drcCount,manifest.mcu,manifest.flashBytes)
+    }
   }
+  if(process.argv.includes('--reuse-directory'))await withEdaDirectoryCache(run)
+  else await run()
 }

@@ -1,7 +1,7 @@
 import {mkdir,mkdtemp,writeFile,realpath,lstat,unlink,rmdir} from 'node:fs/promises'
 import {basename,dirname,join} from 'node:path'
 import {isDeepStrictEqual as same} from 'node:util'
-import {clientDirectory,inspect,probeConnection} from './client.mjs'
+import {withValidationDirectory,probeConnection} from './client.mjs'
 import {buildEda} from './index.mjs'
 import {id} from './records.mjs'
 import {planeSources,matchPours} from './planes.mjs'
@@ -46,7 +46,7 @@ const layoutKey=b=>({
   traces:b.traces.map(({net,layer,width,points})=>({net,layer,width,points}))
 })
 
-async function rebuild(board,files,base){
+async function rebuild(board,files,{base,inspect}){
   const folder=await mkdtemp(join(base,'WishPCB-ground-'))
   const written=[],dirs=new Set([folder])
   let complete=false
@@ -105,6 +105,5 @@ export async function prepareGround(board,files,{previous,priorFiles,enabled=tru
   }
   if(!enabled||!(await probeConnection()).local)return {filled:false,source:'outline',
     detail:board.stackup?'L2 与 L3 均只有铺铜边界。需在专业版实铺地和电源并复验后方可用于制板。':board.stm32||board.core?'底层 GND 尚未实铺，地过孔之间可能断开。先在专业版重铺并通过 DRC，当前不能投板。':'底层已布显式地线和 GND 铜区边界，尚未实铺。连接本地专业版后用“优化原理图和PCB”生成带覆铜的版本再复验。'}
-  const {base}=await clientDirectory()
-  return commit(await rebuild(board,files,base),'lceda-pro')
+  return withValidationDirectory(async directory=>commit(await rebuild(board,files,directory),'lceda-pro'))
 }

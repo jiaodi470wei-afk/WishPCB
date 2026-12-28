@@ -15,6 +15,11 @@ export async function inspectEditor(eda, args) {
 
   const project = eda.dmt_Project
   const normalized = path => path?.replaceAll(String.fromCharCode(92), '/')
+  if (args.expectedRoot !== undefined) {
+    const roots = await eda.sys_FileSystem.getProjectsPaths()
+    if (!Array.isArray(roots) || typeof roots[0] !== 'string' || !roots[0] ||
+        normalized(roots[0]) !== normalized(args.expectedRoot)) throw new Error('本地工程目录已切换')
+  }
   const matches = info => normalized(info?.uuid) === args.path
   const end = Date.now() + (args.viewOnly ? 20000 : 45000)
   let board

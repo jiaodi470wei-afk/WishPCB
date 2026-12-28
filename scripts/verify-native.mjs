@@ -1,5 +1,5 @@
 import {pathToFileURL} from 'node:url'
-import { clientDirectory, inspect } from '../src/eda/client.mjs'
+import { withValidationDirectory } from '../src/eda/client.mjs'
 import { join, dirname, basename, isAbsolute, relative, resolve } from 'node:path'
 import { realpath, mkdir, mkdtemp, rmdir, unlink, writeFile, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -14,7 +14,7 @@ import { prepareGround } from '../src/eda/ground.mjs'
 
 const slash = path => path.replaceAll('\\', '/')
 
-async function verify({ board, files, id, hash }, parent, version, output=resolve('artifacts')) {
+async function verify({ board, files, id, hash }, parent, {version,inspect}, output=resolve('artifacts')) {
   if(!hash&&board.ground)await prepareGround(board,files)
   const folder = await mkdtemp(join(parent, 'WishPCB-validation-'))
   const written = []
@@ -84,13 +84,19 @@ async function inputs(ids,dir=root) {
 
 export async function verifySaved(ids,dir=root,emit=()=>{}) {
   const designs = await inputs(ids,dir)
+  return withValidationDirectory(directory=>verifyAll(designs,dir,emit,directory))
+}
+
+async function verifyAll(designs,dir,emit,directory) {
   const output=resolve(dir,'..','artifacts'),results=[]
-  const {base,version} = await clientDirectory()
-  const parent = await realpath(process.env.WISH_EDA_SCRATCH || base)
+  const {base} = directory
+  const scratch = process.env.WISH_EDA_SCRATCH || base
+  if (directory.absolutePath && !directory.absolutePath(scratch)) throw new Error('验证目录必须为绝对路径')
+  const parent = await realpath(scratch)
   const child = relative(base, parent)
   if (child.startsWith('..') || isAbsolute(child)) throw new Error('验证目录需位于第一个本地工程目录内')
   for (const design of designs) {
-    const report = await verify(design, parent, version, output)
+    const report = await verify(design, parent, directory, output)
     const data = JSON.stringify(report, null, 2) + '\n'
     if (report.hash) {
       await mkdir(output, { recursive: true })
