@@ -33,7 +33,10 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             assert p.input_value('#net')=='P4_EN'
             assert p.locator('#graphic [data-net="P4_EN"]').count()>0
         snap('workbench')
-        for i in [4,2,3,1]:
+        station='PLC' in p.inner_text('#content')
+        if station:
+            assert all(v in p.inner_text('#content') for v in ['打印机','HMI','控制器'])
+        for i in ([1,2,3,4] if station else [4,2,3,1]):
             key='通道 P'+str(i)
             p.click('#content button[data-net="'+key+'"]')
             assert p.input_value('#net')==key
@@ -80,6 +83,9 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             print('exported',len(z.filelist))
         p.click('#new')
         p.locator('#shortcuts').evaluate('el=>el.open=true')
+        p.get_by_role('button',name="四设备联合调试",exact=True).click()
+        p.wait_for_selector('#content:has-text("STM32F072C8T6"):has-text("打印机"):has-text("HMI")')
+        assert 'PLC' in p.input_value('#prompt') and 'STM32' not in p.input_value('#prompt')
         p.get_by_role('button',name="多协议通信调试台",exact=True).click()
         p.wait_for_selector('#content:has-text("通信接口"):has-text("STM32F072C8T6")')
         snap('preview')

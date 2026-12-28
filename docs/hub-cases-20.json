@@ -5024,6 +5024,598 @@
           ]
         }
       }
+    },
+    {
+      "key": "line",
+      "revision": 1,
+      "request": "实验室要做一块共地 USB 联调器，PLC 走 RS485、打印机走 RS232、HMI 接全双工 RS422、控制器走经典 CAN。打印机用 19200 8N1，PLC 用 9600 8E1，控制器跑 250k，HMI 用 115200 8N2。按输入顺序从左到右排，四口独立活动灯，按键许可发送，断联 1.5 秒撤销许可，差分口可选 120 Ω 端接。自动选层，板框不超过 110 × 72 mm，四角 R4，四个 3.2 mm 非金属化安装孔，单板预算 90 元，优化布局布线。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "layerCount": "auto",
+          "drillMm": 3.2,
+          "maxWidthMm": 110,
+          "maxHeightMm": 72,
+          "budgetCny": 90,
+          "idleMs": 1500,
+          "armKey": true,
+          "activity": true,
+          "termination": true,
+          "ordered": true,
+          "tidy": true,
+          "links": [
+            {
+              "type": "485",
+              "rate": 9600,
+              "format": "8E1",
+              "peer": "PLC"
+            },
+            {
+              "type": "232",
+              "rate": 19200,
+              "format": "8N1",
+              "peer": "打印机"
+            },
+            {
+              "type": "422",
+              "rate": 115200,
+              "format": "8N2",
+              "peer": "HMI"
+            },
+            {
+              "type": "can",
+              "rate": 250000,
+              "peer": "控制器"
+            }
+          ],
+          "cornerRadiusMm": 4
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        110,
+        72
+      ],
+      "radius": 4,
+      "ports": [
+        [
+          "485",
+          9600,
+          "",
+          "8E1",
+          "THVD1410DR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "232",
+          19200,
+          "",
+          "8N1",
+          "TRS3221EIPWR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "422",
+          115200,
+          "",
+          "8N2",
+          "THVD1452DR",
+          3,
+          "PB10",
+          "PB11"
+        ],
+        [
+          "can",
+          250000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ]
+      ],
+      "parts": 73,
+      "unit": 66.51,
+      "pins": 263,
+      "nc": 18,
+      "nets": 58,
+      "checks": 23,
+      "routing": {
+        "mm": 1200.73,
+        "bends": 152,
+        "signalVias": 7,
+        "groundVias": 45,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0.052,
+        "busVias": 0,
+        "pump": 4.28,
+        "attempts": 176,
+        "complete": 135,
+        "traces": 182,
+        "vias": 82,
+        "placements": 22,
+        "routed": 18
+      },
+      "assembly": {
+        "parts": 73,
+        "unique": 27,
+        "pins": 263,
+        "smd": 61,
+        "tht": 12,
+        "directions": 26,
+        "different": [
+          "J2",
+          "D1",
+          "D11",
+          "D12",
+          "J13",
+          "D13",
+          "D14"
+        ],
+        "pickSha256": "59f0de9b0cd333986a36a54f48efac607bd5ea548621594fa024663f84652847"
+      },
+      "connectionTest": {
+        "parts": 73,
+        "pins": 263,
+        "nets": 58,
+        "nc": 18,
+        "ports": 4,
+        "joined": 52,
+        "separate": 9,
+        "bomSha256": "5ef4283978abaf706aa9b8dd0be30377cfbd74321af4dd73894f2e63465d853a",
+        "headerSha256": "a037c2083366c26cad487e7ebeeadb9bc7f24b15a63a64b623b983300c136b73"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T14:40:26.018Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 8,
+          "stations": 6367,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 334,
+        "ipcPins": 263,
+        "ipcVias": 82,
+        "plated": 119,
+        "nonPlated": 4,
+        "groundAreaMm2": 7422.23,
+        "powerAreaMm2": 7395.01,
+        "gerberSha256": "d418a44d41c4e799dbce786b25a439f8ca5105ababae42e4e4f0f0b878683c83",
+        "ipcSha256": "3ba4964eda883b0b38b3e631a20f15e18b213b13e44482b379bc21ca184f9a36",
+        "schematicSha256": "f6d412292cce53de846de09feb52b2a2ac28233bcc1605bb0d601de911a54c7e",
+        "pcbSha256": "8d90e2d375d0bbe0819b9f291f4d66bf98a6a5679c2a0df3f2e72dd6b056d85d"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4772,
+        "staticRamBytes": 4832,
+        "profile": "5AEEE7C62CE5",
+        "sourceSha256": "ee92c5c914d5b66a7769fe2ac52cfdc36c6c66e333f903cbd290a4ca4d29052f",
+        "fileSha256": "d43e8156f4b53ffdd453786f89eb58a0233128a5d95340bc6d4c62b8bf8fb8a2"
+      },
+      "baseline": {
+        "mm": 1227.92,
+        "bends": 203,
+        "signalVias": 10,
+        "groundVias": 45,
+        "powerVias": 33,
+        "vbusVias": 2,
+        "sharp": 0
+      },
+      "endpoints": [
+        "PLC",
+        "打印机",
+        "HMI",
+        "控制器"
+      ],
+      "repeat": {
+        "key": "line",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 73,
+        "mm": 1200.73,
+        "files": 4,
+        "trials": [
+          [
+            2,
+            null
+          ],
+          [
+            4,
+            1200.73
+          ]
+        ]
+      },
+      "loop": {
+        "case": "line",
+        "model": "STM32F072C8T6",
+        "profile": "5AEEE7C62CE5",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 1500,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "line",
+        "size": [
+          110,
+          72
+        ],
+        "npth": 4,
+        "pth": 37,
+        "locations": 17,
+        "outlineSha256": "1cd1dd59b4e844c95ca3b484a9b77f01279ac62c951634c4efcb26ec21451201"
+      },
+      "copper": {
+        "case": "line",
+        "pins": 263,
+        "vias": 82,
+        "pth": 119,
+        "npth": 4,
+        "nets": 58,
+        "nc": 18,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 65,
+          ".G2": 90,
+          ".GBL": 114
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P4_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
+    },
+    {
+      "key": "shift",
+      "revision": 2,
+      "request": "保留接口和所有走线，PLC 的 485 改成 115200 8E1，控制器的 CAN 改成 500k，断联 1 秒撤销许可。",
+      "parsed": {
+        "intent": {
+          "auto": true,
+          "hub": true,
+          "lockRoutes": true,
+          "lockRefs": [
+            "J1",
+            "J11",
+            "J12",
+            "J13",
+            "J14",
+            "J2",
+            "J21",
+            "J23",
+            "J24",
+            "J3"
+          ],
+          "idleMs": 1000,
+          "links": [
+            {
+              "type": "485",
+              "rate": 115200,
+              "format": "8E1",
+              "peer": "PLC"
+            },
+            {
+              "type": "232",
+              "rate": 19200,
+              "format": "8N1",
+              "peer": "打印机"
+            },
+            {
+              "type": "422",
+              "rate": 115200,
+              "format": "8N2",
+              "peer": "HMI"
+            },
+            {
+              "type": "can",
+              "rate": 500000,
+              "peer": "控制器"
+            }
+          ]
+        },
+        "source": "local"
+      },
+      "source": "local",
+      "mcu": "STM32F072C8T6",
+      "layers": 4,
+      "size": [
+        110,
+        72
+      ],
+      "radius": 4,
+      "ports": [
+        [
+          "485",
+          115200,
+          "",
+          "8E1",
+          "THVD1410DR",
+          1,
+          "PA0",
+          "PA1"
+        ],
+        [
+          "232",
+          19200,
+          "",
+          "8N1",
+          "TRS3221EIPWR",
+          2,
+          "PA2",
+          "PA3"
+        ],
+        [
+          "422",
+          115200,
+          "",
+          "8N2",
+          "THVD1452DR",
+          3,
+          "PB10",
+          "PB11"
+        ],
+        [
+          "can",
+          500000,
+          "",
+          "",
+          "TCAN330DR",
+          4,
+          "PA12",
+          "PA11"
+        ]
+      ],
+      "parts": 73,
+      "unit": 66.51,
+      "pins": 263,
+      "nc": 18,
+      "nets": 58,
+      "checks": 24,
+      "routing": {
+        "mm": 1200.73,
+        "bends": 152,
+        "signalVias": 7,
+        "groundVias": 45,
+        "powerVias": 28,
+        "vbusVias": 2,
+        "sharp": 0,
+        "maxSkew": 0.052,
+        "busVias": 0,
+        "pump": 4.28,
+        "attempts": 0,
+        "complete": 0,
+        "traces": 182,
+        "vias": 82,
+        "placements": 1,
+        "routed": 1
+      },
+      "assembly": {
+        "parts": 73,
+        "unique": 27,
+        "pins": 263,
+        "smd": 61,
+        "tht": 12,
+        "directions": 26,
+        "different": [
+          "J2",
+          "D1",
+          "D11",
+          "D12",
+          "J13",
+          "D13",
+          "D14"
+        ],
+        "pickSha256": "59f0de9b0cd333986a36a54f48efac607bd5ea548621594fa024663f84652847"
+      },
+      "connectionTest": {
+        "parts": 73,
+        "pins": 263,
+        "nets": 58,
+        "nc": 18,
+        "ports": 4,
+        "joined": 52,
+        "separate": 9,
+        "bomSha256": "5ef4283978abaf706aa9b8dd0be30377cfbd74321af4dd73894f2e63465d853a",
+        "headerSha256": "fe8b2d32b2c713a0a8cc959e43bdf3c71437dafde07db6669f20e5ba82d5be59"
+      },
+      "native": {
+        "checkedAt": "2026-12-28T14:42:01.607Z",
+        "eda": "4.1.126.e878aa07",
+        "reference": {
+          "pitchMm": 0.025,
+          "headerMarginMm": 0.325,
+          "signals": 8,
+          "stations": 6367,
+          "missing": 0,
+          "usb": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          }
+        },
+        "erc": 0,
+        "drc": 0,
+        "nets": true,
+        "geometry": true,
+        "stack": true,
+        "ground": true,
+        "outline": true,
+        "segments": 334,
+        "ipcPins": 263,
+        "ipcVias": 82,
+        "plated": 119,
+        "nonPlated": 4,
+        "groundAreaMm2": 7422.23,
+        "powerAreaMm2": 7395.01,
+        "gerberSha256": "cb3441980f87acbc1a82f36118aff1be6f873e4cf25ba0d0293e43830c9b46b0",
+        "ipcSha256": "6f39832bb985a4f5ca9450eeea6d7164a77c96e525105fb9a73f16281764a8f1",
+        "schematicSha256": "f25f2dcd38b1fd04c758097ff9374c41d420f2220d6344f14648b09e66999166",
+        "pcbSha256": "ddc0cae98a8eafdf8e597f0bbf2bde70d58ca9ea66da0a96993fff13aa9902e3"
+      },
+      "firmware": {
+        "compiler": "arm-none-eabi-gcc 14.3.1",
+        "flashBytes": 4768,
+        "staticRamBytes": 4832,
+        "profile": "AF2868598468",
+        "sourceSha256": "e3b297a82473f1bc6b4e48868cdcdb4c0d30eaabe642a6fa774dcfb84dfee76e",
+        "fileSha256": "6967d9432589d59ae2b76c4ddc3f10e35182fee30192bf588324d0405b6963d5"
+      },
+      "endpoints": [
+        "PLC",
+        "打印机",
+        "HMI",
+        "控制器"
+      ],
+      "preserved": {
+        "traces": 182,
+        "vias": 82,
+        "connectors": 10,
+        "plots": {
+          "files": 16,
+          "changed": [],
+          "match": true
+        },
+        "changes": []
+      },
+      "repeat": {
+        "key": "shift",
+        "mcu": "STM32F072C8T6",
+        "layers": 4,
+        "parts": 73,
+        "mm": 1200.73,
+        "files": 4
+      },
+      "loop": {
+        "case": "shift",
+        "model": "STM32F072C8T6",
+        "profile": "AF2868598468",
+        "ports": 4,
+        "csvRows": 8,
+        "rx": 4,
+        "tx": 4,
+        "expiryMs": 1000,
+        "source": "virtual-peripherals"
+      },
+      "mechanical": {
+        "case": "shift",
+        "size": [
+          110,
+          72
+        ],
+        "npth": 4,
+        "pth": 37,
+        "locations": 17,
+        "outlineSha256": "1cd1dd59b4e844c95ca3b484a9b77f01279ac62c951634c4efcb26ec21451201"
+      },
+      "copper": {
+        "case": "shift",
+        "pins": 263,
+        "vias": 82,
+        "pth": 119,
+        "npth": 4,
+        "nets": 58,
+        "nc": 18,
+        "layers": {
+          ".GTL": 164,
+          ".G1": 65,
+          ".G2": 90,
+          ".GBL": 114
+        },
+        "minGapMm": 0.1822,
+        "closest": {
+          ".GTL": [
+            0.1822,
+            "P4_DIN",
+            "TX1"
+          ],
+          ".G1": [
+            0.2564,
+            "GND",
+            "USB_N"
+          ],
+          ".G2": [
+            0.2564,
+            "3V3",
+            "USB_N"
+          ],
+          ".GBL": [
+            0.4107,
+            "3V3",
+            "GND"
+          ]
+        }
+      }
     }
   ],
   "control": {

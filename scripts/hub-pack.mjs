@@ -8,6 +8,7 @@ import {option} from './hub-qualify.mjs'
 import {projectView} from '../src/eda/view.mjs'
 import {pcb,schematic} from '../web/board.js'
 import {benchData} from '../src/hub/bench.mjs'
+import {channelQuery} from '../src/hub/tools/channels.mjs'
 
 const titles={
   main:'四口研发台架',implicit:'双路 485 与 CAN 联调',fast:'提速半双工接口',alt:'高速 RS-232 与偶校验',
@@ -16,7 +17,8 @@ const titles={
   guard:'四口台架 · 监听时 TX 高阻',highz:'两层单口 · 监听时 TX 高阻',trioz:'三种电平 · 三路独立收发',
   compact:'紧凑四口研发台架',exact:'固定板框 · 大圆角和安装孔',
   duplex:'紧凑四口 · 全双工与半双工联调',mini:'紧凑两层 · 485 与逻辑串口',
-  swap:'原位替换 · 增加一路 485',retime:'保留铜线 · 改总线参数'
+  swap:'原位替换 · 增加一路 485',retime:'保留铜线 · 改总线参数',
+  line:'PLC、打印机、HMI 与控制器',shift:'保留铜线 · 按设备名改速率'
 }
 const text=name=>readFile(new URL('../src/hub/tools/'+name,import.meta.url),'utf8')
 export async function libraryPage(records){
@@ -33,7 +35,7 @@ export async function libraryPage(records){
     .replace('/*RECORDS*/',()=>JSON.stringify(payload).replaceAll('<','\\u003c'))
     .replace('/*LIBRARY*/',()=>libraryClient)
 }
-const libraryClient=await text('library.mjs')
+const libraryClient=channelQuery.toString()+'\n'+await text('library.mjs')
 const keyName=k=>typeof k==='number'?'c'+String(k).padStart(3,'0'):k
 const caption=e=>e.type==='uart'?e.level===3.3?'3.3 V TTL':'参考 TTL':e.name
 export function summary({v,proof,files,zipped,image,facts}){
@@ -53,15 +55,31 @@ export function summary({v,proof,files,zipped,image,facts}){
 }
 export async function pack(dest,params){
   const receipts=[],manifest=[]
+  // A previous, complete library is immutable. Detect a different case list
+  // before emitting anything, even when none of the project names overlap.
+  const previous=await readFile(join(dest,'records.json'),'utf8').catch(e=>{
+    if(e.code==='ENOENT')return null
+    throw e
+  })
+  if(previous!==null&&params.keys&&JSON.stringify(JSON.parse(previous).map(r=>r.key))!==JSON.stringify(params.keys))
+    throw Error('目标目录已包含另一组工程，请另选输出目录。')
+  const sealed=await readFile(join(dest,'SHA256SUMS.txt'),'utf8').catch(e=>{
+    if(e.code==='ENOENT')return null
+    throw e
+  })
+  const entries=sealed===null?null:new Set(sealed.trim().split(/\r?\n/))
   async function emit(name,data){
     const target=join(dest,name)
+    const record=digest(data)+'  '+name
+    if(entries&&!(name==='SHA256SUMS.txt'?data===sealed:entries.has(record)))
+      throw Error('已封存的工程库与本版不同，请另选输出目录。')
     await mkdir(dirname(target),{recursive:true})
     try{await writeFile(target,data,{flag:'wx'})}
     catch(e){
       if(e.code!=='EEXIST'||digest(await readFile(target))!==digest(data))
         throw Error('输出未写入 '+name+'。如有旧版，请另选空目录。',{cause:e})
     }
-    manifest.push(digest(data)+'  '+name)
+    manifest.push(record)
   }
   const results=await audit({...params,consume:async result=>{
     const {v,files,zipped,image}=result,entry=summary(result)

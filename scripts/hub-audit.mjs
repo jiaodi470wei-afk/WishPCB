@@ -73,7 +73,7 @@ function locked(base,v,files){
     const old=part(base.v,c.ref)
     return c.source.mpn===old.source.mpn?[]:[{ref:c.ref,before:old.source.mpn,after:c.source.mpn}]
   })
-  assert.equal(changes.length,caseText.retime===v.prompt?0:1)
+  assert.equal(changes.length,[caseText.retime,caseText.shift].includes(v.prompt)?0:1)
   return {traces:v.board.traces.length,vias:v.board.vias.length,connectors:v.parsed.intent.lockRefs.length,plots,changes}
 }
 
@@ -135,8 +135,9 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(key==='main'||key==='guard'||key==='compact'){
-    const text=(key==='compact'?caseText.compact:caseText.main).replace('自动选层，优化布局布线','四层板，常规布局')+
+  if(['main','guard','compact','line'].includes(key)){
+    const text=(key==='line'?caseText.line:key==='compact'?caseText.compact:caseText.main)
+      .replace('自动选层','四层板').replace('优化布局布线','常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
     const a=plan((await parseWish(text)).intent)
     assert.equal(a.spec.mcu,s.mcu)
@@ -150,7 +151,14 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     facts.baseline=route(a.selection.routing)
     for(const k of ['mm','bends','signalVias'])assert.ok(facts.routing[k]<facts.baseline[k])
   }
-  if(['fast','alt','deep','retime'].includes(key))facts.preserved=locked(base,v,files)
+  if(['line','shift'].includes(key)){
+    facts.endpoints=s.hub.io.map(e=>e.peer)
+    assert.deepEqual(facts.endpoints,['PLC','打印机','HMI','控制器'])
+    assert.deepEqual(s.hub.io.map(e=>e.slot),[0,1,2,3])
+    assert.deepEqual(s.hub.io.map(e=>e.rate),key==='line'?[9600,19200,115200,250000]:[115200,19200,115200,500000])
+    for(const name of facts.endpoints)assert.ok(files['WishPCB/sch/Schematic1/P1.esch2'].toString().includes(name))
+  }
+  if(['fast','alt','deep','retime','shift'].includes(key))facts.preserved=locked(base,v,files)
   if(key==='implicit')assert.equal(v.selection.defaults.length,4)
   if(key==='guard')facts.lockedJacks=fixedJacks(base,v)
   if(key==='swap'){

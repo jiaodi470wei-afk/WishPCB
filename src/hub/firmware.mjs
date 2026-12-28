@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {peerLabel} from './lab-terms.mjs'
 import {stmRuntime} from '../stm32/firmware.mjs'
 import {label,rateText,levelText,lines,titleFor} from './catalog.mjs'
 
@@ -7,7 +8,7 @@ const source=f=>readFileSync(new URL('fw/'+f,import.meta.url),'utf8').replaceAll
 const pin=p=>p?16*(p.charCodeAt(1)-65)+Number(p.slice(2)):255
 export function hubProfile(s){
   const {io,idleMs,rxSize,run,key}=s.hub
-  const ports=io.map(e=>({...e,name:label[e.type],speed:rateText(e),voltage:levelText(e),
+  const ports=io.map(e=>({...e,name:label[e.type]+peerLabel(e),speed:rateText(e),voltage:levelText(e),
     wires:lines(e).map(n=>n.replace(/^P\d+_/,''))}))
   const p={version:1,mcu:s.mcu,baud:s.baud,idleMs,rxSize,run,keyPin:key,ports}
   return {...p,key:createHash('sha256').update(JSON.stringify(p)).digest('hex').slice(0,12).toUpperCase()}

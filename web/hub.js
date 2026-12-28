@@ -1,5 +1,5 @@
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const bus=e=>({uart:'TTL',232:'RS-232',485:'RS-485',422:'RS-422',can:'CAN'})[e.type]
+const bus=e=>({uart:'TTL',232:'RS-232',485:'RS-485',422:'RS-422',can:'CAN'})[e.type]+(e.peer?' · '+e.peer:'')
 const line=e=>e.type==='can'?e.rate/1000+' kbit/s':e.rate+' '+e.format
 const level=e=>!e.level?'':e.level==='ref'?' · 1.8–5 V 参考':' · '+e.level+' V'
 const code=e=>'P'+(e.i+1)
@@ -7,7 +7,7 @@ const port=e=>'J'+(11+e.i)
 const title=e=>code(e)+' · '+bus(e)+level(e)
 const link=e=>'J'+(21+e.i)
 const short=e=>title(e)+' · '+line(e)
-const tune=(e,k)=>'锁定所有接口和全部走线，把'+code(e)+'的速率改为'+k+'。'
+const tune=(e,k)=>'锁定所有接口和全部走线，把'+(e.peer||code(e))+'的速率改为'+k+'。'
 export const shortHub=t=>t.io.map(bus).join(' / ')+' · USB 通信'
 export const hubChips=[
   ['多协议通信调试台','研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。分口显示时间戳、收发十六进制，能筛选并导出 CSV。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。'],
@@ -15,6 +15,7 @@ export const hubChips=[
   ['全双工与半双工联调','一块共地 USB 通信调试板，同时收发 RS-422 230400 8N1 和 RS-485 57600 8E1，跳帽终端，独立活动灯，按键许可发送，R3，自动选层。'],
   ['三电平串口调试','USB 转串口调试板，三路分别为 1.8 V TTL 115200、3.3 V TTL 57600、5 V TTL 9600，按输入顺序排列，R3 圆角，自动选层。'],
   ['紧凑四口通信台','研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框不超过 100 × 70 mm，尽量紧凑。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。'],
+  ['四设备联合调试',"实验室要做一块共地 USB 联调器，PLC 走 RS485、打印机走 RS232、HMI 接全双工 RS422、控制器走经典 CAN。打印机用 19200 8N1，PLC 用 9600 8E1，控制器跑 250k，HMI 用 115200 8N2。按输入顺序从左到右排，四口独立活动灯，按键许可发送，断联 1.5 秒撤销许可，差分口可选 120 Ω 端接。自动选层，板框不超过 110 × 72 mm，四角 R4，四个 3.2 mm 非金属化安装孔，单板预算 90 元，优化布局布线。"],
   ['紧凑两层联调板','USB 通信调试板，要在电脑上一边看 9600 波特的 485，一边看目标板 3V3 串口 115200，收发短帧，逻辑口撤销许可后 TX 自动高阻并保持接收，单板物料 65 元内，板框尽量紧凑，四角 R3，双层板，优化布局布线。']
 ]
 export function hubEdits(t){
@@ -23,10 +24,10 @@ export function hubEdits(t){
   for(const e of t.io){
     if(e.type==='can'){
       const rate=e.rate===500000?'250 kbit/s':'500 kbit/s'
-      opts.push([code(e)+' 改 '+rate,tune(e,rate)])
+      opts.push([(e.peer||code(e))+' 改 '+rate,tune(e,rate)])
     }else if(!fast||fast===e){
       const rate=fast?115200:e.type==='232'?460800:921600
-      opts.push([code(e)+' 改 '+rate,tune(e,rate)])
+      opts.push([(e.peer||code(e))+' 改 '+rate,tune(e,rate)])
     }
   }
   if(t.io.some(e=>e.type==='uart'))opts.push(t.txHiZ?['恢复跳帽控制','保留所有接口位置，取消发送高阻，优化布局布线。']:['监听时自动高阻','保留所有接口位置，TTL 口上电、复位和撤销许可后 TX 自动高阻，接收保持开启，优化布局布线。'])

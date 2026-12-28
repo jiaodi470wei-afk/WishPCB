@@ -54,8 +54,9 @@ export function allocate(r,d,pose){
     const [a,b,c]=peripherals
     peripherals.splice(0,3,...[[a,c,b],[b,a,c],[c,a,b]][pose.assign-3])
   }
-  const io=r.links.map(({type,rate,level,format},i)=>{
+  const io=r.links.map(({type,rate,level,format,peer},i)=>{
     const e={type,rate,i,...(level?{level}:{}),...(format?{format}:{})}
+    if(peer)e.peer=peer
     if(type==='uart'&&r.txHiZ)e.txHiZ=true
     const choices=alternatives(e,r.silent)
     const choice=choices.find(c=>!c.reason)

@@ -1,3 +1,4 @@
+import {peerLabel,peerTag} from './lab-terms.mjs'
 import {ids,rateText,levelText,label,balanced,partOf} from './catalog.mjs'
 
 export function hubSymbol(c,symbol){
@@ -34,7 +35,7 @@ const portNote=e=>({
 function moduleBlock(e,x,top,d){
   const {block,note,info,pen,put,tag,tags,pin,connect,earth}=d
   const y=top-215,id=ids(e.i),u=id.u,j=id.j
-  const t='P'+(e.i+1)+'     /     '+label[e.type]+'     ·     '+rateText(e)
+  const t='P'+(e.i+1)+peerLabel(e)+'     /     '+label[e.type]+'     ·     '+rateText(e)
   block(11+e.i,x,top,x+1050,top-step+15,t,caption(e))
   const placed=new Set()
   const link=(a,b)=>{
@@ -143,7 +144,7 @@ export function hubSheet(board,w,d){
   info(1055,626,'端口分配     /     RX · TX')
   for(const e of t.io){
     const y=578-e.i*105
-    info(1055,y,'P'+(e.i+1)+'    '+label[e.type]+'    /    '+ids(e.i).j)
+    info(1055,y,peerTag(e)?'P'+(e.i+1)+'  '+peerTag(e)+'  /  '+ids(e.i).j:'P'+(e.i+1)+'    '+label[e.type]+'    /    '+ids(e.i).j)
     note(1055,y-29,(e.type==='can'?'CAN':'USART'+e.controller)+'      TX '+e.tx+'   ·   RX '+e.rx)
     note(1055,y-57,e.part+'    /    '+rateText(e))
     pen([[1055,y-77],[1315,y-77]])

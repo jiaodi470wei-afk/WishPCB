@@ -24,5 +24,9 @@ export const panelChanges={
   "swap": "去掉 RS-232，再增加一个 RS-485 接口跑 38400，其他接口不要动，继续优化布局布线。",
   "retime": "接口和走线都保持不动，P1 改为 250K，P3 改为 19200 8E1，电脑断联 1 秒撤销许可。"
 }
-export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact'}
+export const stations={
+  line:"实验室要做一块共地 USB 联调器，PLC 走 RS485、打印机走 RS232、HMI 接全双工 RS422、控制器走经典 CAN。打印机用 19200 8N1，PLC 用 9600 8E1，控制器跑 250k，HMI 用 115200 8N2。按输入顺序从左到右排，四口独立活动灯，按键许可发送，断联 1.5 秒撤销许可，差分口可选 120 Ω 端接。自动选层，板框不超过 110 × 72 mm，四角 R4，四个 3.2 mm 非金属化安装孔，单板预算 90 元，优化布局布线。",
+  shift:"保留接口和所有走线，PLC 的 485 改成 115200 8E1，控制器的 CAN 改成 500k，断联 1 秒撤销许可。"
+}
+export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact',shift:'line'}
 export const revisions=Object.keys(parentOf)

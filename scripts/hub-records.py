@@ -95,7 +95,7 @@ def merged(args):
     for label in ['npth', 'pth', 'locations']:
         require(sum(item[label] for item in fit) == meta[label], 'mechanical sum ' + label)
     keep = [k for k in configs if (type(k) is int) == args.matrix]
-    require(len(keep) == (467 if args.matrix else 19), 'incomplete series')
+    require(len(keep) == (467 if args.matrix else 21), 'incomplete series')
     require(set(keep) <= repeat.keys(), 'missing replays')
     rows = []
     for k in keep:

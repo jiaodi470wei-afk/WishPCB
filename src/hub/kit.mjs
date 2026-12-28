@@ -1,3 +1,4 @@
+import {peerLabel,peerTag} from './lab-terms.mjs'
 import {label,rateText,levelText,alternatives,lines,ids,jumper,splitRx} from './catalog.mjs'
 import {pathQuality} from './check.mjs'
 
@@ -17,14 +18,14 @@ function wiring(e){
       (e.txHiZ?'发送由 '+e.en+' 控制，OE 下拉。复位和未许可时 TX 高阻，RX 常开。短接 '+link+' 后仍需许可，拔帽可断开 TX。':
       '拔除 '+link+' 可物理断开发送，短接后 TX 空闲时仍为高。')
   }[e.type]
-  return base+(e.term?link+' 短接加 120 Ω'+(e.type==='422'?'，仅对接收端有效。':'，仅总线末端使用。'):'')
+  return (e.peer?e.peer+'（'+peerTag(e)+'）。':'')+base+(e.term?link+' 短接加 120 Ω'+(e.type==='422'?'，仅对接收端有效。':'，仅总线末端使用。'):'')
 }
 export function hubTips(s){
   const t=s.hub
   const ends=[...t.io].sort((a,b)=>a.slot-b.slot)
   return [
     ['USB 链路','J1 用带数据线的 USB-B 线连接电脑，CH340N 占用 USART1。烧录仍用 J2。核对 D4 及 U9 方向，实测枚举、串口、掉电、满载供电电压和温升。'],
-    ['接线顺序','仅用于短线共地低压研发台架。先核对地电位，断电接地再接信号。不要接汽车、工业现场、非共地或带浪涌线路。本板无隔离。元件面朝上、USB 朝右，底边从左至右为 '+ends.map(e=>name(e)+' '+ids(e.i).j).join('、')+'。'],
+    ['接线顺序','仅用于短线共地低压研发台架。先核对地电位，断电接地再接信号。不要接汽车、工业现场、非共地或带浪涌线路。本板无隔离。元件面朝上、USB 朝右，底边从左至右为 '+ends.map(e=>name(e)+peerLabel(e)+' '+ids(e.i).j).join('、')+'。'],
     ...ends.map(e=>[name(e)+' · '+label[e.type]+' · '+rateText(e),ids(e.i).j+' 从 1 脚起 '+pins(e).join(' / ')+'。'+wiring(e)]),
     ...(t.io.some(e=>e.term)?[['端接','所有跳帽出厂先留空。两端各 120 Ω 的无源总线断电后，预期线间等效约 60 Ω。检查已有端接后再插帽。RS-422 仅终接接收侧，发送侧在远端终接。']]:[]),
     ['查看数据','用支持 Web Serial 的桌面 Chrome / Edge 打开 firmware/link.html。选择本板串口后监听，按端口和十六进制筛选。导出的 CSV 为当前筛选结果，离线示例带 DEMO 标记。'],
@@ -48,7 +49,7 @@ export function hubReport(b,t){
   const q=pathQuality(b)
   return ['','## 端口分配','',
     '| 端口 | 外设 | 元件 | TX / RX | 控制 | 速率与时钟 |','|---|---|---|---|---|---|',
-    ...t.io.map(e=>'| '+[name(e)+' '+label[e.type]+' '+levelText(e),mode(e),chip(e),e.tx+' / '+e.rx,e.en??'—',
+    ...t.io.map(e=>'| '+[name(e)+peerLabel(e)+' '+label[e.type]+' '+levelText(e),mode(e),chip(e),e.tx+' / '+e.rx,e.en??'—',
       rateText(e)+' · '+(e.type==='can'?'采样点 '+e.timing.samplePct+'%':e.timing.ppm+' ppm')].join(' | ')+' |'),'',
     ...q.pairs.map(a=>'- '+a.nets.join(' / ')+' 为 '+a.mm.join(' / ')+' mm，中心线累计差 '+a.skew+' mm。'),
     ...(q.pairs.length?['- 分支计入总长。线长差不是差分阻抗或传播延迟实测值。']:[]),

@@ -42,7 +42,7 @@ function notes(base,spec,board){
     const show=x=>x===undefined?'自动':typeof x==='boolean'?x?'开':'关':x
     result.push((fields[k]?.[0]??method[k]??k)+' '+show(a[k])+' → '+show(v))
   }
-  const detail=e=>e?[label[e.type],rateText(e),levelText(e)].filter(Boolean).join(' '):'空'
+  const detail=e=>e?[label[e.type],e.peer,rateText(e),levelText(e)].filter(Boolean).join(' '):'空'
   for(let i=0;i<Math.max(a.links.length,b.links.length);i++)if(!same(a.links[i],b.links[i]))
     result.push('P'+(i+1)+' '+detail(a.links[i])+' → '+detail(b.links[i]))
   const kept=k=>base.board[k].filter(t=>board[k].some(n=>same(n,t))).length+' / '+base.board[k].length
@@ -65,7 +65,7 @@ function describe(plan,base,changes,trials){
   if(spec.usbProtector)choices.push({ref:'D4',model:spec.usbProtector,reason:'两层板只钳位 USB 数据线，去掉 D4 的 VBUS 支路，为底层回流留连续地铜。'})
   const fronts=t.io.map(e=>{
     const ref=ids(e.i)
-    choices.push({ref:e.part==='3V3'?ref.j:ref.u,model:e.part,reason:'P'+(e.i+1)+' · '+label[e.type]+' '+rateText(e)+' '+
+    choices.push({ref:e.part==='3V3'?ref.j:ref.u,model:e.part,reason:'P'+(e.i+1)+(e.peer?' · '+e.peer:'')+' · '+label[e.type]+' '+rateText(e)+' '+
       (e.txHiZ?levelText(e)+'，TX 由独立 OE 门控，接收常开':levelText(e)||(e.hwSilent?'硬件静默与控制器只听双重限制':e.term?'终端电阻可跳选':'独立收发'))})
     return frontEnds(e,t.silent).map(o=>({...o,selected:e.part===o.part}))
   })

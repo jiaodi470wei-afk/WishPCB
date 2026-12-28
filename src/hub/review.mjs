@@ -1,3 +1,4 @@
+import {peerLabel} from './lab-terms.mjs'
 import {ids,lines,jumper,label,levelText,rateText,splitRx} from './catalog.mjs'
 
 export function hubReview(b,escape){
@@ -5,7 +6,7 @@ export function hubReview(b,escape){
   const buttons=[],rows=[]
   const all=[...new Set(b.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean))]
   for(const e of [...io].sort((a,b)=>a.slot-b.slot)){
-    const n='P'+(e.i+1),ref=ids(e.i),title=n+' · '+label[e.type]
+    const n='P'+(e.i+1),ref=ids(e.i),title=n+' · '+label[e.type]+peerLabel(e)
     const nets=all.filter(net=>net.startsWith(n+'_')).sort()
     const prefix=e.type==='can'?'CAN':'USART'+e.controller
     const ic=e.part==='3V3'?'':ref.u

@@ -90,6 +90,21 @@ with sync_playwright() as pw:
                     p.select_option('#sort','area')
                     assert items.first.get_attribute('data-key')=='mini'
                     p.click('#clear')
+                if any(r['key']=='line' for r in rows):
+                    p.click('#clear')
+                    p.fill('#search','左起 RS-485 232 422 CAN R4')
+                    assert items.count()==2
+                    p.fill('#search','PLC 9600 8E1 控制器跑 250k')
+                    assert items.count()==1 and items.first.get_attribute('data-key')=='line'
+                    for idx,name in enumerate(['PLC','打印机','HMI','控制器']):
+                        assert name in p.locator('#links tr').nth(idx).inner_text()
+                    p.fill('#search','PLC 115200 8N2')
+                    assert items.count()==0
+                    p.fill('#search','控制器 500k HMI 115200 8N2 J11 115200')
+                    assert items.count()==1 and items.first.get_attribute('data-key')=='shift'
+                    p.click('#parent')
+                    expect(p.locator('#title')).to_contain_text('PLC')
+                    p.click('#clear')
                 if any(isinstance(r['key'],int) and r['key']>293 for r in rows):
                     p.click('#clear')
                     p.click('[data-group=matrix]')

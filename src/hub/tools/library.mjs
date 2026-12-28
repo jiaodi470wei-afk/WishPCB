@@ -34,9 +34,11 @@ for(const entry of records){
 }
 if(byId('main')&&byId('guard')){byId('main').peer='guard';byId('guard').peer='main'}
 // Port multiplicity is exact. Additional unmentioned interface types are OK.
+const endpointNames=[...new Set(records.flatMap(r=>r.info.endpoints??[]))]
 function searchTerms(input){
   const terms=[],counts=new Map(),rules=[]
-  const s=input.normalize('NFKC').toUpperCase()
+  const {rest,accept}=channelQuery(input,endpointNames)
+  const s=rest
     .replace(/(?:^|[\s,，、+])(?:板框|板子|尺寸|外形)?\s*(≤|<=|不超过|最大|不超)?\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)?\s*[×*X乘]\s*(\d+(?:\.\d+)?)\s*(MM|CM|毫米|厘米)?\s*(以内|之内|内)?(?=$|[\s,，、+])/g,
       (_,cap,a,u,b,v,tail)=>{
         const mm=(x,unit)=>Number(x)*(['CM','厘米'].includes(unit)?10:1)
@@ -65,9 +67,9 @@ function searchTerms(input){
     })
     .replace(/(\d+(?:\.\d+)?)\s+V\b/g,'$1V')
   for(const token of s.split(/[\s,，、+与和及]+/))if(normalize(token))terms.push(normalize(token))
-  return r=>rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
+  return r=>accept(r.info)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
 }
-const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.modes.values(),
+const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.info.endpoints??[],...r.modes.values(),
   ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack])].join('·'))]))
 const count=records.filter(r=>r.group==='matrix').length
 const number=new Set(records.map(r=>r.info.mcu)).size
@@ -118,7 +120,7 @@ function select(r,scroll=false){
   $('facts').innerHTML=[['主控',f.mcu],['板框',f.size.join(' × ')+' mm'],['圆角','R'+f.radius+' mm'],
     ['元件 / 网络',f.parts+' / '+f.nets],['单板物料',money(r)],['信号过孔',q.signalVias+' 个'],['固件配置码',u.profile]]
     .map(([k,s],i)=>'<div><span>'+k+'</span><b class="'+(!i?'part':'')+'">'+escapeHTML(s)+'</b></div>').join('')
-  $('links').innerHTML=r.ports.map(c=>'<tr><td>'+escapeHTML(c.code+' · '+c.jack)+'</td><td>'+escapeHTML(c.bus)+
+  $('links').innerHTML=r.ports.map(c=>'<tr><td>'+escapeHTML(c.code+' · '+c.jack)+(f.endpoints?'<br><small>'+escapeHTML(f.endpoints[Number(c.code.slice(1))-1])+'</small>':'')+'</td><td>'+escapeHTML(c.bus)+
     (c.voltage&&c.bus!=='3.3 V TTL'?'<br><small>'+escapeHTML(c.voltage)+'</small>':'')+'</td><td>'+[c.pins,c.speed,c.part,c.tx+' / '+c.rx].map(escapeHTML).join('</td><td>')+'</td></tr>').join('')
   const rail=$('guardrails'),peer=byId(r.peer)
   rail.replaceChildren()

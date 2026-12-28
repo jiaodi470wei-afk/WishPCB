@@ -208,9 +208,20 @@ function localIntent(text, isRevision, guardOnly = false, prior) {
   if(/(?:鱼缸|水箱|水池|热水|液体|水下|水温|浸入式).{0,10}(?:测温|温度|报警|温控)|测(?:量)?水温/.test(text)&&!/DS18B20/i.test(text))
     return {unsupported:['测水温需要合适的防水探头及接线，不能用板上环境传感器代替。']}
   // 不允许命中传感器等局部功能，就把整机级功能或异形板当成已满足。
-  const extra=text.match(/刷卡|门禁|读卡|指纹|扫码|识别车牌|压力传感器|压力采集|称重|液位|超声波测距|防盗|人体(?:移动|感应|检测)|烟雾|水浸|防火|火焰检测|无人机|飞控(?:板|系统)?|飞行控制|自动驾驶|图像识别|人脸识别|语音识别|功放板|显卡|电调板|逆变器|充电宝|(?:HDMI|PCIe|USB[-‐‑]?PD|DDR[345]|FPGA)(?:板|接口|控制器)?|(?:异形|圆形|椭圆|三角形|六边形|八边形|L形)(?:的)?(?:板框|PCB|电路板)|(?:板框|板子)(?:为|是|做成|改成|要)?(?:正圆|圆形|椭圆|三角形|六边形|八边形|L形)|(?:板框|板角|四角)(?:加|做|改成|需要)?(?:斜角|倒角|切角)/i)
+  // A named, already connected serial barcode scanner is an external
+  // endpoint. Do not infer any on-board scanning or new device protocol.
+  const endpoint=/USB/i.test(text)&&hubRequest(text,prior)?text
+    .replace(/((?:RS-?)?(?:485|422|232)|TTL|UART)(?:的|接口的|接口|接|连接|对接)?扫码枪/gi,'$1的条码枪')
+    .replace(/扫码枪(?=(?:走|用|是|为|通过|的|接口是|接口为|使用|采用)(?:(?:RS-?)?(?:485|422|232)|TTL|UART))/gi,'条码枪'):text
+  const checked=endpoint!==text?endpoint.replace(/扫码枪(?=(?:的)?(?:波特率|速率|发送|接收|是|用|跑|\d{4,6}))/g,'条码枪'):endpoint
+  const extra=checked.match(/刷卡|门禁|读卡|指纹|扫码|识别车牌|压力传感器|压力采集|称重|液位|超声波测距|防盗|人体(?:移动|感应|检测)|烟雾|水浸|防火|火焰检测|无人机|飞控(?:板|系统)?|飞行控制|自动驾驶|图像识别|人脸识别|语音识别|功放板|显卡|电调板|逆变器|充电宝|(?:HDMI|PCIe|USB[-‐‑]?PD|DDR[345]|FPGA)(?:板|接口|控制器)?|(?:异形|圆形|椭圆|三角形|六边形|八边形|L形)(?:的)?(?:板框|PCB|电路板)|(?:板框|板子)(?:为|是|做成|改成|要)?(?:正圆|圆形|椭圆|三角形|六边形|八边形|L形)|(?:板框|板角|四角)(?:加|做|改成|需要)?(?:斜角|倒角|切角)/i)
   if(extra)return {unsupported:['当前没有“'+extra[0]+'”的设计规则，不能只按其余功能生成。']}
-  const profile=outlineRequest(text,prior)
+  // A standalone R4 in a new USB bench request is a corner callout.
+  // In a revision R4 can name a resistor, so retain the regular lock syntax.
+  const radiusCode=/(^|[,;。])R(\d+(?:\.\d+)?)(?:MM|毫米)?(?=[,;。]|$)/gi
+  const mechanical=!isRevision&&/(?:^|[,;。])R\d/i.test(text)&&hubRequest(text,prior)?
+    text.replace(radiusCode,'$1板框圆角R$2'):text
+  const profile=outlineRequest(mechanical,prior)
   if(!profile)return circuitIntent(text,isRevision,guardOnly,prior)
   if(profile.unsupported)return profile
   const {cornerRadiusMm}=profile

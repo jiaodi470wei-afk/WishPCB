@@ -13,10 +13,10 @@ import {verifySaved} from './verify-native.mjs'
 import {buildForWorkspace} from './auto-image.mjs'
 import {inspect} from './hub-matrix.mjs'
 import {complete,expectations} from './hub-variants.mjs'
-import {primary,requests,enclosures,panelChanges,parentOf} from './hub-cases.mjs'
+import {primary,requests,enclosures,panelChanges,stations,parentOf} from './hub-cases.mjs'
 
-export const caseNames=['main',...Object.keys(requests),...Object.keys(enclosures),...Object.keys(panelChanges)]
-export const caseText={main:primary,...requests,...enclosures,...panelChanges}
+export const caseNames=['main',...Object.keys(requests),...Object.keys(enclosures),...Object.keys(panelChanges),...Object.keys(stations)]
+export const caseText={main:primary,...requests,...enclosures,...panelChanges,...stations}
 export const home=resolve('.scratch','hub-20')
 export const option=(name,def)=>process.argv.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3)??def
 const json=x=>JSON.stringify(x,null,2)+'\n'

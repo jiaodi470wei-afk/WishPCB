@@ -167,7 +167,7 @@ with sync_playwright() as pw:
         with ZipFile(version) as z:
             assert z.read('copper.html') == page_file.read_bytes()
             assert hashlib.sha256(z.read('native/gerber.zip')).hexdigest() == row['native']['gerberSha256']
-        if key in ['compact','mini']:
+        if key in ['compact','mini','line']:
             page = browser.new_page(viewport={'width':1490,'height':955}, accept_downloads=True)
             details(page,row,page_file)
             print(key,'OK')

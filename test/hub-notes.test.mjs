@@ -28,7 +28,7 @@ test('通信台 · 速率写在物理接口之前时也要分清各口，不从�
   assert.deepEqual(await channels('我要用USB一边看一条CAN总线，一边看两个485口，两个485都是9600，CAN 250K'),
     [{type:'can',rate:250000},{type:'485',rate:9600},{type:'485',rate:9600}])
   assert.deepEqual(await channels('在USB上看PLC的一对485 A/B和老仪表的232，波特率两边都是19200 8E1'),
-    ['485','232'].map(type=>({type,rate:19200,format:'8E1'})))
+    [{type:'485',rate:19200,format:'8E1',peer:'PLC'},{type:'232',rate:19200,format:'8E1',peer:'仪表'}])
 })
 test('通信台 · 逐口分配逻辑电平与收发设置，并保留操作者要求的指示灯数量',async()=>{
   assert.deepEqual(await channels('USB转串口，3V3电平，115.2k，想在电脑上看收发'),[{type:'uart',level:3.3,rate:115200}])

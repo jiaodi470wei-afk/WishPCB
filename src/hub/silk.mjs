@@ -1,3 +1,4 @@
+import {peerTag} from './lab-terms.mjs'
 import {ids,label} from './catalog.mjs'
 import {slotCenter} from './layout.mjs'
 
@@ -68,7 +69,9 @@ export function hubLegend(b,result,base,{text,free,box,glyph,reserved}){
     const x=center(e.slot),ref=ids(e.i),title='P'+(e.i+1)+'   '+label[e.type].replace('-','')
     // The large port ID is a stable wire-side legend, independent of
     // whether MCU pin assignment permutes the connector order.
-    text(base,x,h-33,title,1.14,.18)
+    const role=peerTag(e)
+    if(role)text(base,x,h-33,'P'+(e.i+1)+'  '+label[e.type].replace('-','')+'  '+role,1.02,.165)
+    else text(base,x,h-33,title,1.14,.18)
     if(e.slot){
       const sep=(center(e.slot-1)+x)/2
       draw([[sep,start],[sep,h-1.5]])

@@ -22,6 +22,8 @@ aside,.panel,.col{border:1px solid var(--line);border-radius:14px;background:whi
 aside{align-self:start;display:flex;flex-direction:column;max-height:calc(100vh - 110px);position:sticky;top:15px;overflow:hidden}
 .picker{padding:18px 16px 10px}.flex{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px}
 .ghost{background:transparent;border:0;padding:0;color:var(--ac);font-size:13px}
+.howto{margin:0 0 12px;font-size:12px;line-height:1.6}
+.howto summary{cursor:pointer;color:#23625d}
 #search{width:100%;padding:9px 11px;margin:12px 0 8px}
 .segment{display:flex;gap:3px;padding:4px;background:#edf2f2;border-radius:9px}
 .segment button{border:0;padding:6px 11px;border-radius:6px;background:transparent;color:var(--muted);white-space:nowrap;text-align:center;font-size:13px}
@@ -79,7 +81,8 @@ aside{position:static;max-height:none;margin-bottom:18px}#matches{max-height:205
 <main class="wide">
 <aside aria-label="检索工程">
 <div class="picker"><div class="flex"><h2>按功能找板</h2><button type="button" class="ghost" id="clear">重置筛选</button></div>
-<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜接口、尺寸、料号或预算" title="例如 CAN 2路485，或 ≤100×70 mm 65元 R3">
+<input id="search" aria-label="搜索用途、接口或料号" placeholder="搜接口、速率、板框或预算" title="例如 PLC 9600 8E1 控制器 250k，或 ≤100×70 mm 65元 R3">
+<details class="howto"><summary>怎么按口序和速率找板？</summary><p>输入「左起 485 232 422 CAN」匹配整排接口，输入「PLC 9600 8E1 控制器 250k」匹配指定设备。可按端口号查「P2 19200」，也可组合使用「2路485 65元 R3」。</p></details>
 <div class="segment" id="groups"><button data-group="" aria-pressed="true">全部</button><button data-group="case">典型需求</button><button data-group="matrix">组合覆盖</button></div>
 <div id="buses" aria-label="同时包含所选接口"></div>
 <div class="row"><select id="count" aria-label="端口数"><option value="">全部口数</option><option value="1">单口</option><option value="2">双口</option><option value="3">三口</option><option value="4">四口</option></select>

@@ -63,6 +63,29 @@ test('通信台 · 布线对比按同一份需求配对，接插件的实际顺�
   assert.ok(orders.every(row=>row.mm>0&&row.parts>0&&row.nets>0&&row.pins>0&&row.busVias===0&&row.pairSkew<=.1))
 })
 
+test('通信台 · 467 份本地布线记录按需求、实际前端与主控核对，包括 174 份逻辑发送门控',async()=>{
+  const sheets=(await Promise.all(['matrix','variants','highz'].map(load))).flat()
+  const all=complete(),keys=new Set()
+  assert.equal(sheets.length,all.length)
+  for(const [index,row] of sheets.entries()){
+    const expected=all[index]
+    assert.equal(row.id,index+1)
+    assert.equal(row.prompt,expected.prompt)
+    assert.deepEqual(row.types,expected.types)
+    assert.deepEqual(row.schemes,expectations(expected))
+    assert.deepEqual(row.missing,[])
+    assert.equal(row.busVias,0)
+    assert.ok(row.mm>0&&row.bends>0&&row.pairSkew>=0&&row.pairSkew<=.1)
+    assert.ok(row.parts>row.types.length&&row.nets>0&&row.pins>row.nets+row.nc)
+    assert.ok(families.some(f=>f.model===row.mcu))
+    keys.add(circuitKey(expected,row.schemes))
+  }
+  assert.equal(keys.size,467)
+  assert.deepEqual(sheets.reduce((s,{mcu})=>({...s,[mcu]:(s[mcu]??0)+1}),{}),
+    {STM32F103C8T6:134,STM32F030C8T6:9,STM32F072C8T6:324})
+  assert.deepEqual(['pins','nets','parts'].map(k=>sheets.reduce((n,r)=>n+r[k],0)),[110899,23369,31547])
+})
+
 test('通信台 · 覆铜取样须查到线边缺口，只能避开同网插针',()=>{
   const t={net:'P1_H',layer:'top',width:.22,points:[[1,5],[11,5]]}
   const p={x:1,y:5,diameter:1.75,net:t.net}

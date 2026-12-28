@@ -232,7 +232,7 @@ export function testCircuits(files,profile){
     const c=k*10+21
     const known=bom.get(u)??'3V3'
     check(known===e.part,out+' 实装料号与程序不同')
-    const title=out+' · '+names[mode]+' · '+h
+    const title=out+(e.peer?' · '+e.peer:'')+' · '+names[mode]+' · '+h
     const enable=ctl?gate?'S 上拉，默认静默':'无 S 脚，控制器只听':mode==='HALF'?'DE 和 /RE 共控，默认接收':
       mode==='FULL'?'DE 下拉，接收常开':mode==='RS232'?'/FORCEOFF 下拉，接收常开':
         gate?'TX 受 OE 控制，默认高阻，RX 常开':'TX 需断开跳帽才物理隔离'
