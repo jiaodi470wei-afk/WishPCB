@@ -61,7 +61,25 @@ def artifacts(folder, row, cam, fit):
         require(fit['outlineSha256'] == digest(z.read('mechanical/outline-mount.dxf')), k)
         require(z.read('firmware/link.html') == firmware.read('link.html'), k)
         require(z.read('channel-map.csv') == firmware.read('channel-map.csv'), k)
-        require(z.read('copper.html') == (folder / 'copper.html').read_bytes(), k)
+        page = z.read('copper.html')
+        require(page == (folder / 'copper.html').read_bytes(), k)
+        block = page.decode('utf-8').split('\nconst data=', 1)[1].split('\n', 1)[0]
+        model = json.loads(block)
+        circuit = model['circuits']
+        truth = row['connectionTest']
+        require(model['id'] == d['id'] and circuit['profile'] == f['profile'], k)
+        require(truth['bomSha256'] == circuit['bom'] == digest(z.read('native/bom.tsv')), k)
+        require(truth['headerSha256'] == circuit['source'] == digest(z.read('firmware/board.h')), k)
+        require({n: truth[n] for n in circuit['stats']} == circuit['stats'], k)
+        require(all(truth[n] == row[n] for n in ('pins', 'parts', 'nets', 'nc')), k)
+        points = {p['ref']:p for p in model['pads'] if not p.get('via')}
+        require(len(points) == truth['pins'] and truth['ports'] == len(row['ports']), k)
+        pairs = [q for g in circuit['groups'] for q in g['probes']]
+        require(sum(q['joined'] for q in pairs) == truth['joined'] > 0, k)
+        require(len(pairs) - truth['joined'] == truth['separate'] > 0, k)
+        for q in pairs:
+            a, b = points[q['a']], points[q['b']]
+            require(a != b and (a['net'] == b['net']) == q['joined'], k)
         return d
 
 

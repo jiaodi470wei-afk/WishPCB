@@ -32,7 +32,7 @@ label('name',data.model+' · '+layers.length+' 层通信调试板')
 label('summary',w+' × '+h+' mm　/　'+routed.length+' 个网络　/　'+(pin.length-viaCount)+' 个焊盘　/　'+viaCount+' 个过孔')
 label('meta',data.id+'　·　R'+data.r+' mm')
 label('provenance','嘉立创 EDA 专业版 '+data.version+'。实铺铜区和热焊线来自导出的 Gerber。焊盘、'+data.segments+' 段走线和孔位来自与该版光绘、钻孔和 IPC 文件核对过的工程。圆弧用短线段显示。')
-$('hashes').innerHTML='<code>Gerber SHA-256　'+esc(data.gerber)+'<br>IPC-D-356A SHA-256　'+esc(data.ipc)+'</code>'
+$('hashes').innerHTML='<code>Gerber SHA-256　'+esc(data.gerber)+'<br>IPC-D-356A SHA-256　'+esc(data.ipc)+'<br>BOM SHA-256　'+esc(data.circuits.bom)+'<br>board.h SHA-256　'+esc(data.circuits.source)+'</code>'
 document.title='愿板 · '+data.id+' 铜层与探针'
 for(const layer of layers){
   const b=document.createElement('button')
@@ -67,7 +67,10 @@ function padArt(p,idx,fill){
 function marker(p,k){
   const x=flip?w-p.at[0]:p.at[0],y=h-p.at[1]
   const rad=Math.max(p.w,p.h)/2+.32,off=y>4?-1:1
-  const px=x+(x>w-5?-1:1)*(rad+1.2),py=y+off*(rad+.86)
+  const other=pin[pair[1-k]]
+  const close=other&&Math.hypot(other.at[0]-p.at[0],other.at[1]-p.at[1])<4
+  const outward=close?((other.at[0]<p.at[0]||other.at[0]===p.at[0]&&k?1:-1)*(flip?-1:1)):(x>w-5?-1:1)
+  const px=x+outward*(rad+1.2),py=y+off*(rad+.86)
   const c=k?'#ffd19b':'#86fbdd'
   return '<g class="ring"><circle fill="none" stroke="'+c+'" stroke-width=".17" cx="'+x+'" cy="'+y+'" r="'+rad+'"/>'+
     '<circle fill="'+c+'" stroke="#182f3a" stroke-width=".1" cx="'+px+'" cy="'+py+'" r="1.02"/>'+
@@ -133,6 +136,7 @@ function listPins(){
   }).join('')||'<p>没有匹配的点。可用 U1.1、J1 或 GND 查找。</p>'
 }
 function updatePair(){
+  label('stepResult','')
   for(const [k,id]of ['a','b'].entries()){
     const el=$(id),p=pin[pair[k]]
     el.disabled=!p
@@ -237,10 +241,65 @@ $('clear').onclick=()=>{pair=[];focusNet('');updatePair()}
 $('export').onclick=()=>{
   const rows=[['工程','位号.引脚','名称','型号','网络','X mm','Y mm','孔径 mm','焊盘宽 mm','焊盘高 mm','类型','裸板实测（待填）'],
     ...allPads.map(p=>[data.id,p.ref,p.name??'',p.part??'',netName(p.net),...p.at,p.drill,p.w,p.h,p.via?'过孔，可能盖油':p.drill?'通孔':'顶层贴片',''])]
+  downloadCSV('probe',rows)
+}
+function downloadCSV(suffix,rows){
   const quote=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"'
   const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}))
   const a=document.createElement('a')
-  a.href=url;a.download=data.id+'-probe.csv';a.click()
+  a.href=url;a.download=data.id+'-'+suffix+'.csv';a.click()
   setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
+const {stats,groups,profile}=data.circuits
+const byRef=new Map(allPads.map(p=>[p.ref,p]))
+const input=$('zone'),step=$('step')
+const selectedGroup=()=>groups[+input.value]
+const hint=$('zoneNote')
+label('stepSummary','应通 '+stats.joined+' 对　应断 '+stats.separate+' 对')
+for(const [i,group]of groups.entries())input.add(new Option(group.title,String(i)))
+function setZone(){
+  const g=selectedGroup()
+  hint.textContent=g.detail
+  step.replaceChildren()
+  for(const [i,q]of g.probes.entries()){
+    const ends=q.a+' ↔ '+q.b
+    step.add(new Option((i+1)+'. '+q.label+'　'+ends,(i+'')))
+  }
+}
+function highlightStep(){
+  const q=selectedGroup().probes[+step.value]
+  const a=byRef.get(q.a),b=byRef.get(q.b)
+  pair=[a.i,b.i]
+  active=layers[0]
+  focusNet(a.net,false)
+  updatePair()
+  const x=(a.at[0]+b.at[0])/2,y=(a.at[1]+b.at[1])/2
+  const z=Math.min(6,(w+7)/(Math.abs(a.at[0]-b.at[0])+9),(h+8)/(Math.abs(a.at[1]-b.at[1])+9))
+  setView(flip?w-x:x,h-y,z)
+  label('stepResult',q.a+' ↔ '+q.b+'　'+(q.joined?'应导通':'应绝缘')+'　·　'+(+step.value+1)+' / '+step.options.length)
+  if($('drawing').getBoundingClientRect().bottom<100)$('frame').scrollIntoView({block:'start'})
+}
+function moveStep(offset){
+  let n=step.selectedIndex+offset
+  if(n<0||n>=step.options.length){
+    input.selectedIndex=(input.selectedIndex+offset+groups.length)%groups.length
+    setZone()
+    n=offset>0?0:step.options.length-1
+  }
+  step.selectedIndex=n
+  highlightStep()
+}
+input.onchange=()=>{setZone();highlightStep()}
+step.onchange=highlightStep
+$('showStep').onclick=highlightStep
+$('prevStep').onclick=()=>moveStep(-1)
+$('nextStep').onclick=()=>moveStep(1)
+$('planCsv').onclick=()=>{
+  const header=['工程','固件配置码','功能分区','检查项','A 脚','A 网络','AX mm','AY mm','B 脚','B 网络','BX mm','BY mm','未装件裸板预期','实测（待填）']
+  const row=ref=>{const p=byRef.get(ref);return [p.ref,netName(p.net),...p.at]}
+  downloadCSV('circuit-test',[header,...groups.flatMap(g=>g.probes.map(q=>
+    [data.id,profile,g.title,q.label,...row(q.a),...row(q.b),q.joined?'应导通':'应绝缘','']))])
+}
+setZone()
+label('stepProof','已用原生 IPC 焊盘、BOM 与固件引脚表核对 '+stats.parts+' 件、'+stats.pins+' 个焊盘和 '+stats.ports+' 口。配置码 '+profile+'。仅供断电、未装件裸板核对。')
 home();draw();listPins();updatePair()

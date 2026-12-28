@@ -143,6 +143,8 @@ function select(r,scroll=false){
   const lines=[
     ['原生复验',p.eda+' · '+new Date(p.checkedAt).toLocaleString('zh-CN')+' · ERC '+p.erc+' · DRC '+p.drc],
     ['端点',f.pins+' 个焊盘，'+f.nc+' 个 NC，'+f.nets+' 个网络，IPC-D-356 对照 '+p.ipcPins+' 个焊盘、'+p.ipcVias+' 个过孔。'],
+    ...(f.connectionTest?[['接口通路','按实际 IPC 焊盘、BOM 和固件配置核对了 '+f.connectionTest.ports+' 口。铜层页内含 '+
+      f.connectionTest.joined+' 对应导通、'+f.connectionTest.separate+' 对应绝缘的裸板测点及检查表。']]:[]),
     ...(f.assembly?[['装配图',f.assembly.smd+' 颗贴片，'+f.assembly.tht+' 颗通孔件，'+f.assembly.unique+' 种料号。'+
       (f.assembly.different.length?'同料不同方向请逐一核对 '+f.assembly.different.join('、')+'。':'请核对器件方向。')]]:[]),
     ['铜线',q.mm+' mm，'+q.traces+' 条走线，原生 '+p.segments+' 个线段，'+q.bends+' 处转角，'+q.signalVias+' 个信号过孔，共 '+q.vias+' 个过孔。'],

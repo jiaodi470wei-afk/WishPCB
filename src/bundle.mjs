@@ -10,6 +10,7 @@ import { segments } from './eda/records.mjs'
 import { Conflict } from './planner.mjs'
 import { comparison } from './metrics.mjs'
 import { inspectionPage } from './eda/review.mjs'
+import {CircuitError} from './hub/circuit-test.mjs'
 import {foilPage} from './hub/foil.mjs'
 import {assemblyFile} from './hub/assembly.mjs'
 import {mechanicalFiles} from './hub/mechanical.mjs'
@@ -123,7 +124,7 @@ export async function bundle(v, {dir=root, requireNative=false, includeFiles=fal
       }
       if(v.spec.surface||v.spec.capture||v.spec.meter||v.spec.hub)files['review.html']=Buffer.from(inspectionPage(v,files))
     }
-    catch{throw new Conflict('原生制造资料有变化，请先复验。')}
+    catch(e){throw new Conflict(e instanceof CircuitError?e.message:'原生制造资料有变化，请先复验。')}
   }
   if(requireNative&&(!files['native/schematic.png']||!files['native/schematic.pdf']))
     throw new Conflict('原生原理图不完整，请重新检查。')

@@ -128,6 +128,17 @@
         ],
         "pickSha256": "05bc7ea4f7ee13b242056740959d721198e36c80b3052606b02750932f4a874c"
       },
+      "connectionTest": {
+        "parts": 75,
+        "pins": 260,
+        "nets": 58,
+        "nc": 17,
+        "ports": 4,
+        "joined": 51,
+        "separate": 10,
+        "bomSha256": "955123d0e3938dafc303a48cf731acc7f351aae2c373fe3096a7b50f40ae0e25",
+        "headerSha256": "3ce88344abcb8f402d223420eae4fef06015d73da4afcba779ce1b0b0572fa64"
+      },
       "native": {
         "checkedAt": "2026-12-28T10:24:23.644Z",
         "eda": "4.1.126.e878aa07",
@@ -387,6 +398,17 @@
           "D14"
         ],
         "pickSha256": "6ce4ccd0db04c12e3d3e29c79a2f8294099a2d754c9a2b4379d3ef8b2e716342"
+      },
+      "connectionTest": {
+        "parts": 73,
+        "pins": 248,
+        "nets": 53,
+        "nc": 16,
+        "ports": 4,
+        "joined": 53,
+        "separate": 9,
+        "bomSha256": "829be5eb758d1a95dd68e33af5bcb011fbdae2b14fab137009d8fcdf79d3556a",
+        "headerSha256": "4fa7c24117aab199d0c9e5fc1305690cc8592023c3ad3e90af7545e254f6ffd0"
       },
       "native": {
         "checkedAt": "2026-12-28T10:55:21.935Z",
@@ -657,6 +679,17 @@
           "D14"
         ],
         "pickSha256": "56381f1cd615871cb3c9d8a929e76df6bd9953ab2ee7532f796be6bb9237dc64"
+      },
+      "connectionTest": {
+        "parts": 75,
+        "pins": 260,
+        "nets": 58,
+        "nc": 17,
+        "ports": 4,
+        "joined": 51,
+        "separate": 10,
+        "bomSha256": "30c3663587bf3bf880aa0786383961dd308911d8f01dd3d54f5e6f2ccf93d583",
+        "headerSha256": "3d30e29f3cdccc591d643cf60ba13f7e64784636ae8f7617d973eb937cbfcd0c"
       },
       "native": {
         "checkedAt": "2026-12-28T10:27:28.839Z",
@@ -934,6 +967,17 @@
         ],
         "pickSha256": "2526c597a60aba99725b9f6122880ed63b50d75c980c4c01d4bb3d135446d1a3"
       },
+      "connectionTest": {
+        "parts": 75,
+        "pins": 260,
+        "nets": 58,
+        "nc": 17,
+        "ports": 4,
+        "joined": 51,
+        "separate": 10,
+        "bomSha256": "6c5beff01018f662fc10b5c663390101deee4c82b7fe8afa18a54f640f1cdf95",
+        "headerSha256": "77700167d4d293a79646aea6462e4ef1f95951fdc945a3f96127746bbe0f6f5e"
+      },
       "native": {
         "checkedAt": "2026-12-28T10:28:16.685Z",
         "eda": "4.1.126.e878aa07",
@@ -1189,6 +1233,17 @@
           "D14"
         ],
         "pickSha256": "9603ee97edb1af303dd756027a79ede5aaeb341073506e93e6f5be68fa7538d4"
+      },
+      "connectionTest": {
+        "parts": 75,
+        "pins": 260,
+        "nets": 58,
+        "nc": 17,
+        "ports": 4,
+        "joined": 51,
+        "separate": 10,
+        "bomSha256": "f8274fa686c8ca7a196e7ae4ee2739efd841ad3488553a4489a843bfa530bcc2",
+        "headerSha256": "dc9efe047a97a42b6ad8566e90f0245d7e3a42fbd949599b7614b73e36a5ee59"
       },
       "native": {
         "checkedAt": "2026-12-28T10:29:04.759Z",
@@ -1467,6 +1522,17 @@
         ],
         "pickSha256": "886c4cd6d325cae88468b27d5ed92472028e6a0d0a1a45d93b8f8ab2b3659b9e"
       },
+      "connectionTest": {
+        "parts": 74,
+        "pins": 258,
+        "nets": 57,
+        "nc": 20,
+        "ports": 4,
+        "joined": 50,
+        "separate": 10,
+        "bomSha256": "271cdcc8abee4845a036a1a11bc0977ebfa2840e3135f7d0aa5af2f1948b7072",
+        "headerSha256": "1e34cd03f782eb6aae93115dbd738170a1e0e48be57718383beb429685f93526"
+      },
       "native": {
         "checkedAt": "2026-12-28T10:35:36.525Z",
         "eda": "4.1.126.e878aa07",
@@ -1669,6 +1735,17 @@
         "directions": 11,
         "different": [],
         "pickSha256": "9a95c6428113c6a4ee752c8982d6ca6d27fc313b9261c7d156d4c254221eea1a"
+      },
+      "connectionTest": {
+        "parts": 33,
+        "pins": 136,
+        "nets": 20,
+        "nc": 34,
+        "ports": 1,
+        "joined": 20,
+        "separate": 5,
+        "bomSha256": "ea1e653eb86904b8d900495ffa4e2db91dbf802432341dc6e2a4f9430b0dbd15",
+        "headerSha256": "f44d25d393350bd1a13aaccfe76c40e42742fde275e4edbfee3a5a0719d27d54"
       },
       "native": {
         "checkedAt": "2026-12-28T11:03:04.485Z",
@@ -1896,6 +1973,17 @@
         ],
         "pickSha256": "2e9ca2f527b7f6b653c93bdfdbb81d8d9a5baa22f2e0dd3a7c57efd509358d49"
       },
+      "connectionTest": {
+        "parts": 62,
+        "pins": 226,
+        "nets": 45,
+        "nc": 21,
+        "ports": 3,
+        "joined": 45,
+        "separate": 7,
+        "bomSha256": "dad460183957fb0b5e16447b37aa0bf40fec58f9c3476299c11691925417b9bd",
+        "headerSha256": "14f4a0d5b1f27ddc365567110625f908816e7fd1e035e818f4ca9b3b4e1e95bf"
+      },
       "native": {
         "checkedAt": "2026-12-28T10:32:26.856Z",
         "eda": "4.1.126.e878aa07",
@@ -2117,6 +2205,17 @@
           "D12"
         ],
         "pickSha256": "1a4c28a201435eaad3e2d36af423f0f7d0c4eede8ddf23b2606a0b08cc655754"
+      },
+      "connectionTest": {
+        "parts": 54,
+        "pins": 203,
+        "nets": 39,
+        "nc": 26,
+        "ports": 2,
+        "joined": 37,
+        "separate": 8,
+        "bomSha256": "697c948fec982aae8969638e0136e29066848bbe93745565a1610be83ee5b4ca",
+        "headerSha256": "4c98b20803268b91b7730f8c0c03d123db57b5e45a07a2ce0a8308bd4187ee40"
       },
       "native": {
         "checkedAt": "2026-12-28T10:34:03.041Z",
@@ -2350,6 +2449,17 @@
           "D13"
         ],
         "pickSha256": "da96e43e27e319caf5e9e1a3836e0d9bd1253885ca371e73a66688230aad54bb"
+      },
+      "connectionTest": {
+        "parts": 63,
+        "pins": 215,
+        "nets": 46,
+        "nc": 22,
+        "ports": 3,
+        "joined": 43,
+        "separate": 11,
+        "bomSha256": "c79e7ddad234890e7e8a9623a7d98c4b67de2e08955bbca6ee1dcb4f79915645",
+        "headerSha256": "4642777f4fc42fe543f4403fbb0f2414d822add5c05c931093af4c3d51b8359b"
       },
       "native": {
         "checkedAt": "2026-12-28T10:37:41.163Z",
@@ -2592,6 +2702,17 @@
         ],
         "pickSha256": "6c5cf001c0b6345abb5a12413d4341685ed5d2aa72e90b6b6325534256c51f5a"
       },
+      "connectionTest": {
+        "parts": 79,
+        "pins": 270,
+        "nets": 59,
+        "nc": 16,
+        "ports": 4,
+        "joined": 53,
+        "separate": 10,
+        "bomSha256": "1a72c69cf360cecda705f3c40649e8e636021179dd9a804644d38ad8896eddb9",
+        "headerSha256": "ed5d47906ab04cfa603adc4c11f18f89d8fe343794f7e6f3ee269f1fdd697edd"
+      },
       "native": {
         "checkedAt": "2026-12-28T11:55:31.183Z",
         "eda": "4.1.126.e878aa07",
@@ -2824,6 +2945,17 @@
           "D11"
         ],
         "pickSha256": "004b1ac95924b83b130d85286b3ae31c61c5e3c6c8b047a5df74b11afd608892"
+      },
+      "connectionTest": {
+        "parts": 44,
+        "pins": 162,
+        "nets": 27,
+        "nc": 30,
+        "ports": 1,
+        "joined": 25,
+        "separate": 5,
+        "bomSha256": "0b512c8a88e962d083c505ce96d27cc7718030830391ec7f468d7120d5420da1",
+        "headerSha256": "42199a31424b22b2497f2087ec7f48c58c6e54ab1825ba062e784e828a2bc066"
       },
       "native": {
         "checkedAt": "2026-12-28T11:56:45.955Z",
@@ -3060,6 +3192,17 @@
           "D13"
         ],
         "pickSha256": "f19e2ed7bfe4c7b7bec06c12fa938e17bf3e700a06be0a4b066c57e30c09698f"
+      },
+      "connectionTest": {
+        "parts": 76,
+        "pins": 249,
+        "nets": 50,
+        "nc": 19,
+        "ports": 3,
+        "joined": 49,
+        "separate": 11,
+        "bomSha256": "c049c39cefb437845aaacdc5271e0143a9c965ac1d7cb299673d65965b67893c",
+        "headerSha256": "6c0faf6d233300498af0d1d2e31c89eff38b8e1b77cb2f73f7a6dc036d6cee70"
       },
       "native": {
         "checkedAt": "2026-12-28T11:59:40.177Z",
@@ -3348,6 +3491,17 @@
         ],
         "pickSha256": "24dcf338db44f6b2980b5e1a95929f45fa8d76617709c0e809d0ed91160e0f71"
       },
+      "connectionTest": {
+        "parts": 79,
+        "pins": 270,
+        "nets": 59,
+        "nc": 16,
+        "ports": 4,
+        "joined": 53,
+        "separate": 10,
+        "bomSha256": "1a72c69cf360cecda705f3c40649e8e636021179dd9a804644d38ad8896eddb9",
+        "headerSha256": "56c6cc74feeac1c945abe520baf05df35273428ab2cc4f876fbb4753b1fddfce"
+      },
       "native": {
         "checkedAt": "2026-12-28T13:24:02.059Z",
         "eda": "4.1.126.e878aa07",
@@ -3632,6 +3786,17 @@
         ],
         "pickSha256": "b4ff03517ba570412e3cb9b05552d0275186d693c22f998f5899ee631310b73b"
       },
+      "connectionTest": {
+        "parts": 79,
+        "pins": 270,
+        "nets": 59,
+        "nc": 16,
+        "ports": 4,
+        "joined": 53,
+        "separate": 10,
+        "bomSha256": "1a72c69cf360cecda705f3c40649e8e636021179dd9a804644d38ad8896eddb9",
+        "headerSha256": "56c6cc74feeac1c945abe520baf05df35273428ab2cc4f876fbb4753b1fddfce"
+      },
       "native": {
         "checkedAt": "2026-12-28T13:26:18.406Z",
         "eda": "4.1.126.e878aa07",
@@ -3895,6 +4060,17 @@
         ],
         "pickSha256": "dd2a730c726ad4ca55168cf3d43553b975ede253482c692a353935f363cb7d74"
       },
+      "connectionTest": {
+        "parts": 74,
+        "pins": 255,
+        "nets": 54,
+        "nc": 17,
+        "ports": 4,
+        "joined": 54,
+        "separate": 9,
+        "bomSha256": "8781157b55604b1b4edb23755f8df1997b3a9a61ee024af7cad079429231ad23",
+        "headerSha256": "eb4ede5e230e8cb99be6d54e92bd0d7e2aa2601281fbc74449f05a937f5bf0e9"
+      },
       "native": {
         "checkedAt": "2026-12-28T13:28:28.104Z",
         "eda": "4.1.126.e878aa07",
@@ -4131,6 +4307,17 @@
           "D12"
         ],
         "pickSha256": "19f058d3b9b98000b43f4fa8a21373feac223c16bf270e2555a9f14ae3d906a6"
+      },
+      "connectionTest": {
+        "parts": 55,
+        "pins": 191,
+        "nets": 36,
+        "nc": 23,
+        "ports": 2,
+        "joined": 34,
+        "separate": 6,
+        "bomSha256": "2f7db0f6d2fe2569e1dace21b04799a2bdf885987d926bd9a5c8487b4d54882e",
+        "headerSha256": "f6037d46eb16aee59a980bda6bd6d3d823f2a75e20bf81a39635c6e6c13d27d3"
       },
       "native": {
         "checkedAt": "2026-12-28T13:29:51.233Z",
@@ -4388,6 +4575,17 @@
           "D14"
         ],
         "pickSha256": "dd91687d88320df942e55725e6f53f89bfc0a69eb3e0e07cd43c2a4cf16f944f"
+      },
+      "connectionTest": {
+        "parts": 77,
+        "pins": 258,
+        "nets": 54,
+        "nc": 15,
+        "ports": 4,
+        "joined": 55,
+        "separate": 9,
+        "bomSha256": "6a58790c1117e32f4fdc279da033d96a9b1bb622ddc5996d92f5462d5a1b8a71",
+        "headerSha256": "fa10549373da33836cc4bce71fc2be4d8193d48daaecc1c25eaad28acb7b07fe"
       },
       "native": {
         "checkedAt": "2026-12-28T13:31:16.140Z",
@@ -4673,6 +4871,17 @@
           "D14"
         ],
         "pickSha256": "24dcf338db44f6b2980b5e1a95929f45fa8d76617709c0e809d0ed91160e0f71"
+      },
+      "connectionTest": {
+        "parts": 79,
+        "pins": 270,
+        "nets": 59,
+        "nc": 16,
+        "ports": 4,
+        "joined": 53,
+        "separate": 10,
+        "bomSha256": "1a72c69cf360cecda705f3c40649e8e636021179dd9a804644d38ad8896eddb9",
+        "headerSha256": "f218190836d0efa5f535f79dcb0a24e33251faed1771659333f4df1488f52648"
       },
       "native": {
         "checkedAt": "2026-12-28T13:32:55.667Z",

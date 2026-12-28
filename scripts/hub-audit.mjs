@@ -9,6 +9,7 @@ import {root,loadDesign} from '../src/store.mjs'
 import {bundle} from '../src/bundle.mjs'
 import {plan} from '../src/planner.mjs'
 import {parseWish} from '../src/intent.mjs'
+import {testCircuits} from '../src/hub/circuit-test.mjs'
 import {hubProfile} from '../src/hub/firmware.mjs'
 import {pathQuality} from '../src/hub/check.mjs'
 import {projectView} from '../src/eda/view.mjs'
@@ -113,12 +114,21 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     stations:external.reduce((n,e)=>n+e.checked,0),missing:0,usb:m.plane.usbReturn}
   verifyImage(v,files,proof,image)
   const {compiler,flashBytes,staticRamBytes,sourceSha256,fileSha256,hub}=image.manifest
+  const {stats,groups}=testCircuits(files,hub)
+  const connectionTest={...stats,bomSha256:m.hashes['bom.tsv'],headerSha256:digest(files['firmware/board.h'])}
+  assert.equal(stats.pins,terminals.pins)
+  assert.equal(stats.nets,terminals.nets)
+  assert.equal(stats.nc,terminals.nc)
+  assert.equal(groups.length,s.hub.io.length+2)
+  assert.equal(stats.parts,b.components.length)
+  assert.equal(stats.ports,s.hub.io.length)
+  assert.ok(stats.joined>0&&stats.separate>0)
   const list=s.hub.io.map(e=>[e.type,e.rate,e.level??'',e.format??'',e.part,e.slot+1,e.tx,e.rx])
   const facts={key,source:v.parsed.source,mcu:s.mcu,layers:s.layerCount,size:[s.widthMm,s.heightMm],radius:s.cornerRadiusMm,ports:list,
     parts:b.components.length,unit:v.bom.unit,...terminals,checks:v.checks.length,
     routing:{...route(q),maxSkew:metric.skew,busVias:metric.busVias,pump:metric.pump,attempts:q.attempts,complete:q.complete,
       traces:b.traces.length,vias:b.vias.length,placements:q.placements,routed:q.routed},
-    assembly:{...assembly.stats,pickSha256:assembly.pickSha256},
+    assembly:{...assembly.stats,pickSha256:assembly.pickSha256},connectionTest,
     native:{checkedAt:proof.checkedAt,eda:proof.version,reference,erc:proof.ercCount,drc:proof.drcCount,nets:proof.netsMatch,geometry:proof.geometryMatch,
       stack:proof.stackMatch??null,ground:proof.groundMatch,outline:proof.outlineMatch,segments:m.segments,ipcPins:m.ipcPins,ipcVias:m.ipcVias,
       plated:m.plated,nonPlated:m.nonPlated,groundAreaMm2:m.plane.areaMm2,powerAreaMm2:m.powerPlane?.areaMm2??null,

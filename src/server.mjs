@@ -94,9 +94,9 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             if(!proof?.ok||!proof.manufacturing?.ok)return send({error:'请先复验本版制造文件。'},409)
             const tool=match[1]
             if(tool==='copper'){
-              await readFiles(v,dir)
+              const source=await readFiles(v,dir)
               const raw=await readFabrication(join(dir,'..','artifacts'),v.id,proof)
-              const page=foilPage(v,raw,proof)
+              const page=foilPage(v,{...raw,'firmware/board.h':source['firmware/board.h']},proof)
               res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
                 'Content-Disposition':'attachment; filename="'+v.id+'-copper.html"'})
               return res.end(page)

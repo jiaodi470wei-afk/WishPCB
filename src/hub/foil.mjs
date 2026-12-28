@@ -1,6 +1,8 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {unpackPlots} from '../eda/manufacture.mjs'
+import {hubProfile} from './firmware.mjs'
+import {testCircuits} from './circuit-test.mjs'
 import {pourGeometry} from '../eda/plot-check.mjs'
 
 const load=file=>readFileSync(new URL('tools/'+file,import.meta.url),'utf8').replaceAll('\r','')
@@ -18,6 +20,10 @@ export function foilModel(v,files,proof){
   const zip=files['native/gerber.zip'],ipc=files['native/test.ipc']
   ensure(t&&proof?.ok&&m?.ok&&proof.netsMatch&&proof.geometryMatch&&proof.outlineMatch,'缺少本版原生复验。')
   ensure(zip&&ipc&&sum(zip)===m.hashes['gerber.zip']&&sum(ipc)===m.hashes['test.ipc'],'制造文件摘要不符。')
+  const bom=files['native/bom.tsv'],source=files['firmware/board.h']
+  ensure(bom&&source&&sum(bom)===m.hashes['bom.tsv']&&sum(source)===v.files['firmware/board.h'],'固件引脚表或 BOM 摘要不符。')
+  const profile=hubProfile(v.spec)
+  const {stats,groups,map}=testCircuits(files,profile)
   const entries=[...unpackPlots(zip)]
   const w=b.widthMm,h=b.heightMm,full=v.spec.layerCount===4
   const layout=full?[['GTL','顶层'],['G1','地平面',m.plane],['G2','电源平面',m.powerPlane],['GBL','底层']]:
@@ -56,7 +62,14 @@ export function foilModel(v,files,proof){
   })
   const segments=routes.reduce((s,r)=>s+r.segments,0)
   ensure(m.ipcPins===pads.length&&m.ipcVias===vias.length&&m.segments===segments,'IPC 焊盘、过孔或铜线段数不符。')
-  return {id:v.id,w,h,r:b.cornerRadiusMm,model:v.spec.mcu,version:proof.version,segments,layers,pads:[...pads,...vias],routes,
+  ensure(stats.parts===b.components.length&&stats.pins===pads.length,'IPC 或 BOM 有遗漏。')
+  for(const p of pads){
+    const row=map.get(p.ref)
+    ensure(row&&(p.net.startsWith('NC@')?'N/C':p.net)===row.net&&
+      p.at.every((x,i)=>Math.abs(x-row.at[i])<=.0011),'IPC 与板图不同 '+p.ref)
+  }
+  const circuits={stats,groups,profile:profile.key,source:sum(source),bom:sum(bom)}
+  return {id:v.id,circuits,w,h,r:b.cornerRadiusMm,model:v.spec.mcu,version:proof.version,segments,layers,pads:[...pads,...vias],routes,
     holes:b.holes.map(p=>({at:pos(p),drill:p.drill})),gerber:m.hashes['gerber.zip'],ipc:m.hashes['test.ipc']}
 }
 

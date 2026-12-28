@@ -27,6 +27,11 @@ function receipt(v){
   assert.equal(n.reference.stations>0,diff>0)
   assert.deepEqual(n.reference.usb.checks.map(x=>x.net).sort(),['USB_N','USB_P'])
   assert.ok(n.reference.usb.checks.every(x=>x.stations>0&&x.coveredMm>0))
+  const ct=v.connectionTest
+  assert.deepEqual([ct.parts,ct.ports,ct.nets,ct.pins,ct.nc],[v.parts,v.ports.length,v.nets,v.pins,v.nc])
+  assert.ok(ct.joined>=14&&ct.separate>=4)
+  digest(ct.headerSha256)
+  digest(ct.bomSha256)
   assert.equal(a.parts,v.parts)
   assert.equal(a.pins,v.pins)
   assert.equal(a.smd+a.tht,v.parts)
@@ -79,6 +84,7 @@ test('通信台 · 19 次原生导出记录与 19 次重算、浏览器收发及
       assert.deepEqual(v.ports.toSorted((a,b)=>a[5]-b[5]).map(p=>p[0]),['232','485','uart','can'])
       assert.deepEqual(v.repeat.trials,[[2,null],[4,1084.96]])
       assert.equal(v.copper.minGapMm,.1822)
+      assert.deepEqual([v.connectionTest.joined,v.connectionTest.separate],[53,10])
     }
     if(v.key==='swap'){
       assert.deepEqual(v.ports.map(e=>e[0]),['can','485','485','uart'])

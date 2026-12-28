@@ -98,6 +98,19 @@ footer code{font:12px var(--mono);color:#314e5a}
 @media(max-width:1150px){#layers button{padding:7px 8px;font-size:12px;gap:5px}.bar{gap:7px}.mark strong{font-size:16px}main{gap:10px}#drawing{height:clamp(365px,43vw,610px)}#layers{flex:1 0 100%}.zoom{margin-left:auto}}
 @media(max-width:840px){main{grid-template-columns:minmax(0,1fr)}#drawing{height:66vw;min-height:290px}.bar{gap:6px}#layers button{flex:1}#head h1{font-size:23px}header .wrap{min-height:55px}#meta{font-size:12px}aside{display:grid;grid-template-columns:1fr 1fr}section+section{border-top:0;border-left:1px solid var(--edge)}#list{height:218px}}
 @media(max-width:600px){#meta{display:none}#head{margin:14px 0 12px;align-items:start}#head h1{font-size:21px}#export{font-size:12px;padding:7px 11px}#head p{font-size:12px}.wrap{padding-inline:11px}aside{display:block}section+section{border-left:0;border-top:1px solid var(--edge)}.bar{padding:8px}#layers{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}#layers button{border-color:#dce6eb;justify-content:flex-start;padding-left:13px}#scale,#coords{font-size:11px;bottom:6px}#netInfo{padding:12px}#netTitle{font-size:16px}#status{padding:8px 11px;font-size:12px}#list{height:190px}}
+#pathTools{border-top:1px solid var(--edge);padding:14px 18px 16px}
+#pathTools .spread{flex-wrap:wrap;gap:4px 9px}
+#stepSummary{font-weight:400;white-space:nowrap;font-size:13px;color:var(--muted)}
+#paths{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1.55fr) auto;gap:7px;margin:10px 0}
+#paths select{width:100%;padding:8px 6px;font-size:13px;text-overflow:ellipsis}
+#paths .flex{gap:4px}
+#paths button{padding:7px 10px;white-space:nowrap}
+#showStep{background:var(--main);color:#fff}
+#stepResult{font:600 13px var(--mono);color:#0c625e;overflow-wrap:anywhere}
+#zoneNote{font-size:13px;color:var(--muted)}
+#stepProof{margin-top:6px;overflow-wrap:anywhere}
+@media(max-width:1080px){#paths{grid-template-columns:1fr 1.5fr}#paths .flex{grid-column:1/-1}#paths button{flex:1}}
+@media(max-width:565px){#paths{grid-template-columns:minmax(0,1fr)}#paths select{max-width:100%}#pathTools{padding-inline:12px}}
 </style>
 </head>
 <body>
@@ -116,6 +129,13 @@ footer code{font:12px var(--mono);color:#314e5a}
 <div id="frame"><svg id="drawing" role="img" aria-label="按实际铺铜和钻孔排列的各层图形"></svg><span id="coords" style="max-width:82%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span id="scale"></span></div>
 <div class="spread" id="status"><span id="file"></span><span id="layerNote"></span></div>
 <div id="netInfo"><div class="spread"><h2 id="netTitle"></h2><button id="jump" hidden></button></div><p id="netText"></p></div>
+<div id="pathTools">
+<div class="spread"><h2>按接口选测点　<span id="stepSummary"></span></h2><button class="ghost" id="planCsv">导出通断表 CSV ↓</button></div>
+<div id="paths"><select id="zone" aria-label="功能分区"></select><select id="step" aria-label="检查项"></select>
+<div class="flex"><button id="prevStep" aria-label="上一对">←</button><button id="showStep">定位两点</button><button id="nextStep" aria-label="下一对">→</button></div></div>
+<div class="spread"><span id="zoneNote"></span><span id="stepResult" aria-live="polite"></span></div>
+<p class="minor" id="stepProof"></p>
+</div>
 </div>
 <aside class="card">
 <section>

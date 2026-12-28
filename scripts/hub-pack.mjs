@@ -81,7 +81,7 @@ export async function pack(dest,params){
   await emit('index.html',await libraryPage(receipts))
   await emit('README.txt','愿板 · 通信工程库\r\n\r\n保留 projects 目录和文件名，解压到短路径，用浏览器打开 index.html。\r\n'+
     '选择工程后可审图、核对接线、估算流量和试用离线收发。工程压缩包内的 WishPCB 文件夹是可编辑工程，native 子目录是该版原生制造输出。\r\n'+
-    '打开 copper.html 可以查看各层实铺铜，按网络或焊盘选择裸板探针。通断提示只表示设计预期。\r\n'+
+    '打开 copper.html 可以查看各层实铺铜，按功能分区、网络或焊盘选择裸板探针并导出通断表。通断提示只表示设计预期。\r\n'+
     '尺寸与孔位见 fit-check.pdf 和 mechanical 目录。access-map.dxf 是机壳复核参考，不能用作切割或制板文件。\r\n'+
     '固件与工程严格按版本和配置码配对。焊接前用 assembly.html 核对 1 脚与实物方向。首次上电前使用 bench.html 核对，全部项目均待实板测试。\r\n'+
     '仅适用于短线共地低压台架，未做电气隔离。不要直连车载、工业现场或高压设备。\r\n')

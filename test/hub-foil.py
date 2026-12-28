@@ -33,6 +33,53 @@ def csv_check(page, model):
         assert row[4] == pin['net'] or pin['net'].startswith('NC@') and row[4].startswith('未连接')
 
 
+def circuit_check(p, model, row):
+    c = p.evaluate("data.circuits")
+    assert c['profile'] == row['firmware']['profile']
+    stats = c['stats']
+    assert all(stats[k] == row['connectionTest'][k] for k in stats)
+    pins = {pad['ref']:pad for pad in model['pads'] if not pad.get('via')}
+    groups = c['groups']
+    assert len(groups) == p.locator('#zone option').count() == len(row['ports']) + 2
+    assert '应通 ' + str(stats['joined']) + ' 对' in p.inner_text('#stepSummary')
+    assert '应断 ' + str(stats['separate']) + ' 对' in p.inner_text('#stepSummary')
+    p.click('#showStep')
+    p.click('#prevStep')
+    assert int(p.input_value('#zone')) == len(groups)-1
+    p.click('#nextStep')
+    assert p.input_value('#zone') == p.input_value('#step') == '0'
+    p.click('#mirror')
+    csv_rows = []
+    for ix, g in enumerate(groups):
+        p.select_option('#zone', str(ix))
+        assert p.inner_text('#zoneNote') == g['detail']
+        for j, q in enumerate(g['probes']):
+            p.select_option('#step', str(j))
+            state = p.evaluate("""() => [document.getElementById('a').innerText,document.getElementById('b').innerText,
+                document.getElementById('expect').innerText,document.getElementById('stepResult').innerText,
+                ...Array.from(document.querySelectorAll('#drawing .ring > circle:first-child'),e=>{
+                    let svg=document.getElementById('drawing').getBoundingClientRect(),r=e.getBoundingClientRect();
+                    return r.left>=svg.left && r.right<=svg.right && r.top>=svg.top && r.bottom<=svg.bottom;
+                })]""")
+            a, b_ = pins[q['a']], pins[q['b']]
+            assert q['a'] in state[0] and q['b'] in state[1] and state[4:] == [True, True], (q,state)
+            joined = a['net']==b_['net']
+            assert q['joined']==joined
+            result = '导通' if joined else '绝缘'
+            assert '预期'+result in state[2] and '应'+result in state[3]
+            def point(pad):
+                return [pad['ref'],pad['net'],*pad['at']]
+            csv_rows.append([model['id'],c['profile'],g['title'],q['label'],*point(a),*point(b_),'应'+result,''])
+    p.click('#mirror')
+    with p.expect_download() as export:
+        p.click('#planCsv')
+    lines = list(csv.reader(io.StringIO(Path(export.value.path()).read_text('utf-8-sig'))))[1:]
+    for line in lines:
+        for n in (6,7,10,11):
+            line[n] = float(line[n])
+    assert lines == csv_rows
+
+
 def details(p, r, file):
     errs = []
     p.on('pageerror', lambda err: errs.append(str(err)))
@@ -104,6 +151,8 @@ def details(p, r, file):
         if width == 390:
             screen('phone')
     csv_check(p,model)
+    circuit_check(p,model,r)
+    screen('circuits')
     assert not errs, errs
 
 
