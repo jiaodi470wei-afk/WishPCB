@@ -804,7 +804,9 @@ async function downloadDesk(button){
     const a=document.createElement('a')
     a.href=url;a.download=name;a.click()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
-    feedback('已生成 '+v.id+' 离线交付包。解压后打开 index.html。'+(v.imageBuild?'已附匹配固件，未连接设备。':'附固件源码。本机未启用 ARM 编译器，未生成 BIN。'))
+    const book=response.headers.get('X-WishPCB-Book')
+    const pages=book==='included'?'附可跳转的 A4 原理图册。':book==='skipped'?'图册未通过生成或复核，请查看原生大图。':'未检测到 Python 和 PyMuPDF，附原生大图。'
+    feedback('已生成 '+v.id+' 离线交付包。解压后打开 index.html。'+pages+(v.imageBuild?'已附匹配固件，未连接设备。':'附固件源码。本机未启用 ARM 编译器，未生成 BIN。'))
   }catch(e){feedback(e.message)}
   finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
 }

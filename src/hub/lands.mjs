@@ -72,13 +72,14 @@ function matches(c,pads){
         a.smd&&c.mount==='SMD'&&!a.drill&&near(p.w,a.width)&&near(p.h,a.height))
   })
 }
-export function verifyLand(c){
+export function verifyLand(c){return landPose(c).name}
+export function landPose(c){
   const [name,shape,names]=library(c.source.mpn)
   if(shape.length!==c.pads.length||names&&c.pads.map(p=>p.name).join(' ')!==names)
     throw Error(c.ref+' 的引脚数或编号顺序不符')
   let pads=shape
   for(let i=0;i<4;i++){
-    if(matches(c,pads))return name
+    if(matches(c,pads))return {name,ccw:(360-90*i)%360,origin:[shape[0].x,-shape[0].y]}
     if(c.source.mpn==='USB-B01'||c.source.mpn.startsWith('JL102-'))break // USB on the right, screw terminals along the bottom
     pads=pads.map(rotate)
   }

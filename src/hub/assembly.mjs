@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {readNativeTable} from '../eda/manufacture.mjs'
-import {verifyLand} from './lands.mjs'
+import {landPose} from './lands.mjs'
+import {groupParts,reviewCsv} from './tools/angles.mjs'
 
 const load=name=>readFileSync(new URL('tools/'+name,import.meta.url),'utf8').replaceAll('\r','')
 const round=n=>Math.round(n*1000)/1000
@@ -15,7 +16,7 @@ export function placementData(v,pick){
     throw Error('原生贴装表位号不全或重复')
   const parts=b.components.map(c=>{
     const {ref,kind,value,source,x,y,body,footprint,mount,pads}=c
-    const pkg=verifyLand(c),r=lookup.get(ref),p=pads[0]
+    const {name:pkg,...pose}=landPose(c),r=lookup.get(ref),p=pads[0]
     const mid=k=>(Math.min(...pads.map(p=>p[k]))+Math.max(...pads.map(p=>p[k])))/2
     const coords=[mid('x'),h-mid('y'),x,h-y,p.x,h-p.y]
     if(!r||r[2]!==footprint||!coords.every((n,i)=>numeric(r[3+i],n))||+r[9]!==pads.length||
@@ -25,7 +26,7 @@ export function placementData(v,pick){
     const side=(dx<0?'左':dx>0?'右':'')+(dy>0?'上':dy<0?'下':'')
     const important=!['capacitor','resistor','button'].includes(kind)
     const polarity=kind==='led'||kind==='diode'?'阴极 K':kind==='usb-b'?'VBUS':important?'1 脚':'焊盘 1'
-    return {ref,kind,value,x,y,body,footprint,mount,pkg,dx,dy,side,important,polarity,
+    return {ref,kind,value,x,y,body,footprint,mount,pkg,...(mount==='SMD'?{pose}:{}),dx,dy,side,important,polarity,
       supplier:source.lcsc,mpn:source.mpn,maker:source.maker,
       url:source.url?.startsWith('https://')?source.url:'',angle:+r[11],mid:coords.slice(0,2).map(round),
       pads:pads.map(t=>({number:t.number,name:t.name,net:t.net??'',x:round(t.x),y:round(t.y),
@@ -39,9 +40,12 @@ export function placementData(v,pick){
     pickSha256:createHash('sha256').update(pick).digest('hex')}
 }
 export function assemblyFile(v,pick){
+  return assemblyFiles(v,pick)['assembly.html']
+}
+export function assemblyFiles(v,pick){
   const model=placementData(v,pick)
   const html=load('assembly.html')
     .replace('/*MODEL*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
-    .replace('/*CLIENT*/',()=>load('assembly-ui.mjs'))
-  return Buffer.from(html)
+    .replace('/*CLIENT*/',()=>load('angles.mjs').replace(/^export \{.*\}$/m,'')+'\n'+load('assembly-ui.mjs'))
+  return {'assembly.html':Buffer.from(html),'smt-orientation.csv':Buffer.from(reviewCsv(model,groupParts(model.parts)))}
 }

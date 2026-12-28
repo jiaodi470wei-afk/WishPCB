@@ -37,6 +37,23 @@ function receipt(v){
     assert.match(e.en,/^P[AB]\d{1,2}$/)
     assert.ok(Math.min(e.single,e.full)>=e.clockMHz*e.enableUs)
   }
+  const w=v.watchdog
+  assert.equal(w.fileSha256,f.fileSha256)
+  assert.ok(w.cssOn&&w.cssReadbackReset&&w.iwdgBusyReset&&w.emulator==='Unicorn')
+  assert.equal(w.nmi,w.hardFault)
+  assert.equal(Number(w.aircr),0x05fa0004)
+  assert.deepEqual([w.pr,w.rlr,w.lsiCycles,w.frozenRefreshes,w.irqOnlyRefreshes],[1,749,6000,0,0])
+  assert.equal(w.servicedBeforeRefresh,ports.length)
+  assert.deepEqual(w.foregroundTicks,[1,2,6,4294967295,0])
+  assert.equal(!!v.canFault,ports.some(p=>p[0]==='can'))
+  if(v.canFault){
+    const q=v.canFault
+    assert.equal(q.fileSha256,f.fileSha256)
+    assert.ok(q.listenRecovery&&q.busOffRecovery&&q.cancelOutcomes===3)
+    assert.equal(q.serialPorts,ports.length-1)
+    assert.equal(q.idleMs,v.loop.expiryMs)
+    assert.deepEqual([q.enterPolls,q.revokePolls,q.expiryPolls,q.frozenExitPolls],[256,256,256,8192])
+  }
   const ct=v.connectionTest
   assert.deepEqual([ct.parts,ct.ports,ct.nets,ct.pins,ct.nc],[v.parts,v.ports.length,v.nets,v.pins,v.nc])
   assert.ok(ct.joined>=14&&ct.separate>=4)
@@ -45,6 +62,24 @@ function receipt(v){
   assert.equal(a.parts,v.parts)
   assert.equal(a.pins,v.pins)
   assert.equal(a.smd+a.tht,v.parts)
+  const {angles:h,stencil:z}=v
+  assert.equal(h.smd,a.smd)
+  assert.ok(h.groups<=a.unique&&h.varied<=h.groups&&2*h.varied<=h.different&&h.different<=a.smd)
+  digest(h.sha256)
+  assert.equal(z.smdPads,z.pasteOpenings)
+  assert.equal(z.smdPads+z.thtPads,v.pins)
+  assert.equal(z.thtPads+r.vias,n.plated)
+  assert.equal(z.topMaskOpenings,v.pins+4)
+  assert.equal(z.bottomMaskOpenings,z.thtPads+4)
+  assert.equal(z.wires,v.page.labels)
+  assert.ok(z.wireSegments>=z.wires)
+  for(const kind of ['MaskWeb','PasteWeb','ViaMask','ViaPaste','DrillPaste']){
+    assert.ok(z['min'+kind+'Mm']>0)
+    const pair=z['min'+kind+'Pair']
+    assert.equal(pair.length,2)
+    assert.notEqual(...pair)
+  }
+  assert.ok(z.minMaskWebMm<=z.minPasteWebMm&&z.minViaMaskMm<=z.minViaPasteMm&&z.minAnnularRingMm>0)
   assert.match(f.profile,/^[0-9A-F]{12}$/)
   assert.ok(f.flashBytes>0&&f.staticRamBytes>0)
   const {mechanical:m,copper:c,solid:t}=v
@@ -86,6 +121,11 @@ test('通信台 · 39 次原生导出记录与 39 次重算、浏览器收发及
   assert.deepEqual(cases.map(v=>v.key),caseNames)
   assert.equal(control.mismatchBlocked,true)
   assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),139)
+  const total=fn=>cases.reduce((n,v)=>n+fn(v),0)
+  assert.deepEqual([total(v=>v.angles.smd),total(v=>v.stencil.pasteOpenings),total(v=>v.stencil.thtPads),total(v=>v.stencil.wires)],
+    [2320,8304,1399,6805])
+  const desk=cases.find(v=>v.key==='station')
+  assert.deepEqual([desk.angles.groups,desk.angles.varied,desk.angles.different],[26,6,40])
   assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard','compact'])
   for(const v of cases){
     assert.equal(v.request,caseText[v.key])

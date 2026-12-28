@@ -80,8 +80,8 @@ function filter(){
   })
   at('found','器件表　'+currently.length+' / '+parts.length)
   $('rows').innerHTML=currently.map(c=>'<tr data-ref="'+esc(c.ref)+'" aria-current="'+(active===c)+'" class="'+(done.has(c.ref)?'check':'')+'"><td><button>'+esc(c.ref)+'</button></td>'+
-    [c.mpn,c.pkg,c.side,c.pads[0].net||'NC',pos(c.pads[0]),c.angle+'°',done.has(c.ref)?'已核对':'待核对'].map(s=>'<td>'+esc(s)+'</td>').join('')+'</tr>').join('')
-  if(!currently.length)$('rows').innerHTML='<tr><td colspan="8">没有匹配项，试试其他位号或清除筛选。</td></tr>'
+    [c.mpn,c.pkg,c.side,c.pads[0].net||'NC',pos(c.pads[0]),c.angle+'°',c.pose?c.pose.ccw+'°':'—',done.has(c.ref)?'已核对':'待核对'].map(s=>'<td>'+esc(s)+'</td>').join('')+'</tr>').join('')
+  if(!currently.length)$('rows').innerHTML='<tr><td colspan="9">没有匹配项，试试其他位号或清除筛选。</td></tr>'
   $('next').disabled=currently.every(c=>done.has(c.ref))
   renderBoard()
 }
@@ -91,7 +91,8 @@ function show(c,scroll=false){
   at('ref',c.ref);at('side',c.polarity+' · '+c.side)
   at('mpn',c.mpn)
   at('foot',c.maker+' · '+c.mount+' · '+c.footprint)
-  $('coords').innerHTML='<b>1 脚位置</b>'+pos(first)+'<b>参考点</b>'+pos(c)+'<b>1 脚相对参考点</b>'+xy(c.dx,c.dy)
+  $('coords').innerHTML='<b>1 脚位置</b>'+pos(first)+'<b>参考点</b>'+pos(c)+'<b>1 脚相对参考点</b>'+xy(c.dx,c.dy)+
+    (c.pose?'<b>愿板设计角度</b>'+c.pose.ccw+'° · 逆时针':'')
   chip(first)
   const peers=c.opposites.map(get)
   $('caution').innerHTML=peers.length?'同料号有不同方向，点位号比对。<br>'+peers.map(p=>'<button data-peer="'+esc(p.ref)+'">'+esc(p.ref+' · '+p.side)+'</button>').join(''):
@@ -148,4 +149,63 @@ $('csv').onclick=()=>{
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
+
+// The assembly service's library defines its own zero for each MPN.
+// A known-good angle for ONE sample locates all its siblings.
+const lots=groupParts(board.parts),offsets=new Map()
+const varied=lots.filter(g=>g.mixed)
+at('angleCount',lots.length+' 种贴片料号 · '+varied.length+' 种含多个方向')
+function miniature(c){
+  const xs=c.pads.map(p=>Math.abs(p.x-c.x)+p.w/2),ys=c.pads.map(p=>Math.abs(p.y-c.y)+p.h/2)
+  const r=Math.max(...xs,...ys)*1.21
+  return svg([c.x-r,c.y-r,2*r,2*r],c.pads.map((p,i)=>drawPad(p,!i)).join(''),c.ref+' 1 脚在'+c.side)
+}
+$('lots').innerHTML=lots.map(({sample:c,list,mixed},i)=>{
+  const angles=[...new Set(list.map(p=>rotateBy(p,c)))].sort((a,b)=>a-b)
+  const refs=angles.map(a=>'<div class="siblings"><b>+'+a+'°</b>'+list.filter(p=>rotateBy(p,c)===a)
+    .map(p=>'<button data-chip="'+esc(p.ref)+'">'+esc(p.ref)+'<small data-end="'+esc(p.ref)+'"></small></button>').join('')+'</div>').join('')
+  const labels=['0','90','180','270'].map(a=>'<option value="'+a+'">'+a+'°</option>').join('')
+  return '<div class="lot" data-lot="'+esc(c.ref)+'"><button class="partPic" data-chip="'+esc(c.ref)+'">'+miniature(c)+'</button>'
+    +'<div class="lotHeading"><strong>'+esc(c.mpn)+'</strong><br><span>'+esc(c.supplier)+' · '+esc(c.pkg)+'</span><br>'
+    +'<b>'+esc(c.ref)+' '+esc(c.polarity)+'朝'+esc(c.side)+'</b></div>'
+    +'<label>'+esc(c.ref)+' 机台角度<select data-lot-id="'+i+'"><option value="">待核对</option>'+labels+'</select></label>'
+    +'<div class="relatives">'+refs+'</div></div>'
+}).join('')
+function progressAngles(){
+  $('approved').checked=false
+  $('approved').disabled=offsets.size!==lots.length
+  $('machine').disabled=true
+  at('remaining','已校准 '+offsets.size+' / '+lots.length+' 种料号')
+}
+$('lots').addEventListener('change',e=>{
+  const i=e.target.dataset.lotId
+  if(i==null)return
+  const g=lots[+i],ref=g.sample.ref,angle=e.target.value
+  if(angle==='')offsets.delete(ref)
+  else offsets.set(ref,Number(angle))
+  for(const c of g.list)document.querySelector('[data-end="'+c.ref+'"]').textContent=
+    angle===''?'':' · '+((Number(angle)+rotateBy(c,g.sample))%360)+'°'
+  e.target.closest('.lot').classList.toggle('adjusted',angle!=='')
+  progressAngles()
+})
+$('lots').addEventListener('click',e=>{
+  const target=e.target.closest('[data-chip]')
+  if(!target)return
+  show(get(target.dataset.chip),true)
+})
+$('approved').onchange=()=>{
+  $('machine').disabled=!$('approved').checked||offsets.size!==lots.length
+}
+function saveAngles(csv,suffix){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+  a.download=board.id+'-'+suffix+'.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('designAngles').onclick=()=>saveAngles(reviewCsv(board,lots),'smt-orientation')
+$('machine').onclick=()=>{
+  if($('approved').checked&&offsets.size===lots.length)saveAngles(machineCsv(board,offsets),'SMD-CPL')
+}
+progressAngles()
 show(top)

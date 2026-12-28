@@ -6,6 +6,7 @@ parser=argparse.ArgumentParser(description='Exercise the local workbench with th
 parser.add_argument('design')
 parser.add_argument('--port',type=int,default=4173)
 parser.add_argument('--channel',default=None)
+parser.add_argument('--expect-book',choices=['included','none'])
 args=parser.parse_args()
 design=args.design
 assert re.fullmatch(r'v[1-9][0-9]*-[0-9a-f]{12}',design)
@@ -116,6 +117,14 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         with ZipFile(io.BytesIO(raw)) as z:
             assert z.testzip() is None
             assert design.encode() in z.read('index.html')
+            printed='schematic-A4.pdf' in z.namelist()
+            assert (b'href="schematic-A4.pdf"' in z.read('index.html')) == printed
+            if args.expect_book:
+                assert printed==(args.expect_book=='included')
+            if printed:
+                assert z.read('schematic-A4.pdf').startswith(b'%PDF-')
+                assert hashlib.sha256(z.read('project/native/schematic.pdf')).hexdigest().encode() in z.read('schematic-A4.pdf')
+            print('book',printed)
             assert z.read('project/firmware/link.html')==client
             assert z.read('project/bench.html')==bench
             assert z.read('project/power.html')==power

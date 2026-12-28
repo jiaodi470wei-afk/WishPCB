@@ -167,7 +167,7 @@ function select(r,scroll=false){
     ...(f.connectionTest?[['接口通路','按实际 IPC 焊盘、BOM 和固件配置核对了 '+f.connectionTest.ports+' 口。铜层页内含 '+
       f.connectionTest.joined+' 对应导通、'+f.connectionTest.separate+' 对应绝缘的裸板测点及检查表。']]:[]),
     ...(f.assembly?[['装配图',f.assembly.smd+' 颗贴片，'+f.assembly.tht+' 颗通孔件，'+f.assembly.unique+' 种料号。'+
-      (f.assembly.different.length?'同料不同方向请逐一核对 '+f.assembly.different.join('、')+'。':'请核对器件方向。')]]:[]),
+      (f.assembly.different.length?'同料不同方向请逐一核对 '+f.assembly.different.join('、')+'。':'请核对器件方向。')+'打开装配图可按料号校角并导出 CPL。']]:[]),
     ...(f.external5V?[['外接主电源','J4 线端每侧预留 '+f.external5V.sideMm+' mm。估算直出线束高度 '+f.external5V.topMm+
       ' mm。通信桥收发网分别长 '+f.external5V.links.map(net=>net.mm).join('、')+' mm，均在顶层。']]:[]),
     ...(f.tool?[['端子拧线空间','检查了 '+f.tool.count+' 个螺钉，按直径 4 mm 工具杆估算，与相邻器件的最小余量下界 '+f.tool.spare+' mm。在 3D 装配页可逐点查看，仍需实物试装。']]:[]),

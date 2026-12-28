@@ -84,6 +84,20 @@ class LossyWire(Wire):
                 self.cache[body[0] & 15] = raw
         return reply
 
+    def complete(self, number):
+        if self.case != "uncertain":
+            return super().complete(number)
+        assert self.can and number == self.can["i"] + 1
+        assert self.get(BX + 0x180) == (0xabcde << 3) | 5
+        self.run(100, 12000)
+        assert not self.messages()
+        self.run(10, 12000)
+        reply = self.messages()
+        msgs = list(frames(reply))
+        assert msgs[0][:2] == (0x83, b"\x07") and msgs[-1][0] == 0x82 and msgs[-1][1][0] == 8
+        self.quiet()
+        return reply
+
     def exchange(self, stream):
         code = stream[2]
         if self.case:
@@ -208,6 +222,25 @@ def scenario(browser, client, profile, image, case):
           document.getElementById('canid').value='ABCDE'
         }""",loop["TX_SAMPLE"].hex(" "))
         wire.case = case
+        if case == "uncertain":
+            # The MCU issues 83/07 then a normal status frame. Keep the
+            # outcome visible until the user checks the receiving device.
+            page.evaluate("n=>{document.getElementById('target').value=String(n)}", wire.can["i"] + 1)
+            action("document.getElementById('submit').click()")
+            assert wire.attempts == [5], wire.attempts
+            assert page.locator("#uncertain").is_visible()
+            assert "可能已发出" in page.inner_text("#pendingNote")
+            if profile["keyPin"]:
+                action("receiveOnBench('permitKey')")
+            step()
+            action("document.getElementById('allow').click();document.getElementById('submit').click()")
+            assert not ui()["tx"] and not ui()["allow"] and page.locator("#uncertain").is_visible()
+            assert not page.locator("#rows tr").count() or "TX" not in page.inner_text("#rows")
+            action("document.getElementById('acknowledge').click()")
+            assert not ui()["tx"] and ui()["allow"] and not page.locator("#uncertain").is_visible()
+            assert wire.attempts.count(5) == 1 and 3 not in wire.attempts
+            wire.quiet()
+            return {"fault":case, "commands":wire.attempts[:], "outcome":"unknown", "pins":"quiet"}
         blocked = page.evaluate("""hidden=>{
           if(hidden)hideBench(true)
           else document.getElementById('stop').click()
@@ -302,7 +335,8 @@ def main():
                     profile, image, html = project(path)
                     client = Path(tmp) / (key+".html")
                     client.write_bytes(html)
-                    runs = [scenario(browser, client, profile, image, case) for case in CASES]
+                    cases = CASES + (("uncertain",) if any(e["type"] == "can" for e in profile["ports"]) else ())
+                    runs = [scenario(browser, client, profile, image, case) for case in cases]
                     print(json.dumps({"case":key,"profile":profile["key"],"source":"virtual-peripherals","runs":runs}))
             finally:
                 browser.close()

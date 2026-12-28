@@ -5,6 +5,7 @@ import {canon} from '../rail/quantities.mjs'
 import {lockText,preserveSlots} from './locks.mjs'
 import {parameters} from './config.mjs'
 import {phrasing,applySettings} from './phrases.mjs'
+import {scopeChanges} from './scopes.mjs'
 import {clauses,validateModes,collectRemoval,removalVerb,badRemoval} from './constraints.mjs'
 import {termTerms} from './termination.mjs'
 import {domainTerms} from './domain.mjs'
@@ -250,7 +251,7 @@ function readLinks(text,old,put,issues,bound,removed){
 export function parseHub(raw,{readLocks,isRevision,prior}){
   const out={auto:true,hub:true},issues=new Set(),refs=new Set()
   const bound=new Set()
-  const source=clauses(tidy(raw),issues,isRevision)
+  const source=clauses(scopeChanges(tidy(raw),prior?.hub,issues),issues,isRevision)
   const supply=supplyTerms(source,issues,{isRevision,prior})
   if(supply.external5V!==undefined)out.external5V=supply.external5V
   const power=domainTerms(supply.text,issues)

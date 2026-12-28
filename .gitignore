@@ -5,6 +5,7 @@ node_modules/
 .scratch/
 artifacts/
 output/pdf/WishPCB-*-pinout.pdf
+output/pdf/WishPCB-*-schematic-A4.pdf
 workspace/
 *.log
 *.local

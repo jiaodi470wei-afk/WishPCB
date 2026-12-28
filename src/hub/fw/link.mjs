@@ -2,6 +2,35 @@ const $=id=>document.getElementById(id)
 const ports=design.ports, nodes=[]
 const MAX=20000, VISIBLE=250
 let demo=false,session=null,busy=false,info={},stopPending=false
+// The firmware reports a port and bytes, but no request ID. Permit one
+// outstanding command per port. Observations are not transaction receipts.
+const uncertainPorts=new Set()
+const portNames=set=>[...set].sort((a,b)=>a-b).map(n=>'P'+n).join('、')
+function resetFields(){
+  $('data').value=$('canid').value=''
+  $('format').value='std'
+}
+function unknown(s,port){
+  const affected=port?[port]:[...s.pending.keys()]
+  if(!affected.length)return
+  for(const n of affected){
+    s.pending.delete(n)
+    uncertainPorts.add(n)
+  }
+  resetFields()
+  $('pendingNote').textContent=portNames(uncertainPorts)+' 发送结果未确认，部分或全部报文可能已发出。请核对对端记录，避免重复发送。'
+  $('uncertain').hidden=false
+  sync()
+}
+function confirmTx(s,r){
+  const job=s.pending.get(r.port)
+  if(!job)return false
+  const bytes=sendBody(ports[r.port-1],r.bytes,r.id,r.format==='EXT')
+  if(job.payload.length!==bytes.length||job.payload.some((x,i)=>x!==bytes[i]))return false
+  s.pending.delete(r.port)
+  sync()
+  return true
+}
 let stream=[],start=0,seq=null,lost=0,invalid=0,all=0,paused=null,dirty=true,lastAction=0
 const key=Array.from(design.key,s=>s.charCodeAt(0))
 const pulse=Math.min(400,Math.floor(design.idleMs/4))
@@ -18,23 +47,27 @@ function explain(msg,warn=false){
 const receiveHint=design.keyPin?'按一下 SW2，5 秒内点「允许发送」。':'此版无许可键，点「允许发送」即许可全部端口。'
 function sync(){
   const connected=!!session,ready=!!session?.matched&&!session.closing&&!stopPending&&!document.hidden&&info.linked&&performance.now()-session.last<design.idleMs
-  const canArm=ready&&!info.armed&&(!design.keyPin||info.permit)
+  const operational=ready&&!session.needsQuiet&&!info.fault&&!(info.can&4)&&$('uncertain').hidden
+  const canArm=operational&&!info.armed&&(!design.keyPin||info.permit)
   $('state').textContent=demo?'离线示例':connected?(stopPending?'撤销中':ready?'已连接':document.hidden?'后台暂停':'核对配置中'):'未连接'
   $('state').dataset.demo=demo?'1':'0'
   $('state').dataset.live=ready?'1':'0'
   $('connect').textContent=connected?'断开设备':'连接设备'
-  $('connect').disabled=busy
+  $('connect').disabled=busy||!!session?.disconnect
+  $('acknowledge').disabled=!!(connected&&(info.armed||session.needsQuiet||stopPending||session.closing))
   $('demo').disabled=busy||connected
   $('demo').textContent=demo?'退出示例':'离线示例'
   $('allow').disabled=!canArm||stopPending
   $('stop').disabled=!connected||!session.matched||stopPending
-  $('submit').disabled=!ready||!info.armed||!info.ready||stopPending
-  $('lock').textContent=demo?'示例数据':stopPending?'等待撤销确认':!ready?'只听':info.armed?(info.ready?'已许可':'准备中'):info.permit?'按键已确认':'只听'
+  const pending=session?.pending,waiting=pending?.has(+$('target').value)
+  $('submit').disabled=!operational||!info.armed||!info.ready||stopPending||!!waiting
+  $('submit').textContent=waiting?'等待回报':'发送一次'
+  $('lock').textContent=demo?'示例数据':stopPending?'等待撤销确认':!connected?'未连接':!ready||session.needsQuiet?'状态待核对':info.armed?(info.ready?'已许可':'准备中'):info.permit?'按键已确认':'只听'
   $('lock').dataset.open=ready&&info.armed?'1':'0'
-  $('txHelp').textContent=demo?'示例模式不访问串口。':ready&&info.armed?'许可对所有端口生效，撤销后请等待设备确认。':receiveHint
+  $('txHelp').textContent=uncertainPorts.size?'请先核对未确认的发送。':pending?.size?'等待 '+portNames(pending.keys())+' 发送回报。可随时撤销全部端口。':demo?'示例模式不访问串口。':ready&&info.armed?'许可对所有端口生效，撤销后请等待设备确认。':receiveHint
   $('clock').textContent=demo?'DEMO  /  10.0 s':ready?'UPTIME  /  '+(info.ms/1000).toFixed(1)+' s':''
   const errs=(info.errors||0)+(info.host||0)+invalid,fail=info.failed||0
-  $('loss').textContent='错误 '+errs+'　序号缺口 '+lost+'　上行丢弃 '+(info.lost||0)+'　发送失败 '+fail
+  $('loss').textContent='错误 '+errs+'　序号缺口 '+lost+'　上行丢弃 '+(info.lost||0)+'　发送异常 '+fail
   const bus=info.can?(' · CAN ESR 0x'+hex(info.can)):''
   if(info.fault||info.can&4)explain('CAN 未就绪或总线关闭，请核对线路、位速率和应答节点。'+bus,true)
   else if(ready&&performance.now()-lastAction>3500){
@@ -77,9 +110,8 @@ function build(){
   $('target').onchange=()=>{
     const hide=ports[+$('target').value-1].type!=='can'
     $('formatLabel').hidden=$('idLabel').hidden=hide
-    $('data').value=''
-    $('canid').value=''
-    $('format').value='std'
+    resetFields()
+    sync()
   }
   $('target').onchange()
 }
@@ -163,7 +195,10 @@ async function close(s,reason='',manual=false){
   if(!s||s!==session||s.closing)return
   busy=true;s.closing=true
   clearInterval(s.timer)
-  if(s.matched){
+  unknown(s)
+  resetFields()
+  sync()
+  if(s.matched&&!manual){
     try{await Promise.race([s.writer.write(packet(4)),new Promise(r=>setTimeout(r,180))])}catch{}
   }
   session=null
@@ -191,9 +226,11 @@ function stopAttempt(s){
   sendPair().catch(()=>close(s,'撤销时串口异常，已停止心跳。请检查实板使能状态。'))
     .finally(()=>{s.attempt=false})
 }
-function requestStop(s){
-  if(!s||s!==session||s.closing||stopPending)return
+function requestStop(s,disconnect=false){
+  if(!s||s!==session||s.closing)return
   if(!s.matched){close(s,'尚未确认配置，已断开。');return}
+  if(disconnect)s.disconnect=true
+  if(stopPending){sync();return}
   stopPending=true
   s.stopAt=performance.now()
   s.quietKey=false
@@ -212,6 +249,10 @@ function heartbeat(s){
     stopAttempt(s)
     return
   }
+  if(s.needsQuiet||(uncertainPorts.size&&info.armed)||[...s.pending.values()].some(job=>now-job.start>=Math.min(2000,design.idleMs))){
+    requestStop(s)
+    return
+  }
   if(document.hidden)return
   if(now-s.last>(s.matched?design.idleMs:3000)){
     close(s,s.matched?'心跳超时，已断开。':'未发现匹配的愿板固件，已断开。')
@@ -222,9 +263,15 @@ function heartbeat(s){
 function write(s,code,n,payload){
   if(!s||s.closing||session!==s||code!==1&&!s.matched)return
   if(stopPending||document.hidden||code===2&&s.beat)return
+  if(code===5){
+    if(s.pending.has(n)||uncertainPorts.size)return
+    s.pending.set(n,{payload,start:performance.now()})
+    sync()
+  }
   if(code===2)s.beat=true
   s.writer.write(packet(code,n,payload)).catch(()=>close(s,'串口写入中断，请检查 USB 连接。'))
     .finally(()=>{if(code===2)s.beat=false})
+  return true
 }
 function reply(s,r){
   if(s!==session||s.closing)return
@@ -234,16 +281,28 @@ function reply(s,r){
     if(r.key!==design.key){close(s,'配置码不匹配，已断开。请核对工程和固件。');return}
     if(stopPending){s.quietKey=true;return}
     if(s.matched)return
+    demo=false
+    clearRows(true)
     s.matched=true;s.last=performance.now()
     write(s,2,0,key)
     return
   }
   if(!s.matched)return
   if(r.kind==='status'){
+    // The MCU increments tx_error for a CAN failure before 83/05 or
+    // 83/07. Do not abort another port merely because 82 counted it too.
+    const unexplained=info.failed!=null&&((r.failed-info.failed)>>>0)>s.reported
+    s.reported=0
+    if(!r.armed&&!r.ready)s.needsQuiet=false
     if(stopPending){
       if(!s.quietKey||r.linked||r.armed||r.ready||r.permit)return
+      unknown(s)
       stopPending=false
       info=r
+      if(s.disconnect){
+        close(s,'设备已确认撤销并断开，重新连接后需重新许可。',true)
+        return
+      }
       s.last=performance.now()
       sync()
       feedback('设备已确认只听，重新发送需要再次许可。')
@@ -251,25 +310,39 @@ function reply(s,r){
       return
     }
     s.last=performance.now()
-    if(info.armed&&!r.armed)feedback('发送许可已撤销，现在只听。')
+    if(info.armed&&!r.armed){
+      unknown(s)
+      feedback('发送许可已撤销，现在只听。')
+    }
     if(!info.armed&&r.armed)feedback('已许可所有端口。请确认布线和电平后发送。',true)
+    const lostReceipt=s.pending.size&&unexplained
     info=r;sync()
+    if(lostReceipt)requestStop(s)
   }else if(r.kind==='event'){
     add(r)
-    if(r.dir==='TX')feedback('P'+r.port+' 已完成发送。')
-  }else feedback(r.message,true)
+    if(r.dir==='TX'&&confirmTx(s,r))feedback('P'+r.port+' 已完成发送。')
+  }else{
+    if((r.reason===5||r.reason===7)&&ports[r.port-1]?.type==='can')s.reported++
+    if(r.reason===6||r.reason===7){s.needsQuiet=true;sync()}
+    if(r.uncertain)unknown(s,r.port)
+    else if(r.port&&[2,3,4,5].includes(r.reason)){
+      s.pending.delete(r.port)
+      sync()
+    }
+    feedback(r.message,true)
+  }
 }
 async function connect(){
-  if(session)return close(session,'已主动断开，重新连接后需重新许可。',true)
+  if(session)return requestStop(session,true)
   if(!navigator.serial){feedback('当前环境不支持 Web Serial，请用桌面版 Chrome 或 Edge 打开本文件。',true);return}
   let device
   busy=true;sync()
   try{
     device=await navigator.serial.requestPort()
     await device.open({baudRate:design.baud,dataBits:8,stopBits:1,parity:'none',flowControl:'none',bufferSize:65536})
-    const s={device,reader:device.readable.getReader(),writer:device.writable.getWriter(),matched:false,last:performance.now()}
-    session=s;demo=false;busy=false;info={}
-    clearRows(true)
+    const s={device,reader:device.readable.getReader(),writer:device.writable.getWriter(),reported:0,pending:new Map(),matched:false,last:performance.now()}
+    session=s;busy=false;info={}
+    sync()
     feedback('正在核对本板配置码…')
     const accept=decoder((c,i,p)=>reply(s,parsePacket(ports,c,i,p)),()=>invalid++)
     s.timer=setInterval(()=>heartbeat(s),pulse)
@@ -294,12 +367,18 @@ $('submit').onclick=()=>{
   const n=+$('target').value
   try{
     const payload=sendBody(ports[n-1],$('data').value,$('canid').value,$('format').value==='ext')
-    write(session,5,n,payload)
-    feedback('请求发送 P'+n+'，等待设备确认。')
+    if(write(session,5,n,payload))feedback('请求发送 P'+n+'，等待设备确认。')
   }catch(e){feedback(e.message,true)}
 }
 $('allow').onclick=()=>{
   if(!$('allow').disabled&&session){write(session,3,0,key);$('allow').disabled=true}
+}
+$('acknowledge').onclick=()=>{
+  if($('acknowledge').disabled||!uncertainPorts.size)return
+  uncertainPorts.clear()
+  $('uncertain').hidden=true
+  feedback('已关闭未确认提示。系统不会重发，请按需要重新申请许可。')
+  sync()
 }
 $('stop').onclick=()=>requestStop(session)
 $('demo').onclick=example

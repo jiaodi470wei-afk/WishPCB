@@ -38,6 +38,85 @@
         },
         "source": "host"
       },
+      "stencil": {
+        "smdPads": 224,
+        "pasteOpenings": 224,
+        "topMaskOpenings": 264,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 187,
+        "wireSegments": 292
+      },
+      "angles": {
+        "smd": 63,
+        "groups": 24,
+        "varied": 6,
+        "different": 42,
+        "sha256": "17880d541756f05c98f9e85055b4e5fd43cbab53d31a3573b05ce6cf9746c4c0"
+      },
+      "watchdog": {
+        "fileSha256": "41d3af870097d5846dc665e45dd7316a7e1aa5a293c9acb8637b366386f2f45d",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "41d3af870097d5846dc665e45dd7316a7e1aa5a293c9acb8637b366386f2f45d",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "host",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -187,11 +266,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "0C27F635BF86",
-        "sourceSha256": "05b1b7feecd49934cb11eb577971982249a434a4a1006f9410d94f6103aaa4fc",
-        "fileSha256": "111630f072bc9265e32836903e18a12a79d25fa76c7ffe847481db4e7202675d"
+        "sourceSha256": "c8d6044595cccceff195cbe4dad6bd393ed1e6c13c4218356a353c173ba93c9f",
+        "fileSha256": "41d3af870097d5846dc665e45dd7316a7e1aa5a293c9acb8637b366386f2f45d"
       },
       "baseline": {
         "mm": 1320.07,
@@ -336,6 +415,85 @@
           "cornerRadiusMm": 3
         },
         "source": "host"
+      },
+      "stencil": {
+        "smdPads": 210,
+        "pasteOpenings": 210,
+        "topMaskOpenings": 252,
+        "bottomMaskOpenings": 42,
+        "thtPads": 38,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 175,
+        "wireSegments": 272
+      },
+      "angles": {
+        "smd": 60,
+        "groups": 23,
+        "varied": 6,
+        "different": 38,
+        "sha256": "5ed8aea1bf42be4f46f8b6f71b4e4d2c2a65e18ac00e2b4f134d1a2acaddaebf"
+      },
+      "watchdog": {
+        "fileSha256": "cd126706d8ecf6fbf9ab4c988e8a8db31cc447b6af70e99148b3218bee927038",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "cd126706d8ecf6fbf9ab4c988e8a8db31cc447b6af70e99148b3218bee927038",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
       },
       "source": "host",
       "mcu": "STM32F072C8T6",
@@ -486,11 +644,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "380FC7563897",
-        "sourceSha256": "743c0748f1068a340f50627d4499e1c36d582d9769af040641d7861db65a4fed",
-        "fileSha256": "baafd360388a179850725772f2226e35646d170816b4d117a4ba4fa7e9445f82"
+        "sourceSha256": "dcb3b2f4d806c0a6582fc63297af8614042b74d1c2c365b115d565e349f11027",
+        "fileSha256": "cd126706d8ecf6fbf9ab4c988e8a8db31cc447b6af70e99148b3218bee927038"
       },
       "repeat": {
         "key": "implicit",
@@ -655,6 +813,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 224,
+        "pasteOpenings": 224,
+        "topMaskOpenings": 264,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 187,
+        "wireSegments": 292
+      },
+      "angles": {
+        "smd": 63,
+        "groups": 24,
+        "varied": 6,
+        "different": 42,
+        "sha256": "ceb7efa69ed8dae27a77341d9083e187f8ee08beaf0fe2ae155406cfeeeb9bdc"
+      },
+      "watchdog": {
+        "fileSha256": "b21df00ee7e6b31b7f753ebfb9a658ba3e3548ebb2361104aff07fed1f7c6a66",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "b21df00ee7e6b31b7f753ebfb9a658ba3e3548ebb2361104aff07fed1f7c6a66",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -804,11 +1041,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "BAA85A4C9361",
-        "sourceSha256": "78268d7504576e7426caea9ca8193b397da020f20519f1e7b711e243cc0fa8c0",
-        "fileSha256": "9e70f13bbaa9926ca0b9ab700ee3fda8269a1d94ffdd0cb3892c8d32c20c08d5"
+        "sourceSha256": "64bf2d2730239326aa83aa09ee625af28734ab92b7d1114fc4a3fdbe2f6d22f5",
+        "fileSha256": "b21df00ee7e6b31b7f753ebfb9a658ba3e3548ebb2361104aff07fed1f7c6a66"
       },
       "preserved": {
         "traces": 176,
@@ -970,6 +1207,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 224,
+        "pasteOpenings": 224,
+        "topMaskOpenings": 264,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 187,
+        "wireSegments": 292
+      },
+      "angles": {
+        "smd": 63,
+        "groups": 24,
+        "varied": 6,
+        "different": 42,
+        "sha256": "793e1391c2c8e077066ed33c4a68b883af450091026ab3e39edb3da08c7544b2"
+      },
+      "watchdog": {
+        "fileSha256": "295d039fe1e6e5000420e57faf1e2d31e7fbbf9fc39730bef1f1774322e6610b",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "295d039fe1e6e5000420e57faf1e2d31e7fbbf9fc39730bef1f1774322e6610b",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -1119,11 +1435,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "3BDB488A87EE",
-        "sourceSha256": "698251bc623854eed7d43f6bfde5d736504291a3a3ee859efedddbbef6d46d39",
-        "fileSha256": "3a92cf496af12ed4db7e14173ca7ba674f7893ae6c56c84c8230d9ad65694939"
+        "sourceSha256": "613b903842d0cd43944679cab7bfddb768eaa2bfdebeef2b9d2d723494e027dd",
+        "fileSha256": "295d039fe1e6e5000420e57faf1e2d31e7fbbf9fc39730bef1f1774322e6610b"
       },
       "preserved": {
         "traces": 176,
@@ -1264,6 +1580,85 @@
           "flashKB": 128
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 224,
+        "pasteOpenings": 224,
+        "topMaskOpenings": 264,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 187,
+        "wireSegments": 292
+      },
+      "angles": {
+        "smd": 63,
+        "groups": 24,
+        "varied": 6,
+        "different": 42,
+        "sha256": "1cd3584fe027801dcab601c685e6eb7fd1e80003d42c01be37084d541bef650b"
+      },
+      "watchdog": {
+        "fileSha256": "78276e307d21046884116e99922b132d6817e0c060397e759863aa6fb72d6fb2",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "78276e307d21046884116e99922b132d6817e0c060397e759863aa6fb72d6fb2",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
       },
       "source": "local",
       "mcu": "STM32F072CBT6",
@@ -1414,11 +1809,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4844,
-        "staticRamBytes": 9440,
+        "flashBytes": 5292,
+        "staticRamBytes": 9448,
         "profile": "8CD057FF42FB",
-        "sourceSha256": "9087a558e245d6a418fdde874bba47acd70bd8fae3fc2d081703a7cc5df58370",
-        "fileSha256": "f013d3cfc77624dc6059b2ccba0ec407ae49f804bcfcd0bd019045d45d736ac2"
+        "sourceSha256": "155e1b5bc1bb3d419908464c3667b8b02f009763ae7b2a81057688cdda6aef9e",
+        "fileSha256": "78276e307d21046884116e99922b132d6817e0c060397e759863aa6fb72d6fb2"
       },
       "preserved": {
         "traces": 176,
@@ -1581,6 +1976,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 222,
+        "pasteOpenings": 222,
+        "topMaskOpenings": 262,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U14.5",
+          "U14.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 182,
+        "wireSegments": 287
+      },
+      "angles": {
+        "smd": 62,
+        "groups": 24,
+        "varied": 6,
+        "different": 41,
+        "sha256": "e52a4b851fceaec46d7bc4c95d4124efa1819559a5f3bd05e7fd296fa17cce46"
+      },
+      "watchdog": {
+        "fileSha256": "d11c465141f8ac3dee0ccfeafc6e669ebbf87e30f386c2fd17ba61c1529d735a",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "d11c465141f8ac3dee0ccfeafc6e669ebbf87e30f386c2fd17ba61c1529d735a",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 3000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -1730,11 +2204,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4808,
-        "staticRamBytes": 4832,
+        "flashBytes": 5252,
+        "staticRamBytes": 4840,
         "profile": "C754A5DA3C58",
-        "sourceSha256": "8ae53bd1e73a599ecb160b38ae0bf5627fd79ea06bb35311cd00689722a6d9c3",
-        "fileSha256": "edd45e22e0d357055ad7672a15f4c4b68eaed853ccfdbce9084f152ba09470b2"
+        "sourceSha256": "ca1ad9bd6b650fd009b4548b665487f6aabd74ad5b27fd63abf0133e77f95e28",
+        "fileSha256": "d11c465141f8ac3dee0ccfeafc6e669ebbf87e30f386c2fd17ba61c1529d735a"
       },
       "repeat": {
         "key": "quiet",
@@ -1859,6 +2333,71 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 116,
+        "pasteOpenings": 116,
+        "topMaskOpenings": 140,
+        "bottomMaskOpenings": 24,
+        "thtPads": 20,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 66,
+        "wireSegments": 155
+      },
+      "angles": {
+        "smd": 27,
+        "groups": 15,
+        "varied": 4,
+        "different": 14,
+        "sha256": "531e9037874ba3f2f70a5b2e81853c800acd64f963a89f7949f9dddcabcc6d22"
+      },
+      "watchdog": {
+        "fileSha256": "278584c4c0672cb0e57f38457a80147b96927d178323c8ecf8c18d9fc6feeba3",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 1,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
       "source": "local",
       "mcu": "STM32F030C8T6",
       "layers": 2,
@@ -1972,11 +2511,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3232,
+        "flashBytes": 3356,
         "staticRamBytes": 3036,
         "profile": "C62671493F9F",
-        "sourceSha256": "34d346f05c40798a53542ecb919ccd151acd366e2249ff66e97152a54fc07702",
-        "fileSha256": "19bdae58df7b07a8ec8bc7d3d247e556653347b5c7fe344a950b74b7b6ed57ce"
+        "sourceSha256": "c3c1d5d0b83bebe62830bf0236b0117e82f5e54c042df4e226ce8d5b1e1c21bd",
+        "fileSha256": "278584c4c0672cb0e57f38457a80147b96927d178323c8ecf8c18d9fc6feeba3"
       },
       "repeat": {
         "key": "uart",
@@ -2086,6 +2625,85 @@
           "cornerRadiusMm": 3
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 192,
+        "pasteOpenings": 192,
+        "topMaskOpenings": 230,
+        "bottomMaskOpenings": 38,
+        "thtPads": 34,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "P2_EN|U12.4|R32.1-V2",
+          "R32.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "P2_EN|U12.4|R32.1-V2",
+          "R32.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "P2_EN|U12.4|R32.1-V2",
+          "R32.1"
+        ],
+        "wires": 149,
+        "wireSegments": 242
+      },
+      "angles": {
+        "smd": 51,
+        "groups": 20,
+        "varied": 6,
+        "different": 34,
+        "sha256": "3886550f149f2cede719d6b565e41dde6784787c084f45cacbbd67f9b91cc4f9"
+      },
+      "watchdog": {
+        "fileSha256": "cc6bf6f6e1af0a6b69b25e841a4380c1acaf40cd74b2cd5da63f0a61cebf76aa",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 3,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "cc6bf6f6e1af0a6b69b25e841a4380c1acaf40cd74b2cd5da63f0a61cebf76aa",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 2,
+        "keyRequired": true
       },
       "source": "local",
       "mcu": "STM32F103C8T6",
@@ -2227,11 +2845,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4588,
-        "staticRamBytes": 4268,
+        "flashBytes": 5032,
+        "staticRamBytes": 4276,
         "profile": "81C01F6D6CDF",
-        "sourceSha256": "f78c53b22df6fb7b37efd7aa63e5467522a21caebcdb80a15d6291eb5d4072b7",
-        "fileSha256": "9ee03f58382c383b851b1ad070e525fa021b42cd28f90023b55d7fba8bf3e916"
+        "sourceSha256": "e6e082ef6d82136626ff0aaf27f66d482ea28db03fb3ff2244f641a1f00a95d9",
+        "fileSha256": "cc6bf6f6e1af0a6b69b25e841a4380c1acaf40cd74b2cd5da63f0a61cebf76aa"
       },
       "repeat": {
         "key": "mix",
@@ -2358,6 +2976,71 @@
           "cornerRadiusMm": 3
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 173,
+        "pasteOpenings": 173,
+        "topMaskOpenings": 207,
+        "bottomMaskOpenings": 34,
+        "thtPads": 30,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 126,
+        "wireSegments": 219
+      },
+      "angles": {
+        "smd": 45,
+        "groups": 20,
+        "varied": 6,
+        "different": 29,
+        "sha256": "e58b41479637d542491e75b814586d76913cc1da922da459db7031c08edae993"
+      },
+      "watchdog": {
+        "fileSha256": "9fc67439215e434da350ca7ff2c8175d48337e4d055fa1c676311a92ad5a19d7",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 2,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
       },
       "source": "local",
       "mcu": "STM32F103CBT6",
@@ -2488,11 +3171,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3488,
+        "flashBytes": 3576,
         "staticRamBytes": 3600,
         "profile": "3742A18679BE",
-        "sourceSha256": "454caab7fd3d0045d1b6ebd37848431abc3de6850c60919aafe3c37135a0eb2e",
-        "fileSha256": "43e88f01b2dd0b20ac54be44e8e17dd9c6538b03848b2cd1ce6e29665226321c"
+        "sourceSha256": "127280cd1a585f2a47f3e98f294bbd3fb832fe4a13c0f1e1d712ea890f52b50a",
+        "fileSha256": "9fc67439215e434da350ca7ff2c8175d48337e4d055fa1c676311a92ad5a19d7"
       },
       "repeat": {
         "key": "wide",
@@ -2611,6 +3294,71 @@
           "cornerRadiusMm": 3
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 181,
+        "pasteOpenings": 181,
+        "topMaskOpenings": 219,
+        "bottomMaskOpenings": 38,
+        "thtPads": 34,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U11.5",
+          "U11.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U11.5",
+          "U11.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 144,
+        "wireSegments": 239
+      },
+      "angles": {
+        "smd": 52,
+        "groups": 19,
+        "varied": 6,
+        "different": 31,
+        "sha256": "770f36a2212ccc8d606f4ca9389e14c3b1c4864752d1e840b2791cd012a5fbd5"
+      },
+      "watchdog": {
+        "fileSha256": "bacea44d364b439cc79107f0b8516e26f0a810227381e41401ce1889edd5129d",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 3,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -2750,11 +3498,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3700,
+        "flashBytes": 3824,
         "staticRamBytes": 4164,
         "profile": "AD8B5BB76B78",
-        "sourceSha256": "1f8d55209b17dd8c77dad07b1918a00e7501630cc4c0b5e0e4c5779e47e5fa94",
-        "fileSha256": "12b1bdd630c911a513d5d4b0bf44d451fff7ebcaaf9a4ed87e454b4005757d45"
+        "sourceSha256": "5cd4caaa712ac1a2f9af633cbaffb08a2c5e73e0b420454cebca13e4047708d8",
+        "fileSha256": "bacea44d364b439cc79107f0b8516e26f0a810227381e41401ce1889edd5129d"
       },
       "repeat": {
         "key": "three",
@@ -2868,6 +3616,85 @@
           "refine": true
         },
         "source": "host"
+      },
+      "stencil": {
+        "smdPads": 234,
+        "pasteOpenings": 234,
+        "topMaskOpenings": 274,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 198,
+        "wireSegments": 307
+      },
+      "angles": {
+        "smd": 67,
+        "groups": 24,
+        "varied": 7,
+        "different": 47,
+        "sha256": "40c79b89705c410dd698f251168f799d821d37c4db9707dbaecbbc0d3fcb7409"
+      },
+      "watchdog": {
+        "fileSha256": "4c66cc8e19450a5e4d2c835a7d363c29f64cda281e883e78a8ea5073b8e0bb5d",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "4c66cc8e19450a5e4d2c835a7d363c29f64cda281e883e78a8ea5073b8e0bb5d",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
       },
       "source": "host",
       "mcu": "STM32F072C8T6",
@@ -3020,11 +3847,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "DF3303E526D4",
-        "sourceSha256": "3d7917d674470c444eae2dc40e5ca48b76627b670dfc1c63d212a9710b4a819b",
-        "fileSha256": "550df93c21d43574d4a1385207142d12454f6b6673f288300e688b8150412e54"
+        "sourceSha256": "e3a5a0b80a168fffb48eca4737f8120dac29c7c7c9b27d5c13f000ee486b023b",
+        "fileSha256": "4c66cc8e19450a5e4d2c835a7d363c29f64cda281e883e78a8ea5073b8e0bb5d"
       },
       "baseline": {
         "mm": 1393.08,
@@ -3176,6 +4003,71 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 140,
+        "pasteOpenings": 140,
+        "topMaskOpenings": 166,
+        "bottomMaskOpenings": 26,
+        "thtPads": 22,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "P1_DIN|U1.12|R31.2-V2",
+          "R31.2"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "P1_DIN|U1.12|R31.2-V2",
+          "R31.2"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "P1_DIN|U1.12|R31.2-V2",
+          "R31.2"
+        ],
+        "wires": 92,
+        "wireSegments": 185
+      },
+      "angles": {
+        "smd": 37,
+        "groups": 19,
+        "varied": 6,
+        "different": 22,
+        "sha256": "8365ff89942caa66abe1d0bf88d280161c8c6cfb51239e3d2d244ad8c86de92d"
+      },
+      "watchdog": {
+        "fileSha256": "9f0a57e9af575c585ea77028e5990a3f8435c1e4712039bd100393712b4f3acc",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 1,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
       "source": "local",
       "mcu": "STM32F030C8T6",
       "layers": 2,
@@ -3292,11 +4184,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3332,
+        "flashBytes": 3452,
         "staticRamBytes": 3036,
         "profile": "4A0A55863B4F",
-        "sourceSha256": "fbb6e2d9990bd5823d8e9dcb424ed24b2c89546b4259be387df40be1d7f5228c",
-        "fileSha256": "53d1f54d44703423c3fe9760b02db7aeaf307fd7c4ab5124d1916f411587f583"
+        "sourceSha256": "0d295da528379f7dbae866a66f4fe122e75e348b2a2337b787f94644bd28987c",
+        "fileSha256": "9f0a57e9af575c585ea77028e5990a3f8435c1e4712039bd100393712b4f3acc"
       },
       "highImpedance": [
         {
@@ -3413,6 +4305,71 @@
           "cornerRadiusMm": 3
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 215,
+        "pasteOpenings": 215,
+        "topMaskOpenings": 253,
+        "bottomMaskOpenings": 38,
+        "thtPads": 34,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 180,
+        "wireSegments": 287
+      },
+      "angles": {
+        "smd": 65,
+        "groups": 19,
+        "varied": 7,
+        "different": 45,
+        "sha256": "d5bc38b2397cc7e9c63e76c2c195bf0769c0465f1af92e53deeb3b4173ada5a6"
+      },
+      "watchdog": {
+        "fileSha256": "983727e5006507e93f9505599aad2bcc0b9024cba3a235bafb471563339a4be8",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 3,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -3557,11 +4514,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3700,
+        "flashBytes": 3824,
         "staticRamBytes": 4164,
         "profile": "A42876F8733E",
-        "sourceSha256": "fe74a0659bf3b68e54f3cd521aa232331ca8668549be7513b8eb1e4cf82be83b",
-        "fileSha256": "782980797543d956d333bf41fc8329ad115e155242d693593e13709bbc43a76a"
+        "sourceSha256": "ebac6ed65bfab8d46a5e39786ed0f0583fcd6fd962708c11e790fa63a19a42a5",
+        "fileSha256": "983727e5006507e93f9505599aad2bcc0b9024cba3a235bafb471563339a4be8"
       },
       "highImpedance": [
         {
@@ -3722,6 +4679,85 @@
         },
         "source": "host"
       },
+      "stencil": {
+        "smdPads": 234,
+        "pasteOpenings": 234,
+        "topMaskOpenings": 274,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 198,
+        "wireSegments": 307
+      },
+      "angles": {
+        "smd": 67,
+        "groups": 24,
+        "varied": 7,
+        "different": 47,
+        "sha256": "85820970ef601ee61f4ef8950ab94d7ce3371198b3b6af215e4e8048c66b8a24"
+      },
+      "watchdog": {
+        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "host",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -3873,11 +4909,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "AC885E816F7F",
-        "sourceSha256": "0942d8e685fe4fda267d9ae1952e08048fff6232ac4056761284228787779176",
-        "fileSha256": "a5f6d832502b77da632273174bbb2fe646725591c3e601f95ab67005dd4d9530"
+        "sourceSha256": "1301812fb4ed5a17b046608db2a3ee188b030ad298cba38ff6b0e005f37b5c5c",
+        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338"
       },
       "baseline": {
         "mm": 1118.99,
@@ -4045,6 +5081,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 234,
+        "pasteOpenings": 234,
+        "topMaskOpenings": 274,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 198,
+        "wireSegments": 307
+      },
+      "angles": {
+        "smd": 67,
+        "groups": 24,
+        "varied": 7,
+        "different": 47,
+        "sha256": "def2f51529a2eda9b779f131e4e47e7157751a952ef409a930ea87b45733bfe8"
+      },
+      "watchdog": {
+        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -4196,11 +5311,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "AC885E816F7F",
-        "sourceSha256": "0942d8e685fe4fda267d9ae1952e08048fff6232ac4056761284228787779176",
-        "fileSha256": "a5f6d832502b77da632273174bbb2fe646725591c3e601f95ab67005dd4d9530"
+        "sourceSha256": "1301812fb4ed5a17b046608db2a3ee188b030ad298cba38ff6b0e005f37b5c5c",
+        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338"
       },
       "highImpedance": [
         {
@@ -4346,6 +5461,85 @@
           "cornerRadiusMm": 3
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 216,
+        "pasteOpenings": 216,
+        "topMaskOpenings": 259,
+        "bottomMaskOpenings": 43,
+        "thtPads": 39,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 180,
+        "wireSegments": 277
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 24,
+        "varied": 6,
+        "different": 39,
+        "sha256": "46d18aface8f0a48a2bc19e1d45a7d3331508a5e53e3c1a36e0b586ee724447b"
+      },
+      "watchdog": {
+        "fileSha256": "cd71192dfd2fc14584ec0e5998c959a438503b291dba82d38cf3934df2776172",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "cd71192dfd2fc14584ec0e5998c959a438503b291dba82d38cf3934df2776172",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -4498,11 +5692,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "2A7E7DEE7DCD",
-        "sourceSha256": "58ab7b38602af6874b1b5e6b97e398ea5a2481f3819640e7847547d3690e2a81",
-        "fileSha256": "a8394e5c933e3020dd7c8af6b8a03b4306ab0e75d46ba2fe1eddeb533b4880b1"
+        "sourceSha256": "5f5b760a5bd3539bd22343985a8973461e29ef6b9b13a1c923372c6aae538401",
+        "fileSha256": "cd71192dfd2fc14584ec0e5998c959a438503b291dba82d38cf3934df2776172"
       },
       "highImpedance": [
         {
@@ -4647,6 +5841,71 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 164,
+        "pasteOpenings": 164,
+        "topMaskOpenings": 195,
+        "bottomMaskOpenings": 31,
+        "thtPads": 27,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 122,
+        "wireSegments": 221
+      },
+      "angles": {
+        "smd": 46,
+        "groups": 20,
+        "varied": 6,
+        "different": 30,
+        "sha256": "b30e7ef0fe5ec76dc320d73e1af349424ae4d8fb8948e401a500d22494f8f50b"
+      },
+      "watchdog": {
+        "fileSha256": "72f0b0f2d095d723f97009fce4aa1dc1aa9e9dab3736b1ec7e38e239fad0ce45",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 2,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
       "source": "local",
       "mcu": "STM32F103C8T6",
       "layers": 2,
@@ -4774,11 +6033,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3484,
+        "flashBytes": 3568,
         "staticRamBytes": 3600,
         "profile": "EE87B7EEF34D",
-        "sourceSha256": "b3f0faac63cdb81386f8358af1dd7115f5087af5594cef240062979f7ede8d3e",
-        "fileSha256": "79d033ed6fbc17f4703492e12d033dbc19d1b851890e799f53ab5cdd0acd8457"
+        "sourceSha256": "b363e7e79b326e6ed0a65a16c5be3fe7e8111e10e5ce6e30072a227dc77011cc",
+        "fileSha256": "72f0b0f2d095d723f97009fce4aa1dc1aa9e9dab3736b1ec7e38e239fad0ce45"
       },
       "highImpedance": [
         {
@@ -4918,6 +6177,85 @@
           ]
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 220,
+        "pasteOpenings": 220,
+        "topMaskOpenings": 262,
+        "bottomMaskOpenings": 42,
+        "thtPads": 38,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|C3.2-V1",
+          "C3.1"
+        ],
+        "wires": 186,
+        "wireSegments": 287
+      },
+      "angles": {
+        "smd": 64,
+        "groups": 23,
+        "varied": 7,
+        "different": 43,
+        "sha256": "e660a1e41f18dd8c85c635b6403ba0e5b33c4048d384c267da6f4fe6456cecbe"
+      },
+      "watchdog": {
+        "fileSha256": "90f2f40b0aff57716c81db59a049a975053fba11c0cc5f0e58c2d1af4ab766a8",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "90f2f40b0aff57716c81db59a049a975053fba11c0cc5f0e58c2d1af4ab766a8",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 3,
+        "keyRequired": true
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -5070,11 +6408,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "C47AC32C9518",
-        "sourceSha256": "094206da6d4c8de945f36be6578fe4cad68cb38fd66e438c6ff4bcec4fe17729",
-        "fileSha256": "f6ad6fb4f4803383afa056fc7ffcc27ceec42217872a586c8d666254e4486b10"
+        "sourceSha256": "ccdc0bac78a359cdcec37407a882c92e73567dfdc2fff8636dc285a0123de781",
+        "fileSha256": "90f2f40b0aff57716c81db59a049a975053fba11c0cc5f0e58c2d1af4ab766a8"
       },
       "lockedJacks": [
         "J1",
@@ -5252,6 +6590,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 234,
+        "pasteOpenings": 234,
+        "topMaskOpenings": 274,
+        "bottomMaskOpenings": 40,
+        "thtPads": 36,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U13.14-V1",
+          "U13.14"
+        ],
+        "wires": 198,
+        "wireSegments": 307
+      },
+      "angles": {
+        "smd": 67,
+        "groups": 24,
+        "varied": 7,
+        "different": 47,
+        "sha256": "5bc7f0a3b55da19ecaceeb024642765d13b5365b38f92c0f4df45676ae4b6b50"
+      },
+      "watchdog": {
+        "fileSha256": "8d68a48ff8ae767e98d4d454918e83b74d15cc32640a5422881ae8a7723bca31",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "8d68a48ff8ae767e98d4d454918e83b74d15cc32640a5422881ae8a7723bca31",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -5403,11 +6820,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5276,
+        "staticRamBytes": 4840,
         "profile": "2D2297CD9100",
-        "sourceSha256": "4cc2026e438f79726a812debba4b92fa7e3dfac3977553e91124f06c38762f91",
-        "fileSha256": "f82844ca390f3d669e9f863d01ad38abc1deb41d39ac066c511b1d5320edbd2b"
+        "sourceSha256": "5308d4f05594cbd1ed496dcd7d451ef525dcfa839252eaf7cfd5b7c500b5ac1a",
+        "fileSha256": "8d68a48ff8ae767e98d4d454918e83b74d15cc32640a5422881ae8a7723bca31"
       },
       "preserved": {
         "traces": 187,
@@ -5573,6 +6990,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 41,
+        "thtPads": 37,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "wires": 186,
+        "wireSegments": 289
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 22,
+        "varied": 6,
+        "different": 42,
+        "sha256": "ffa64199cd566a80209c7d6564b41eb1ff15bb70f882d4b4e5953df41849d2aa"
+      },
+      "watchdog": {
+        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1500,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -5724,11 +7220,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4836,
-        "staticRamBytes": 4832,
+        "flashBytes": 5284,
+        "staticRamBytes": 4840,
         "profile": "5AEEE7C62CE5",
-        "sourceSha256": "ed70d44c0975e5ea925e2777d4a825d9da1434281f97f7a8465e382fc9edda05",
-        "fileSha256": "25c73fbc730ddc830ecc9afa5445235ccb8866208225d909a2679e5160094a70"
+        "sourceSha256": "ecd3c0df7c315d89806998d16412b754095386192427fdae41a14272c0869b59",
+        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98"
       },
       "baseline": {
         "mm": 1227.92,
@@ -5902,6 +7398,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 41,
+        "thtPads": 37,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "wires": 186,
+        "wireSegments": 289
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 22,
+        "varied": 6,
+        "different": 42,
+        "sha256": "6f64f346cc0a82e6ffcdf935d170db579e1e0d7f11056958e705d8eba137c271"
+      },
+      "watchdog": {
+        "fileSha256": "47b8d75015bb9ece1d9a9a03a26e9dcf5bc51c531549daac35cbf3c50484f198",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "47b8d75015bb9ece1d9a9a03a26e9dcf5bc51c531549daac35cbf3c50484f198",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -6053,11 +7628,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "AF2868598468",
-        "sourceSha256": "3fdb9347c7171ae99de513c8eac36e5230e62c04a31b4ca0d1bf58f29c5610e0",
-        "fileSha256": "f6304752989c585da7b57d347d51a3ce90cf9ff6a695f46b625de90d4004d626"
+        "sourceSha256": "0172b7aefeeccbd1e84429ce7ca4613ee7e18ee8464868ea14f4e4dfb69c19fb",
+        "fileSha256": "47b8d75015bb9ece1d9a9a03a26e9dcf5bc51c531549daac35cbf3c50484f198"
       },
       "endpoints": [
         "PLC",
@@ -6223,6 +7798,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 41,
+        "thtPads": 37,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "wires": 186,
+        "wireSegments": 289
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 22,
+        "varied": 6,
+        "different": 42,
+        "sha256": "f3aa1c4f288545549da41a1493b5c9f7e1a35282f74e3dc367ac91cd5434507b"
+      },
+      "watchdog": {
+        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1500,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -6374,11 +8028,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4836,
-        "staticRamBytes": 4832,
+        "flashBytes": 5284,
+        "staticRamBytes": 4840,
         "profile": "5AEEE7C62CE5",
-        "sourceSha256": "ed70d44c0975e5ea925e2777d4a825d9da1434281f97f7a8465e382fc9edda05",
-        "fileSha256": "25c73fbc730ddc830ecc9afa5445235ccb8866208225d909a2679e5160094a70"
+        "sourceSha256": "ecd3c0df7c315d89806998d16412b754095386192427fdae41a14272c0869b59",
+        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98"
       },
       "baseline": {
         "mm": 1228.79,
@@ -6560,6 +8214,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 41,
+        "thtPads": 37,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "wires": 186,
+        "wireSegments": 289
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 22,
+        "varied": 6,
+        "different": 42,
+        "sha256": "4083a3f654f7a1749a7463415bc686ef8dec6aa75b071fac1ab8b1fccca0b5f3"
+      },
+      "watchdog": {
+        "fileSha256": "0d9743c2c76ecf0a8112a07ba18342be185d4263ad1a10244b1a2ee9b0abfa89",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "0d9743c2c76ecf0a8112a07ba18342be185d4263ad1a10244b1a2ee9b0abfa89",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1500,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -6711,11 +8444,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4836,
-        "staticRamBytes": 4832,
+        "flashBytes": 5284,
+        "staticRamBytes": 4840,
         "profile": "A2A10DB0E7E5",
-        "sourceSha256": "735e541332b30808d5c808077ab25967b8dd1574b0a527a4d6a9f63c36455a16",
-        "fileSha256": "dd7eee126d2274b10e04cbde015bb72e3183005dbe7b81a4bcf0df897e58a623"
+        "sourceSha256": "a666c4af037efc46754e8292804f734ca3310d142a7d16eadba0e7dea4a93a47",
+        "fileSha256": "0d9743c2c76ecf0a8112a07ba18342be185d4263ad1a10244b1a2ee9b0abfa89"
       },
       "support": {
         "diameter": 7,
@@ -6932,6 +8665,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 41,
+        "thtPads": 37,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|U12.14-V1",
+          "U12.14"
+        ],
+        "wires": 186,
+        "wireSegments": 289
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 22,
+        "varied": 6,
+        "different": 42,
+        "sha256": "6026fa61e1a2887235a0fae18e781eec08f00b886373a2c7981d8293f06dc10f"
+      },
+      "watchdog": {
+        "fileSha256": "9f68ec224fae9d54bb8eba23178e5807e40829f34fe1cd24277c004fb6c854e8",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "9f68ec224fae9d54bb8eba23178e5807e40829f34fe1cd24277c004fb6c854e8",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1500,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -7083,11 +8895,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4836,
-        "staticRamBytes": 4832,
+        "flashBytes": 5284,
+        "staticRamBytes": 4840,
         "profile": "474D93BE7F8F",
-        "sourceSha256": "99c69b15ac754f7a7f59ace50cb70e4e2c2dd5cba3a6c685bd9e48b9aea9f2ab",
-        "fileSha256": "e80af8b34afba1559b6d20e4592b56a99641cdaeb8c61cf2ad99ea8916ebb86a"
+        "sourceSha256": "e1847055f37cd96360eba81f38c1809d1e3a179f9450801fe0ede15c01a07ea2",
+        "fileSha256": "9f68ec224fae9d54bb8eba23178e5807e40829f34fe1cd24277c004fb6c854e8"
       },
       "support": {
         "diameter": 7,
@@ -7297,6 +9109,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 270,
+        "bottomMaskOpenings": 44,
+        "thtPads": 40,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 190,
+        "wireSegments": 291
+      },
+      "angles": {
+        "smd": 64,
+        "groups": 24,
+        "varied": 7,
+        "different": 43,
+        "sha256": "9fb63f205007dc5663b7731bb762a1cc719a62bb24ebea3bd8e69526d946f51b"
+      },
+      "watchdog": {
+        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -7450,11 +9341,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "ECBBC916D483",
-        "sourceSha256": "0a14fef836133ec0d9b5dc4240f4d414004656a975d9d9065046374886cfab1a",
-        "fileSha256": "bd769808304641a9cb13710fea8556eb63891968ad2c404e2ad579debd53e81f"
+        "sourceSha256": "1174cb0317ae590935bcfe31572f03b55c11157da440b4c0a683a20c8fee2fae",
+        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c"
       },
       "baseline": {
         "mm": 1151.14,
@@ -7668,6 +9559,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 223,
+        "pasteOpenings": 223,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 44,
+        "thtPads": 40,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "3V3|U12.13|R72.1-V2",
+          "R72.2"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "3V3|U12.13|R72.1-V2",
+          "R72.2"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|U12.13|R72.1-V2",
+          "R72.2"
+        ],
+        "wires": 189,
+        "wireSegments": 296
+      },
+      "angles": {
+        "smd": 64,
+        "groups": 24,
+        "varied": 7,
+        "different": 43,
+        "sha256": "b0ec41f69b24bcbe2768356a4097353d94ae71ae7aef94a8696255da37d4deba"
+      },
+      "watchdog": {
+        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 2,
@@ -7821,11 +9791,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "ECBBC916D483",
-        "sourceSha256": "0a14fef836133ec0d9b5dc4240f4d414004656a975d9d9065046374886cfab1a",
-        "fileSha256": "bd769808304641a9cb13710fea8556eb63891968ad2c404e2ad579debd53e81f"
+        "sourceSha256": "1174cb0317ae590935bcfe31572f03b55c11157da440b4c0a683a20c8fee2fae",
+        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c"
       },
       "support": {
         "diameter": 6,
@@ -8013,6 +9983,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 270,
+        "bottomMaskOpenings": 44,
+        "thtPads": 40,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 190,
+        "wireSegments": 291
+      },
+      "angles": {
+        "smd": 64,
+        "groups": 24,
+        "varied": 7,
+        "different": 43,
+        "sha256": "5708685c0c3d8136d14f48a0dc4e3201bd7b944c365232057553c9edaf9f8151"
+      },
+      "watchdog": {
+        "fileSha256": "8bbd94eeeec212a6105419c76def582ca91bd1fd3a6eaf3c90d7d80a58b1bbff",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "8bbd94eeeec212a6105419c76def582ca91bd1fd3a6eaf3c90d7d80a58b1bbff",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -8164,11 +10213,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "CCCEDAEBDF6B",
-        "sourceSha256": "09513779e7090b3b33c4dcdbc4928bc8e906e022567309ae92c2cd91491f923f",
-        "fileSha256": "4a0bd3336f2563a20bcb9ad549946c475b1efe2c409b59e53bc541829fe8ecb7"
+        "sourceSha256": "851279843a34b7476f98878b21e949a228439625b50af06efd5bf53488a584dd",
+        "fileSha256": "8bbd94eeeec212a6105419c76def582ca91bd1fd3a6eaf3c90d7d80a58b1bbff"
       },
       "baseline": {
         "mm": 1188.75,
@@ -8417,6 +10466,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 226,
+        "pasteOpenings": 226,
+        "topMaskOpenings": 270,
+        "bottomMaskOpenings": 44,
+        "thtPads": 40,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 190,
+        "wireSegments": 291
+      },
+      "angles": {
+        "smd": 64,
+        "groups": 24,
+        "varied": 7,
+        "different": 43,
+        "sha256": "cecbc7c678aaa3cc06870a3cff1b0ccb35a94fd01b7950c1cb96ad811b05a8ef"
+      },
+      "watchdog": {
+        "fileSha256": "aa3fefc5e4598fccadd61baac78c29947ed0948a6658b8746159da69589b16e3",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "aa3fefc5e4598fccadd61baac78c29947ed0948a6658b8746159da69589b16e3",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -8568,11 +10696,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "EC02467A4680",
-        "sourceSha256": "d26db995d2856cd5ee4cfe148bb54a0eb835914afe49b5ab86f9c8457970258b",
-        "fileSha256": "d7e5225b36b6b1bf346bdef661c9c4f316e6491047d12bb5fbb4ea5aa550cf64"
+        "sourceSha256": "103dda5a0fdb0e21b143214736fa68ef5f3ef615c60b2fd60ca85d96699fea40",
+        "fileSha256": "aa3fefc5e4598fccadd61baac78c29947ed0948a6658b8746159da69589b16e3"
       },
       "support": {
         "diameter": 6,
@@ -8820,6 +10948,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 210,
+        "pasteOpenings": 210,
+        "topMaskOpenings": 252,
+        "bottomMaskOpenings": 42,
+        "thtPads": 38,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 178,
+        "wireSegments": 277
+      },
+      "angles": {
+        "smd": 62,
+        "groups": 23,
+        "varied": 7,
+        "different": 41,
+        "sha256": "80d1a00a8ca74dbe3f8d80d875ae7006710f7777910e3e23c899746bc2006608"
+      },
+      "watchdog": {
+        "fileSha256": "2fbb262a1925d8841e7ddd9c166e1767d238822f3585b8e6a0556ad299381eac",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "2fbb262a1925d8841e7ddd9c166e1767d238822f3585b8e6a0556ad299381eac",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -8971,11 +11178,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "CCBD4A9D82D3",
-        "sourceSha256": "335e96a407beed4cc923bd746e0e4dbac9446c7df0831c0cd2e33fcab30764ac",
-        "fileSha256": "71e450af9ef707e9a8d2ef5735b6755713f993c725e8186e1a1cd6d292ed2c8e"
+        "sourceSha256": "913b4fd7da073b3d4c87b448611c7e64c27d78db3aa2e447c22c7e30ad9ca6f2",
+        "fileSha256": "2fbb262a1925d8841e7ddd9c166e1767d238822f3585b8e6a0556ad299381eac"
       },
       "baseline": {
         "mm": 1130.16,
@@ -9196,6 +11403,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 224,
+        "pasteOpenings": 224,
+        "topMaskOpenings": 266,
+        "bottomMaskOpenings": 42,
+        "thtPads": 38,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|C2.1-V1",
+          "C2.2"
+        ],
+        "wires": 192,
+        "wireSegments": 295
+      },
+      "angles": {
+        "smd": 67,
+        "groups": 23,
+        "varied": 7,
+        "different": 45,
+        "sha256": "7f304aa5ec30771f57c5383cd891478585441aab8af8738bff1cbfe02f4428b4"
+      },
+      "watchdog": {
+        "fileSha256": "16c28b006d3efd5f1623fe74d9bcec1e8dc155651f4aa7f6a1f301df6be2eaad",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "16c28b006d3efd5f1623fe74d9bcec1e8dc155651f4aa7f6a1f301df6be2eaad",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -9348,11 +11634,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "2A29742E49B1",
-        "sourceSha256": "cc40ba4ac0bc9ea3d61b6cab00d0a884694b3a9683d483f73bd399443381667a",
-        "fileSha256": "b42d406ddae018bf71681c35f950f0da3e2716a6e2a7a98597750bef5d91f9c7"
+        "sourceSha256": "372f3396c085969af636d266b2c88263c0955d688be63c851263f3dcba812bec",
+        "fileSha256": "16c28b006d3efd5f1623fe74d9bcec1e8dc155651f4aa7f6a1f301df6be2eaad"
       },
       "support": {
         "diameter": 6,
@@ -9575,6 +11861,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 216,
+        "pasteOpenings": 216,
+        "topMaskOpenings": 259,
+        "bottomMaskOpenings": 43,
+        "thtPads": 39,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 175,
+        "wireSegments": 270
+      },
+      "angles": {
+        "smd": 57,
+        "groups": 23,
+        "varied": 6,
+        "different": 38,
+        "sha256": "891b6c8d09f68d55f87d3ae2700ef2ff04c30b78b4826e703e68b31f769aefe0"
+      },
+      "watchdog": {
+        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -9724,11 +12089,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "35E4E5CB1DA8",
-        "sourceSha256": "5df73a6e1f7c961374c098440c421133d37125202ba2e4ce9bd2e87d5d1a0491",
-        "fileSha256": "0845ba00d41221f2b6cd67f77a1d8effab604d8ea664c005c1dcb6e10c2aa3ec"
+        "sourceSha256": "b39df9d22b89e86fa41f7fcec900fee00a374bf333f1578dcefd77a448eeb540",
+        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12"
       },
       "baseline": {
         "mm": 1191.42,
@@ -9980,6 +12345,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 216,
+        "pasteOpenings": 216,
+        "topMaskOpenings": 259,
+        "bottomMaskOpenings": 43,
+        "thtPads": 39,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 175,
+        "wireSegments": 270
+      },
+      "angles": {
+        "smd": 57,
+        "groups": 22,
+        "varied": 6,
+        "different": 38,
+        "sha256": "305bfce60003d8220d1044303a9e2368f228b0dfbf60ec405509588b2d54bbf7"
+      },
+      "watchdog": {
+        "fileSha256": "204a8372f8fd3207dd701f1474be0292efb4e67db7b2259666158fcbe4eb4c33",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "204a8372f8fd3207dd701f1474be0292efb4e67db7b2259666158fcbe4eb4c33",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -10129,11 +12573,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "54377723371F",
-        "sourceSha256": "d872efa0dea24b79c90081de408ec46449b3375d4774186c6f53e98223ce632e",
-        "fileSha256": "dd0166d6408fef1cb1e501dfb76b75a88295618966b3e12d4512b346bac29cbb"
+        "sourceSha256": "2c1ca7ea075086e8c0adc120cd73f236507974e914d332f3da7b945671832ce6",
+        "fileSha256": "204a8372f8fd3207dd701f1474be0292efb4e67db7b2259666158fcbe4eb4c33"
       },
       "support": {
         "diameter": 6,
@@ -10384,6 +12828,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 224,
+        "pasteOpenings": 224,
+        "topMaskOpenings": 267,
+        "bottomMaskOpenings": 43,
+        "thtPads": 39,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U12.5",
+          "U12.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U12.5",
+          "U12.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|C2.1-V1",
+          "C2.2"
+        ],
+        "wires": 191,
+        "wireSegments": 294
+      },
+      "angles": {
+        "smd": 66,
+        "groups": 24,
+        "varied": 8,
+        "different": 45,
+        "sha256": "07172efdab3b52fc6b0b05722af89ec1d98a9d51e6a8a6b6c7a1c8b2d07e4ec4"
+      },
+      "watchdog": {
+        "fileSha256": "5e705e27a678ca1002ba8ccbecc25d728b96016bbdd3e10be6c1ea1107d5627e",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "5e705e27a678ca1002ba8ccbecc25d728b96016bbdd3e10be6c1ea1107d5627e",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -10535,11 +13058,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "97A75ACC1D89",
-        "sourceSha256": "b2b2d2a0888b8f7de6c43d4995b45465d7252538d246f9bfe0f3bb25d061f9f3",
-        "fileSha256": "1694ac32254fa42cc047bab28859c7b16a87fd06e38e6a6f4e24aaa97f20bcd2"
+        "sourceSha256": "08a57799410a533c306d0d3e025e38e698d93d5b0df419a1ca3d9721147572a1",
+        "fileSha256": "5e705e27a678ca1002ba8ccbecc25d728b96016bbdd3e10be6c1ea1107d5627e"
       },
       "support": {
         "diameter": 6,
@@ -10771,6 +13294,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 234,
+        "pasteOpenings": 234,
+        "topMaskOpenings": 277,
+        "bottomMaskOpenings": 43,
+        "thtPads": 39,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|C2.1-V1",
+          "C2.2"
+        ],
+        "wires": 202,
+        "wireSegments": 309
+      },
+      "angles": {
+        "smd": 70,
+        "groups": 23,
+        "varied": 7,
+        "different": 48,
+        "sha256": "ee97263d2bd240f50389a721686dee17f0464a104cd310792d48822a39af5da2"
+      },
+      "watchdog": {
+        "fileSha256": "98503ff3cef2e7f0ecc9cafd8012a032da1d2a7599707da5d549ce26161eaf30",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "98503ff3cef2e7f0ecc9cafd8012a032da1d2a7599707da5d549ce26161eaf30",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -10924,11 +13526,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "6ED6FDC280FB",
-        "sourceSha256": "74e57ed2a8726549e5351c7969cd89952ddb138e5d93bc2a7016c35f66dbd8f2",
-        "fileSha256": "a319cd0438526ffe2e0fc70578c1b7500a9317e7700e214821d4cf5802a1be48"
+        "sourceSha256": "9e7c968eacdca7f51c64ddf06ab665b353d617568071644b709ae408740ba608",
+        "fileSha256": "98503ff3cef2e7f0ecc9cafd8012a032da1d2a7599707da5d549ce26161eaf30"
       },
       "support": {
         "diameter": 6,
@@ -11164,6 +13766,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 238,
+        "pasteOpenings": 238,
+        "topMaskOpenings": 283,
+        "bottomMaskOpenings": 45,
+        "thtPads": 41,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 199,
+        "wireSegments": 297
+      },
+      "angles": {
+        "smd": 65,
+        "groups": 26,
+        "varied": 6,
+        "different": 40,
+        "sha256": "1ee8170fbf9b5a85e3014e982fee1748f078333269d070a8ab97f841ade9bf29"
+      },
+      "watchdog": {
+        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -11313,11 +13994,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "8C48F2C827CE",
-        "sourceSha256": "59cc924e6efb238f7c35db045aa1b7862cc7244e7ca990f47af39a74b2647939",
-        "fileSha256": "f015d197dbd01f61336e8fd69f540471e1f34addf30ee631a21f8adb8ece5fbd"
+        "sourceSha256": "bf20942f019d4e62f0521379132ba5d8d27f41f68ecda6271b19864db9de9216",
+        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764"
       },
       "support": {
         "diameter": 6,
@@ -11549,6 +14230,85 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 238,
+        "pasteOpenings": 238,
+        "topMaskOpenings": 283,
+        "bottomMaskOpenings": 45,
+        "thtPads": 41,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|C2.1-V1",
+          "C2.2"
+        ],
+        "wires": 199,
+        "wireSegments": 297
+      },
+      "angles": {
+        "smd": 65,
+        "groups": 26,
+        "varied": 6,
+        "different": 40,
+        "sha256": "9a342b630ea027cff1a82b9d29cbaed48955a1673ace56a131dd6c4302a364ef"
+      },
+      "watchdog": {
+        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -11698,11 +14458,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "8C48F2C827CE",
-        "sourceSha256": "59cc924e6efb238f7c35db045aa1b7862cc7244e7ca990f47af39a74b2647939",
-        "fileSha256": "f015d197dbd01f61336e8fd69f540471e1f34addf30ee631a21f8adb8ece5fbd"
+        "sourceSha256": "bf20942f019d4e62f0521379132ba5d8d27f41f68ecda6271b19864db9de9216",
+        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764"
       },
       "support": {
         "diameter": 6,
@@ -11936,6 +14696,71 @@
         },
         "source": "local"
       },
+      "stencil": {
+        "smdPads": 158,
+        "pasteOpenings": 158,
+        "topMaskOpenings": 186,
+        "bottomMaskOpenings": 28,
+        "thtPads": 24,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "R10.1",
+          "TX1|U1.30|R10.1-V2"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "R10.1",
+          "TX1|U1.30|R10.1-V2"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 110,
+        "wireSegments": 204
+      },
+      "angles": {
+        "smd": 42,
+        "groups": 21,
+        "varied": 5,
+        "different": 21,
+        "sha256": "6509a735c258b923df4650fd1449cf480b47161248dd71638dad3c1c7157cccd"
+      },
+      "watchdog": {
+        "fileSha256": "e73c86b8daef2e33274214f42146fbf1dda72e27aae415299a2efd6195283fe7",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 1,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
       "source": "local",
       "mcu": "STM32F030C8T6",
       "layers": 2,
@@ -12049,11 +14874,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 3356,
+        "flashBytes": 3476,
         "staticRamBytes": 3036,
         "profile": "D247D078C752",
-        "sourceSha256": "ff43a79378ebaecf0ebcd6edf4e65806c70090b2c713f00586d3d0534576f846",
-        "fileSha256": "0a077c2b0286cc6461d0e957b035ac05b5417c8012b93d2d2eaba4d1e5fd77bd"
+        "sourceSha256": "b9e38e5f73c7553c7d227c56fbb89995274cf4bb24af8c4175dfe712afd8a64a",
+        "fileSha256": "e73c86b8daef2e33274214f42146fbf1dda72e27aae415299a2efd6195283fe7"
       },
       "external5V": {
         "uid": "D247D078C752",
@@ -12188,6 +15013,85 @@
           "cornerRadiusMm": 3
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 218,
+        "pasteOpenings": 218,
+        "topMaskOpenings": 259,
+        "bottomMaskOpenings": 41,
+        "thtPads": 37,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U11.5",
+          "U11.6"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U11.5",
+          "U11.6"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "GND|C26.2-V1",
+          "C26.1"
+        ],
+        "wires": 178,
+        "wireSegments": 276
+      },
+      "angles": {
+        "smd": 61,
+        "groups": 23,
+        "varied": 8,
+        "different": 43,
+        "sha256": "5ffc45acf7673fb17817948c590f6ebc9fc12b7feb77d47f8793ca0ff413b4d5"
+      },
+      "watchdog": {
+        "fileSha256": "9c33c3499778871eb7985227f7a092186b87bcc71c648b33c148bf7a8e44d24b",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 3,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "9c33c3499778871eb7985227f7a092186b87bcc71c648b33c148bf7a8e44d24b",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 2000,
+        "serialPorts": 2,
+        "keyRequired": true
       },
       "source": "local",
       "mcu": "STM32F103C8T6",
@@ -12331,11 +15235,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4592,
-        "staticRamBytes": 4268,
+        "flashBytes": 5032,
+        "staticRamBytes": 4276,
         "profile": "BA7FA6FDC6E2",
-        "sourceSha256": "cc45ce8747a0ab7941ac9f51550be6079f88cd5420357aaa62ad934e9d216e5d",
-        "fileSha256": "7aa69757b6aa68096c2b067061eeee44feae311921c7cc1e9a39b0d07fdb2013"
+        "sourceSha256": "00502f92941227181737efeb78292d1f868065778c9ed6366b960d73f77ee37e",
+        "fileSha256": "9c33c3499778871eb7985227f7a092186b87bcc71c648b33c148bf7a8e44d24b"
       },
       "external5V": {
         "uid": "BA7FA6FDC6E2",
@@ -12455,6 +15359,85 @@
           "external5V": false
         },
         "source": "local"
+      },
+      "stencil": {
+        "smdPads": 216,
+        "pasteOpenings": 216,
+        "topMaskOpenings": 259,
+        "bottomMaskOpenings": 43,
+        "thtPads": 39,
+        "minAnnularRingMm": 0.175,
+        "minPasteWebMm": 0.2,
+        "minPasteWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minMaskWebMm": 0.12,
+        "minMaskWebPair": [
+          "U1.1",
+          "U1.2"
+        ],
+        "minViaPasteMm": 0.38033,
+        "minViaPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minDrillPasteMm": 0.38033,
+        "minDrillPastePair": [
+          "C4.1",
+          "3V3|C4.2-V1"
+        ],
+        "minViaMaskMm": 0.34033,
+        "minViaMaskPair": [
+          "3V3|C2.1-V1",
+          "C2.2"
+        ],
+        "wires": 175,
+        "wireSegments": 270
+      },
+      "angles": {
+        "smd": 57,
+        "groups": 23,
+        "varied": 6,
+        "different": 38,
+        "sha256": "b2ba1c13026fa6130606f6f0f51d773ba625b9175331391df9c98379b040a641"
+      },
+      "watchdog": {
+        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "emulator": "Unicorn",
+        "cssReadbackReset": true,
+        "iwdgBusyReset": true,
+        "cssOn": true,
+        "nmi": "0x8000141",
+        "hardFault": "0x8000141",
+        "aircr": "0x05FA0004",
+        "pr": 1,
+        "rlr": 749,
+        "lsiCycles": 6000,
+        "frozenRefreshes": 0,
+        "irqOnlyRefreshes": 0,
+        "servicedBeforeRefresh": 4,
+        "foregroundTicks": [
+          1,
+          2,
+          6,
+          4294967295,
+          0
+        ]
+      },
+      "canFault": {
+        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "enterPolls": 256,
+        "frozenExitPolls": 8192,
+        "listenRecovery": true,
+        "busOffRecovery": true,
+        "cancelOutcomes": 3,
+        "revokePolls": 256,
+        "expiryPolls": 256,
+        "virtualMs": 2,
+        "idleMs": 1000,
+        "serialPorts": 3,
+        "keyRequired": true
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -12605,11 +15588,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 4832,
-        "staticRamBytes": 4832,
+        "flashBytes": 5280,
+        "staticRamBytes": 4840,
         "profile": "35E4E5CB1DA8",
-        "sourceSha256": "5df73a6e1f7c961374c098440c421133d37125202ba2e4ce9bd2e87d5d1a0491",
-        "fileSha256": "0845ba00d41221f2b6cd67f77a1d8effab604d8ea664c005c1dcb6e10c2aa3ec"
+        "sourceSha256": "b39df9d22b89e86fa41f7fcec900fee00a374bf333f1578dcefd77a448eeb540",
+        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12"
       },
       "support": {
         "diameter": 6,

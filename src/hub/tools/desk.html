@@ -113,7 +113,7 @@ footer{padding:15px 0 40px;font-size:13px;color:var(--dim);overflow-wrap:anywher
       <div class="deck"><b>{{chip}}</b><span>{{size}}</span><span>{{layers}} 层 · {{radius}}</span><span>物料估算 ¥{{price}} / 板</span></div>
     </div>
     <div class="actions">
-      <a class="pill" href="project/native/schematic.pdf">原理图 PDF ↗</a>
+      <a class="pill" href="project/native/schematic.pdf">原理图 PDF ↗</a>{{bookLink}}
       <a class="pill" href="project/{{pack}}" download>完整工程 ↓</a>
       {{zipLink}}
     </div>
@@ -147,7 +147,7 @@ footer{padding:15px 0 40px;font-size:13px;color:var(--dim);overflow-wrap:anywher
     <div class="resources">
       <a class="card" href="project/review.html"><b><i>01</i>原理图与 PCB 联查</b><small>按端口、网络和位号联动定位</small></a>
       <a class="card" href="project/copper.html"><b><i>02</i>铜层与通断</b><small>检查实际铺铜、过孔及探针位置</small></a>
-      <a class="card" href="project/assembly.html"><b><i>03</i>贴装方向</b><small>核对焊盘 1、极性与贴片坐标</small></a>
+      <a class="card" href="project/assembly.html"><b><i>03</i>贴装方向</b><small>核对极性、按料号校角与导出 CPL</small></a>
       <a class="card" href="project/power.html"><b><i>04</i>供电实测表</b><small>上电顺序、掉电回流和挂起电流</small></a>
       <a class="card" href="project/bench.html"><b><i>05</i>台架检查</b><small>接线、端接、带宽试算与首板测试</small></a>
       <a class="card" href="project/firmware/link.html"><b><i>06</i>电脑联调</b><small>收发和记录 · {{binary}}</small></a>
@@ -160,8 +160,8 @@ footer{padding:15px 0 40px;font-size:13px;color:var(--dim);overflow-wrap:anywher
       </article>
       <article class="card">
         <h3>制造与采购</h3>
-        <p>原生光绘在 <code>project/native/gerber.zip</code>，请单独使用。不要混入 fab 目录的预览文件。实物投产前仍须核对板厂叠层、封装和装配方向。估价不含板费、线材及组装。</p>
-        <div class="filelinks"><a href="project/native/gerber.zip" download>Gerber 与钻孔</a><a href="project/native/test.ipc" download>IPC 网表</a><a href="project/native/pick.tsv" download>贴装坐标</a><a href="project/BOM.csv" download>BOM</a><a href="project/procurement.csv" download>采购表</a><a href="project/accessories.csv" download>附件</a></div>
+        <p>原生光绘在 <code>project/native/gerber.zip</code>，请单独使用。不要混入 fab 目录的预览文件。原生角度基于各自封装，请在「贴装方向」中按贴片厂的库校角。投产前核对叠层、封装和装配预览。估价不含板费、线材及组装。</p>
+        <div class="filelinks"><a href="project/native/gerber.zip" download>Gerber 与钻孔</a><a href="project/native/test.ipc" download>IPC 网表</a><a href="project/native/pick.tsv" download>原生坐标</a><a href="project/smt-orientation.csv" download>设计角度表</a><a href="project/BOM.csv" download>BOM</a><a href="project/procurement.csv" download>采购表</a><a href="project/accessories.csv" download>附件</a></div>
       </article>
     </article>
   </section>

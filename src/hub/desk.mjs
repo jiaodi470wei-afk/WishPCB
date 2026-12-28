@@ -9,6 +9,7 @@ import {archive} from '../zip.mjs'
 import {unpackPlots} from '../eda/manufacture.mjs'
 import {coreFirmware} from '../auto/firmware.mjs'
 import {hubProfile} from './firmware.mjs'
+import {printBook} from './book.mjs'
 import {benchData} from './bench.mjs'
 import {fitPolicy,fitScene} from './fit-view.mjs'
 
@@ -82,7 +83,7 @@ function selectionNotes(v){
     '<h3>端口如何选择</h3><p>右侧为收发电路中的芯片估价，按本端口用量计算。直连仅免去转换芯片。</p>'+ports+'</div>'
 }
 
-export function deskPage(v,files,proof,pack,image){
+export function deskPage(v,files,proof,pack,image,book){
   const {model,draw,body}=fitScene(v)
   assert.ok(body.equals(files['mechanical/board-fit.step']))
   const {profile}=benchData(v)
@@ -99,6 +100,7 @@ export function deskPage(v,files,proof,pack,image){
   const zipLink=image?'<a class="pill accent" href="project/'+esc(image.filename)+'" download>固件包 ↓</a>':''
   const heading=p.length+' 口通信调试板'
   const fields={
+    bookLink:book?.data?'<a class="pill" href="schematic-A4.pdf">A4 图册 · '+esc(book.note.pages)+' 页 ↗</a>':'',
     erc:esc(proof.ercCount),drc:esc(proof.drcCount),
     heading,version:esc(v.id),chip:esc(model.mcu),size:g.widthMm+' × '+g.heightMm+' mm',radius:'R'+(g.cornerRadiusMm||0),
     layers:model.layers,price:Number(v.bom.unit).toFixed(2),parts:g.components.length,nets:netCount,
@@ -121,7 +123,7 @@ export function deskPage(v,files,proof,pack,image){
   return Buffer.from(page.replace('/*POLICY*/',()=>fitPolicy(page)+";img-src 'self' file:"))
 }
 
-export async function desktopKit(v,{dir=root,firmware=false}={}){
+export async function desktopKit(v,{dir=root,firmware=false,book=false}={}){
   assert.ok(v?.spec?.hub&&/^v[1-9]\d{0,5}-[a-f\d]{12}$/.test(v.id),'请选择已复验的通信板')
   const {files,zipped,proof}=await bundle(v,{dir,requireNative:true,includeFiles:true})
   const pack='WishPCB-'+v.id+'-'+hash(zipped).slice(0,12)+'.zip'
@@ -141,9 +143,11 @@ export async function desktopKit(v,{dir=root,firmware=false}={}){
     checkDeskFirmware(v,files,image)
     append('project/'+image.filename,image.packed)
   }
-  const page=deskPage(v,files,proof,pack,image)
+  const print=await printBook(zipped,v,proof,book)
+  if(print.data)append('schematic-A4.pdf',print.data)
+  const page=deskPage(v,files,proof,pack,image,print)
   append('index.html',page)
   append('SHA256SUMS.txt',Object.keys(out).sort().map(k=>hash(out[k])+'  '+k+'\n').join(''))
   const packed=archive(out)
-  return {files:out,packed,pack,image:image?.filename,filename:'WishPCB-'+v.id+'-desk-'+hash(packed).slice(0,12)+'.zip'}
+  return {files:out,packed,pack,book:print.state,image:image?.filename,filename:'WishPCB-'+v.id+'-desk-'+hash(packed).slice(0,12)+'.zip'}
 }

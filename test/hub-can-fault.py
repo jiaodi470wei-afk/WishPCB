@@ -21,6 +21,9 @@ TICK_STEP = 128  # artificial, independent of CPU speed
 class FaultHub(Hub):
     forced = None
     guard = False
+    requests = 0
+    starts = 0
+    aborts = 0
 
     def check_outputs(self):
         for p in self.p["ports"]:
@@ -29,6 +32,13 @@ class FaultHub(Hub):
 
     def on_write(self, u, event, a, size, v, arg):
         super().on_write(u, event, a, size, v, arg)
+        if a == BX:
+            assert not v & 64 and v & 16  # no automatic recovery or retransmission
+            self.starts += int(bool(v & 1))
+        if a == BX + 0x180 and v & 1:
+            self.requests += 1
+        if a == BX + 8 and v & 128:
+            self.aborts += 1
         if self.guard:
             assert not (a == BX + 0x180 and v & 1), "unexpected CAN transmit request"
             if self.pa <= a < self.pa + 2048:
@@ -45,6 +55,11 @@ class FaultHub(Hub):
             self.guard = True
         self.set(MSR, self.forced)
         if self.forced != (self.get(BX) & 1):
+            if self.background is not None:
+                tick = self.get(self.ticks)
+                assert tick not in self.background, "recovery may poll only once per tick"
+                self.background.add(tick)
+                return
             self.polls += 1
             limit = 2 * TICK_STEP if self.clocked else 8192
             assert self.polls <= limit, ("CAN acknowledgement deadline exceeded", self.polls, limit)
@@ -71,6 +86,7 @@ class FaultHub(Hub):
 
     def block(self, code, inak, clocked):
         self.forced, self.clocked, self.polls = inak, clocked, 0
+        self.background = None
         self.guard = code == 3
         if code is None:  # Simulate expiry without a stop packet from the host.
             self.set(self.ticks, self.get(self.ticks) + self.p["idleMs"])
@@ -92,12 +108,17 @@ class FaultHub(Hub):
             assert reply.pop(0) == (0x83, 0, b"\x06"), "expected CAN fault rejection"
         assert len(reply) == 1 and reply[0][:2] == (0x82, 0)
         assert reply[0][2][0] == (0x10 if code is None else 0x18), "expected CAN fault without consent"
-        assert self.get(BX) & 1, "controller must stay in initialization request"
+        if code == 3:
+            assert self.get(BX) & 1, "failed active mode must not enable later"
+        else:
+            assert not self.get(BX) & 1 and self.get(BTR) & (1 << 31), "wait in silent mode"
         self.check_outputs()
         self.modes(False)
         # No more RX interrupts. The foreground must drain every UART, even
         # though INAK is still forced and the hardware fault has not cleared.
+        self.background = set()
         self.run(4, 20000)
+        assert len(self.background) == int(code != 3)
         events = self.messages()
         assert len(events) == len(expected)
         assert {(t, i, b[6:]) for t, i, b in events} == {(0x90, i, v) for i, v in expected.items()}
@@ -107,13 +128,102 @@ class FaultHub(Hub):
             i = p["i"] + 1
             assert self.send(packet(5, i, data)) == [(0x83, i, b"\x02")]
         self.forced = None
-        assert self.state()[0] & 7 == 0
-        if self.p.get("keyPin"):
-            assert self.send(self.arm)[0] == (0x83, 0, b"\x02"), "stale consent accepted"
-        self.check_outputs()
-        self.modes(False)
+        assert self.state()[0] == 0x18
+        before = self.starts
+        if code == 3:
+            self.run(233)
+            assert self.starts == before and self.state()[0] == 0x18  # no tight retries
+            self.run(14)
+            assert self.starts == before + 1, "retry silent mode without host command"
+        else:
+            self.run(1)
+            assert self.starts == before, "synchronization must not restart"
+        self.recovered()
         assert not self.observed
         return self.polls
+
+    def recovered(self):
+        updates = self.messages()
+        assert len(updates) == 1 and updates[0][:2] == (0x82, 0) and updates[0][2][0] == 8, updates
+        self.check_outputs()
+        self.modes(False)
+        self.silent()
+        assert self.get(BX+0x14) == 2, "FIFO0 interrupt missing"
+        if self.p.get("keyPin"):
+            assert self.send(self.arm)[0] == (0x83, 0, b"\x02"), "stale consent accepted"
+        self.set(BX + 0x1b0, 0x321 << 21)
+        self.set(BX + 0x1b4, 1)
+        self.set(BX + 0x1b8, 0x5a)
+        self.set(BX + 12, 1)
+        self.irq(30 if self.f0 else 20)
+        self.run(0, 12000)
+        rx = self.messages()
+        assert len(rx) == 1 and rx[0][:2] == (0x90, self.can["i"] + 1)
+        assert rx[0][2][6:] == b"\x21\x03\x00\x00\x01\x5a"
+        self.set(BX + 12, 0)
+
+    def bus_off(self):
+        self.activate()
+        i = self.can["i"] + 1
+        count = self.requests
+        assert not self.send(packet(5, i, bytes(5)))
+        self.set(BX + 0x18, 4)
+        self.run(1, 16000)
+        events = self.messages()
+        assert (0x83, i, b"\x07") in events and (0x83, i, b"\x06") in events
+        assert events[-1][2][:2] == b"\x18\x04"
+        self.guard = True
+        starts = self.starts
+        self.silent()
+        self.modes(False)
+        # BOFF stays high for more than two retry intervals. Do not re-enter
+        # initialization or a busy bus may never reach 128 x 11 recessive bits.
+        for _ in range(3):
+            self.run(215)
+            assert self.state()[0] == 0x18
+            assert self.starts == starts and not self.get(BX) & 1
+            assert self.send(self.arm)[0][0] == 0x83
+            assert self.send(packet(5, i, bytes(5))) == [(0x83, i, b"\x02")]
+        if self.p.get("keyPin"):
+            self.press(True)
+            assert self.state()[0] == 0x18
+        self.set(BX + 0x18, 0)
+        self.run(1)
+        self.recovered()
+        if self.p.get("keyPin"):
+            assert self.state()[0] == 8
+            self.press(False)
+        assert self.starts == starts and self.requests == count + 1
+
+    def cancel_race(self):
+        self.activate()
+        i = self.can["i"] + 1
+        data = b"\x31\x01\x00\x00\x01\xab"
+        for outcome in ("success", "failure", "unknown"):
+            count, aborts = self.requests, self.aborts
+            before = self.state()[-1]
+            assert not self.send(packet(5, i, data))
+            self.run(99)
+            assert self.aborts == aborts and not self.messages()
+            self.run(1)
+            assert self.aborts == aborts + 1 and not self.messages()
+            self.run(9)
+            assert not self.messages() and self.requests == count + 1
+            if outcome != "unknown":
+                self.tsr = (1 << 26) | (3 if outcome == "success" else 1)
+            self.run(1, 16000)
+            reply = self.messages()
+            if outcome == "success":
+                assert len(reply) == 1 and reply[0][:2] == (0x91, i) and reply[0][2][6:] == data
+                assert self.state()[-1] == before
+            elif outcome == "failure":
+                assert reply == [(0x83, i, b"\x05")] and self.state()[-1] == before + 1
+            else:
+                assert reply[0] == (0x83, i, b"\x07") and reply[-1][2][0] == 8, reply
+                assert self.state()[-1] == before + 1
+                self.silent()
+                self.modes(False)
+            assert self.requests == count + 1, "must not retransmit"
 
     def activate(self):
         self.consent()
@@ -149,7 +259,10 @@ class FaultHub(Hub):
         self.activate()
         assert self.send(packet(4))[-1][2][0] == 8
         self.silent()
-        return dict(enterPolls=enter, frozenExitPolls=leave, **revocations,
+        self.bus_off()
+        self.cancel_race()
+        return dict(enterPolls=enter, frozenExitPolls=leave, listenRecovery=True,
+                    busOffRecovery=True, cancelOutcomes=3, **revocations,
                     virtualMs=2, idleMs=self.p["idleMs"], serialPorts=len(self.ser),
                     keyRequired=bool(self.p.get("keyPin")))
 

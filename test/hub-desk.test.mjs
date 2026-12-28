@@ -9,6 +9,7 @@ import {coreFirmware} from '../src/auto/firmware.mjs'
 import {hubProfile} from '../src/hub/firmware.mjs'
 import {fitScene,fitPolicy} from '../src/hub/fit-view.mjs'
 import {checkDeskFirmware,deskPage,desktopKit} from '../src/hub/desk.mjs'
+import {matchBook,printBook} from '../src/hub/book.mjs'
 import {archive} from '../src/zip.mjs'
 
 const sha=x=>createHash('sha256').update(x).digest('hex')
@@ -43,6 +44,29 @@ function example(v){
   return {pack,sources,file,record}
 }
 
+test('通信台 · A4 图册须匹配原生 PDF、工程、焊盘及网络，禁用时不访问外部工具',async()=>{
+  const v=await fixture()
+  const data=Buffer.from('%PDF-1.7\n% fixture\n%%EOF\n')
+  const note={id:v.id,source:sha('native'),sha256:sha(data),labels:120,pages:12,links:320,minPt:5.65,
+    pads:v.board.components.reduce((n,c)=>n+c.pads.length,0),parts:v.board.components.length,
+    nets:new Set(v.board.components.flatMap(c=>c.pads.map(p=>p.net)).filter(Boolean)).size}
+  const proof={manufacturing:{hashes:{'schematic.pdf':note.source},ipcPins:note.pads}}
+  const read=(patch={},pdf=data)=>matchBook(Buffer.concat([Buffer.from(JSON.stringify({...note,...patch})+'\n'),pdf]),v,proof)
+  assert.deepEqual(read().data,data)
+  for(const patch of [{id:'bad'},{source:sha('other')},{sha256:sha('altered')},{pads:1},{parts:99},{nets:0},{labels:1},{links:1},{minPt:4}])
+    assert.throws(()=>read(patch))
+  assert.throws(()=>read({},data.subarray(0,10)))
+  assert.equal((await printBook(data,v,proof,false)).state,'off')
+  const save=process.env.WISH_BOOK_PYTHON
+  try{
+    process.env.WISH_BOOK_PYTHON='off'
+    assert.equal((await printBook(data,v,proof,'auto')).state,'unavailable')
+    await assert.rejects(printBook(data,v,proof,true),/PyMuPDF/)
+  }finally{
+    if(save===undefined)delete process.env.WISH_BOOK_PYTHON
+    else process.env.WISH_BOOK_PYTHON=save
+  }
+})
 test('通信台 · 离线交付核对固件、接线、源码和制造版本，拒绝复用其它配置',async()=>{
   const v=await fixture(),{sources,pack,file,record}=example(v)
   assert.equal(checkDeskFirmware(v,sources,pack()).hub.key,record.hub.key)

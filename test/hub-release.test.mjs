@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -19,6 +20,9 @@ async function fixture(older){
   const v={id:'v1-fixture',spec,board:place(spec)}
   const fresh=coreFirmware(v.board,spec),copy={...fresh}
   if(older){
+    for(const name of ['main.c','can.h'])copy['firmware/'+name]=readFileSync(new URL('fixtures/hub-release/'+name+'.txt',import.meta.url),'utf8').replaceAll('\r','')
+  }
+  if(older===true){
     copy['firmware/can.h']=copy['firmware/can.h']
       .replace(/\/\* Avoid blocking[\s\S]+?(?=static int can_mode)/,'')
       .replaceAll('can_ack(','wait_bits(&MSR,')
@@ -59,6 +63,29 @@ test('通信台 · 重新发布使用已校验的引脚和时钟，旧调试页�
   assert.throws(()=>releaseFiles({...v,files:{...v.files,[other]:sha(bad)}},{...old,[other]:bad}),/配置码不匹配/)
   const header='firmware/board.h'
   assert.throws(()=>releaseFiles({...v,files:{...v.files,[header]:sha(bad)}},{...old,[header]:bad}),/板图不匹配/)
+})
+test('通信台 · 原有超时保护版可更新，混用不同发布版本中的旧文件时拒绝迁移',async()=>{
+  const {v,old,fresh}=await fixture('bounded')
+  const result=releaseFiles(v,old)
+  const record=JSON.parse(result['firmware-release.json'])
+  assert.deepEqual(record.changes.map(c=>c.path).sort(),['firmware/can.h','firmware/main.c'])
+  assert.equal(result['firmware/main.c'].toString(),fresh['firmware/main.c'])
+  const mixed=(await fixture(true)).old['firmware/can.h']
+  const key='firmware/can.h'
+  assert.throws(()=>releaseFiles({...v,files:{...v.files,[key]:sha(mixed)}},{...old,[key]:mixed}),/板图不匹配/)
+})
+test('通信台 · 只升级上位机时保留板图与控制器版本，校验历史页面配置码',async()=>{
+  const {v,old}=await fixture(false)
+  const changed=Object.fromEntries(['firmware/link.html','firmware/BUILD.md'].map(name=>
+    [name,Buffer.from(old[name].toString()+'\n')]))
+  const version={...v,files:{...v.files,...Object.fromEntries(Object.entries(changed).map(([name,b])=>[name,sha(b)]))}}
+  const result=releaseFiles(version,{...old,...changed})
+  const record=JSON.parse(result['firmware-release.json'])
+  assert.deepEqual(record.changes.map(c=>c.path).sort(),Object.keys(changed).sort())
+  assert.deepEqual(result['firmware/main.c'],old['firmware/main.c'])
+  assert.deepEqual(result['firmware/can.h'],old['firmware/can.h'])
+  assert.deepEqual(result['snapshot/firmware/link.html.txt'],changed['firmware/link.html'])
+  assert.deepEqual(result['firmware/link.html'],old['firmware/link.html'])
 })
 test('通信台 · 同版本不创建迁移清单，禁止未知固件替换',async()=>{
   const {v,old}=await fixture(false)

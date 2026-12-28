@@ -319,11 +319,24 @@ REF 接目标板串口所属的逻辑电源，不能向调试板供电。转换�
 - 顶层放器件与主要信号，第二层为地，第三层为 3V3，底层补充走线。沿板边按功能分组，保持四个信号口位置和左右顺序。两路 422 的收发器和跳帽对齐。优化时预先安排 U8 的两条跨电源域串口线和旁路，BR_TX 由 38.94 mm 缩到 24.56 mm，BR_RX 由 18.06 mm 缩到 16.95 mm，两线均在顶层。这是优化中的局部比较。
 - 选中版比双层候选少 253 mm 走线。全板 83 个过孔中，地 46 个、3V3 30 个、VBUS 3 个，余下 4 个为信号。六对外部差分线均不换层，按设计中心线算每对两线等长。[参考面检查](../scripts/hub-reference.mjs)按 0.025 mm 间隔取样，外部差分线共 10,178 点，USB 数据线离开连接器区域后每线另查 467 点，均找到参考铜。未计算阻抗和传输延迟，板厂叠层仍须确认。
 - 嘉立创 EDA 专业版 ERC 和 DRC 均为 0。把导出的 Gerber 和钻孔重建为连通图，再用 IPC 测试点标记，得到 59 个有名网络、19 个独立空脚，279 个器件焊盘、124 个金属化孔及 4 个安装孔。GND 的 60 个器件焊盘全部连通，包括 11 个通孔。3V3 有 43 个器件焊盘，包括 2 个通孔。最小异网铜距约 0.184 mm。此项检查制造数据，尚未测试实物。
-- 调试包对应配置码 `8C48F2C827CE`，Flash 和静态 RAM 各 4,832 字节。先对照接线卡和 `power.html`，确认 J4 极性、U8 方向和两电源残压。上位机使用 921600 8N1，实测前只用于低占空比短报文，参阅上面的带宽试算。
+- 调试包对应配置码 `8C48F2C827CE`，Flash 5,280 字节、静态 RAM 4,840 字节。先对照接线卡和 `power.html`，确认 J4 极性、U8 方向和两电源残压。上位机使用 921600 8N1，实测前只用于低占空比短报文，参阅上面的带宽试算。
 
 ### 在已有工程上加电源
 
 同样的功能也能从 `ends` 继续改版。输入「电脑 USB 只给通信桥供电，板上逻辑用外接稳压 5 V，拔掉 USB 后主控保持供电。锁定所有接口。」得到 `feed`。程序锁住原来的 10 个接头，新加一组电源电路，原有 172 条走线保留 157 条，75 个过孔保留 69 个。再说「切回 USB 一根线供电，取消外接 5V。」得到 `usbback`，恢复单线供电、电路与配置码，局部走线允许改变。改版保留原有走线的目标与首版全板优化不同，不能用二者的总长度直接评判布线算法。
+
+### 按协议和范围改版
+
+下列指令分别从 `station` 出发。先在父版识别作用对象，再把每条改动绑定到具体 P 编号。跳帽、连接器和收发器沿用各自原有约束。只有实际改了的属性才会传递到多个端口。
+
+| 一句话 | 对应的改动 |
+| --- | --- |
+| 其他口都不变，只改第一路 422 的波特率为 57600。 | 在两个 422 口中取编号靠前的 P2。P1 仍为 485，P3 仍为 230400 |
+| 除了 P1，其他两个串口都用 57600 8N1。 | 只改 P2、P3，P1 仍为 38400 8E1，CAN 仍为 500 kbit/s |
+| 除了 P2，其他接口都不要端接。 | 保留 P2 及 100 Ω 跳帽，P1 继续不装，P3 和 P4 去掉端接 |
+| P2 改成 57600，P3 也一样，其他接口别动。 | 只传递速率，两路接收端仍分别匹配 100 Ω、120 Ω。锁定未动接口 |
+
+这是[解析和约束回归](../test/hub-constraints.test.mjs)，不增加原生工程计数。按制式数端口时以父版 P 编号为准。删除多路同类中的一路时请直接写 P 编号。没有明确先行改动的「也一样」、数量不符的「其余」和同一口既删除又修改都应停止。
 
 ## 除了这块四口板，还有哪些设计
 
@@ -383,6 +396,7 @@ REF 接目标板串口所属的逻辑电源，不能向调试板供电。转换�
 - 在此基础上逐口枚举逻辑发送开关，得到 [108 种自动高阻与手动跳帽混用的设计](hub-mixed-20.json)，基础电路增加到 **575 种**。合计用 STM32F030C8T6 做 9 版、STM32F103C8T6 做 146 版、STM32F072C8T6 做 420 版。有 CAN 时保留不同只听方案的区别。异步口在这组试验中有 7 类低速电路与 2 类高速电路，最多使用一路高速。
 - 继续按共模范围和输出边沿筛选，加入两档宽共模 485 和缓边沿 422。异步口变为 9 类低速加 3 类高速。没有高速口时，0 至 3 个低速口按可重复组合有 220 种。有一个高速口时，还有 3 × 55 种。CAN 有不装与两种装法，去掉全空板，共 **3 × (220 + 3 × 55) − 1 = 1,154 种**。新增 [579 份本地改版记录](hub-locked-20.json)分别用整句需求与增量指令解析，核对约束一致后在父版上实际替换了 759 个收发器。逐版回读生成的工程数据，检查 5,602 个接头、93,480 条走线和 41,108 个过孔的位置不变。范围限引脚和封装兼容的替换。
 - 每种前端取一组端口顺序，分别试遍各口用排针或螺钉端子。对 n 个信号口有 2 的 n 次方种接法。[13,564 次本地布局布线](hub-connectors-20.json)共 959,572 个器件、3,344,888 个焊盘。外部差分线全部同层，对内长度差最大 0.052 mm。85,788 个螺钉位置按工具杆包络检查，最少还剩 1.255 mm。单组摘要绑定从全排针至全端子的全部有序记录。此项与改版试验由本地程序执行，不计入专业版原生复验数量。
+- 单独改变每个差分口的端接。半双工 485 和经典 CAN 可以不装或选用 120 Ω，422 接收端还可选 100 Ω。保持端接值与收发器绑定，将同型同电路的顺序置换去重后，得到 15 种常速串口、5 种高速串口和 5 种 CAN 选择（含不装）。仍限制至多一路高速，共 **5 × (816 + 5 × 136) − 1 = 7,479 种**。[按 1,154 组归档](hub-loads-20.json)的四层板均完成本地布线与未铺铜工程回读，共 498,570 件、1,799,570 个焊盘、377,429 个网络。逐口查到了 9,112 处不装、2,380 处 100 Ω 和 9,112 处 120 Ω，并核对跳帽、电阻、丝印与实际信号脚。对外差分线全程同层，最大对内长度差 0.052 mm。与前一项的电路有重叠，两项不能相加，也不能当作原生 DRC 结果。
 - 枚举固定了每类电路的代表速率、逻辑电平、尺寸策略和板层要求。它没有穷举所有电压、速率、线序、终端、预算和机械约束的笛卡尔积，也不能涵盖任意硬件。隔离、CAN FD、以太网、现场协议转换、连续满线速无损记录等超出本通道能力时，应明确提示。
 
 ## 如何使用和验证
@@ -392,17 +406,49 @@ REF 接目标板串口所属的逻辑电源，不能向调试板供电。转换�
 1. 首次调试先不接目标板，断电量阻、检查短路、1 脚、极性、装配方向及启动配置。用带限流和监测的低压电源按图验证上电、3V3、复位和时钟。TPS22918 控制上电斜率，不提供恒流限流。单独确认 [USB 电气要求](https://compliance.usb.org/index.asp?UpdateFile=Electrical)中的上电电流、挂起、枚举及参考阻抗。未经测试不要标称 USB 合规。
 2. 经 SWD 写入匹配的 BIN，正常启动后用桌面 Edge 或 Chrome 打开 `firmware/link.html`。选择本板串口，主机端 921600 8N1。连接时先撤销许可。高阻版按下 SW2，在有效的 5 秒内从页面请求发送许可。电脑仍供电但停止心跳 2 秒后，固件撤销许可。匹配码用来防止误配工程，不是身份认证。参见[协议、状态和时间戳定义](../src/hub/fw/protocol.md)。
 3. 先用共地、已知电平的测试设备逐口验证。用示波器核对上电、复位、失联时的 TX 释放与接收状态。CAN 发送测试需要另一正常应答节点。再进行并发收发、长时间运行和故障测试。车载、长线、户外、不同地电位、高压和工业现场须另作隔离与防护设计。
-4. 固件针对低占空比的短报文。串口分块时间和 CAN 取 FIFO 时间以毫秒记录。主机串口线速折算上限为 92160 B/s，包含协议开销。联调页提供收发筛选、错误计数、序号与 CSV 导出。高阻版 4768 B Flash、4832 B 静态 RAM，配置码 `DF3303E526D4`。
+4. 固件针对低占空比的短报文。串口分块时间和 CAN 取 FIFO 时间以毫秒记录。主机串口线速折算上限为 92160 B/s，包含协议开销。联调页提供收发筛选、错误计数、序号与 CSV 导出。高阻版 5,276 B Flash、4,840 B 静态 RAM，配置码 `DF3303E526D4`。
 5. 在浏览器与实际编译的 ARM 指令之间模拟串口和外设，39 版共检查 139 个端口、278 个收发事件、许可超时和错误配置拦截。此项验证软件行为。实物上的振荡器、波形、信号完整性、抗扰、供电、温升、ESD 与插拔仍待测试。
+
+### 控制器异常与恢复
+
+把[看门狗回放](../test/hub-watchdog.py)和 [CAN 故障回放](../test/hub-can-fault.py)与原生工程、固件配置码和实际 BIN 摘要绑定。39 份典型工程都验证了运行中失钟后的复位路径。带 CAN 的 32 份另外测了启动失败、同步等待、总线关闭和取消发送。这里给真实 ARM 指令提供虚拟寄存器和中断，不会驱动电脑上的串口，也不等同于真实时间测量。
+
+- 外部高速晶振运行后打开 CSS。NMI 与 HardFault 都进入系统复位路径。独立看门狗按 LSI 分频 8、重装 749 配置，即 6,000 个 LSI 周期。按器件资料估算，[F030 第 56 页](https://www.st.com/resource/en/datasheet/stm32f030c8.pdf#page=56) 和 [F072 第 74 页](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf#page=74) 约 120 至 200 ms，[F103 第 55 页](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=55) 约 100 至 200 ms。只有前台完成一轮且毫秒计数前进时刷新。只执行中断、计数停止时均不刷新。计数回绕仍可刷新。上电时晶振或 PLL 从未就绪会在启动保护前等待，不会开启各口。看门狗在调试断点期间也可能复位。接近心跳超时时恰好卡住，复位延迟可能与软件截止时间叠加。
+- 失去 CAN 同步时先撤销全部发送。有独立静默脚的型号先让收发器静默。进入初始化失败按 250 ms 间隔重试，已配置只听则等待恢复，不能反复初始化打断总线关闭后的 128 组隐性位计数。测试让故障持续超过两次重试间隔，解除后读取一个新的标准帧，验证没有复用旧许可。[RM0091 第 840 页](https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=840) · [RM0008 第 670 页](https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=670)
+- 请求取消时仍可能成功送达。100 ms 后请求取消，收到邮箱完成标志才判断结果。再过 10 ms 仍无结论，或撤销时尚未完成，固件上报「未确认」并撤销许可。网页独立保留提示，即使后续状态帧已到也不能忽略它。核对对端后关闭提示，仍须重新许可。没有自动重发。报文丢失或连接中断可能导致提示本身丢失。[RM0091 第 832 页](https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=832)
+
+### 断开时如何核对发送状态
+
+点击「断开设备」后，上位机停止续期，先发撤销命令，再发握手。等待配置码、未链接和未许可状态一致后关闭，不再恢复心跳。超时、拔线或设备未响应时，仍要检查台架使能。J4 供电版在 USB 断开后仍有电。
+
+每口只允许一笔待确认请求，不同口可并行。串口逐字节核对 91 回报，CAN 还核对 ID 和帧类型。心跳、接收帧和别的端口的发送回报都不能解除本口等待。若心跳超时值和 2 秒中的较短者已到仍无回报，程序请求撤销。撤销或掉线后仍未确认的端口列在提示中，可能已发出全部或部分字节。页面会清空输入，不自动重发。核对对端记录后再申请许可。重连时选错设备会保留上一次记录，成功匹配才开始新会话。同页重连保留未确认提示。关闭页面前先保存记录，刷新或关闭会丢失页面状态。协议没有事务编号，不能保证对端只处理一次。
+
+[19 项回放](../test/hub-disconnect.py)让浏览器与虚拟外设上的 ARM 程序交互，覆盖主动断开、撤销确认缺失、串口结束、读异常、迟到回报、超时与多口同时挂起。[上位机测试](../test/hub-link-events.test.mjs)另测相同端口连点、错误回报、CAN 故障与串口同时发生、累计失败计数回绕、配置不符时保留旧记录。尚未做实物拔线测试。
+
+### 如何核对贴片坐标
+
+双仪表板有 65 个顶层贴片和 13 个通孔件。原生 `pick.tsv` 的 0° 对应各个自定义封装自身的方向。按料号合并时，应先看 `smt-orientation.csv` 或在 `assembly.html` 展开「贴片角度核对」。愿板由编号、焊盘形状和坐标还原所有引脚的方向，将同料号的每个封装转到统一参考角。6 个料号共 40 个贴片出现多个方向，其中 5 组横竖混排，另有两颗电容相差 180°。D1 的 1 脚朝左，D11 至 D14 朝下。同样的 LED，从元件面看差 +90°。
+
+1. 在贴片厂预览中，把每个料号的样件按实物和 1 脚对齐。确认同料号共用同一零位，填入样件对齐后的绝对角度。页面依次算出同料号其他位号的角度。
+2. 核对完全部样件和极性，导出顶面贴片 CPL。文件以左下角为原点，中心取自原生 Mid X、Mid Y，坐标单位 mm，正角逆时针。只支持 90° 的整数倍。举例来说，若预览里 D1 在 270° 对齐，D11 应填 0°。举例数值不作为实机设定。
+3. 导回贴片软件后，对照物料、封装、中心和方向预览逐件复查。通孔件另行装配。校准值只保留在当前页面。不同库的零位差异见[嘉立创的坐标说明](https://www.jlc.com/portal/q6i17103.html)，列名与方向见[贴片坐标格式](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly)。
+
+[独立坐标复核](../test/hub-angles.py)从焊盘复算全板相对角，再核对两份 CSV 及其源文件。39 版共 2,320 个贴片。[钢网与钻孔检查](../test/hub-stencil.py)核了 8,304 个钢网开口、4,236 个镀通孔和 156 个非镀孔。它还从原理图符号和导线重建连接，逐脚对照 PCB 与 IPC。双仪表板的钢网开口最小间距为 0.20 mm，阻焊桥最窄 0.12 mm，过孔钻孔边至钢网开口边最小 0.38033 mm。这些为 Gerber 的名义几何值，尚未计入生产公差。
 
 ### 保存一份能离线打开的工程
 
 专业版复验和制造检查通过后，在工作台通信板页面点「离线交付包」。完整解压下载的 ZIP，再打开 `index.html`。点击端口可在板上定位实际接头，并按元件面朝上、USB 朝右的方向核对物理脚序。没有 WebGL 时显示本板原生 PCB 图。展开选型依据，可以查看主控和收发器候选、预计物料成本、尺寸、布线和相对父版的变更。原理图可直接打开 PDF，也可在专业版打开 `project/WishPCB/WishPCB.eprj3` 继续编辑。预览用三维包络，不能代替实物试装。
 
+工作台能找到 Python 和 PyMuPDF 时会自动附上 `schematic-A4.pdf`。它从本版嘉立创 PDF 的矢量图框分页，按原生位号把网络与 PCB 焊盘对应起来。点原图中的蓝色网络名进入索引，点焊盘或页码返回电路。空脚逐脚列出，不能把 NC 当成公用网络。双仪表工位共 18 页，第 6 页按板边方向标出接线，第 15 页起是网络索引。39 份典型工程的[成品回读](../test/hub-book.py)共 613 页，逐一查验 6,805 个网络标注、9,703 个焊盘的去向。图册用于识图和打印，不能替代 1:1 机械加工图纸。
+
+命令行加 `--book` 可要求生成图册。可用 `WISH_BOOK_PYTHON` 指定 Python 可执行文件的绝对路径，设为 `off` 可关闭工作台自动生成图册。使用 Python 隔离模式，当前验证版本为 PyMuPDF 1.26.5。缺少工具或无法复核图框时，工作台仍会交付单页原图并显示提示，命令行显式指定 `--book` 时则返回失败。
+
 本机设置 `WISH_ARM_BIN` 后，工作台会重新编译并附上该工程的固件包。未配置时保留源码。命令行默认只交付源码，加 `--firmware` 才执行本机编译。编译和打包不会访问串口或烧录设备。程序核对源码、配置、BIN、引脚表、通道表、联调页、制造图及其 SHA-256。清单 `SHA256SUMS.txt` 记录解压内容，用于发现混包或文件变动。它不是发行者数字签名。
 
 ```powershell
-node scripts/hub-desk.mjs 工程ID --firmware --out=artifacts/LinkDesk
+node scripts/hub-desk.mjs 工程ID --firmware --book --out=artifacts/LinkDesk
+# 已有交付包时，可从交付目录或 ZIP 单独导出新的 PDF
+python -I -X utf8 -B scripts/hub-book.py artifacts/LinkDesk --out=output/pdf/WishPCB-工程ID-schematic-A4.pdf
 python -X utf8 -B test/hub-desk.py artifacts/LinkDesk --channel msedge
 python -X utf8 -B test/hub-desk.py artifacts/LinkDesk --channel msedge --fallback
 ```
@@ -439,6 +485,8 @@ node scripts/hub-variants.mjs --solve --mixed --compare
 node scripts/hub-options.mjs --solve --compare
 node scripts/hub-connectors.mjs > connectors.jsonl
 node scripts/hub-connectors.mjs --summary=connectors.jsonl --compare
+node scripts/hub-loads.mjs --project > loads.jsonl
+node scripts/hub-loads.mjs --summary=loads.jsonl --compare
 ```
 
 将 `WISH_ROUTE_WORKERS` 设为 1 至 4 可限制新设计并发试排数。实际并发会随空闲内存和 CPU 调整，选择顺序不变，EDA 仍串行运行。
@@ -451,8 +499,12 @@ node scripts/hub-replay.mjs > replay.jsonl
 node scripts/hub-pack.mjs --cases-only --out=artifacts/LinkLab
 python -X utf8 -B test/hub-mcu.py artifacts/LinkLab
 python -X utf8 -B test/hub-power.py artifacts/LinkLab --channel msedge
-python -X utf8 -B test/hub-can-fault.py artifacts/LinkLab
+python -X utf8 -B test/hub-watchdog.py artifacts/LinkLab > watchdog.jsonl
+python -X utf8 -B test/hub-can-fault.py artifacts/LinkLab > fault.jsonl
 python -X utf8 -B test/hub-revoke.py artifacts/LinkLab --keys ends fast --channel msedge
+python -X utf8 -B test/hub-disconnect.py artifacts/LinkLab --keys station solo --channel msedge
+python -X utf8 -B test/hub-angles.py artifacts/LinkLab --channel msedge > angles.jsonl
+python -X utf8 -B test/hub-stencil.py artifacts/LinkLab > stencil.jsonl
 python -X utf8 -B test/hub-turn.py artifacts/LinkLab > turn.jsonl
 python -X utf8 -B test/hub-loop.py artifacts/LinkLab --channel msedge --all > loop.jsonl
 python -X utf8 -B test/hub-library.py artifacts/LinkLab --channel msedge
@@ -460,11 +512,12 @@ python -X utf8 -B test/hub-foil.py artifacts/LinkLab --channel msedge
 python -X utf8 -B test/hub-3d.py artifacts/LinkLab --channel msedge --keys station feed solo mixedfeed usbback wire clamp lab mount mini guard
 python -X utf8 -B test/hub-pin-map.py artifacts/LinkLab --channel msedge --all --keys station feed solo mixedfeed usbback ends retune wire clamp --pdf output/pdf --save station
 python -X utf8 -B test/hub-page.py artifacts/LinkLab > page.jsonl
+python -X utf8 -B test/hub-book.py artifacts/LinkLab > books.jsonl
 python -X utf8 -B test/hub-step.py artifacts/LinkLab > step.jsonl
 python -X utf8 -B test/hub-mechanical.py artifacts/LinkLab > mechanical.jsonl
 python -X utf8 -B test/hub-copper.py artifacts/LinkLab > copper.jsonl
 python -X utf8 -B test/hub-copper.py artifacts/LinkLab --challenge
-python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl --step step.jsonl --page page.jsonl --turn turn.jsonl > cases.json
+python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl --step step.jsonl --page page.jsonl --turn turn.jsonl --watchdog watchdog.jsonl --fault fault.jsonl --angles angles.jsonl --stencil stencil.jsonl > cases.json
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab --verify
 ```

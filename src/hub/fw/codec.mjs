@@ -71,8 +71,8 @@ export function parsePacket(ports,code,index,p){
       fault:!!(p[0]&16),can:p[1],ms:u32(p,2),errors:u32(p,6),host:u32(p,10),lost:u32(p,14),failed:u32(p,18)}
   }
   if(code===0x83&&index<=ports.length&&p.length===1){
-    const reasons=['','配置码不匹配','没有发送许可或尚未就绪','报文参数不正确','接口忙，请稍后重试','CAN 发送失败，检查应答节点和总线','CAN 初始化失败或总线关闭']
-    return {kind:'error',message:(index?'P'+index+' · ':'')+(reasons[p[0]]||'设备拒绝请求')}
+    const reasons=['','配置码不匹配','没有发送许可或尚未就绪','报文参数不正确','接口忙，请稍后重试','CAN 发送失败，检查应答节点和总线','CAN 初始化失败或总线关闭','CAN 发送结果未确认，报文可能已发出。请核对对端记录，避免重复发送。']
+    return {kind:'error',port:index,reason:p[0],...(p[0]===7?{uncertain:true}:{}),message:(index?'P'+index+' · ':'')+(reasons[p[0]]||'设备拒绝请求')}
   }
   if((code===0x90||code===0x91)&&index>0&&index<=ports.length&&p.length>=7&&p.length<=38){
     const port=ports[index-1]

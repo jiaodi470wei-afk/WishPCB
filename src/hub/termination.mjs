@@ -49,7 +49,7 @@ export function termTerms(raw,issues){
       const values=[...body.matchAll(resistance)].map(m=>+m[1])
       const absent=omit.test(body)||midpoint.test(body.replace(/(?:不装|不接|去掉|取消|不要|不用|无需|不需要)(?:板载)?(?:终端|端接|终接)(?:电阻)?$/,''))
       const normalized=body.replace(resistance,'Ω')
-      const positive=!body.replace(resistance,'').includes('Ω')&&select.test(normalized)&&/终端|终接|端接|末端|特性阻抗|Ω(?:双绞线|电缆|线缆)/.test(normalized)
+      const positive=!body.replace(resistance,'').includes('Ω')&&select.test(normalized)&&/终端|终接|端接|末端|特性阻抗|Ω(?:双绞线|电缆|线缆)|^(?:接收端|接收侧|RX)(?:改为|改成|用|设为|选用|采用)Ω$/.test(normalized)
       if(!positive&&!absent||values.length>1||values.some(v=>![100,120].includes(v))){
         // Preserve old clauses that declare a serial port, its speed and
         // a board-wide option. A misplaced local condition may not become global.

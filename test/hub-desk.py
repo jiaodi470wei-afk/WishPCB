@@ -206,10 +206,12 @@ def links(page, listed, packs):
             assert unquote(value.fragment) in ids, url
             continue
         path = relative(unquote(value.path, errors='strict').removeprefix('./'))
-        assert path == SUMS or (path.startswith('project/') and path in listed), url
+        assert path == SUMS or ((path.startswith('project/') or path == 'schematic-A4.pdf') and path in listed), url
         if item['tag'] in ('a', 'area'):
             targets.add(path)
     required = packs | {SUMS, 'project/native/gerber.zip', 'project/native/schematic.pdf'}
+    if 'schematic-A4.pdf' in listed:
+        required.add('schematic-A4.pdf')
     assert required <= targets, f'缺少下载链接 {sorted(required - targets)}'
     return len(targets)
 

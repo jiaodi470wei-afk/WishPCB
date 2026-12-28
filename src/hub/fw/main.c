@@ -6,6 +6,23 @@
 #include "can.h"
 #include "vectors.h"
 
+/* STM32F030/F072/F103. Monitor the running crystal via CSS (NMI is
+ * already bound to fault/reset). Run IWDG on LSI, independently of HCLK.
+ * Reload only after a full foreground pass with an advancing SysTick.
+ * PR=1, RLR=749: 6000 LSI cycles, nominal bounds 100..200 ms. */
+#define WATCHDOG 0x40003000u
+static void protect(void){
+#if USE_HSE
+    CR|=BIT(19);
+    if((CR&(BIT(19)|BIT(17)))!=(BIT(19)|BIT(17)))fault();
+#endif
+    REG(WATCHDOG)=0xcccc;
+    REG(WATCHDOG)=0x5555;
+    REG(WATCHDOG+4u)=1;
+    REG(WATCHDOG+8u)=749;
+    if(!wait_bits(&REG(WATCHDOG+12u),3,0))fault();
+    REG(WATCHDOG)=0xaaaa;
+}
 static uint8_t linked,armed,permit,released;
 static u32 last_ping,enabled_at,pressed_at;
 static int ready(void){return armed&&(ticks-enabled_at>=12);}
@@ -36,13 +53,13 @@ static void quiet(void){
 #endif
     }
 #if HAS_CAN
-    if(can_busy){++tx_error;can_busy=0;}
+    if(can_busy)can_result(TSR);
     can_fault=!can_mode(0);
 #endif
 }
 static int allow(void){
 #if HAS_CAN
-    if(!can_mode(1)){
+    if(can_fault||!can_mode(1)){
         can_fault=1;permit=0;
         return 0;
     }
@@ -116,7 +133,11 @@ static void service_key(void){
             stable=raw;
             if(stable&&released){
                 if(armed)quiet();
-                else if(linked){permit=1;pressed_at=ticks;}
+                else if(linked
+#if HAS_CAN
+                        &&!can_fault
+#endif
+                ){permit=1;pressed_at=ticks;}
                 released=0;
                 report();
             }
@@ -142,12 +163,23 @@ static void serial_loop(u32 i,Serial *r){
 #endif
 #if HAS_CAN
 static void can_loop(void){
+    if(armed&&(ESR&BIT(2))){
+        quiet();
+        reject(CAN_INDEX+1,6);
+        report();
+    }
+    if(!armed&&can_fault&&can_recover()){
+        can_fault=0;permit=0;released=0;
+        report();
+    }
     if(can_busy){
         u32 tsr=TSR;
-        if((tsr&1u)||ticks-pending.stamp>=100){
-            if((tsr&3u)==3u)event(CAN_INDEX,1,ticks,pending.data,pending.size);
-            else {TSR=BIT(7);++tx_error;reject(CAN_INDEX+1,5);}
-            TSR=1;can_busy=0;
+        if(tsr&1u)can_result(tsr);
+        else if(can_busy==1&&ticks-pending.stamp>=100u){
+            TSR=BIT(7);can_busy=2;pending.stamp=ticks;
+        }else if(can_busy==2&&ticks-pending.stamp>=10u){
+            quiet(); /* still pending: signal uncertainty and disarm */
+            report();
         }
     }
     uint8_t t=can_tail;
@@ -157,7 +189,6 @@ static void can_loop(void){
         event(CAN_INDEX,0,v->stamp,v->data,v->size);
         can_tail=t+1;
     }
-    if(armed&&(ESR&BIT(2))){quiet();reject(CAN_INDEX+1,6);report();}
 }
 #endif
 void _start(void){
@@ -166,6 +197,7 @@ void _start(void){
     for(u32 *d=&_sbss;d<&_ebss;)*d++=0;
     sys_hz=clocks();
     if(!clock_ok)for(;;)__asm__ volatile("nop");
+    protect();
     pins_start();
     RVR=TARGET_HZ/1000-1;CVR=0;CSR=7;
     uart_start(USB,HOST_DIV,0,0);
@@ -202,6 +234,7 @@ void _start(void){
         if(last!=ticks){
             last=ticks;
             drive(RUN,!armed&&(last&1023u)>=80u);
+            REG(WATCHDOG)=0xaaaa;
         }
     }
 }

@@ -36,6 +36,9 @@ test('通信台 · 坏帧、错长度、前导噪声后的同步和心跳计数'
   assert.equal(parsePacket(ports,0x81,0,bytes('not-a-key!!!')),null)
   assert.equal(parsePacket(ports,0x82,0,new Uint8Array(21)),null)
   assert.match(parsePacket(ports,0x83,1,[5]).message,/P1.*CAN/)
+  const unknown=parsePacket(ports,0x83,1,[7])
+  assert.ok(unknown.uncertain)
+  assert.match(unknown.message,/P1.*未确认.*可能已发出/)
   assert.equal(parsePacket(ports,0x83,3,[1]),null)
 })
 

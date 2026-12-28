@@ -51,6 +51,18 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#eef8f3}tr[aria-current=true]{
 @media(max-width:1030px){.grid{grid-template-columns:1fr}.wrap{padding-inline:18px}#board svg{max-height:490px}#local{grid-template-columns:minmax(132px,280px) 1fr}.padded{padding:15px}}
 @media(max-width:620px){.wrap{padding-inline:11px}h1{font-size:18px}.brand{padding-right:11px;margin-right:10px}.intro div{width:100%}.tablebar h2,.tablebar input{width:100%;flex-basis:100%}.padded{padding:13px}.grid{gap:10px}#ref{font-size:23px}#board{padding:4px}#chip svg{height:126px}#local{grid-template-columns:minmax(108px,1fr) 1fr;gap:10px}#coords{font-size:12px}.legend{padding:10px 12px}.btns button{padding-inline:6px}}
 @media print{header{color:var(--ink)}header button,.btns,.tablebar input,.tablebar select,#clear{display:none}*{print-color-adjust:exact}main.wrap{padding:1mm}.grid{display:block}.panel{break-inside:avoid}#board svg{max-height:120mm}.scroll{overflow:visible;max-height:none}td,th{padding:3px;font-size:8px}tr{break-inside:avoid}th{position:static}}
+#angles{margin:0 0 14px}#angles summary{cursor:pointer;font-size:16px;font-weight:700;padding:15px 18px;color:var(--mint)}
+#angles[open] summary{border-bottom:1px solid var(--line)}#angleCount{font-size:13px;font-weight:500;margin-left:6px;color:var(--dim);display:inline-block}
+#lots{border-top:1px solid var(--line);max-height:520px;overflow-y:auto;margin:16px 0}
+.lot{display:grid;grid-template-columns:70px minmax(190px,1fr) 124px 2.5fr;gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line)}
+.lot.adjusted{background:#f4fbf7}.partPic,.partPic:hover{background:#144e49;padding:6px}.partPic svg{width:100%;display:block}
+.lotHeading{overflow-wrap:anywhere}.lotHeading span{font-size:12px;color:var(--dim)}.lotHeading b{font-size:13px;color:#984920}.lot select{display:block;width:100%;margin-top:4px}
+.siblings{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:3px 0}.siblings b{color:var(--mint);min-width:48px}
+.siblings button{padding:4px 9px;min-height:31px}.siblings small{color:var(--mint);font-weight:600}.finalAngles{gap:10px}
+.finalAngles label{display:flex;align-items:center;gap:6px}.finalAngles input{margin:0;min-height:17px;width:17px;accent-color:var(--mint)}
+@media(max-width:820px){.lot{grid-template-columns:54px minmax(0,1fr) 105px;gap:8px;padding:12px 2px}.relatives{grid-column:1/-1}.lot label{font-size:12px}}
+@media(max-width:460px){.lot{grid-template-columns:55px minmax(0,1fr)}.lot label{grid-column:1/-1;display:flex;align-items:center;gap:12px}.lot select{width:118px}.finalAngles{align-items:start}}
+@media print{#angles{display:none}}
 </style>
 <header><div class="wrap flex">
 <h1><span class="brand">愿板</span>装配方向核对</h1><p id="name"></p>
@@ -74,7 +86,19 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#eef8f3}tr[aria-current=true]{
 <div class="flex"><a id="datasheet" target="_blank" rel="noopener noreferrer">器件资料 ↗</a><a id="vendor" target="_blank" rel="noopener noreferrer"></a></div>
 </section>
 </div>
-<div class="advice"><strong>贴片前先核对方向。</strong> 旋转栏相对愿板的自定义封装，数值相同的器件也可能朝向不同。请按图中 1 脚与厂商模型逐一核对，尤其是同料号的反向摆放。核对单仅供人工复查，不能替代贴片坐标文件。勾选状态只在本页保留，关闭前请导出记录。</div>
+<div class="advice"><strong>贴片前先核对方向。</strong> 原生旋转相对于自定义封装，0° 也可能朝向不同。设计角度用同一料号的统一零位计算。请按图中 1 脚与厂商模型逐一核对，尤其是同料号的反向摆放。核对单仅供人工复查，不能替代贴片坐标文件。勾选状态只在本页保留，关闭前请导出记录。</div>
+<details id="angles" class="panel">
+<summary>贴片角度核对 <span id="angleCount"></span></summary>
+<section class="padded">
+<div class="flex"><h2>同料号按样件校角</h2><button id="designAngles">导出设计角度表 ↓</button></div>
+<p>从元件面看，左下角为原点，逆时针为正。愿板已按焊盘算出同料号之间的角度差，橙色标记 1 脚。点位号可看板上位置。</p>
+<p class="note">贴片厂的库可能有不同的零位。先在对方的贴装预览中对齐每行的样件，填入该样件对齐后的绝对角度。右侧会按相对角度换算同料号其他位号，切勿再叠加原生角度。只支持同一物料共用同一零位、逆时针为正且使用整 90° 的顶层贴片。通孔件另装。</p>
+<div id="lots"></div>
+<div class="flex finalAngles"><strong id="remaining" role="status"></strong>
+<label><input type="checkbox" id="approved" disabled> 已核对全部样件、1 脚和贴片库零位</label>
+<button class="primary" id="machine" disabled>导出贴片坐标 CPL ↓</button></div>
+<p class="note">校角只在当前页面保留，导出前请复核。坐标来自原生 Mid X / Y，单位 mm。导入后仍需逐一核对贴装预览，尤其是极性、中心偏移和实物轮廓。</p>
+</section></details>
 <section class="panel">
 <div class="flex tablebar padded">
 <h2 id="found"></h2>
@@ -82,7 +106,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#eef8f3}tr[aria-current=true]{
 <select id="filter" aria-label="选择范围"><option value="all">所有器件</option><option value="diff">同料号不同方向</option><option value="direction">方向重点</option><option value="SMD">贴片</option><option value="THT">通孔</option><option value="todo">未核对</option></select>
 <button id="clear">清除筛选</button></div>
 <div class="scroll"><table>
-<thead><tr><th>位号</th><th>型号</th><th>封装</th><th>1 脚方向</th><th>1 脚网络</th><th>1 脚 X / Y</th><th>原生旋转</th><th>人工核对</th></tr></thead>
+<thead><tr><th>位号</th><th>型号</th><th>封装</th><th>1 脚方向</th><th>1 脚网络</th><th>1 脚 X / Y</th><th>原生旋转</th><th>设计角度</th><th>人工核对</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 </section>
 <p id="digest"></p>

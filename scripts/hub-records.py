@@ -145,6 +145,56 @@ def artifacts(folder, row, cam, fit, solid, sheet, turn):
         return d
 
 
+def fault_proof(row, design, name, watches, faults):
+    """Bind execution probes to the actual ARM image rather than the case name."""
+    result = {}
+    f, t = row['firmware'], design['spec']['hub']
+    w = watches[name]
+    for proof in (w, faults.get(name)):
+        if proof:
+            require(proof['fileSha256'] == f['fileSha256'] and proof['profile'] == f['profile'], name + ' image')
+    require(w['emulator'] == 'Unicorn' and w['mcu'] == row['mcu'], name)
+    require(all(w[k] is True for k in ('cssOn', 'cssReadbackReset', 'iwdgBusyReset')), name)
+    require(w['nmi'] == w['hardFault'] and int(w['nmi'], 0) & 1 and int(w['aircr'], 0) == 0x05FA0004, name)
+    require((w['pr'], w['rlr'], w['lsiCycles']) == (1, 749, 6000), name)
+    require(w['irqOnlyRefreshes'] == w['frozenRefreshes'] == 0, name)
+    require(w['servicedBeforeRefresh'] == len(t['io']) and w['foregroundTicks'] == [1, 2, 6, 4294967295, 0], name)
+    result['watchdog'] = {k: v for k, v in w.items() if k not in ('case', 'mcu', 'profile')}
+    if name in faults:
+        q = faults[name]
+        require(q['listenRecovery'] is True and q['busOffRecovery'] is True and q['cancelOutcomes'] == 3, name)
+        require(q['enterPolls'] == q['revokePolls'] == q['expiryPolls'] == 256 and q['frozenExitPolls'] == 8192, name)
+        require(q['virtualMs'] == 2 and q['idleMs'] == t['idleMs'] and q['serialPorts'] == len(t['io']) - 1, name)
+        require(q['keyRequired'] == bool(t.get('key')), name)
+        result['canFault'] = {k: v for k, v in q.items() if k not in ('case', 'profile')}
+    return result
+
+
+def placement_proof(folder, row, design, sheet, cam, holes, angles):
+    k = row['key']
+    name = f'c{k:03d}' if type(k) is int else k
+    require(angles['key'] == holes['case'] == name and holes['key'] == k, name)
+    require(angles['id'] == holes['id'] == design['id'], name)
+    require(holes['parts'] == row['parts'] and holes['layers'] == row['layers'], name)
+    for field in ['gerberSha256', 'ipcSha256', 'pins', 'nets', 'nc', 'vias', 'pth', 'npth']:
+        require(holes[field] == cam[field], (name, field))
+    require(holes['smdPads'] == holes['pasteOpenings'] == row['pins'] - holes['thtPads'], name)
+    require(holes['topMaskOpenings'] == row['pins'] + holes['npth'] and
+            holes['bottomMaskOpenings'] == holes['thtPads'] + holes['npth'], name)
+    require(holes['thtPads'] + holes['vias'] == holes['pth'] and holes['wires'] == sheet['labels'], name)
+    for field in ['minPasteWebMm', 'minMaskWebMm', 'minViaPasteMm', 'minDrillPasteMm', 'minViaMaskMm', 'minAnnularRingMm']:
+        require(holes[field] > 0, (name, field))
+    require(angles['smd'] == row['assembly']['smd'] and
+            0 <= angles['varied'] <= angles['groups'] <= row['assembly']['unique'], name)
+    require(2 * angles['varied'] <= angles['different'] <= angles['smd'], name)
+    require(angles['sha256'] == digest((folder / 'smt-orientation.csv').read_bytes()), name)
+    with ZipFile(one(folder, 'WishPCB-v?-????????????-????????????.zip')) as archive:
+        require(angles['sha256'] == digest(archive.read('smt-orientation.csv')), name)
+    return {'stencil': {a:b for a,b in holes.items() if a.startswith('min') or a in
+                        ('smdPads', 'pasteOpenings', 'topMaskOpenings', 'bottomMaskOpenings', 'thtPads', 'wires', 'wireSegments')},
+            'angles': {a:b for a,b in angles.items() if a not in ('key', 'id')}}
+
+
 def merged(args):
     records = json.loads((args.library / 'records.json').read_text('utf-8'))
     configs = keyed(records, 'key')
@@ -158,6 +208,17 @@ def merged(args):
     require(pages.keys() == locations.keys(), 'schematic pages differ')
     solids = keyed(transcript(args.step))
     require(solids.keys() == locations.keys(), 'STEP cases differ')
+    require(bool(args.stencil) == bool(args.angles), 'supply both --stencil and --angles')
+    if args.stencil:
+        stencils, angles = keyed(transcript(args.stencil)), keyed(transcript(args.angles), 'key')
+        require(stencils.keys() == angles.keys() == locations.keys(), 'placement cases differ')
+    require(bool(args.watchdog) == bool(args.fault), 'supply both --watchdog and --fault')
+    if args.watchdog:
+        watches, faults = keyed(transcript(args.watchdog)), keyed(transcript(args.fault))
+        require(watches.keys() == locations.keys(), 'watchdog cases differ')
+        expected = {f'c{k:03d}' if type(k) is int else k for k, row in configs.items()
+                    if any(p[0] == 'can' for p in row['ports'])}
+        require(faults.keys() == expected, 'CAN fault cases differ')
     require(control == {'mismatchBlocked': True}, 'no evidence of blocking a mismatched device')
     require(len(records) == len(loops) == len(copper) == len(locations) == meta['verified'], 'unequal totals')
     for label in ['npth', 'pth', 'locations']:
@@ -184,6 +245,10 @@ def merged(args):
         require(all(repeat[k][field] == row[field] for field in ('parts','mcu','layers')), name)
         require(repeat[k]['files'] == 4 and repeat[k]['mm'] == row['routing']['mm'], name)
         extra = {} if args.matrix else {'revision': d['revision'], 'request': d['prompt'], 'parsed': d['parsed']}
+        if args.stencil:
+            extra.update(placement_proof(folder, row, d, pages[name], cam, stencils[name], angles[name]))
+        if args.watchdog:
+            extra.update(fault_proof(row, d, name, watches, faults))
         rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry, 'solid':solids[name], 'page':pages[name], 'turn':turns[name]['ports'],
                      'copper':{n: item for n, item in cam.items() if n not in ('gerberSha256','ipcSha256')}})
     return {'configurations':rows, 'control':control}
@@ -194,6 +259,10 @@ if __name__ == '__main__':
     ap.add_argument('library', type=Path)
     for arg in ['loop','mechanical','copper','step','page','turn']:
         ap.add_argument('--' + arg, required=True, type=Path)
+    ap.add_argument('--angles', type=Path)
+    ap.add_argument('--stencil', type=Path)
+    ap.add_argument('--watchdog', type=Path)
+    ap.add_argument('--fault', type=Path)
     ap.add_argument('--replay', required=True, nargs='+', type=Path)
     ap.add_argument('--matrix', action='store_true')
     ap.add_argument('--compare', type=Path)

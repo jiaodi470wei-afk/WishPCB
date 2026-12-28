@@ -104,7 +104,7 @@ export async function pack(dest,params){
     await write('sheet.svg',schematic(v.board,'','',view))
     await write(entry.pack,zipped)
     await write(entry.file,image.packed)
-    for(const k of ['review.html','bench.html','assembly.html','copper.html','power.html','fit-3d.html','mechanical/board-fit.step','fit-check.pdf','mechanical/outline-mount.dxf',
+    for(const k of ['review.html','bench.html','assembly.html','smt-orientation.csv','copper.html','power.html','fit-3d.html','mechanical/board-fit.step','fit-check.pdf','mechanical/outline-mount.dxf',
       'mechanical/access-map.dxf','mechanical/access.csv','mechanical/README.txt','native/pcb.png','native/schematic.pdf','firmware/link.html','channel-map.csv','procurement.csv','accessories.csv','native-check.json'])
       await write(k,files[k])
     receipts.push(entry)

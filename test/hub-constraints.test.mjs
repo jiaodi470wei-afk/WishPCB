@@ -27,6 +27,48 @@ function spec(intent,prior){
 const origin=spec(await accept(stations.station))
 const edit=text=>accept(text,origin)
 
+test('通信台 · 从父版按制式数第几路，再约束速率、端接、接头和其余锁位',async()=>{
+  const a=await edit('其他口都不变，只改第一路 422 的波特率为 57600。')
+  assert.deepEqual(a.links,origin.hub.links.map((e,i)=>i===1?{...e,rate:57600}:e))
+  assert.deepEqual(a.lockRefs,['J1','J11','J13','J14','J2','J23','J24','J3','J4'])
+  for(const q of ['2号 422 设为 57600','RS-422 的第 2 路改成 57600','把第 2 个 RS422 改为57600']){
+    const r=await edit(q)
+    assert.deepEqual(r.links,origin.hub.links.map((e,i)=>i===2?{...e,rate:57600}:e))
+  }
+  const b=await edit('第二路 422 不要端接，第一路 422 换成排针。')
+  assert.deepEqual(b.links.map(e=>[e.connector,e.terminationOhm]),[['screw',0],['header',100],['screw',0],['screw',120]])
+  const c=await edit('第一路 RS-422 的接收端改为 120 Ω。')
+  assert.deepEqual(c.links.map(e=>e.terminationOhm),[0,120,120,120])
+  const d=await edit('将第1路422和第2路422速率都改为115200。')
+  assert.deepEqual(d.links.map(e=>e.rate),[38400,115200,115200,500000])
+  const e=await edit('把 P3 换成第二路 RS485')
+  assert.deepEqual(e.links.map(x=>x.type),['485','422','485','can'])
+  for(const q of ['第三路422改成9600','第2路CAN改成125k','RS-232的第1路改成9600，优化布局'])
+    await fail(q,origin)
+})
+
+test('通信台 · 范围排除和“也一样”只修改该组的明确属性，复用改动不能复用整口',async()=>{
+  const expected=origin.hub.links.map((e,i)=>[1,2].includes(i)?{...e,rate:57600}:e)
+  for(const q of ['除了 P1，其他两个串口都用 57600 8N1。','除 P1 和 P4 以外，其余两口改成 57600。',
+    'P2 改成 57600，P3 同上。','P2 改 57600，另一路 RS-422 也一样。']){
+    const a=await edit(q)
+    assert.deepEqual(a.links,expected,q)
+  }
+  const b=await edit('P2 改成 57600，P3 也一样，其他接口别动。')
+  assert.deepEqual(b.links,expected)
+  assert.deepEqual(b.lockRefs,['J1','J11','J14','J2','J24','J3','J4'])
+  const c=await edit('除了 P2，其他接口都不要端接。')
+  assert.equal(c.termination,undefined)
+  assert.deepEqual(c.links.map(e=>e.terminationOhm),[0,100,0,0])
+  assert.deepEqual((await edit('P2 除外，剩下三口统一采用排针。')).links.map(e=>e.connector),['header','screw','header','header'])
+  const wrong=structuredClone(c)
+  wrong.links[1].terminationOhm=0
+  assert.throws(()=>validateReply(wrong,'除了 P2，其他接口都不要端接。',true,origin))
+  for(const q of ['P2 改成 57600，P4 也一样','P3也一样，成本降到120元','P3改成和P2一样，优化布局',
+    '除了P5，其它串口都用57600','除了P2，其他三个串口都用9600','除了P1，其他口都设为57600',
+    'P2和P3同样处理，优化布局','除了P2，全部取消端接','P1改成 9600，另一路也一样'])await fail(q,origin)
+})
+
 test('通信台 · 分句、混合制式和父版端口的双工方向必须匹配，正确前后缀不互相干扰',async()=>{
   for(const q of ['485 9600，全双工','485 38400 8E1 四线制','422，半双工','422 115200，2线',
     'RS485 9600 全双工、RS422 115200 半双工','485 9600、422 115200，P1 全双工，P2 半双工',

@@ -243,8 +243,8 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
             const v=await loadDesign(desk[1],dir)
             if(!v.spec.hub)return send({error:'请选择通信调试板。'},404)
             const {desktopKit}=await import('./hub/desk.mjs')
-            const {packed,filename}=await desktopKit(v,{dir,firmware:imageBuild(v.spec)})
-            res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+filename+'"'})
+            const {packed,filename,book}=await desktopKit(v,{dir,firmware:imageBuild(v.spec),book:'auto'})
+            res.writeHead(200,{'X-WishPCB-Book':book,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+filename+'"'})
             return res.end(packed)
           }catch{return send({error:'无法生成交付包。请核对本版原生复验、工程与制造资料，以及已启用的交叉编译器。'},422)}
           finally{checking=false}

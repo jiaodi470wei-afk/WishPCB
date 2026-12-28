@@ -20,6 +20,7 @@ main{padding:20px 0 25px}.ports{display:grid;grid-template-columns:repeat(var(--
 <main class="wrap">
 <div class="ports" id="ports" aria-label="端口概览"></div>
 <div class="notice" id="banner"><span class="lock" id="lock">只听</span><span id="notice" aria-live="polite"></span><span id="loss"></span></div>
+<div id="uncertain" hidden><div class="notice" data-warn="1"><span role="alert" id="pendingNote"></span><button id="acknowledge">已核对对端记录</button></div></div>
 <section><div class="row topbar"><div class="group"><h2>通信记录</h2><small id="count"></small></div>
 <div class="group controls"><select id="filter" aria-label="筛选端口"><option value="0">全部端口</option></select><select id="dir" aria-label="收发方向"><option value="">收发全部</option><option value="RX">只看接收</option><option value="TX">只看发送</option></select><input id="query" placeholder="查找 ID 或十六进制数据" aria-label="查找数据" autocomplete="off"><button id="pause">暂停显示</button><button id="save">导出 CSV</button><button id="clear">清空</button></div></div>
 <div class="scroll" id="scroll">

@@ -224,8 +224,15 @@ class Hub(Bench):
             self.set(BX+0x18, 4)  # Bus-off during a pending transfer.
             self.run(1, 12000)
             events = self.messages()
-            assert (0x83, i, b"\6") in events and events[-1][2][0] == 8
+            assert (0x83, i, b"\7") in events and (0x83, i, b"\6") in events
+            assert events[-1][2][:2] == b"\x18\x04", events  # revoked, BOFF still asserted
+            assert not self.get(BX) & (1 << 6)  # no silent auto-rearm via ABOM
+            self.silent()
             self.set(BX+0x18, 0)
+            self.run(1)
+            cleared = self.messages()
+            assert len(cleared) == 1 and cleared[0][:2] == (0x82, 0)
+            assert cleared[0][2][0] == 8 and self.get(BX+0x14) == 2
         else:
             assert self.send(packet(4))[-1][2][0] == 8
         self.silent()
