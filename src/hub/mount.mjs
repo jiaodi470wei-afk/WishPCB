@@ -1,9 +1,10 @@
 // Dimensions in mm. Origin on the TOP face at the lower-left of the
 // bounding rectangle, like the mechanical DXF. A body is an envelope,
 // not a manufacturer's 3D model. Holes and locations come from this board.
+import {terminalAccess} from './tool-space.mjs'
 import {fitModel} from './mechanical.mjs'
 const n=x=>+x.toFixed(6)
-const levels={usb:10.9,header:8.38,key:5}
+const levels={terminal:9.78,usb:10.9,header:8.38,key:5}
 const outside=(x,a,b)=>Math.max(a-x,0,x-b)
 const side=(x,y,[a,b,c,d])=>Math.hypot(outside(x,a,c),outside(y,b,d))
 const distance=(a,b)=>Math.hypot(Math.max(a[0]-b[2],b[0]-a[2],0),Math.max(a[1]-b[3],b[1]-a[3],0))
@@ -21,6 +22,7 @@ function basic(c){
     return 'usb'
   }
   if(c.kind==='header'){
+    if(/^JL102-3500[345]G01$/.test(c.source.mpn))return 'terminal'
     if(!/^TSW-10[2-5]-07-G-S$/.test(c.source.mpn))throw Error('排针机械尺寸待更新。')
     return 'header'
   }
@@ -101,6 +103,7 @@ export function mountModel(v){
   })
   const usb=parts.find(c=>c.kind==='usb')
   const near=nearest(parts.filter(p=>p!==usb).map(c=>({ref:c.ref,gap:distance(c.box,usb.box)})))
-  return {...base,holes,bores,contacts,switches,headers:headers(parts),
+  const accessTests=terminalAccess(parts)
+  return {...base,holes,bores,contacts,switches,headers:headers(parts),...(accessTests.length?{accessTests}:{}),
     overhang:n(usb.box[2]-w),usbGap:n(near.gap),usbNext:near.ref,top:Math.max(...parts.map(p=>p.top))}
 }

@@ -33,7 +33,9 @@ export const stations={
   swapic:"保留接口和全部走线，PLC 收发器共模输入范围至少 ±20 V，HMI 采用缓边沿收发器。",
   boost:"保留接口和全部走线，PLC 改成 921600 8E1。",
   lab:driverRequest,
-  lab2:driverRequest.replace('自动选层','双层板')
+  lab2:driverRequest.replace('自动选层','双层板'),
+  wire:"做一块共地 USB 联调板，半双工 RS-485 9600 8E1、全双工 RS-422 115200 8N2、2.5 V TTL 串口 230400 和经典 CAN 500 kbit/s。485 收发器的共模输入范围至少 ±20 V，422 采用缓边沿收发器。TTL 撤销发送许可时 TX 高阻，接收常开。按键授权发送，电脑断联 1 秒自动撤销，各口独立活动灯，差分口可选 120 Ω 终端。差分口的线缆直接拧紧，TTL 口保留排针。从左到右按输入顺序排列，板框不超过 116 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料控制在 100 元，自动选层，优化布局布线。",
+  clamp:"P3 也改用螺钉端子，保留其他接口位置。"
 }
-export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact',shift:'line',swapic:'mount',boost:'swapic'}
+export const parentOf={fast:'main',alt:'main',deep:'main',quiet:'main',guard:'main',swap:'compact',retime:'compact',shift:'line',swapic:'mount',boost:'swapic',clamp:'wire'}
 export const revisions=Object.keys(parentOf)

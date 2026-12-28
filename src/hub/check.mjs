@@ -8,6 +8,7 @@ import {usbReport} from '../auto/usb.mjs'
 import {checkStm} from '../stm32/check.mjs'
 import {parameters,hubSpec,validPose,fields} from './config.mjs'
 import {busNet,chargeNet,differential} from './lanes.mjs'
+import {screw,usesBlocks,isJL,widthFor} from './connection.mjs'
 import {families,ids,lines,net,balanced,pinNets,splitRx,rxNets,jumper,label,rateText} from './catalog.mjs'
 
 const round=x=>Math.round(x*1000)/1000
@@ -33,7 +34,7 @@ export function checkHub(b,s,old){
   try{
     const r=parameters({auto:true,hub:true,...s.requirements})
     const d=families.find(c=>c.model===s.mcu)
-    if(!d||!validPose(s.placement))return fail('无此主控或布置。')
+    if(!d||!validPose(s.placement)||s.placement.fan>=8&&!usesBlocks(r))return fail('无此主控或布置。')
     const expected=hubSpec(r,d,s.layerCount,{cornerRadiusMm:s.cornerRadiusMm},s.placement,{spec:s})
     if(!same(expected,s)||![2,4].includes(s.layerCount)||!['auto',s.layerCount].includes(r.layerCount)||
       ['widthMm','heightMm'].some(k=>s[k]>fields[k][2]||r[k]&&s[k]!==r[k]||!Number.isInteger(s[k])))
@@ -42,8 +43,8 @@ export function checkHub(b,s,old){
   const out=checkStm(b,s,old)
   if(out.some(c=>!c.ok))return out
   const add=(id,label,ok,detail)=>out.push({id,label,ok:!!ok,detail})
+  const m=s.hub.supportMm||usesBlocks(s.hub)?mountModel({id:'verify',board:b,spec:s}):null
   if(s.hub.supportMm){
-    const m=mountModel({id:'verify',board:b,spec:s})
     const radius=s.hub.supportMm/2,min=Math.min(...m.holes.map(o=>o.radius))
     const left=+(min-radius).toFixed(6)
     const ok=!m.contacts.length&&left>=s.hub.supportMarginMm&&b.components.find(c=>c.ref==='J1')?.y===s.usbCenterY
@@ -52,7 +53,13 @@ export function checkHub(b,s,old){
   }
   if(fitting(s.requirements)){
     const space=panelClearance(b)
-    add('hub-fit','接口与机壳空间',space.ok,space.ok?space.count+' 组排针和跳帽，距相邻器件至少 '+space.gap+' mm，端口分区要求至少 '+space.pitch+' mm。':space.problems.join('，'))
+    add('hub-fit','接口与机壳空间',space.ok,space.ok?space.count+(usesBlocks(s.hub)?' 组接口和跳帽，距相邻器件至少 ':' 组排针和跳帽，距相邻器件至少 ')+space.gap+' mm，端口分区要求至少 '+space.pitch+' mm。':space.problems.join('，'))
+  }
+  if(usesBlocks(s.hub)){
+    const tests=m.accessTests??[],best=tests.toSorted((a,b)=>a.spare-b.spare)[0]
+    const need=s.hub.io.filter(screw).reduce((n,e)=>n+lines(e).length,0)
+    add('hub-tools','端子拧线空间',tests.length===need&&best?.spare>=0&&!m.contacts.length,
+      best?need+' 个螺钉逐一检查，按直径 4 mm 工具杆估算。最紧位置 '+best.ref+'.'+best.pin+' 靠近 '+best.nearest+'，余量下界 '+best.spare+' mm。需实物复核。':'接线端子缺失。')
   }
   const part=id=>b.components.find(c=>c.ref===id)
   const wire=(id,...nets)=>same(part(id)?.pads.map(p=>p.net),nets)
@@ -98,6 +105,13 @@ export function checkHub(b,s,old){
       (!e.led||p[e.led].net===f('LED')&&wire(id.led,f('LED'),f('ALED'))&&wire(id.limit,'3V3',f('ALED')))&&
       (!e.en||p[e.en].net===f(e.hwSilent?'S':'EN')&&passive(e.txHiZ?id.gate:id.bias,'10K',e.hwSilent?'3V3':'GND',f(e.hwSilent?'S':'EN')))&&
       (e.type!=='uart'||wire(id.tx,f(ic?'BOUT':'DIN'),f('JTX'))&&wire(id.rx,f(e.level===3.3?'DOUT':'BIN'),f('RX')))
+    if(screw(e)||isJL(part(id.j)??{})){
+      const jack=part(id.j),n=lines(e).length
+      const good=screw(e)&&jack?.source.mpn==='JL102-3500'+n+'G01'&&jack.footprint==='JL102_1x0'+n+'_P3.50'&&
+        jack.y===s.heightMm-8&&jack.body.width===widthFor(n)&&jack.body.height===11.4&&
+        jack.pads.every((p,i)=>p.drill===1.1&&p.diameter===2&&p.y===jack.y&&Math.abs(p.x-jack.x-(i-(n-1)/2)*3.5)<1e-5)
+      add('hub-connector'+(e.i+1),'P'+(e.i+1)+' · 螺钉端子与进线',good,n+' 位，3.50 mm 脚距，1.10 mm 成品孔径。端子朝板边，针序从左到右。')
+    }
     if(qualified(e))add('hub-phy'+(e.i+1),'P'+(e.i+1)+' · 收发器电气条件',
       ic?.source?.mpn===e.part&&!electricalReason(e,e.part),conditions(e))
     add('hub-p'+(e.i+1),'P'+(e.i+1)+' · '+label[e.type],valid,rateText(e)+'，'+e.part+'，'+

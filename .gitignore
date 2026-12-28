@@ -4,6 +4,7 @@ node_modules/
 !.env.example
 .scratch/
 artifacts/
+output/pdf/WishPCB-*-pinout.pdf
 workspace/
 *.log
 *.local

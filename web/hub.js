@@ -5,7 +5,7 @@ const level=e=>!e.level?'':e.level==='ref'?' · 1.8–5 V 参考':' · '+e.level
 const code=e=>'P'+(e.i+1)
 const port=e=>'J'+(11+e.i)
 const title=e=>code(e)+' · '+bus(e)+level(e)
-const driver=e=>(e.cmV?' · 接收器共模 ±'+e.cmV+' V':'')+
+const driver=e=>(e.connector==='screw'?' · 螺钉端子 3.5 mm':e.connector==='header'?' · 排针 2.54 mm':'')+(e.cmV?' · 接收器共模 ±'+e.cmV+' V':'')+
   (e.slowEdge||e.edgeNs?' · 输出边沿 ≥ '+Math.max(e.slowEdge?100:0,e.edgeNs??0)+' ns':'')
 const link=e=>'J'+(21+e.i)
 const short=e=>title(e)+' · '+line(e)
@@ -18,6 +18,7 @@ export const hubChips=[
   ['三电平串口调试','USB 转串口调试板，三路分别为 1.8 V TTL 115200、3.3 V TTL 57600、5 V TTL 9600，按输入顺序排列，R3 圆角，自动选层。'],
   ['紧凑四口通信台','研发台架做一块共地的 USB 多协议通信调试板，一根线供电并连接电脑，同时收发经典 CAN 500 kbit/s、半双工 RS-485 115200、RS-232 57600 和一路跟随目标板 1.8/3.3/5 V 参考电源的 TTL 串口 115200。CAN 支持标准帧和扩展帧，上电只听，差分口各有可跳选 120 Ω 终端。每口独立活动灯，按键许可发送，电脑断联 2 秒撤销许可。逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。分口显示时间戳、收发十六进制，能筛选并导出 CSV。板框不超过 100 × 70 mm，尽量紧凑。单板物料 160 元以内，四角 R3，自动选层，优化布局布线。'],
   ['四设备联合调试',"实验室要做一块共地 USB 联调器，PLC 走 RS485、打印机走 RS232、HMI 接全双工 RS422、控制器走经典 CAN。打印机用 19200 8N1，PLC 用 9600 8E1，控制器跑 250k，HMI 用 115200 8N2。按输入顺序从左到右排，四口独立活动灯，按键许可发送，断联 1.5 秒撤销许可，差分口可选 120 Ω 端接。自动选层，板框不超过 110 × 72 mm，四角 R4，四个 3.2 mm 非金属化安装孔，单板预算 90 元，优化布局布线。"],
+  ['线缆直连与排针混排',"做一块共地 USB 联调板，半双工 RS-485 9600 8E1、全双工 RS-422 115200 8N2、2.5 V TTL 串口 230400 和经典 CAN 500 kbit/s。485 收发器的共模输入范围至少 ±20 V，422 采用缓边沿收发器。TTL 撤销发送许可时 TX 高阻，接收常开。按键授权发送，电脑断联 1 秒自动撤销，各口独立活动灯，差分口可选 120 Ω 终端。差分口的线缆直接拧紧，TTL 口保留排针。从左到右按输入顺序排列，板框不超过 116 × 80 mm，尽量紧凑，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.5 mm。物料控制在 100 元，自动选层，优化布局布线。"],
   ['按收发器条件选型',"做一块共地 USB 联调板，半双工 RS-485 9600 8E1、全双工 RS-422 115200 8N2、2.5 V TTL 串口 230400 和经典 CAN 500 kbit/s。485 收发器的共模输入范围至少 ±20 V，422 采用缓边沿收发器。TTL 撤销发送许可时 TX 高阻，接收常开。按键授权发送，电脑断联 1 秒自动撤销，各口独立活动灯，差分口可选 120 Ω 终端。尽量紧凑，板框不超过 104 × 70 mm，四角 R4，四个 3.2 mm 安装孔，外径 6 mm 绝缘垫圈，单侧预留 0.25 mm。物料控制在 100 元，自动选层，优化布局布线。"],
   ['紧凑两层联调板','USB 通信调试板，要在电脑上一边看 9600 波特的 485，一边看目标板 3V3 串口 115200，收发短帧，逻辑口撤销许可后 TX 自动高阻并保持接收，单板物料 65 元内，板框尽量紧凑，四角 R3，双层板，优化布局布线。']
 ]
@@ -32,6 +33,10 @@ export function hubEdits(t){
       const rate=fast?115200:e.slowEdge||e.edgeNs?(e.rate===115200?57600:115200):e.type==='232'?460800:921600
       opts.push([(e.peer||code(e))+' 改 '+rate,tune(e,rate)])
     }
+  }
+  if(t.io.some(e=>e.connector==='screw')){
+    const pin=t.io.find(e=>e.connector!=='screw')
+    if(pin)opts.push([code(pin)+' 换成螺钉端子',code(pin)+' 也改用螺钉端子，保留其他接口位置。'])
   }
   if(t.io.some(e=>e.type==='uart'))opts.push(t.txHiZ?['恢复跳帽控制','保留所有接口位置，取消发送高阻，优化布局布线。']:['监听时自动高阻','保留所有接口位置，TTL 口上电、复位和撤销许可后 TX 自动高阻，接收保持开启，优化布局布线。'])
   return [...opts,['修改许可时间','电脑断联 '+(t.idleMs===2000?1:2)+' 秒撤销许可，锁定所有走线。'],
@@ -78,7 +83,7 @@ export function hubPanel(d,button,row){
     '<p>元件面朝上，USB-B 朝右。点整路联查原理图和 PCB。USB 共享带宽，适合短帧调试。'+
     (t.io.some(driver)?'共模与边沿仅为收发器筛选条件，全板仍限低压共地。':'')+
     (t.txHiZ?'TTL 发送单独门控，未许可时高阻，接收常开。':t.io.some(e=>e.type==='uart')?'TTL 口需拔掉 TX 跳帽才能物理断开发送。':'')+'</p>'+body+
-    (d.native?.ok&&d.native.manufacturing?.ok?'<a class="firmware-link" download href="/api/bench/'+esc(d.id)+'">下载接线图、带宽试算与首板记录页 ↓</a>'+
+    (d.native?.ok&&d.native.manufacturing?.ok?'<a class="firmware-link" download href="/api/bench/'+esc(d.id)+'">下载交互接线卡、带宽试算与首板记录页 ↓</a>'+
       '<a class="firmware-link" download href="/api/copper/'+esc(d.id)+'">下载铜层与探针页 · 分层查看实际铺铜 ↓</a>'+
       '<a class="firmware-link" target="_blank" rel="noopener" href="/api/fit3d/'+esc(d.id)+'">三维装配预览 · 查器件、安装孔与插头净空 ↗</a>'+
       '<a class="firmware-link" download href="/api/mechanical/'+esc(d.id)+'">下载装配包 · STEP / DXF / 孔位图 / 离线预览 ↓</a>'+

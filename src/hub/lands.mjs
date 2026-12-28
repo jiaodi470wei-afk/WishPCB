@@ -23,6 +23,10 @@ function quad(){
 }
 function library(code){
   if(/^STM32F(?:030|072|103)C[8B]T6$/.test(code))return ['LQFP-48',quad()]
+  if(/^JL102-3500[345]G01$/.test(code)){
+    const n=Number(code.at(-4))
+    return ['JL102 1 × '+n,array(n,i=>hole((i-(n-1)/2)*3.5,0,1.10,2))]
+  }
   if(/^TSW-10[2-5]-07-G-S$/.test(code)){
     const n=Number(code[6])
     return ['TSW 1 × '+n,array(n,i=>hole((i-(n-1)/2)*2.54,0,1.02,1.75))]
@@ -73,7 +77,7 @@ export function verifyLand(c){
   let pads=shape
   for(let i=0;i<4;i++){
     if(matches(c,pads))return name
-    if(c.source.mpn==='USB-B01')break // connector opening must face the right edge
+    if(c.source.mpn==='USB-B01'||c.source.mpn.startsWith('JL102-'))break // USB on the right, screw terminals along the bottom
     pads=pads.map(rotate)
   }
   throw Error(c.ref+' 的焊盘、脚距或方向不符，不能镜像封装')

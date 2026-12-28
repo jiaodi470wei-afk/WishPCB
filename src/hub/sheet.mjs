@@ -36,7 +36,7 @@ function moduleBlock(e,x,top,d){
   const {block,note,info,pen,put,tag,tags,pin,connect,earth}=d
   const y=top-215,id=ids(e.i),u=id.u,j=id.j
   const t='P'+(e.i+1)+peerLabel(e)+'     /     '+label[e.type]+'     ·     '+rateText(e)
-  block(11+e.i,x,top,x+1050,top-step+15,t,caption(e))
+  block(11+e.i,x,top,x+1050,top-step+15,t,caption(e)+(e.connector==='screw'?'    ·    3.5 mm 螺钉端子':''))
   const placed=new Set()
   const link=(a,b)=>{
     const [m,n]=pin(a).at,[q]=pin(b).at

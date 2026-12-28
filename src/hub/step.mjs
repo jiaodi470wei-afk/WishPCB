@@ -97,7 +97,7 @@ export function envelopeStep(v,m=mountModel(v)){
     solids.push(solid)
     const color=unique("COLOUR_RGB('',"+xyz(kind==='board'?[.03,.32,.24]:kind==='usb'?[.73,.77,.79]:
       kind==='cap'?[.73,.51,.32]:kind==='led'?[.87,.26,.14]:kind==='key'?[.54,.57,.59]:
-      kind==='header'?[.34,.28,.15]:[.14,.16,.2])+")")
+      kind==='terminal'?[.12,.52,.37]:kind==='header'?[.34,.28,.15]:[.14,.16,.2])+")")
     const fill=unique("FILL_AREA_STYLE_COLOUR('',"+color+")")
     const area=unique("FILL_AREA_STYLE('',("+fill+"))")
     const fillStyle=unique("SURFACE_STYLE_FILL_AREA("+area+")")

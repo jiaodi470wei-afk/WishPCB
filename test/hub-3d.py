@@ -75,6 +75,18 @@ def examine(page, folder, key, screenshots, fallback=False):
         if p['peer']:
             expect(locator('#part')).to_contain_text(p['peer'])
         expect(locator('#pins tr')).to_have_count(1+len(next(c for c in model['parts'] if c['ref']==p['ref'])['pins']))
+    if model.get('accessTests'):
+        assert len(model['accessTests']) == sum(len(o['pins']) for o in model['parts'] if o['kind']=='terminal')
+        for n, t in enumerate(model['accessTests']):
+            page.select_option('#pick',t['ref'])
+            expect(locator('#part')).to_contain_text('下板边')
+            locator('#toolPin').select_option(str(n))
+            expect(locator('#part')).to_contain_text(t['nearest'])
+            expect(locator('#part')).to_contain_text('径向余量下界')
+            expect(locator('#part')).to_contain_text(str(t['spare']).removesuffix('.0')+' mm')
+            assert t['spare']>=0
+            if not fallback and t['ref']=='J12' and t['pin']=='2':
+                snap('driver')
     page.select_option('#pick', 'U1')
     expect(locator('#part')).to_contain_text('预留高度')
     expect(locator('#pins tr')).to_have_count(49)

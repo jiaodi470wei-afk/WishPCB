@@ -8,9 +8,9 @@ const flat=renderer?null:fitTextures(model)
 let mode='assembly',choice='',hole='H2',currentView='iso'
 const m=model
 const zoom={$:1,x:0,y:0}
-const views={iso:[.32,.932],top:[0,Math.PI/2],bottom:[0,-Math.PI/2],side:[0,.025]}
+const views={tool:[-2.05,.59],iso:[.32,.932],top:[0,Math.PI/2],bottom:[0,-Math.PI/2],side:[0,.025]}
 let [yaw,pitch]=renderer?views.iso:views.top
-let cam,hit,queued=0,inspectHoles=false
+let cam,hit,queued=0,inspectHoles=false,tool=-1
 const size=num=>Number(num.toFixed(3)).toString()
 const fmt=t=>Number(t).toFixed(2)
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -101,7 +101,7 @@ function paint(){
     if(node.height!==h)node.height=h
   }
   const selected=m.parts.find(p=>p.ref===choice)
-  if(renderer)renderer(cam,mode,m.parts.indexOf(selected)+1)
+  if(renderer)renderer(cam,mode,m.parts.indexOf(selected)+1,tool)
   labels.setTransform(dpr,0,0,dpr,0,0)
   labels.clearRect(0,0,cam.w,cam.h)
   if(!renderer){
@@ -156,6 +156,7 @@ function rotate(a,b){
 }
 function choose(ref){
   choice=ref||''
+  tool=-1
   $('pick').value=choice
   const part=m.parts.find(p=>p.ref===ref)
   const show=$('part')
@@ -165,7 +166,7 @@ function choose(ref){
   if(part){
     const [a,b,c,d]=part.box
     show.append(row('功能 / 标称值',[part.role,m.endpoints.find(e=>e.ref===ref)?.peer].filter(Boolean).join(' · ')),row('中心坐标',size(part.x)+' , '+size(part.y)),
-      row('本体范围',size(c-a)+' × '+size(d-b)),row(part.allocated?'预留高度':'标称高度',size(part.top)+' mm'))
+      row(part.kind==='terminal'?'净空包络':'本体范围',size(c-a)+' × '+size(d-b)),row(part.allocated?'预留高度':'标称高度',size(part.top)+' mm'))
     const table=el('table'),hdr=el('tr')
     for(const name of ['脚号','网络','X','Y'])hdr.append(el('th',name))
     table.append(hdr)
@@ -177,6 +178,23 @@ function choose(ref){
     $('pins').replaceChildren(table)
     const info=m.headers.find(h=>h.ref===choice)
     if(info)show.append(row('邻近器件',info.neighbor+' · 扩展上限 '+size(info.limit)))
+    if(part.kind==='terminal'){
+      const select=el('select'),status=el('p','','note')
+      select.id='toolPin'
+      select.setAttribute('aria-label','检查单个端子的拧线空间')
+      select.append(new Option('查看拧线空间…',''))
+      for(const [i,t] of m.accessTests.entries())if(t.ref===choice){
+        select.append(new Option(t.ref+'.'+t.pin+' · '+t.net,i))
+      }
+      select.onchange=()=>{
+        tool=select.value===''?-1:+select.value
+        const t=m.accessTests[tool]
+        status.textContent=t?'按 Ø4 mm 工具杆估算。最近 '+t.nearest+'，径向余量下界 '+size(t.spare)+' mm。未计跳帽、手柄、线缆、机壳与公差。':''
+        if(t){mode='assembly';if(renderer)view('tool')}
+        refresh()
+      }
+      show.append(row('进线方向','下板边 · 左至右'),select,status)
+    }
     const key=m.switches.find(h=>h.ref===choice)
     if(key)show.append(row('中心距相邻高件',key.neighbor+' · '+fmt(key.free)))
     if(pitch<.1)view('iso')
@@ -235,6 +253,10 @@ $('intro').textContent=m.endpoints.length+' 口 USB 通信调试板 · '+m.parts
 $('hash').textContent=m.stepSha256
 $('heights').append(row('USB 伸出板边',size(m.overhang)+' mm'),row('USB 至 '+m.usbNext,size(m.usbGap)+' mm'),
   row('USB / 排针 / 按键','10.90 / 8.38 / 5.00'))
+if(m.accessTests){
+  $('heights').append(row('端子高度 / 净空深度','9.78 / 11.40 mm'),
+    el('p','选中螺钉端子可逐脚检查工具杆与邻件。模拟轴线向板内上方延伸，每向内 1 mm 至少升高 0.5 mm。请按实物复核。','note'))
+}
 for(const h of m.holes){
   const b=el('button',h.ref)
   b.dataset.hole=h.ref

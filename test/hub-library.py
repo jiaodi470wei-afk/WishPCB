@@ -125,6 +125,15 @@ with sync_playwright() as pw:
                             p.click('#otherStack')
                             expect(p.locator('#title')).to_contain_text('固定双层')
                             expect(p.locator('#otherStack')).to_contain_text('1126.96')
+                        if any(r['key']=='wire' for r in rows):
+                            p.fill('#search','JL102-35005G01 排针')
+                            assert items.count()==1 and items.first.get_attribute('data-key')=='wire'
+                            expect(p.locator('#links')).to_contain_text('TSW-104-07-G-S')
+                            p.fill('#search','JL102-35004G01 螺钉端子')
+                            assert items.count()==1 and items.first.get_attribute('data-key')=='clamp'
+                            expect(p.locator('#links')).to_contain_text('JL102-35004G01')
+                            p.click('#parent')
+                            expect(p.locator('#title')).to_contain_text('TTL 排针')
                     p.fill('#search','PLC 115200 8N2')
                     assert items.count()==0
                     p.fill('#search','控制器 500k HMI 115200 8N2 J11 115200')
@@ -168,6 +177,7 @@ with sync_playwright() as pw:
                 else:assert json.loads(z.read('manifest.json'))['project']==project
         tools=[('review','[data-lane]'),('bench','#strip button'),('assembly','#board g[data-ref]'),('console','#demo')]
         if p.locator('#copper').count():tools.append(('copper','#drawing [data-p]'))
+        if p.locator('#pinout').count():tools.append(('pinout','#pc-art svg'))
         if p.locator('#solid').count():tools.append(('solid','#holes button'))
         for k,match in tools:
             with p.expect_popup() as pending:p.click('#'+k)

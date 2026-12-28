@@ -36,7 +36,7 @@ export function fitModel(v){
     const box=[x,h-y-height,x+width,h-y].map(tidy)
     const role=c.ref==='J1'?'通信和供电':c.ref==='J2'?'SWD':c.ref==='J3'?'启动':
       c.ref==='SW1'?'复位':c.ref==='SW2'?'发送许可':c.ref==='D1'?'运行指示':
-      c.ref.startsWith('D')?'端口活动灯':c.ref.startsWith('J2')?c.value==='TX LINK'?'发送跳帽':'终端跳帽':c.value
+      c.ref.startsWith('D')?'端口活动灯':c.footprint.startsWith('JL102_')?c.value+' 螺钉端子净空':c.ref.startsWith('J2')?c.value==='TX LINK'?'发送跳帽':'终端跳帽':c.value
     return {ref:c.ref,role,layer:accessLayer(c),x:c.x,y:tidy(h-c.y),box,pins}
   })
   const usb=devices.find(p=>p.ref==='J1')

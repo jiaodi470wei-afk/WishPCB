@@ -1,4 +1,6 @@
 import {readFileSync} from 'node:fs'
+import {screw,socketName} from './connection.mjs'
+import {pinMap} from './pin-map.mjs'
 import {hubProfile} from './firmware.mjs'
 import {ids,jumper} from './catalog.mjs'
 import {conditions,qualified,limitsNote} from './electrical.mjs'
@@ -12,7 +14,8 @@ export function accessories(s){
     ['数据线','USB-B 数据线',1,'J1','核对主机端类型，不能用纯充电线',''],
     ['下载器','支持 3.3 V 目标的 SWD 下载器及转接线',1,'J2','仅采样目标参考电压，勿送电',''],
     ['跳线帽','单排 2 位，间距 2.54 mm',jump.length,jump.join(' / '),'含 BOOT 备用帽，上电先全部断开','https://www.lcsc.com/product-detail/C100114.html'],
-    ...io.map(e=>['信号线','2.54 mm 单排 '+(e.type==='422'?5:e.type==='uart'&&e.level!==3.3?4:3)+' 位母端线束',1,ids(e.i).j,
+    ...io.map(e=>screw(e)?['信号线','螺钉端子用导线，按端口针序',1,ids(e.i).j,
+      (e.type==='uart'&&e.level!==3.3?'由目标板提供逻辑参考电源。':'')+'停电接线，核对针序、线径与压接，检查是否有散股。','']:['信号线','2.54 mm 单排 '+(e.type==='422'?5:e.type==='uart'&&e.level!==3.3?4:3)+' 位母端线束',1,ids(e.i).j,
       e.type==='uart'&&e.level!==3.3?'另需由目标板提供逻辑参考电源':'核对对端信号极性与共地','']),
     ['紧固件','与 '+s.drillMm+' mm 安装孔适配的绝缘支撑柱、螺钉',4,'H1 至 H4','核对实际孔径及铜皮避让，不含外壳'+(s.hub.supportMm?'。绝缘支承 Ø'+s.hub.supportMm+' mm，单侧预留 '+s.hub.supportMarginMm+' mm。':''),'']
   ]
@@ -24,10 +27,11 @@ export function benchData(v){
     const ref=ids(e.i)
     const lead='P'+(e.i+1)+' · '
     const detail=tips.find(([k])=>k.startsWith(lead))[1]
-    return {...e,jack:ref.j,jumper:jumper(e)?ref.link:'',desc:detail.slice(detail.indexOf('。')+1)}
+    const contact=v.board.components.find(c=>c.ref===ref.j)
+    return {...e,plug:socketName(s.hub.io[e.i]),mpn:contact.source.mpn,jack:ref.j,jumper:jumper(e)?ref.link:'',desc:detail.slice(detail.indexOf('。')+1)}
   })
   const tasks=[
-    ['断电复查','逐项核对 BOM、器件方向、USB 外壳、SWD、排针 1 脚和焊桥。测量 VBUS、5V、3V3 与地之间有无异常短路。所有跳帽先留空。'],
+    ['断电复查','逐项核对 BOM、器件方向、USB 外壳、SWD、各接头 1 脚和焊桥。测量 VBUS、5V、3V3 与地之间有无异常短路。所有跳帽先留空。'],
     ['首次上电','先用具备限流和测量能力的独立台架电源经 J1 检查，保持电脑断开。核对上电波形、3V3、NRST、各口默认禁发、静态电流与温升。切换电源前断电。'],
     ['固件与复位','核对主控和固件配置码，J3 断开。J2 依次为参考电压 / SWDIO / SWCLK / GND / NRST。核对下载器不向板上送电。仅写空白样板，复位后验证时钟、串口误差与默认状态。'],
     ['电脑端','用具备保护与电流测量的 USB 数据口接 J1。核对配置描述符、枚举、供电和掉电，打开 firmware/link.html，核对本板配置码 '+p.key+'。接入真实数据前退出离线示例。'],
@@ -51,7 +55,10 @@ export function benchData(v){
 const csv=table=>'\ufeff'+table.map(a=>a.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
 export function benchFiles(v){
   const model=benchData(v)
+  model.map=pinMap(v.board,model.profile.ports)
   const html=load('bench.html').replace('/*MODEL*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
+    .replace('/*PINSTYLE*/',()=>load('pin-map.css'))
+    .replace('/*PINUI*/',()=>load('pin-map.mjs'))
     .replace('/*CALC*/',()=>load('limits.mjs').replace(/^export /gm,''))
     .replace('/*UI*/',()=>load('bench-ui.mjs').replace('/*TTL_IDLE*/',v.spec.hub.txHiZ?
       'TTL 门控发送，上电及撤销许可后 TX 高阻，RX 保持启用。跳帽是附加物理断点。':

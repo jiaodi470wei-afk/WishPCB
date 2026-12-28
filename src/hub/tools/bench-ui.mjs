@@ -10,6 +10,7 @@ const note=(node,value,warn)=>{
   node.textContent=value
 }
 function page(key){
+  document.body.classList.toggle('pin-active',key==='pinout')
   for(const b of document.querySelectorAll('nav button')){
     const on=b.dataset.page===key
     b.setAttribute('aria-pressed',String(on))
@@ -27,7 +28,7 @@ for(const e of ordered){
   tab.onclick=()=>{card.focus({preventScroll:true});card.scrollIntoView({block:'center'})}
   $('strip').append(tab)
   const jumper=!e.jumper?'无端接或 TX 跳帽':e.term?e.jumper+' · 120 Ω 默认断开':e.jumper+' · TX 默认断开'
-  const options=[e.part==='3V3'?'3.3 V 直连 · 串联 100 Ω':e.part,e.speed,e.voltage].filter(Boolean)
+  const options=[e.plug,e.part==='3V3'?'3.3 V 直连 · 串联 100 Ω':e.part,e.speed,e.voltage].filter(Boolean)
   card.className='port'
   card.tabIndex=-1
   card.innerHTML='<div class="flex"><strong>'+esc(name(e))+'　<em>'+esc(e.jack)+'</em></strong><span class="pill">'+esc(jumper)+'</span></div>'+
@@ -36,7 +37,8 @@ for(const e of ordered){
     (e.en?'　'+(e.hwSilent?'静默':'使能')+' '+esc(e.en):'')+(e.led?'　灯 D'+(11+e.i):'')+'</p>'
   $('cards').append(card)
 }
-$('setup').textContent='J1 接 USB-B 数据线。J2 从 1 脚起依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 为 BOOT，正常运行断开。SW1 复位。参考电压不能接下载器的供电输出。'
+const swdPads=model.map.parts.find(c=>c.ref==='J2').pads
+$('setup').textContent='J1 接 USB-B 数据线。J2 的 1 脚在'+(swdPads[0][1]>swdPads[1][1]?'右':'左')+'侧，从 1 脚起依次为 3V3 参考、SWDIO、SWCLK、GND、NRST。J3 为 BOOT，正常运行断开。SW1 复位。参考电压不能接下载器的供电输出。'
 $('arm').textContent=(profile.keyPin?'连接电脑后按一下 SW2，5 秒内点允许发送。再按一次撤销。':'本版无 SW2，仅在电脑端确认。')+
   '所有端口共享许可，心跳中断 '+profile.idleMs+' ms 后自动撤销。'+(ports.some(e=>e.type==='uart')?'/*TTL_IDLE*/':'')
 $('stock').tBodies[0].innerHTML=model.accessories.map(a=>'<tr>'+a.slice(0,5).map((s,i)=>'<td>'+

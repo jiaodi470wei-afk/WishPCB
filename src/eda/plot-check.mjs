@@ -301,6 +301,20 @@ export function checkInk(board,text){
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
+    if(board.stm32?.hub&&c.footprint?.startsWith('JL102_')){
+      // Read the three strokes of every wire entry from the plotted GTO.
+      // A translated footprint may still pass mask clearance and DRC.
+      const verify=(pad,points,why)=>{
+        const marks=points.map(([dx,dy])=>[pad.x+dx,board.heightMm-pad.y-dy])
+        for(const [i,u] of marks.slice(0,-1).entries()){
+          const v=marks[i+1]
+          assert(polygon.some(({a,b})=>distance(u,a)<.002&&distance(v,b)<.002||
+            distance(u,b)<.002&&distance(v,a)<.002),c.ref+'.'+pad.number+' '+why+'丝印与焊盘不对齐')
+        }
+      }
+      verify(c.pads[0],[[-.85,-4.5],[.85,-4.5],[0,-3.65],[-.85,-4.5]],'脚位')
+      for(const p of c.pads)verify(p,[[-1,4.8],[-1,4.1],[1,4.1],[1,4.8]],'进线')
+    }
     const panel=board.stm32?.hub?hubMark(c):board.stm32?.meter?meterMark(c):board.stm32?.capture&&c.kind==='receiver'?receiverMark(c):board.stm32?.surface&&surfaceMarks[c.kind]
     if(panel||['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||
       board.stm32?.drive&&['bridge','latch','opto','schmitt','pmos','tvs','screw'].includes(c.kind)){

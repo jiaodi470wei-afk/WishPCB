@@ -40,9 +40,12 @@ export function arrangeBench(s,parts,ports,t){
     move(ref('C2'),x+4,y+6.125)
     if(ref('R3'))move(ref('R3'),x+.75,y+9.375)
   }
-  move(ref('SW1'),s.tidy?6.25:7,s.tidy?reset:12.5,s.tidy)
+  // A deeper connector row leaves room for a compact bank of controls.
+  // Move RESET beside its pull-up and BOOT nearer the strap resistor.
+  const controls=row&&s.tidy&&[8,9].includes(s.placement.fan)
+  move(ref('SW1'),controls?x-24.5:s.tidy?6.25:7,s.tidy?reset:12.5,s.tidy)
   const swd=header(port('J2'),x+(row?10.17:4),3.25)
-  add(move(swd,swd.x,swd.y,true),header(port('J3'),x-(row?16.5:12),3.25),...linkParts(s,s.hub?s.usbCenterY??12.5:12.5))
+  add(move(swd,swd.x,swd.y,true),header(port('J3'),x-(controls?14.5:row?16.5:12),3.25),...linkParts(s,s.hub?s.usbCenterY??12.5:12.5))
   move(ref('U2'),w-28,10,true)
   move(ref('C9'),w-24.75,10,true)
   move(ref('C10'),w-31.25,10,true)
@@ -53,14 +56,15 @@ export function arrangeBench(s,parts,ports,t){
     const plus=s.placement.fan===6
     // On a compact panel PA8 escapes above PB15. Put the run lamp to
     // the right of the push button so the two traces can stay in order.
-    const stagger=s.placement.fan===7
-    const keyX=stagger?w-33:plus?w-27:w-29,keyY=stagger?25.75:plus?26.25:25
+    const stagger=s.placement.fan===7||controls
+    const inward=controls?Math.max(0,Math.min(s.placement.fan===8?3.5:6,w-33-x-14)):0
+    const keyX=stagger?w-33-inward:plus?w-27:w-29,keyY=stagger?25.75:plus?26.25:25
     if(t.armKey){
       move(ref('SW2'),keyX,keyY)
       move(ref('R8'),keyX-2.5,keyY-4.75)
     }
     if(t.indicator){
-      const lampX=stagger?w-26.5:w-34,lampY=stagger?24.5:plus?29:28.5
+      const lampX=stagger?w-26.5-inward:w-34,lampY=stagger?24.5:plus?29:28.5
       move(ref('D1'),lampX,lampY)
       move(ref('R6'),lampX,lampY-2.5)
     }

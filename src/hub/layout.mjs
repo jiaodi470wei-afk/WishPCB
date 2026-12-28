@@ -1,3 +1,4 @@
+import {screw,terminal,shiftRows} from './connection.mjs'
 import {arrangeBench} from '../auto/bench-layout.mjs'
 import {body,mm,smd,passive,header} from '../stm32/parts.mjs'
 import {ids,net,orderCodes,packages,partOf,pinNets,splitRx,rxNets,terminator,tvs} from './catalog.mjs'
@@ -31,15 +32,20 @@ function protection(ref,e,x,y){
 function bank(s,e,x,y,add,port){
   const f=k=>net(e,k),id=ids(e.i),h=s.heightMm
   const conn=port(id.j)
-  const half=e.type==='422'?2.54:1.27
-  add(header(conn,x-(e.type==='422'?5.08:half),h-3.25))
+  const linkY=h-14.5-shiftRows(s.hub)
+  // Keep A/B and CAN centred between pins 1 and 2. On a 422 port
+  // the receiver pair (pins 3,4) is centred 1.25 mm right of x.
+  if(screw(e)){
+    const offset=e.type==='422'?7.5:conn.signals.length===4?3.5:1.75
+    add(terminal(conn,x-offset,h-8))
+  }else add(header(conn,x-(e.type==='422'?5.08:1.27),h-3.25))
   if(e.type==='422')x+=.625
   const cap=(i,a,b,l,r,v=false)=>add(passive(id.c(i),'100nF',x+a,y+b,l,r,v))
   if(e.part!=='3V3'&&!e.txHiZ)add(chip(e,x,y))
   if(e.type==='can'){
     cap(0,-1.375,-4.75,'GND','3V3')
     if(e.hwSilent)add(passive(id.bias,'10K',x+4.375,y+2.75,f('S'),'3V3'))
-    add(protection(id.esd,e,x,h-8.5))
+    add(protection(id.esd,e,x,h-(screw(e)?16:8.5)))
   }else if(e.type==='485'||e.type==='422'){
     const full=e.type==='422'
     cap(0,full?6.125:4.125,2.75,'3V3','GND')
@@ -70,7 +76,7 @@ function bank(s,e,x,y,add,port){
       passive(id.idle,'47K',x+6.875,y+.5,ref,remote?f('BIN'):f('DOUT'),true),
       passive(id.tx,'100R',x-4.875,y+5,f('BOUT'),f('JTX'),true),
       passive(id.rx,'100R',x+(remote?4.875:1.625),y+5,remote?f('BIN'):f('DOUT'),f('RX'),true),
-      header(port(id.link),x-3.81,h-14.5))
+      header(port(id.link),x-3.81,linkY))
   }else{
     const low=e.part==='3V3'
     if(!low){
@@ -80,7 +86,7 @@ function bank(s,e,x,y,add,port){
     }
     add(passive(id.tx,'100R',x-1.625,y+5,low?f('DIN'):f('BOUT'),f('JTX'),true),
       passive(id.rx,'100R',x+1.625,y+5,low?f('DOUT'):f('BIN'),f('RX'),true),
-      header(port(id.link),x-3.81,h-14.5))
+      header(port(id.link),x-3.81,linkY))
   }
   if(e.type==='232')add(passive(id.idle,'10K',x+.875,y-5.125,'3V3',f('DIN'),true))
   else if(e.type!=='uart'){
@@ -90,7 +96,7 @@ function bank(s,e,x,y,add,port){
   else if(!e.txHiZ)add(passive(id.bias,'10K',x-3.75,y-2.75,'3V3',f('DIN')))
   if(e.term){
     const mid=x+(e.type==='422'?.625:0)
-    const cy=h-14.5
+    const cy=linkY
     add(header(port(id.link),mid-4.25,cy))
     const a=mid+2.875,b=net(e,e.type==='can'?'H':e.type==='422'?'A':'B')
     add({ref:id.term,kind:'resistor',value:'120R',source:terminator,x:a,y:cy,price:.14,footprint:'R_1206_H',
@@ -104,7 +110,7 @@ function bank(s,e,x,y,add,port){
     for(const p of lamp.pads)p.y=mm(2*lamp.y-p.y)
     add(passive(id.limit,'2K2',xpos,3,'3V3',f('ALED'),true),lamp)
   }else if(e.led){
-    const level=h-36.5
+    const level=h-36.5-shiftRows(s.hub)
     const strip=passive(id.limit,'2K2',x+1.875,level,'3V3',f('ALED'))
     strip.footprint+='_R180'
     for(const p of strip.pads)p.x=mm(2*strip.x-p.x)
@@ -115,7 +121,7 @@ function bank(s,e,x,y,add,port){
 export function arrangeHub(s,parts,ports){
   const t=s.hub
   arrangeBench(s,parts,ports,t)
-  for(const e of t.io)bank(s,e,slotCenter(s.widthMm,t.io.length,e.slot),s.heightMm-26+s.placement.depth,
+  for(const e of t.io)bank(s,e,slotCenter(s.widthMm,t.io.length,e.slot),s.heightMm-26-shiftRows(t)+s.placement.depth,
     (...more)=>parts.push(...more),id=>ports.find(p=>p.ref===id))
   for(const c of parts)if(!c.source.lcsc&&c.source.maker==='YAGEO'&&orderCodes[c.source.mpn])
     c.source={...c.source,lcsc:orderCodes[c.source.mpn]}

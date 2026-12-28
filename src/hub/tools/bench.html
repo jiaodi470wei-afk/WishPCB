@@ -35,7 +35,7 @@ nav [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .pad{min-width:0;flex:1 1 48px;border-radius:8px;background:#163f47;color:white;text-align:center;padding:6px}
 .pad small{color:#bce2da;font-size:12px}.pad b{display:block;font:600 15px Consolas,monospace}
 .pad:before{content:'';display:block;width:12px;height:12px;background:#12333b;box-shadow:inset 0 0 0 3px #ffc970;margin:3px auto;border-radius:50%}
-.pad:first-child:before{border-radius:1px}.pill{font-size:13px;color:#026957;background:var(--pale);border-radius:20px;padding:4px 12px}
+.pad:first-child{outline:2px solid #d1953e;outline-offset:1px}.pill{font-size:13px;color:#026957;background:var(--pale);border-radius:20px;padding:4px 12px}
 .scroll{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}td,th{border-bottom:1px solid #e3eaea;padding:12px 10px;text-align:left}
 th{font-weight:600;color:var(--muted);white-space:nowrap;background:#f4f8f8}td:first-child{font-weight:600}
 input[type=number]{min-width:76px;width:98px;padding:8px}input:invalid{border-color:#ad3806}
@@ -51,17 +51,18 @@ input[type=number]{min-width:76px;width:98px;padding:8px}input:invalid{border-co
 footer{padding:18px 0;font-size:13px;color:var(--muted)}section[hidden]{display:none}
 @media(max-width:760px){main,header>div,nav{padding-left:14px;padding-right:14px}.grid{grid-template-columns:minmax(0,1fr)}.box,.port,.gauge{padding:15px}nav{gap:16px}nav button{font-size:14px}.alert{margin:14px 0}body{font-size:14px}.ports{gap:6px}.ports button{padding:7px}.pad{padding:4px}.flex{gap:6px}td,th{padding:9px}.calcs{grid-template-columns:repeat(2,minmax(0,1fr))}#stock{min-width:650px}}
 @media print{body{background:white;font-size:11pt}.subnav,button,.bar,footer{display:none}header{background:white;color:black;padding:0}header p,.logo strong{color:black}main,header>div{padding:0}section[hidden]{display:block}.port,.gauge,.check,.calcs,tr{break-inside:avoid}section+section{break-before:page}.scroll{overflow:visible}td,th{padding:4px;font-size:10pt}input[type=number]{min-width:0;width:80px}.calcs{grid-template-columns:repeat(3,minmax(0,1fr))}.pad{border:1px solid gray;color:black}.pad small{color:black}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ports{display:none}}
+/*PINSTYLE*/
 </style>
 <body>
 <header><div>
 <div class="flex"><div class="logo">愿板 <strong>WishPCB</strong></div><code id="version"></code></div>
 <h1 id="title">首板联调</h1><p id="desc"></p>
 </div></header>
-<div class="subnav"><nav aria-label="首板联调步骤"><button aria-pressed="true" data-page="wiring">01　接线与跳帽</button><button aria-pressed="false" data-page="traffic">02　吞吐试算</button><button aria-pressed="false" data-page="bringup">03　首板记录</button></nav></div>
+<div class="subnav"><nav aria-label="首板联调步骤"><button aria-pressed="true" data-page="wiring">01　接线与跳帽</button><button aria-pressed="false" data-page="traffic">02　吞吐试算</button><button aria-pressed="false" data-page="bringup">03　首板记录</button><button aria-pressed="false" data-page="pinout">接线卡</button></nav></div>
 <main>
 <div class="alert">限共地、短线、低压研发台架。断电后先核对地电位，再接信号。请勿接入汽车、工业现场或非共地系统。此工具只做离线核对，不会操作硬件。</div>
 <section id="wiring">
-<div class="box"><h2>从板子左侧开始找接口</h2><p>元件面向上，USB-B 插座朝右。下列 P 编号对应板框底边丝印，从左到右按实际位置排列。方焊盘为 1 脚。</p><div class="ports" id="strip"></div></div>
+<div class="box"><div class="flex"><h2>从板子左侧开始找接口</h2><button id="goPin">查看接线卡与焊盘</button></div><p>元件面向上，USB-B 插座朝右。下列 P 编号对应板框底边丝印，从左到右按实际位置排列。每组信号口左侧第一脚为 1 脚。焊盘均为圆形，请按丝印与脚号接线。</p><div class="ports" id="strip"></div></div>
 <div class="grid" id="cards"></div>
 <div class="box"><h2>供电、下载与许可</h2><p id="setup"></p><p id="arm"></p>
 <details open><summary>另备辅件</summary><p>下表按一套板计算，尚未计入单板贴装物料估价。需另备已知状态的协议对端和测试设备。</p>
@@ -93,6 +94,26 @@ footer{padding:18px 0;font-size:13px;color:var(--muted)}section[hidden]{display:
 <div id="tasks"></div>
 <div class="bar"><button class="primary" id="download">导出记录 CSV</button><button id="print">打印全部 / 保存为 PDF</button></div></div>
 </section>
+<section hidden id="pinout">
+<div class="pc-head">
+  <div><span class="pc-brand">愿板　WishPCB</span><h2 id="pc-title"></h2><p id="pc-id"></p></div>
+  <button class="primary" id="pc-print">打印接线卡 / 保存为 PDF</button>
+</div>
+<div class="pc-panel">
+  <div id="pc-art"></div>
+  <aside id="pc-aside">
+    <h3>元件面朝上，USB 向右</h3>
+    <p>底边各组信号口均从左向右编号。图中金色环标识 1 脚，实物请看丝印。</p>
+    <div id="pc-j2"></div>
+    <p>J2 的 3V3 仅作电压参考，下载器勿送电。J3 正常断开，SW1 复位。J1 接 USB-B 数据线并供电。</p>
+    <p id="pc-arm"></p>
+  </aside>
+</div>
+<div class="pc-live"><div><b id="pc-info" role="status"></b><p id="pc-net"></p></div><button id="pc-reset">显示全部</button></div>
+<div id="pc-ports"></div>
+<div class="pc-notes"><h3>接线前确认</h3><ul id="pc-checks"></ul></div>
+<div class="pc-end"><b id="pc-code"></b><span>焊盘位置按工程绘制，外形为示意，非等比加工图</span></div>
+</section>
 <footer>愿板 · 首板联调　所有数值估算、人工勾选和离线示例均不能代替原生审图、供应商确认或真实测试。</footer>
 </main>
 <script>
@@ -100,5 +121,6 @@ footer{padding:18px 0;font-size:13px;color:var(--muted)}section[hidden]{display:
 const model=/*MODEL*/
 /*CALC*/
 /*UI*/
+/*PINUI*/
 </script>
 </body></html>

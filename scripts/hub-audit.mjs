@@ -137,7 +137,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(['main','guard','compact','line','mount','lab'].includes(key)){
+  if(['main','guard','compact','line','mount','lab','wire'].includes(key)){
     const text=(key==='guard'?caseText.main:caseText[key])
       .replace('自动选层','四层板').replace('优化布局布线','常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
@@ -162,7 +162,29 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       usb:s.usbCenterY,minRadius:Math.min(...h.holes.map(o=>o.radius))}
     assert.ok(facts.support.minRadius>=facts.support.diameter/2+facts.support.requested)
   }
-  if(['swapic','boost','lab','lab2'].includes(key)){
+  if(['wire','clamp'].includes(key)){
+    const {accessTests:a}=mountModel(v),all=key==='clamp'
+    assert.equal(a.length,all?15:11)
+    assert.ok(a.every(t=>t.spare>=0&&t.nearest!==t.ref&&t.radius===2&&t.slope===.5))
+    assert.ok(v.checks.some(t=>t.id==='hub-tools'&&t.ok))
+    assert.deepEqual(s.hub.io.map(e=>e.slot),[0,1,2,3])
+    const parts=['JL102-35003G01','JL102-35005G01',all?'JL102-35004G01':'TSW-104-07-G-S','JL102-35003G01']
+    facts.connectors=parts.map((mpn,i)=>{
+      const ref='J'+(11+i),p=b.components.find(c=>c.ref===ref)
+      const screw=mpn.startsWith('JL102-')
+      assert.equal(p.source.mpn,mpn)
+      assert.equal(s.hub.io[i].connector,screw?'screw':'header')
+      const tests=a.filter(t=>t.ref===ref)
+      assert.equal(tests.length,screw?p.pads.length:0)
+      assert.deepEqual(tests.map(t=>t.net),screw?p.pads.map(q=>q.net):[])
+      const pitch=screw?3.5:2.54,drill=p.pads[0].drill
+      if(screw)assert.equal(drill,1.1)
+      assert.ok(p.pads.every((q,j)=>q.drill===drill&&Math.abs(q.x-p.pads[0].x-j*pitch)<1e-6))
+      return {ref,mpn,pins:p.pads.length,drill,pitch}
+    })
+    facts.tool={count:a.length,spare:Math.min(...a.map(t=>t.spare))}
+  }
+  if(['swapic','boost','lab','lab2','wire','clamp'].includes(key)){
     const needed=s.hub.io.filter(qualified)
     assert.equal(needed.length,2)
     assert.deepEqual(needed.map(e=>e.part),[key==='boost'?'THVD2450DR':'THVD2410DR','SN65HVD1470DR'])
@@ -187,9 +209,23 @@ export async function engineeringFacts(key,v,files,proof,image,base){
   if(key==='implicit')assert.equal(v.selection.defaults.length,4)
   if(key==='guard')facts.lockedJacks=fixedJacks(base,v)
   if(key==='swap'){
-    facts.lockedJacks=fixedJacks(base,v,['J13'])
     assert.deepEqual(s.hub.links.map(e=>e.type),['can','485','485','uart'])
     assert.equal(s.hub.links[2].rate,38400)
+  }
+  if(key==='clamp'){
+    assert.deepEqual({...s.hub.links[2],connector:'header'},base.v.spec.hub.links[2])
+    assert.equal(s.hub.links[2].connector,'screw')
+    for(const [from,to]of [[base.v.board,b],[b,base.v.board]]){
+      const delta=k=>strip(from[k]).filter(p=>!strip(to[k]).some(q=>equalObject(p,q)))
+      assert.deepEqual(delta('components').map(c=>c.ref),['J13'])
+      assert.deepEqual(delta('traces').map(t=>t.net).sort(),['GND','P3_REF','P3_RX','P3_TX'])
+      assert.deepEqual(delta('vias').map(t=>t.net),['GND'])
+    }
+  }
+  if(key==='clamp'||key==='swap'){
+    // The modified port owns its jumper. In clamp it stays in place but
+    // was deliberately not part of the nine explicitly locked objects.
+    facts.lockedJacks=fixedJacks(base,v,key==='clamp'?['J13','J23']:['J13'])
     for(const n of [0,1,3])assert.deepEqual(s.hub.links[n],base.v.spec.hub.links[n])
     const kept=k=>strip(base.v.board[k]).filter(a=>strip(b[k]).some(z=>equalObject(a,z))).length
     facts.kept={traces:kept('traces'),vias:kept('vias')}

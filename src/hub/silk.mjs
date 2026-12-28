@@ -1,3 +1,4 @@
+import {screw,isJL,shiftRows} from './connection.mjs'
 import {peerTag} from './lab-terms.mjs'
 import {ids,label} from './catalog.mjs'
 import {slotCenter} from './layout.mjs'
@@ -35,6 +36,25 @@ export function hubInk(c,b,g,{line,text,glyph,reserved}){
     return true
   }
   if(kind!=='header'||!/^J[12][1-4]$/.test(c.ref))return false
+  if(isJL(c)){
+    // The outer line marks the clearance envelope. Put the wire legend
+    // outside the plastic body, readable after hand assembly.
+    const w=body.width/2,h=body.height/2
+    line([[-w+.75,-h],[w,-h],[w,h],[-w,h],[-w,-h+.75],[-w+.75,-h]])
+    // line() translates footprint-relative coordinates. Text is absolute.
+    const one=c.pads[0].x-x
+    line([[one-.85,-4.5],[one+.85,-4.5],[one,-3.65],[one-.85,-4.5]])
+    for(const p of c.pads){
+      const name=p.net.split('_').at(-1)
+      const key=({GND:'G',Y:'Y+',Z:'Z-',A:'A+',B:'B-'})[name]??name
+      text(g,p.x,y+6.86,key,.9,.15)
+      const u=p.x-x
+      line([[u-1,4.8],[u-1,4.1],[u+1,4.1],[u+1,4.8]])
+    }
+    g.label={x:x-w+1.75,y:y-h-1.02}
+    reserved.push(glyph(g.label.x,g.label.y,c.ref,.82))
+    return true
+  }
   const end=body.width/2+.04,h=1.31
   line([[-end+.45,-h],[end,-h],[end,h],[-end,h],[-end,-h+.45],[-end+.45,-h]])
   line([[-end+2.58,-h],[-end+2.58,h]])
@@ -64,22 +84,22 @@ export function hubLegend(b,result,base,{text,free,box,glyph,reserved}){
   }
   const draw=(points,width=.155)=>base.paths.push({points,width})
   const center=i=>slotCenter(w,t.io.length,i)
-  const start=h-34
+  const row=h-shiftRows(t),start=row-34
   for(const e of t.io){
     const x=center(e.slot),ref=ids(e.i),title='P'+(e.i+1)+'   '+label[e.type].replace('-','')
     // The large port ID is a stable wire-side legend, independent of
     // whether MCU pin assignment permutes the connector order.
     const role=peerTag(e)
-    if(role)text(base,x,h-33,'P'+(e.i+1)+'  '+label[e.type].replace('-','')+'  '+role,1.02,.165)
-    else text(base,x,h-33,title,1.14,.18)
+    if(role)text(base,x,row-33,'P'+(e.i+1)+'  '+label[e.type].replace('-','')+'  '+role,1.02,.165)
+    else text(base,x,row-33,title,1.14,.18)
     if(e.slot){
       const sep=(center(e.slot-1)+x)/2
       draw([[sep,start],[sep,h-1.5]])
       reserved.push(box(sep,(start+h-1.5)/2,.35,h-1.5-start))
     }
     const left=x-9.25,right=x+9.25
-    draw([[left,h-33.95],[left,h-32.05],[left+1.12,h-32.05]],.2)
-    draw([[right,h-33.95],[right,h-32.05],[right-1.12,h-32.05]],.2)
+    draw([[left,row-33.95],[left,row-32.05],[left+1.12,row-32.05]],.2)
+    draw([[right,row-33.95],[right,row-32.05],[right-1.12,row-32.05]],.2)
     const led=seek(ref.led)
     if(led?.y===6.125){
       // A column of designators sits to the left of each light. The port ID
@@ -92,6 +112,10 @@ export function hubLegend(b,result,base,{text,free,box,glyph,reserved}){
       }
       mark(u,4.5625,'P'+(e.i+1),.96,.175)
     }else if(led&&led.y<10)mark(led.x,led.y+2.65,'P'+(e.i+1),.94,.15)
+    if(screw(e)){
+      if(e.type==='uart')mark(x+3.75,row-10.1,e.level==='ref'?'VREF IN':String(e.level).replace('.','V')+(Number.isInteger(e.level)?'V':''),.91)
+      continue
+    }
     if(e.type==='uart')mark(x+3.5,h-10.1,e.level==='ref'?'VREF IN':String(e.level).replace('.','V')+(Number.isInteger(e.level)?'V':''),.91)
     if(e.type==='422')mark(x-6.7,h-9.6,'Y+ Z-',.85)
     if(e.type==='485')mark(x,h-8.4,'A+   B-',.91)

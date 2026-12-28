@@ -58,6 +58,7 @@ export function allocate(r,d,pose){
   const io=r.links.map(({type,rate,level,format,peer},i)=>{
     const e={type,rate,i,...(level?{level}:{}),...(format?{format}:{})}
     if(peer)e.peer=peer
+    if(r.links[i].connector)e.connector=r.links[i].connector
     Object.assign(e,electricalParams(r.links[i]))
     if(type==='uart'&&r.txHiZ)e.txHiZ=true
     const choices=alternatives(e,r.silent)

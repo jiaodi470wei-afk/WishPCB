@@ -28,6 +28,7 @@ description: 在 WishPCB 仓库把一句硬件需求转成可编辑的嘉立创 
 - 对端明确写出「PLC 走 RS-485」才给相应的 `links` 项填 `peer:"PLC"`。设备名与物理口一一对应，支持范围见 `src/hub/lab-terms.mjs`。仅改速率时保留 `peer`。遇到重复名或未给信号制式时先核对，不从设备名推断制式或电平。
 - 电脑 USB 调试多个物理总线或逻辑串口用 `auto:true,hub:true`。把明示的 `links` 按需求顺序展开，`type` 用字符串 `can`、`485`、`422`、`232`、`uart`。最多一路经典 CAN 与三路串口，区分设备数与口数。RS-485 是半双工，RS-422 为全双工。
 - 只提取用户明示的速率 `rate`，单位 bit/s，串口格式用 `format`。仅 TTL 口设置 `level`，数值为 1.8、2.5、3.3、5 或跟随目标板参考的字符串 `ref`。省略的速率和电平由规划器补齐并列在设计假设中。多口速率归属不清时，不能静默补默认值或随意分配。
+- 指定螺钉端子或线缆直接拧紧时在对应的 `links` 项填 `connector:"screw"`，明确排针时填 `connector:"header"`。分别为 3.50 mm 和 2.54 mm。未指定则省略。差分口指 RS-485、RS-422 和 CAN。改速率时保留已指定的接头。
 - 只给 RS-485 端口填写明示的收发器对称共模范围，±20 V 对应 `cmV:20`。RS-485 与 RS-422 的缓边沿选型用 `slowEdge:true`，要求上升与下降时间均至少若干纳秒时用 `edgeNs` 正整数。归属有歧义时不要猜测，改速率保留原条件。器件限值不能作为整板允许的端口电压。
 - 自动选层用 `layerCount:"auto"`，明确板边次序用 `ordered:true`。按键许可、活动灯、端接与断联超时分别用 `armKey`、`activity`、`termination`、`idleMs`。TTL 发送端未许可时独立高阻、接收常开用 `txHiZ:true`。无此电路时要拔下 TX 跳帽才物理断开。USB 与对端共地，不能把共地调试器当成隔离产品。
 - 给尺寸上限用 `maxWidthMm`、`maxHeightMm`，精确板框用 `widthMm`、`heightMm`。尽量小用 `compact:true`。板框不包含接头外伸、插拔余量和壳壁。请按 `mechanical/` 核对板框与插座投影。

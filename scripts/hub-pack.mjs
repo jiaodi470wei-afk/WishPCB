@@ -22,7 +22,8 @@ const titles={
   line:'PLC、打印机、HMI 与控制器',shift:'保留铜线 · 按设备名改速率',
   mount:'四口联调 · 避让 7 mm 绝缘垫圈',
   swapic:'保留铜线 · 扩展共模与缓边沿',boost:'保留铜线 · 485 提速并保留共模要求',
-  lab:'紧凑四口 · 收发器与结构联合选型',lab2:'紧凑四口 · 固定双层对照版'
+  lab:'紧凑四口 · 收发器与结构联合选型',lab2:'紧凑四口 · 固定双层对照版',
+  wire:'四口联调 · 差分螺钉端子与 TTL 排针',clamp:'锁定改版 · 四口全部改用螺钉端子'
 }
 const text=name=>readFile(new URL('../src/hub/tools/'+name,import.meta.url),'utf8')
 export async function libraryPage(records){
@@ -46,6 +47,7 @@ export function summary({v,proof,files,zipped,image,facts}){
   const {key}=facts,{profile}=benchData(v)
   const ports=[...profile.ports].sort((a,b)=>a.slot-b.slot).map(e=>({
     code:'P'+(e.i+1),bus:caption(e),jack:e.jack,speed:e.speed,voltage:e.voltage,
+    connector:v.board.components.find(c=>c.ref===e.jack).source.mpn,
     pins:e.wires.join(' / '),part:e.part==='3V3'?'100 Ω 直连':e.part,tx:e.tx,rx:e.rx
   }))
   const ref=keyName(key)

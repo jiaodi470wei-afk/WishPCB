@@ -74,6 +74,21 @@ def artifacts(folder, row, cam, fit, solid, sheet, turn):
         require(sheet['parts'] == row['parts'] and sheet['nets'] == row['nets'], k)
         require(sheet['labels'] >= row['nets'] and sheet['runs'] >= 2*row['parts'] + sheet['labels'], k)
         require(sheet['minTextPt'] >= 5 and sheet['collisions'] == 0, k)
+        if 'tool' in row:
+            fit3 = z.read('fit-3d.html')
+            require(fit3 == (folder/'fit-3d.html').read_bytes(), k)
+            layout = json.loads(fit3.decode('utf-8').split('\nconst model=',1)[1].split('\n',1)[0])
+            tests = layout['accessTests']
+            require(len(tests) == row['tool']['count'], k)
+            require(all(t['spare'] >= 0 and t['radius'] == 2 and t['slope'] == .5 for t in tests), k)
+            require(min(t['spare'] for t in tests) == row['tool']['spare'], k)
+            require(len(row['connectors']) == len(row['ports']), k)
+            for info in row['connectors']:
+                jack = next(c for c in d['board']['components'] if c['ref'] == info['ref'])
+                require(jack['source']['mpn'] == info['mpn'] and len(jack['pads']) == info['pins'], k)
+                access = [(str(t['pin']), t['net']) for t in tests if t['ref'] == info['ref']]
+                want = [(str(p['number']), p['net']) for p in jack['pads']] if info['pitch']==3.5 else []
+                require(access == want and all(p['drill'] == info['drill'] for p in jack['pads']), k)
         step = z.read('mechanical/board-fit.step')
         require(step == (folder/'mechanical/board-fit.step').read_bytes(), k)
         require(solid['stepSha256'] == digest(step), k)
@@ -121,7 +136,7 @@ def merged(args):
     for label in ['npth', 'pth', 'locations']:
         require(sum(item[label] for item in fit) == meta[label], 'mechanical sum ' + label)
     keep = [k for k in configs if (type(k) is int) == args.matrix]
-    require(len(keep) == (467 if args.matrix else 26), 'incomplete series')
+    require(len(keep) == (467 if args.matrix else 28), 'incomplete series')
     require(set(keep) <= repeat.keys(), 'missing replays')
     rows = []
     for k in keep:

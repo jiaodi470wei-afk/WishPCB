@@ -30,7 +30,7 @@ export function differential(e,{point,pad}){
     if(full){
       const a=u+'.'+(9+i),z=j+'.'+(1+i)
       const [x,y]=xy(a),[v,t]=xy(z)
-      const left=v-(i?2.375:1.75),lead=1.25
+      const left=v-(i?(e.connector==='screw'?2.875:2.375):1.75),lead=1.25
       paths.push([a,z,[[x,y+lead],[left,y+lead+(x-left)],[left,t-1.75-(v-left)],[v,t-1.75]]])
     }
   }

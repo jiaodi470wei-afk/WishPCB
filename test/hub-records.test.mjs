@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {caseNames,caseText} from '../scripts/hub-qualify.mjs'
 import {revisions} from '../scripts/hub-cases.mjs'
+import {hardware} from '../src/hub/connection.mjs'
 import {transceivers,independent,extendedDrivers} from '../src/hub/catalog.mjs'
 const load=async name=>JSON.parse(await readFile(new URL('../docs/hub-'+name+'-20.json',import.meta.url),'utf8'))
 const digest=h=>assert.match(h,/^[0-9a-f]{64}$/)
@@ -80,11 +81,11 @@ function playback(v,repeat,loop){
   for(const k of ['ports','rx','tx'])assert.equal(loop[k],ports.length)
   assert.equal(loop.csvRows,ports.length*2)
 }
-test('通信台 · 26 次原生导出记录与 26 次重算、浏览器收发及锁定结果交叉核对',async()=>{
+test('通信台 · 28 次原生导出记录与 28 次重算、浏览器收发及锁定结果交叉核对',async()=>{
   const {configurations:cases,control}=await load('cases')
   assert.deepEqual(cases.map(v=>v.key),caseNames)
   assert.equal(control.mismatchBlocked,true)
-  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),91)
+  assert.equal(cases.reduce((n,v)=>n+v.ports.length,0),99)
   assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard','compact'])
   for(const v of cases){
     assert.equal(v.request,caseText[v.key])
@@ -172,6 +173,33 @@ test('通信台 · 26 次原生导出记录与 26 次重算、浏览器收发及
         assert.deepEqual(v.support,cases.find(c=>c.key==='mount').support)
       }
     }
+    if(v.key==='wire'||v.key==='clamp'){
+      const all=v.key==='clamp'
+      assert.deepEqual(v.size,[104,74])
+      assert.deepEqual([v.parts,v.pins,v.nets,v.layers,v.radius],[77,266,56,4,4])
+      assert.deepEqual(v.drivers.map(c=>c.mpn),['THVD2410DR','SN65HVD1470DR'])
+      assert.deepEqual(v.connectors.map(p=>p.mpn),['JL102-35003G01','JL102-35005G01',all?'JL102-35004G01':'TSW-104-07-G-S','JL102-35003G01'])
+      assert.deepEqual(v.connectors.map(p=>p.pins),[3,5,4,3])
+      for(const p of v.connectors.filter(e=>e.mpn.startsWith('JL102-')))assert.deepEqual([p.pitch,p.drill],[3.5,1.1])
+      assert.deepEqual(v.tool,{count:all?15:11,spare:1.255})
+      assert.deepEqual(v.ports.map(p=>p[0]),['485','422','uart','can'])
+      assert.deepEqual(v.ports.map(p=>p[5]),[1,2,3,4])
+      assert.equal(v.routing.signalVias,2)
+      assert.equal(v.routing.busVias,0)
+      assert.equal(v.routing.maxSkew,0)
+      assert.equal(v.support.requested,.5)
+      assert.ok(v.support.minRadius>=3.5)
+      assert.equal(v.unit,all?89.61:88.13)
+      if(all){
+        assert.deepEqual(v.lockedJacks,['J1','J11','J12','J14','J2','J21','J22','J24','J3'])
+        assert.deepEqual(v.kept,{traces:179,vias:76})
+        assert.deepEqual([v.routing.mm,v.routing.bends],[1162.76,155])
+      }else{
+        assert.deepEqual(v.repeat.trials,[[2,1389.02],[4,1174.81]])
+        assert.deepEqual([v.baseline.mm,v.baseline.bends,v.baseline.signalVias],[1188.75,187,10])
+        assert.deepEqual([v.routing.mm,v.routing.bends],[1174.81,152])
+      }
+    }
     if(v.key==='retime'){
       const p=v.preserved
       assert.deepEqual([p.connectors,p.traces,p.vias,p.plots.files],[10,187,81,16])
@@ -194,7 +222,7 @@ test('通信台 · 26 次原生导出记录与 26 次重算、浏览器收发及
 })
 test('通信台 · 物料记录的型号、订货号和链接相互对应',async()=>{
   const rows=await load('parts')
-  assert.equal(rows.length,43)
+  assert.equal(rows.length,46)
   assert.equal(new Set(rows.map(e=>e.lcsc)).size,rows.length)
   assert.equal(new Set(rows.map(e=>e.mpn)).size,rows.length)
   for(const p of rows){
@@ -204,7 +232,7 @@ test('通信台 · 物料记录的型号、订货号和链接相互对应',async
     assert.equal(p.product,p.mpn)
     assert.match(p.lcsc,/^C\d+$/)
   }
-  for(const {source}of [...transceivers,independent,...extendedDrivers]){
+  for(const {source}of [...transceivers,independent,...extendedDrivers,...hardware]){
     if(source.mpn==='3V3')continue
     assert.equal(rows.find(p=>p.lcsc===source.lcsc)?.mpn,source.mpn)
   }

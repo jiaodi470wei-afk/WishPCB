@@ -5,6 +5,7 @@ import {canon} from '../rail/quantities.mjs'
 import {lockText,preserveSlots} from './locks.mjs'
 import {parameters} from './config.mjs'
 import {phrasing,applySettings} from './phrases.mjs'
+import {connectorTerms} from './connector-terms.mjs'
 import {driverTerms,carryCriteria} from './driver-terms.mjs'
 import {readSupport} from './support.mjs'
 import {interfaceTerms,beforeCounts,byEndpoint,namedRevision,edgeOrder,hardLimits,explicitGating,detachedLevel} from './lab-terms.mjs'
@@ -195,6 +196,7 @@ function readLinks(text,old,put,issues,bound){
         const volts=levels[k]??level??current?.level
         const entry={type,...(list.length?{rate:list[k]??list[0]}:{}),...(format?{format}:{}),...(type==='uart'&&volts!=null?{level:volts}:{})}
         carryCriteria(current,entry)
+        if(current?.connector)entry.connector=current.connector
         if(current?.peer&&(current.type===type||bound.has(assigned)))entry.peer=current.peer
         if(assigned!==null)edit(assigned,entry,{type,rate:entry.rate,format:fmt,level})
         else{ports.push(entry);touched=true}
@@ -240,7 +242,8 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
   const out={auto:true,hub:true},issues=new Set(),refs=new Set()
   const bound=new Set()
   const driver=driverTerms(tidy(raw),issues,prior?.hub)
-  const t=preserveSlots(namedRevision(driver.text,prior?.hub,issues,bound),prior?.hub,issues)
+  const socket=connectorTerms(driver.text,issues)
+  const t=preserveSlots(namedRevision(socket.text,prior?.hub,issues,bound),prior?.hub,issues)
   const put=(k,v)=>{
     if(Object.hasOwn(out,k)&&!same(out[k],v))issues.add('条件矛盾，请核对 '+k+'。')
     out[k]=v;return ''
@@ -329,6 +332,10 @@ export function parseHub(raw,{readLocks,isRevision,prior}){
     const next=driver.apply(out.links??prior?.hub?.links)
     if(next)out.links=next
   }
+  if(socket.apply){
+    const next=socket.apply(out.links??prior?.hub?.links)
+    if(next)out.links=next
+  }
   explicitGating(t,out.links??prior?.hub?.links,issues)
   const locks=lockText(t,prior?.hub,out,issues)
   readLocks(locks.replace(/(?:优化|美化|规整)(?:布局(?:和|与|、)?)?(?:布线|走线)/g,''),refs,issues,put,isRevision)
@@ -343,6 +350,7 @@ export function hubPrompt(revision){
   return ['只返回 JSON。USB 串行调试台用 auto:true, hub:true。links 按输入顺序展开为 {type,rate}，type 为 can、485、422、232、uart 字符串。未写速率时不传 rate，明示则换成 bit/s。',
     '串口按原文给 format，8N1、8N2、8E1、8O1。仅明确 TTL 电平时给 level 数字 1.8、2.5、3.3、5 或 ref（外部参考）。不猜器件或默认值。',
     '单口明示的 RS485 收发器共模输入要求 ±X V 写入相应 links 条目的 cmV:X。485 或 422 选缓边沿给 slowEdge:true，差分输出上升和下降时间下限明确给出时写 edgeNs（ns）。',
+    '明确信号口需要直接拧线或螺钉端子时在相应 links 条目给 connector:"screw"，明确保留排针时给 connector:"header"。仅支持 3.5 mm 螺钉式或 2.54 mm 直排针。',
     '只在明确指名设备与特定端口时，在对应 links 对象上传 peer，如 PLC、HMI、打印机、控制器。改速率保留原来的 peer。',
     '要求尽量紧凑才传 compact:true。明确上限传 maxWidthMm / maxHeightMm，确切宽高传 widthMm / heightMm。',
     'TTL 发送按许可独立高阻、接收常开用 txHiZ:true。',

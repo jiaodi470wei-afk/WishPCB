@@ -72,7 +72,7 @@ function searchTerms(input){
   return r=>fit.accept(r.fit)&&accept(r.info)&&rules.every(test=>test(r))&&[...counts].every(([t,n])=>r.info.ports.filter(([p])=>t===p).length===n)&&terms.every(t=>values.get(r.ref).includes(t))
 }
 const values=new Map(records.map(r=>[r.ref,normalize([r.title,r.ref,r.id,r.info.mcu,r.info.firmware.profile,r.prompt,...r.info.endpoints??[],...r.modes.values(),
-  ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack])].join('·'))]))
+  ...r.ports.flatMap(q=>[q.bus,q.voltage,q.part,q.speed,q.jack,q.connector,q.connector?.startsWith('JL102-')?'螺钉端子 螺丝端子 3.5mm':'排针 2.54mm'])].join('·'))]))
 const count=records.filter(r=>r.group==='matrix').length
 const number=new Set(records.map(r=>r.info.mcu)).size
 $('stats').innerHTML=[[records.length,'份原生工程'],[number,'款主控'],[count,'种前端组合']].filter(([n])=>n).map(([n,s])=>'<small><b>'+n+'</b>'+s+'</small>').join('')
@@ -112,7 +112,7 @@ function select(r,scroll=false){
   $('type').textContent=(r.group==='case'?(parent?'增量改版':'典型需求'):'组合 '+r.ref.slice(1))+'　/　'+f.layers+' 层　/　'+r.id
   $('proof').textContent='原生 ERC '+p.erc+'　DRC '+p.drc+'　网表一致'
   $('fitDetail').textContent='板框 '+f.size.join(' × ')+' mm，'+(f.radius?'R'+f.radius:'直角')+'。四孔 Ø'+r.fit.drill+' mm，居中绝缘支承外径上限 '+(Math.floor(200*r.fit.radius+1e-7)/100).toFixed(2)+' mm，尚未扣除装配余量。按实际大小打印，核量 50 mm 标尺。DXF 以左下角为原点，接口图仅供叠合。USB-B 向右伸出 2.81 mm，另留插头和线材空间。'
-  const links={solid:'fit-3d.html',fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',
+  const links={solid:'fit-3d.html',fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',pinout:'bench.html#pinout',
     console:'firmware/link.html',map:'channel-map.csv',stock:'procurement.csv',extras:'accessories.csv'}
   for(const [id,tail]of Object.entries(links))$(id).href=r.folder+'/'+tail
   for(const [k,id]of ['outline','access'].entries()){
@@ -122,7 +122,7 @@ function select(r,scroll=false){
   $('facts').innerHTML=[['主控',f.mcu],['板框',f.size.join(' × ')+' mm'],['圆角','R'+f.radius+' mm'],
     ['元件 / 网络',f.parts+' / '+f.nets],['单板物料',money(r)],['信号过孔',q.signalVias+' 个'],['固件配置码',u.profile]]
     .map(([k,s],i)=>'<div><span>'+k+'</span><b class="'+(!i?'part':'')+'">'+escapeHTML(s)+'</b></div>').join('')
-  $('links').innerHTML=r.ports.map(c=>'<tr><td>'+escapeHTML(c.code+' · '+c.jack)+(f.endpoints?'<br><small>'+escapeHTML(f.endpoints[Number(c.code.slice(1))-1])+'</small>':'')+'</td><td>'+escapeHTML(c.bus)+
+  $('links').innerHTML=r.ports.map(c=>'<tr><td>'+escapeHTML(c.code+' · '+c.jack)+(c.connector?'<br><small>'+escapeHTML(c.connector)+'</small>':'')+(f.endpoints?'<br><small>'+escapeHTML(f.endpoints[Number(c.code.slice(1))-1])+'</small>':'')+'</td><td>'+escapeHTML(c.bus)+
     (c.voltage&&c.bus!=='3.3 V TTL'?'<br><small>'+escapeHTML(c.voltage)+'</small>':'')+'</td><td>'+[c.pins,c.speed,c.part,c.tx+' / '+c.rx].map(escapeHTML).join('</td><td>')+'</td></tr>').join('')
   const rail=$('guardrails'),peer=byId(r.peer)
   rail.replaceChildren()
@@ -158,6 +158,7 @@ function select(r,scroll=false){
       f.connectionTest.joined+' 对应导通、'+f.connectionTest.separate+' 对应绝缘的裸板测点及检查表。']]:[]),
     ...(f.assembly?[['装配图',f.assembly.smd+' 颗贴片，'+f.assembly.tht+' 颗通孔件，'+f.assembly.unique+' 种料号。'+
       (f.assembly.different.length?'同料不同方向请逐一核对 '+f.assembly.different.join('、')+'。':'请核对器件方向。')]]:[]),
+    ...(f.tool?[['端子拧线空间','检查了 '+f.tool.count+' 个螺钉，按直径 4 mm 工具杆估算，与相邻器件的最小余量下界 '+f.tool.spare+' mm。在 3D 装配页可逐点查看，仍需实物试装。']]:[]),
     ...(f.drivers??[]).map(d=>[d.port+' · '+d.mpn,d.summary+'仅限收发器选型，全板限共地低压。']),
     ['铜线',q.mm+' mm，'+q.traces+' 条走线，原生 '+p.segments+' 个线段，'+q.bends+' 处转角，'+q.signalVias+' 个信号过孔，共 '+q.vias+' 个过孔。'],
     ['参考地',p.groundAreaMm2+' mm²'+(p.powerAreaMm2?'，3V3 '+p.powerAreaMm2+' mm²':'')+'。USB 回流检查略过插座起始的通孔避空。'],

@@ -247,7 +247,8 @@ export function testCircuits(files,profile){
     const lines=ctl?['L','H']:mode==='HALF'?['A','B']:mode==='FULL'?['Y','Z','B','A']:
       logic&&devices.get(h)?.size===4?['TX','RX','REF']:['TX','RX']
     check([...lines,'GND'].join('/')===e.wires.join('/'),out+' 外部针序')
-    fixed(h,header(lines.length+1),...lines.map(role),G)
+    const connector=e.connector==='screw'?'JL102-3500'+(lines.length+1)+'G01':header(lines.length+1)
+    fixed(h,connector,...lines.map(role),G)
     let driver,receiver,control
     const txTitle='发 '+gpio(d.tx),rxTitle='收 '+gpio(d.rx)
     const txInput=n=>{driver=chip(n)}

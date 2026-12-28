@@ -1,3 +1,4 @@
+import {screw,socketName,usesBlocks} from './connection.mjs'
 import {conditions,qualified,limitsNote} from './electrical.mjs'
 import {peerLabel,peerTag} from './lab-terms.mjs'
 import {label,rateText,levelText,alternatives,lines,ids,jumper,splitRx} from './catalog.mjs'
@@ -19,12 +20,13 @@ function wiring(e){
       (e.txHiZ?'发送由 '+e.en+' 控制，OE 下拉。复位和未许可时 TX 高阻，RX 常开。短接 '+link+' 后仍需许可，拔帽可断开 TX。':
       '拔除 '+link+' 可物理断开发送，短接后 TX 空闲时仍为高。')
   }[e.type]
-  return (e.peer?e.peer+'（'+peerTag(e)+'）。':'')+base+conditions(e)+(e.term?link+' 短接加 120 Ω'+(e.type==='422'?'，仅对接收端有效。':'，仅总线末端使用。'):'')
+  return (e.connector?socketName(e)+'。':'')+(e.peer?e.peer+'（'+peerTag(e)+'）。':'')+base+conditions(e)+(e.term?link+' 短接加 120 Ω'+(e.type==='422'?'，仅对接收端有效。':'，仅总线末端使用。'):'')
 }
 export function hubTips(s){
   const t=s.hub
   const ends=[...t.io].sort((a,b)=>a.slot-b.slot)
   return [
+    ...(usesBlocks(t)?[['接线端子',t.io.filter(screw).map(e=>name(e)+' · '+ids(e.i).j+' '+pins(e).join(' / ')).join('，')+'。从元件面看，进线侧朝下板边，螺钉一侧靠板内。按左至右接线，断电操作。另核实拧线工具、剥线与机壳空间。']]:[]),
     ...(t.io.some(qualified)?[['收发器选型',t.io.filter(qualified).map(e=>name(e)+' '+conditions(e)).join(' ')+limitsNote]]:[]),
     ['USB 链路','J1 用带数据线的 USB-B 线连接电脑，CH340N 占用 USART1。烧录仍用 J2。核对 D4 及 U9 方向，实测枚举、串口、掉电、满载供电电压和温升。'],
     ['接线顺序','仅用于短线共地低压研发台架。先核对地电位，断电接地再接信号。不要接汽车、工业现场、非共地或带浪涌线路。本板无隔离。元件面朝上、USB 朝右，底边从左至右为 '+ends.map(e=>name(e)+peerLabel(e)+' '+ids(e.i).j).join('、')+'。'],
@@ -70,6 +72,6 @@ export function hubFiles(b,t,csv){
   })
   const options=t.io.flatMap(e=>alternatives(e,t.silent).map(c=>[name(e),label[e.type],c.part+(c.count===2?' × 2':''),c.speed,c.price,
     c.part===e.part?'选用':c.reason?'排除':'备选',c.reason||(c.part===e.part?conditions(e)||'满足约束，按估价择优':'成本排序靠后')]))
-  return {'channel-map.csv':csv([['逻辑端口','从左第几口','排针','从1脚起','协议','电平','速率','接口方案','外设','发送','接收','使能','活动灯','复用','外设频率 Hz','分频','波特率误差 ppm','BS1','BS2','SJW','采样点 %','跳帽','接线'],...channels]),
+  return {'channel-map.csv':csv([['逻辑端口','从左第几口',usesBlocks(t)?'接口':'排针','从1脚起','协议','电平','速率','接口方案','外设','发送','接收','使能','活动灯','复用','外设频率 Hz','分频','波特率误差 ppm','BS1','BS2','SJW','采样点 %','跳帽','接线'],...channels]),
     'transceiver-options.csv':csv([['端口','类型','候选器件','设计采用速率上限 bit/s',t.txHiZ?'本口收发器合计 元':'单价估算 元','状态','依据'],...options])}
 }

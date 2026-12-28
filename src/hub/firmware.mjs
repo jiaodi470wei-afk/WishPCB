@@ -61,9 +61,10 @@ export function hubSources(b,s){
 }
 
 export function linkFor(s){
+  const app=s.hub.io.some(e=>e.connector==='screw')?source('link.mjs').replace('排针按 1 脚开始排列','接线按 1 脚开始排列'):source('link.mjs')
   return source('link.html').replace('/*PROFILE*/',()=>JSON.stringify(hubProfile(s)))
     .replace('/*CODEC*/',()=>source('codec.mjs').replace(/^export /gm,''))
-    .replace('/*APP*/',()=>source('link.mjs').replace('/*TTL_POLICY*/',s.hub.txHiZ?
+    .replace('/*APP*/',()=>app.replace('/*TTL_POLICY*/',s.hub.txHiZ?
       'TTL 未许可及复位时 TX 高阻，RX 常开。拔帽可额外断开 TX。带 REF 的端口需接目标板参考电源。':
       'TTL 口拔掉 TX 跳帽才是物理断开发送。REF 接目标板参考电源，严禁反供。'))
 }

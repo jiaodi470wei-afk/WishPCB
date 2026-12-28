@@ -182,6 +182,65 @@ function fitGeometry(m){
     cylinder(o.x,o.y,3.54,4.85,1.72,0x252931,32)
     cylinder(o.x,o.y,4.85,5,1.6,0x3d4349,32)
   }
+  // Nominal 3.50 mm terminal block. The two sloping faces show the wire
+  // entries and access to the clamp screws. STEP uses the wider envelope.
+  function terminal(o){
+    const green=0x409979,lip=0x55b68b,inside=0x153832
+    const width=3.5*o.pins.length+.26,a=o.x-width/2,b=o.x+width/2
+    // CCW in the y,z plane. Wire side faces the lower board edge (y=0).
+    const profile=[[-5.7,0],[4.3,0],[4.3,5.94],[1.52,9.78],[-2.08,8.64],[-5.7,6.12]]
+    const side=x=>profile.map(([y,z])=>[x,o.y+y,z])
+    const left=side(a),right=side(b)
+    face(green,...left.toReversed())
+    face(green,...right)
+    for(const i of [0,1,3,5]){
+      const j=(i+1)%6
+      face(i===3?lip:green,left[i],left[j],right[j],right[i])
+    }
+    for(const i of [2,4]){
+      const [y,z]=profile[i],[v,h]=profile[i+1]
+      const span=Math.hypot(v-y,h-z),dy=(v-y)/span,dz=(h-z)/span
+      const point=(x,t,d=0)=>[x,o.y+y+t*dy+d*dz,z+t*dz-d*dy]
+      const panel=(x0,t0,x1,t1,c,d=0)=>face(c,point(x0,t0,d),point(x0,t1,d),point(x1,t1,d),point(x1,t0,d))
+      for(const {x} of o.pins){
+        const l=Math.max(a,x-1.75-(x===o.pins[0].x?.13:0))
+        const r=Math.min(b,x+1.75+(x===o.pins.at(-1).x?.13:0))
+        const u=span/2
+        if(i===2){
+          // An annulus around a recessed, slotted screw head. Work in
+          // the local coordinates of the inclined housing face.
+          const circle=(radius,d)=>Array.from({length:32},(_,j)=>{
+            const t=j*Math.PI/16+Math.PI/4,dx=Math.cos(t),dt=Math.sin(t)
+            const m=radius??1.75/Math.max(Math.abs(dx),Math.abs(dt))
+            return point(x+m*dx,u+m*dt,d)
+          })
+          if(x-l>1.751)panel(l,0,x-1.75,span,green)
+          if(r-x>1.751)panel(x+1.75,0,r,span,green)
+          panel(x-1.75,0,x+1.75,u-1.75,green)
+          panel(x-1.75,u+1.75,x+1.75,span,green)
+          sides(circle(null,0),circle(1.45,0),green,true)
+          sides(circle(1.45,0),circle(1.32,-.18),lip,true)
+          sides(circle(1.32,-.18),circle(1.32,-.73),inside,true)
+          face(inside,...circle(1.32,-.73).reverse())
+          sides(circle(1.12,-.73),circle(1.12,-.47),steel,true)
+          face(steel,...circle(1.12,-.47).reverse())
+          panel(x-.17,u-1.09,x+.17,u+1.09,0x39413e,-.45)
+          panel(x-.68,u-.09,x+.68,u+.09,0x39413e,-.448)
+        }else{
+          panel(l,0,r,u-1.45,green)
+          panel(l,u+1.45,r,span,green)
+          panel(l,u-1.45,x-1.42,u+1.45,green)
+          panel(x+1.42,u-1.45,r,u+1.45,green)
+          const slot=(k,d)=>[point(x-k,u-k,d),point(x-k,u+k,d),point(x+k,u+k,d),point(x+k,u-k,d)]
+          sides(slot(1.43,0),slot(1.05,-.35),0x2d8868)
+          sides(slot(1.05,-.35),slot(1.05,-2.2),inside)
+          face(dark,...slot(1.05,-2.2))
+          panel(x-.88,u+.36,x+.88,u+.93,steel,-1.35)
+        }
+      }
+    }
+    for(const {x,y} of o.pins)block(x-.425,y-.25,x+.425,y+.25,-3.5,.06,steel,.04)
+  }
   function header(o){
     for(const p of o.pins){
       const x=p.x,y=p.y
@@ -233,11 +292,12 @@ function fitGeometry(m){
       owner=i+1
       if(p.kind==='usb')usb(p)
       else if(p.kind==='key')key(p)
+      else if(p.kind==='terminal')terminal(p)
       else if(p.kind==='header')header(p)
       else if(p.pins.length>2)chip(p)
       else passive(p)
       for(const d of p.pins)if(d.d){
-        if(p.kind!=='header')cylinder(d.x,d.y,-t-1.2,.12,d.d*.29,steel,10)
+        if(p.kind!=='header'&&p.kind!=='terminal')cylinder(d.x,d.y,-t-1.2,.12,d.d*.29,steel,10)
         const larger=ring(d.x,d.y,-t-.04,d.w*.43,12)
         const smaller=ring(d.x,d.y,-t-.56,d.d*.43,12)
         sides(smaller,larger,0xb4bdbe)
@@ -251,6 +311,18 @@ function fitGeometry(m){
     }
   })
   owner=0
+  for(const [index,test] of (m.accessTests??[]).entries()){
+    batch('tool'+index,()=>{
+      const [x,y,z]=test.point
+      const dy=3.84/Math.hypot(3.84,2.78),dz=2.78/Math.hypot(3.84,2.78)
+      const disc=(travel,r)=>ring(0,0,0,r,32).map(([u,v])=>[x+u,y+dy*travel+dz*v,z+dz*travel-dy*v])
+      // Only the checked shank and a short bit are drawn. No handle.
+      solid(disc(-.44,.72),disc(1.55,.72),steel)
+      solid(disc(1.55,.72),disc(4.15,test.radius),0xa2b3bd)
+      solid(disc(4.15,test.radius),disc(28,test.radius),steel)
+      for(const t of [6,25])solid(disc(t,test.radius+.01),disc(t+.85,test.radius+.01),0xea853c)
+    })
+  }
   return {buffer:new Float32Array(data),attrs,batches}
 }
 
@@ -344,7 +416,7 @@ void main(){
     const batch=source.batches[name]
     gl.drawArrays(gl.TRIANGLES,batch.offset,batch.n)
   }
-  return (cam,mode,owner)=>{
+  return (cam,mode,owner,tool=-1)=>{
     const {right,up,eye,center,x,y,scale,w,h}=cam
     gl.viewport(0,0,canvas.width,canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -361,5 +433,6 @@ void main(){
     }
     show('board')
     if(mode!=='bare')show(mode==='space'?'envelopes':'parts')
+    if(tool>=0&&mode==='assembly')show('tool'+tool)
   }
 }
