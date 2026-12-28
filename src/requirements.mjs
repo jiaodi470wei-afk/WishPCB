@@ -1,6 +1,7 @@
 import {parseWish} from './intent.mjs'
 import {estimateSurface} from './console/plan.mjs'
 import {priorities} from './rail/resources.mjs'
+import {requestedText} from './hub/electrical.mjs'
 import {estimateHub} from './hub/plan.mjs'
 import {label as protocol,rateText,levelText,inferred,linkDefaults} from './hub/catalog.mjs'
 import {estimateMeter} from './rail/plan.mjs'
@@ -41,7 +42,7 @@ export async function understand(prompt,previous){
     if(f.maxHeightMm)labels.push('板高 ≤ '+f.maxHeightMm+' mm')
     for(const [i,entry] of (f.links??[]).entries()){
       const e=linkDefaults(entry)
-      labels.push('P'+(i+1)+(e.peer?' · '+e.peer:'')+' · '+protocol[e.type]+' '+rateText(e)+' '+levelText(e)+(inferred(entry,i)?' · 含自动配置':''))
+      labels.push('P'+(i+1)+(e.peer?' · '+e.peer:'')+' · '+protocol[e.type]+' '+rateText(e)+' '+levelText(e)+(requestedText(e)?' · '+requestedText(e):'')+(inferred(entry,i)?' · 含自动配置':''))
     }
     for(const [key,name] of [['txHiZ','TTL 发送高阻'],['armKey','许可键'],['activity','活动灯'],['termination','120 Ω 端接'],['indicator','状态灯']])
       if(f[key]!==undefined)labels.push((f[key]?'带':'无')+name)

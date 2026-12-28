@@ -1,3 +1,4 @@
+import {conditions,qualified,limitsNote} from './electrical.mjs'
 import {peerLabel,peerTag} from './lab-terms.mjs'
 import {label,rateText,levelText,alternatives,lines,ids,jumper,splitRx} from './catalog.mjs'
 import {pathQuality} from './check.mjs'
@@ -18,12 +19,13 @@ function wiring(e){
       (e.txHiZ?'发送由 '+e.en+' 控制，OE 下拉。复位和未许可时 TX 高阻，RX 常开。短接 '+link+' 后仍需许可，拔帽可断开 TX。':
       '拔除 '+link+' 可物理断开发送，短接后 TX 空闲时仍为高。')
   }[e.type]
-  return (e.peer?e.peer+'（'+peerTag(e)+'）。':'')+base+(e.term?link+' 短接加 120 Ω'+(e.type==='422'?'，仅对接收端有效。':'，仅总线末端使用。'):'')
+  return (e.peer?e.peer+'（'+peerTag(e)+'）。':'')+base+conditions(e)+(e.term?link+' 短接加 120 Ω'+(e.type==='422'?'，仅对接收端有效。':'，仅总线末端使用。'):'')
 }
 export function hubTips(s){
   const t=s.hub
   const ends=[...t.io].sort((a,b)=>a.slot-b.slot)
   return [
+    ...(t.io.some(qualified)?[['收发器选型',t.io.filter(qualified).map(e=>name(e)+' '+conditions(e)).join(' ')+limitsNote]]:[]),
     ['USB 链路','J1 用带数据线的 USB-B 线连接电脑，CH340N 占用 USART1。烧录仍用 J2。核对 D4 及 U9 方向，实测枚举、串口、掉电、满载供电电压和温升。'],
     ['接线顺序','仅用于短线共地低压研发台架。先核对地电位，断电接地再接信号。不要接汽车、工业现场、非共地或带浪涌线路。本板无隔离。元件面朝上、USB 朝右，底边从左至右为 '+ends.map(e=>name(e)+peerLabel(e)+' '+ids(e.i).j).join('、')+'。'],
     ...ends.map(e=>[name(e)+' · '+label[e.type]+' · '+rateText(e),ids(e.i).j+' 从 1 脚起 '+pins(e).join(' / ')+'。'+wiring(e)]),
@@ -51,6 +53,8 @@ export function hubReport(b,t){
     '| 端口 | 外设 | 元件 | TX / RX | 控制 | 速率与时钟 |','|---|---|---|---|---|---|',
     ...t.io.map(e=>'| '+[name(e)+peerLabel(e)+' '+label[e.type]+' '+levelText(e),mode(e),chip(e),e.tx+' / '+e.rx,e.en??'—',
       rateText(e)+' · '+(e.type==='can'?'采样点 '+e.timing.samplePct+'%':e.timing.ppm+' ppm')].join(' | ')+' |'),'',
+    ...t.io.filter(qualified).map(e=>'- '+name(e)+' '+e.part+'。'+conditions(e)),
+    ...(t.io.some(qualified)?['- '+limitsNote,'']:[]),
     ...q.pairs.map(a=>'- '+a.nets.join(' / ')+' 为 '+a.mm.join(' / ')+' mm，中心线累计差 '+a.skew+' mm。'),
     ...(q.pairs.length?['- 分支计入总长。线长差不是差分阻抗或传播延迟实测值。']:[]),
     ...(q.pump?['- 电荷泵单网最长 '+q.pump+' mm，全部在顶层。']:[]),'',
@@ -65,7 +69,7 @@ export function hubFiles(b,t,csv){
       jumper(e)?g.link+' '+(e.term?'120 Ω':'TX'):'',wiring(e)]
   })
   const options=t.io.flatMap(e=>alternatives(e,t.silent).map(c=>[name(e),label[e.type],c.part+(c.count===2?' × 2':''),c.speed,c.price,
-    c.part===e.part?'选用':c.reason?'排除':'备选',c.reason||(c.part===e.part?'满足约束，按估价择优':'成本排序靠后')]))
+    c.part===e.part?'选用':c.reason?'排除':'备选',c.reason||(c.part===e.part?conditions(e)||'满足约束，按估价择优':'成本排序靠后')]))
   return {'channel-map.csv':csv([['逻辑端口','从左第几口','排针','从1脚起','协议','电平','速率','接口方案','外设','发送','接收','使能','活动灯','复用','外设频率 Hz','分频','波特率误差 ppm','BS1','BS2','SJW','采样点 %','跳帽','接线'],...channels]),
     'transceiver-options.csv':csv([['端口','类型','候选器件','设计采用速率上限 bit/s',t.txHiZ?'本口收发器合计 元':'单价估算 元','状态','依据'],...options])}
 }

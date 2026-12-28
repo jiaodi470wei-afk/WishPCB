@@ -20,7 +20,9 @@ const titles={
   duplex:'紧凑四口 · 全双工与半双工联调',mini:'紧凑两层 · 485 与逻辑串口',
   swap:'原位替换 · 增加一路 485',retime:'保留铜线 · 改总线参数',
   line:'PLC、打印机、HMI 与控制器',shift:'保留铜线 · 按设备名改速率',
-  mount:'四口联调 · 避让 7 mm 绝缘垫圈'
+  mount:'四口联调 · 避让 7 mm 绝缘垫圈',
+  swapic:'保留铜线 · 扩展共模与缓边沿',boost:'保留铜线 · 485 提速并保留共模要求',
+  lab:'紧凑四口 · 收发器与结构联合选型',lab2:'紧凑四口 · 固定双层对照版'
 }
 const text=name=>readFile(new URL('../src/hub/tools/'+name,import.meta.url),'utf8')
 export async function libraryPage(records){

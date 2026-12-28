@@ -34,6 +34,7 @@ for(const entry of records){
 }
 if(byId('main')&&byId('guard')){byId('main').peer='guard';byId('guard').peer='main'}
 // Port multiplicity is exact. Additional unmentioned interface types are OK.
+const otherStack={lab:'lab2',lab2:'lab'}
 const endpointNames=[...new Set(records.flatMap(r=>r.info.endpoints??[]))]
 function searchTerms(input){
   const terms=[],counts=new Map(),rules=[]
@@ -136,6 +137,13 @@ function select(r,scroll=false){
     link.textContent=peer.info.highImpedance?'查看对应高阻版 ↗':'查看对应跳帽版 ↗'
     rail.append('　',link)
   }
+  const other=byId(otherStack[r.ref])
+  if(other){
+    const link=document.createElement('a')
+    link.id='otherStack';link.href='#'+other.ref
+    link.textContent='相同功能的'+other.info.layers+'层版 · '+other.info.routing.mm+' mm / '+other.info.routing.signalVias+' 个信号过孔 ↗'
+    rail.append('　',link)
+  }
   $('request').textContent=parent?'在原版上追加的需求':'输入需求'
   $('parent').textContent=parent?'先看父版 · '+parent.title+' ↗':''
   if(parent)$('parent').href='#'+parent.ref
@@ -150,6 +158,7 @@ function select(r,scroll=false){
       f.connectionTest.joined+' 对应导通、'+f.connectionTest.separate+' 对应绝缘的裸板测点及检查表。']]:[]),
     ...(f.assembly?[['装配图',f.assembly.smd+' 颗贴片，'+f.assembly.tht+' 颗通孔件，'+f.assembly.unique+' 种料号。'+
       (f.assembly.different.length?'同料不同方向请逐一核对 '+f.assembly.different.join('、')+'。':'请核对器件方向。')]]:[]),
+    ...(f.drivers??[]).map(d=>[d.port+' · '+d.mpn,d.summary+'仅限收发器选型，全板限共地低压。']),
     ['铜线',q.mm+' mm，'+q.traces+' 条走线，原生 '+p.segments+' 个线段，'+q.bends+' 处转角，'+q.signalVias+' 个信号过孔，共 '+q.vias+' 个过孔。'],
     ['参考地',p.groundAreaMm2+' mm²'+(p.powerAreaMm2?'，3V3 '+p.powerAreaMm2+' mm²':'')+'。USB 回流检查略过插座起始的通孔避空。'],
     ...(r.ports.some(e=>/CAN|485|422/.test(e.bus))?[['外部差分线','最大中心线长度差 '+q.maxSkew+' mm，'+q.busVias+' 个换层孔。未测量阻抗。']]:[]),

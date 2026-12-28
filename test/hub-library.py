@@ -94,20 +94,37 @@ with sync_playwright() as pw:
                     p.click('#clear')
                     p.fill('#search','左起 RS-485 232 422 CAN R4')
                     with_mount=any(r['key']=='mount' for r in rows)
-                    assert items.count()==2+with_mount
+                    tuned=any(r['key']=='swapic' for r in rows)
+                    assert items.count()==2+with_mount+2*tuned
                     p.fill('#search','PLC 9600 8E1 控制器跑 250k')
-                    assert items.count()==1+with_mount and items.first.get_attribute('data-key')=='line'
+                    assert items.count()==1+with_mount+tuned and items.first.get_attribute('data-key')=='line'
                     if with_mount:
                         p.fill('#search','PLC 9600 垫圈7mm 单侧0.25mm')
-                        assert items.count()==1 and items.first.get_attribute('data-key')=='mount'
+                        assert items.count()==1+tuned and items.first.get_attribute('data-key')=='mount'
                         assert '7.58 mm' in p.inner_text('#fitDetail')
                         p.fill('#search','PLC 9600 垫圈7mm 单侧0.3mm')
                         assert items.count()==0
                         p.fill('#search','PLC 9600 孔径3.2mm')
-                        assert items.count()==2
+                        assert items.count()==2+tuned
                         p.click('#matches button[data-key=line]')
                     for idx,name in enumerate(['PLC','打印机','HMI','控制器']):
                         assert name in p.locator('#links tr').nth(idx).inner_text()
+                    if tuned:
+                        p.fill('#search','PLC 921600 THVD2450DR SN65HVD1470DR')
+                        assert items.count()==1 and items.first.get_attribute('data-key')=='boost'
+                        p.click('#parent')
+                        expect(p.locator('#title')).to_contain_text('扩展共模')
+                        p.click('#parent')
+                        expect(p.locator('#title')).to_contain_text('垫圈')
+                        p.fill('#search','THVD2410DR SN65HVD1470DR 2.5V TTL')
+                        assert items.count()>=1
+                        assert p.locator('[data-key=lab]').count()==1
+                        if any(r['key']=='lab2' for r in rows):
+                            p.click('#matches [data-key=lab]')
+                            expect(p.locator('#otherStack')).to_contain_text('1345.44')
+                            p.click('#otherStack')
+                            expect(p.locator('#title')).to_contain_text('固定双层')
+                            expect(p.locator('#otherStack')).to_contain_text('1126.96')
                     p.fill('#search','PLC 115200 8N2')
                     assert items.count()==0
                     p.fill('#search','控制器 500k HMI 115200 8N2 J11 115200')

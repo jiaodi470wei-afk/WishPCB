@@ -1,3 +1,4 @@
+import {electricalParams} from './electrical.mjs'
 import {alternatives,label,balanced,ids,jumper,lines,net} from './catalog.mjs'
 
 const pinMap={
@@ -57,6 +58,7 @@ export function allocate(r,d,pose){
   const io=r.links.map(({type,rate,level,format,peer},i)=>{
     const e={type,rate,i,...(level?{level}:{}),...(format?{format}:{})}
     if(peer)e.peer=peer
+    Object.assign(e,electricalParams(r.links[i]))
     if(type==='uart'&&r.txHiZ)e.txHiZ=true
     const choices=alternatives(e,r.silent)
     const choice=choices.find(c=>!c.reason)

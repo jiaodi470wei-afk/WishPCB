@@ -39,6 +39,7 @@ const linkName='(?:RS(?:485|422|232)|CAN|TTL|UART)'
 const roleTags={PLC:'PLC',HMI:'HMI',打印机:'PRN',扫码枪:'SCAN',条码枪:'SCAN',串口屏:'LCD',触摸屏:'TOUCH',
   控制器:'CTRL',读头:'HEAD',主机板:'HOST',显示器:'DISP',驱动器:'DRV',仪表:'MTR',电子秤:'SCL',
   定位模块:'GNSS',导航模块:'NAV',无线模块:'RF',工控机:'IPC'}
+export const peerNames=Object.keys(roleTags)
 const numbered='[甲乙丙丁ABC](?:端|设备|模块|机|口)'
 const named='(?:'+Object.keys(roleTags).join('|')+'|'+numbered+')'
 export const peerTag=e=>Object.hasOwn(roleTags,e?.peer)?roleTags[e.peer]:undefined

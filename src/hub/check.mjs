@@ -2,6 +2,7 @@ import {isDeepStrictEqual as same} from 'node:util'
 import {fitting,panelClearance} from './frame.mjs'
 import {makeSilk} from '../stm32/silk.mjs'
 import {hubMark} from './silk.mjs'
+import {qualified,conditions,electricalReason} from './electrical.mjs'
 import {mountModel} from './mount.mjs'
 import {usbReport} from '../auto/usb.mjs'
 import {checkStm} from '../stm32/check.mjs'
@@ -97,6 +98,8 @@ export function checkHub(b,s,old){
       (!e.led||p[e.led].net===f('LED')&&wire(id.led,f('LED'),f('ALED'))&&wire(id.limit,'3V3',f('ALED')))&&
       (!e.en||p[e.en].net===f(e.hwSilent?'S':'EN')&&passive(e.txHiZ?id.gate:id.bias,'10K',e.hwSilent?'3V3':'GND',f(e.hwSilent?'S':'EN')))&&
       (e.type!=='uart'||wire(id.tx,f(ic?'BOUT':'DIN'),f('JTX'))&&wire(id.rx,f(e.level===3.3?'DOUT':'BIN'),f('RX')))
+    if(qualified(e))add('hub-phy'+(e.i+1),'P'+(e.i+1)+' · 收发器电气条件',
+      ic?.source?.mpn===e.part&&!electricalReason(e,e.part),conditions(e))
     add('hub-p'+(e.i+1),'P'+(e.i+1)+' · '+label[e.type],valid,rateText(e)+'，'+e.part+'，'+
       (e.type==='can'?'采样点 '+e.timing.samplePct+'%':('波特率误差 '+e.timing.ppm+' ppm'))+'。'+
       (e.txHiZ?'TX 默认高阻，RX 常开。':'')+(g?id.link+(e.term?' 跳选 120 Ω。':' 断开时不输出 TX。'):''))

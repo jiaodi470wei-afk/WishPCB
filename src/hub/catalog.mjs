@@ -1,3 +1,4 @@
+import {qualified,electricalReason} from './electrical.mjs'
 import {captureFamilies} from '../auto/catalog.mjs'
 import {part,communicationDevices} from '../stm32/catalog.mjs'
 
@@ -36,6 +37,9 @@ export const orderCodes={
   'THVD1410DR': 'C2671345',
   'THVD1450DR': 'C2671361',
   'THVD1452DR': 'C1850237',
+  'THVD2410DR': 'C1849398',
+  'THVD2450DR': 'C2672621',
+  'SN65HVD1470DR': 'C2865785',
   'TRS3221EIPWR': 'C19901',
   'TRSF3221EIPWR': 'C206075',
   'TXU0202DCUR': 'C5186957',
@@ -73,20 +77,31 @@ export const transceivers=[
     2000000,3.65,'双向各一通道，OE 接 3V3，外部参考电源只供 B 侧。',{ref:true}),
   {type:'uart',speed:1000000,price:0,source:{mpn:'3V3'},pins:[],ref:false}
 ]
+// Add the more expensive variants only for explicitly requested electrical
+// criteria. Old jobs retain their original option list, BOM and evidence.
+export const extendedDrivers=[
+  phy('485','THVD2410DR','thvd2450','D8','R RE_N DE D GND A B VCC',500000,13.90,
+    '半双工，DE 与 /RE 共控。器件共模范围 ±25 V。整板只用于低压共地台架。'),
+  phy('485','THVD2450DR','thvd2450','D8','R RE_N DE D GND A B VCC',50000000,16.90,
+    '高速半双工。器件共模范围 ±25 V。整板只用于低压共地台架。'),
+  phy('422','SN65HVD1470DR','sn65hvd1473','D14','NC1 R RE_N DE D GND1 GND2 NC8 Y Z B A VCC1 VCC2',400000,17.30,
+    '全双工，接收常开。差分输出边沿 100 至 750 ns（54 Ω，50 pF）。')
+]
 // Pin table 4-1 and DBV0006A (2.60 mm row spacing). When reception must
 // remain active with TX disabled, use independent channels. A 3V3 input
 // already matches the MCU and only needs the output buffer.
 export const independent=phy('uart','TXU0101DBVR','txu0101','DBV','VCCA GND A BY OE VCCB',2000000,3.2,
   '独立方向。发送 OE 下拉，接收 OE 常开。每侧就近 100 nF。',{ref:true,txHiZ:true})
-export const partOf=e=>e.part===independent.source.mpn?independent:transceivers.find(d=>d.source.mpn===e.part)
+const partsByNumber=new Map([...transceivers,independent,...extendedDrivers].map(p=>[p.source.mpn,p]))
+export const partOf=e=>partsByNumber.get(e.part)
 export const splitRx=e=>e.txHiZ&&e.level!==3.3
 export const rxNets=e=>[net(e,'REF'),'GND',net(e,'BIN'),net(e,'DOUT'),net(e,'REF'),'3V3']
 export function alternatives(e,silent){
-  const parts=e.txHiZ?[...transceivers,independent]:transceivers
+  const parts=e.txHiZ?[...transceivers,independent]:qualified(e)?[...transceivers,...extendedDrivers]:transceivers
   return parts.filter(d=>d.type===e.type).map(d=>{
     const reason=d.speed<e.rate?'额定速率不足':e.type==='can'&&silent&&!d.silent?'缺独立的硬件静默脚':
       e.txHiZ&&!d.txHiZ?'需要独立关闭 TX，RX 必须常开':
-      e.type==='uart'&&!d.ref&&e.level!==3.3?'需要目标板电平转换':''
+      e.type==='uart'&&!d.ref&&e.level!==3.3?'需要目标板电平转换':electricalReason(e,d.source.mpn)
     const count=d.txHiZ&&splitRx(e)?2:1
     return {part:d.source.mpn,speed:d.speed,price:d.price*count,reason,...(d.txHiZ?{count}:{})}
   }).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.price-b.price)

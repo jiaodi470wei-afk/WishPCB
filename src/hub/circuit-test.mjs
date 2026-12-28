@@ -232,6 +232,13 @@ export function testCircuits(files,profile){
     const c=k*10+21
     const known=bom.get(u)??'3V3'
     check(known===e.part,out+' 实装料号与程序不同')
+    // Independent limits from the TI switching tables. Typical rise times
+    // alone must never pass a guaranteed lower-bound request.
+    if(e.cmV!=null||e.edgeNs!=null||e.slowEdge!=null){
+      const minNs={THVD1410DR:250,THVD1450DR:1,THVD2410DR:240,THVD2450DR:0,THVD1452DR:1,SN65HVD1470DR:100}
+      check(Object.hasOwn(minNs,known)&&minNs[known]>=Math.max(e.slowEdge?100:0,e.edgeNs??0),out+' 差分驱动边沿条件')
+      if(e.cmV!=null)check(mode==='HALF'&&e.cmV>0&&e.cmV<=(known.startsWith('THVD24')?25:15),out+' 收发器共模输入条件')
+    }
     const title=out+(e.peer?' · '+e.peer:'')+' · '+names[mode]+' · '+h
     const enable=ctl?gate?'S 上拉，默认静默':'无 S 脚，控制器只听':mode==='HALF'?'DE 和 /RE 共控，默认接收':
       mode==='FULL'?'DE 下拉，接收常开':mode==='RS232'?'/FORCEOFF 下拉，接收常开':
@@ -259,11 +266,12 @@ export function testCircuits(files,profile){
         txInput(1);rxOutput(4)
         if(gate)gateInput(8)
       }else if(mode==='HALF'){
-        check(known==='THVD1450DR'||known==='THVD1410DR'&&e.rate<=500000,'半双工型号或速率')
+        check(['THVD1450DR','THVD2450DR'].includes(known)||['THVD1410DR','THVD2410DR'].includes(known)&&e.rate<=500000,'半双工型号或速率')
         fixed(u,known,rx,en,en,tx,G,role('A'),role('B'),V)
         txInput(4);rxOutput(1);gateInput(3)
       }else{
-        fixed(u,'THVD1452DR',null,rx,G,en,tx,G,G,null,role('Y'),role('Z'),role('B'),role('A'),V,V)
+        check(known==='THVD1452DR'||known==='SN65HVD1470DR'&&e.rate<=400000,'全双工型号或速率')
+        fixed(u,known,null,rx,G,en,tx,G,G,null,role('Y'),role('Z'),role('B'),role('A'),V,V)
         txInput(5);rxOutput(2);gateInput(4)
       }
       const first=mode==='FULL'?9:6

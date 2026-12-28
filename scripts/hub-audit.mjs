@@ -21,6 +21,7 @@ import {caseNames,caseText,home,saved,inspectVersion,option} from './hub-qualify
 import {isDeepStrictEqual as equalObject} from 'node:util'
 import {parentOf} from './hub-cases.mjs'
 import {placementData} from '../src/hub/assembly.mjs'
+import {limits,qualified,conditions,requestedEdge} from '../src/hub/electrical.mjs'
 import {mountModel} from '../src/hub/mount.mjs'
 import {inspectReference} from './hub-reference.mjs'
 export const digest=data=>createHash('sha256').update(data).digest('hex')
@@ -74,7 +75,7 @@ function locked(base,v,files){
     const old=part(base.v,c.ref)
     return c.source.mpn===old.source.mpn?[]:[{ref:c.ref,before:old.source.mpn,after:c.source.mpn}]
   })
-  assert.equal(changes.length,[caseText.retime,caseText.shift].includes(v.prompt)?0:1)
+  assert.equal(changes.length,[caseText.retime,caseText.shift].includes(v.prompt)?0:v.prompt===caseText.swapic?2:1)
   return {traces:v.board.traces.length,vias:v.board.vias.length,connectors:v.parsed.intent.lockRefs.length,plots,changes}
 }
 
@@ -136,7 +137,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       gerberSha256:m.hashes['gerber.zip'],ipcSha256:m.hashes['test.ipc'],schematicSha256:digest(files['WishPCB/sch/Schematic1/P1.esch2']),
       pcbSha256:digest(files['WishPCB/pcb/PCB1.epcb2'])},
     firmware:{compiler,flashBytes,staticRamBytes,profile:hub.key,sourceSha256,fileSha256}}
-  if(['main','guard','compact','line','mount'].includes(key)){
+  if(['main','guard','compact','line','mount','lab'].includes(key)){
     const text=(key==='guard'?caseText.main:caseText[key])
       .replace('自动选层','四层板').replace('优化布局布线','常规布局')+
       (key==='guard'?'逻辑串口上电、复位和撤销许可后 TX 自动高阻，接收常开。':'')
@@ -152,7 +153,7 @@ export async function engineeringFacts(key,v,files,proof,image,base){
     facts.baseline=route(a.selection.routing)
     for(const k of ['mm','bends','signalVias'])assert.ok(facts.routing[k]<facts.baseline[k])
   }
-  if(key==='mount'){
+  if(s.hub.supportMm){
     const h=mountModel(v)
     assert.equal(h.contacts.length,0)
     assert.equal(h.holes.length,4)
@@ -161,14 +162,28 @@ export async function engineeringFacts(key,v,files,proof,image,base){
       usb:s.usbCenterY,minRadius:Math.min(...h.holes.map(o=>o.radius))}
     assert.ok(facts.support.minRadius>=facts.support.diameter/2+facts.support.requested)
   }
-  if(['line','shift','mount'].includes(key)){
+  if(['swapic','boost','lab','lab2'].includes(key)){
+    const needed=s.hub.io.filter(qualified)
+    assert.equal(needed.length,2)
+    assert.deepEqual(needed.map(e=>e.part),[key==='boost'?'THVD2450DR':'THVD2410DR','SN65HVD1470DR'])
+    facts.drivers=needed.map(e=>{
+      const limit=limits[e.part],min=requestedEdge(e),cm=e.cmV??0
+      assert.ok(!min||min<=limit.rise[0])
+      assert.ok(!cm||cm<=limit.cm)
+      assert.ok(v.checks.some(t=>t.id==='hub-phy'+(e.i+1)&&t.ok))
+      assert.ok(files['transceiver-options.csv'].toString().includes(conditions(e)))
+      assert.ok(files['first-article.csv'].toString().includes(conditions(e)))
+      return {port:'P'+(e.i+1),mpn:e.part,minNs:min||null,commonV:cm||null,grade:limit,summary:conditions(e)}
+    })
+  }
+  if(['line','shift','mount','swapic','boost'].includes(key)){
     facts.endpoints=s.hub.io.map(e=>e.peer)
     assert.deepEqual(facts.endpoints,['PLC','打印机','HMI','控制器'])
     assert.deepEqual(s.hub.io.map(e=>e.slot),[0,1,2,3])
-    assert.deepEqual(s.hub.io.map(e=>e.rate),key!=='shift'?[9600,19200,115200,250000]:[115200,19200,115200,500000])
+    assert.deepEqual(s.hub.io.map(e=>e.rate),key==='shift'?[115200,19200,115200,500000]:[key==='boost'?921600:9600,19200,115200,250000])
     for(const name of facts.endpoints)assert.ok(files['WishPCB/sch/Schematic1/P1.esch2'].toString().includes(name))
   }
-  if(['fast','alt','deep','retime','shift'].includes(key))facts.preserved=locked(base,v,files)
+  if(['fast','alt','deep','retime','shift','swapic','boost'].includes(key))facts.preserved=locked(base,v,files)
   if(key==='implicit')assert.equal(v.selection.defaults.length,4)
   if(key==='guard')facts.lockedJacks=fixedJacks(base,v)
   if(key==='swap'){

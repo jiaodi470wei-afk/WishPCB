@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {hubProfile} from './firmware.mjs'
 import {ids,jumper} from './catalog.mjs'
+import {conditions,qualified,limitsNote} from './electrical.mjs'
 import {hubTips} from './kit.mjs'
 
 const load=name=>readFileSync(new URL('tools/'+name,import.meta.url),'utf8').replaceAll('\r','')
@@ -13,7 +14,7 @@ export function accessories(s){
     ['跳线帽','单排 2 位，间距 2.54 mm',jump.length,jump.join(' / '),'含 BOOT 备用帽，上电先全部断开','https://www.lcsc.com/product-detail/C100114.html'],
     ...io.map(e=>['信号线','2.54 mm 单排 '+(e.type==='422'?5:e.type==='uart'&&e.level!==3.3?4:3)+' 位母端线束',1,ids(e.i).j,
       e.type==='uart'&&e.level!==3.3?'另需由目标板提供逻辑参考电源':'核对对端信号极性与共地','']),
-    ['紧固件','与 '+s.drillMm+' mm 安装孔适配的绝缘支撑柱、螺钉',4,'H1 至 H4','核对实际孔径及铜皮避让，不含外壳','']
+    ['紧固件','与 '+s.drillMm+' mm 安装孔适配的绝缘支撑柱、螺钉',4,'H1 至 H4','核对实际孔径及铜皮避让，不含外壳'+(s.hub.supportMm?'。绝缘支承 Ø'+s.hub.supportMm+' mm，单侧预留 '+s.hub.supportMarginMm+' mm。':''),'']
   ]
 }
 export function benchData(v){
@@ -40,6 +41,7 @@ export function benchData(v){
         (e.txHiZ?'双方断电后短接 TX，目标板的 RX 保持断开。用 47 kΩ 分别将 TX 弱拉至逻辑电源和地，检查上电、复位、撤销和断联后能随外接偏置。检查接收通路。去掉测试电阻再接收发回环。':
         '双方断电后短接 TX，再发短帧回读。拔帽时确认发送线物理隔离。')
     })[e.type]+' 核对 '+e.speed+'。']),
+    ...ports.filter(qualified).map(e=>['P'+(e.i+1)+' 收发器核对',e.part+'。'+conditions(e)+limitsNote+' 在额定低压台架上记录端接、线长和实测边沿。禁止用额定上限做整板加压试验。']),
     ['断联保护','观察实际使能引脚。在保持板上供电的条件下中止心跳，测 '+p.idleMs+' ms 超时和重新连接后禁发。不要把正常断开时的立即撤销当作超时测试。'],
     ['并发与温升','先逐口对照已知数据，再逐步叠加。测峰值和稳态电流、温升、逻辑电平、错误及丢包计数。超出 USB 声明或器件预算时立即停止，记录本板可用边界。']
   ]

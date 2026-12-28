@@ -38,7 +38,7 @@ def one(folder, pattern):
     return paths[0]
 
 
-def artifacts(folder, row, cam, fit, solid):
+def artifacts(folder, row, cam, fit, solid, sheet):
     k = row['key']
     f, n = row['firmware'], row['native']
     project = one(folder, 'WishPCB-v?-????????????-????????????.zip')
@@ -59,6 +59,12 @@ def artifacts(folder, row, cam, fit, solid):
         for key, name in [('gerberSha256', 'gerber.zip'), ('ipcSha256', 'test.ipc')]:
             require(n[key] == cam[key] == digest(z.read('native/' + name)) == proof['manufacturing']['hashes'][name], k)
         require(fit['outlineSha256'] == digest(z.read('mechanical/outline-mount.dxf')), k)
+        pdf = z.read('native/schematic.pdf')
+        require(pdf == (folder / 'native/schematic.pdf').read_bytes(), k)
+        require(sheet['pdfSha256'] == digest(pdf) == proof['manufacturing']['hashes']['schematic.pdf'], k)
+        require(sheet['parts'] == row['parts'] and sheet['nets'] == row['nets'], k)
+        require(sheet['labels'] >= row['nets'] and sheet['runs'] >= 2*row['parts'] + sheet['labels'], k)
+        require(sheet['minTextPt'] >= 5 and sheet['collisions'] == 0, k)
         step = z.read('mechanical/board-fit.step')
         require(step == (folder/'mechanical/board-fit.step').read_bytes(), k)
         require(solid['stepSha256'] == digest(step), k)
@@ -95,6 +101,8 @@ def merged(args):
     loop, fit = transcript(args.loop), transcript(args.mechanical)
     control, meta = loop.pop(), fit.pop()
     loops, locations, copper = keyed(loop), keyed(fit), keyed(transcript(args.copper))
+    pages = keyed(transcript(args.page))
+    require(pages.keys() == locations.keys(), 'schematic pages differ')
     solids = keyed(transcript(args.step))
     require(solids.keys() == locations.keys(), 'STEP cases differ')
     require(control == {'mismatchBlocked': True}, 'no evidence of blocking a mismatched device')
@@ -102,7 +110,7 @@ def merged(args):
     for label in ['npth', 'pth', 'locations']:
         require(sum(item[label] for item in fit) == meta[label], 'mechanical sum ' + label)
     keep = [k for k in configs if (type(k) is int) == args.matrix]
-    require(len(keep) == (467 if args.matrix else 22), 'incomplete series')
+    require(len(keep) == (467 if args.matrix else 26), 'incomplete series')
     require(set(keep) <= repeat.keys(), 'missing replays')
     rows = []
     for k in keep:
@@ -110,7 +118,7 @@ def merged(args):
         name = f'c{k:03d}' if args.matrix else k
         wire, geometry, cam = loops[name], locations[name], copper[name]
         folder = one(args.library / 'projects', name + '-*')
-        d = artifacts(folder, row, cam, geometry, solids[name])
+        d = artifacts(folder, row, cam, geometry, solids[name], pages[name])
         require(row['size'] == geometry['size'], name)
         require(row['pins'] == cam['pins'] == row['native']['ipcPins'] and
                 row['nets'] == cam['nets'] and row['nc'] == cam['nc'], name)
@@ -123,7 +131,7 @@ def merged(args):
         require(all(repeat[k][field] == row[field] for field in ('parts','mcu','layers')), name)
         require(repeat[k]['files'] == 4 and repeat[k]['mm'] == row['routing']['mm'], name)
         extra = {} if args.matrix else {'revision': d['revision'], 'request': d['prompt'], 'parsed': d['parsed']}
-        rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry, 'solid':solids[name],
+        rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry, 'solid':solids[name], 'page':pages[name],
                      'copper':{n: item for n, item in cam.items() if n not in ('gerberSha256','ipcSha256')}})
     return {'configurations':rows, 'control':control}
 
@@ -131,7 +139,7 @@ def merged(args):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('library', type=Path)
-    for arg in ['loop','mechanical','copper','step']:
+    for arg in ['loop','mechanical','copper','step','page']:
         ap.add_argument('--' + arg, required=True, type=Path)
     ap.add_argument('--replay', required=True, nargs='+', type=Path)
     ap.add_argument('--matrix', action='store_true')

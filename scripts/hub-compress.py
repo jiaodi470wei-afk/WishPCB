@@ -17,7 +17,7 @@ FILES = {"pcb.svg", "sheet.svg", "review.html", "bench.html", "assembly.html", "
 SOLID = {"mechanical/board-fit.step", "fit-3d.html"}
 MECHANICAL = {"fit-check.pdf", "mechanical/outline-mount.dxf", "mechanical/access-map.dxf",
               "mechanical/access.csv", "mechanical/README.txt"}
-ENTRY = re.compile(r"projects/([a-z]+|c\d{3})-([a-f0-9]{12})/(.+)")
+ENTRY = re.compile(r"projects/([a-z]+|lab2|c\d{3})-([a-f0-9]{12})/(.+)")
 ARCHIVE = re.compile(r"WishPCB-(v[1-9]\d*-[a-f0-9]{12})(-[A-Za-z0-9]+-link)?-([a-f0-9]{12})\.zip")
 
 

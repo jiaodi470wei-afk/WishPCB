@@ -8,7 +8,7 @@ parser.add_argument('--port',type=int,default=4173)
 parser.add_argument('--channel',default=None)
 args=parser.parse_args()
 design=args.design
-assert re.fullmatch(r'v[12]-[0-9a-f]{12}',design)
+assert re.fullmatch(r'v[1-9][0-9]*-[0-9a-f]{12}',design)
 site='http://127.0.0.1:'+str(args.port)
 with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
     root=Path(scratch)
@@ -27,6 +27,13 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         print(p.inner_text('#title'),p.inner_text('#content')[:380],p.inner_text('#feedback')[:100])
         assert 'WishPCB' in p.inner_text('#release')
         assert '通信调试台' in p.inner_text('#content')
+        compact_lab='SN65HVD1470DR' in p.inner_text('#content') and '2.5 V' in p.inner_text('#content')
+        if compact_lab:
+            for label in ('±20 V','100 ns','THVD2410DR','单侧预留','高阻'):
+                assert label in p.inner_text('#content'), label
+            p.click('#content button[data-net="P3_EN"]')
+            assert p.input_value('#net')=='P3_EN'
+            assert p.locator('#graphic [data-net="P3_EN"]').count()>0
         if 'P4_EN' in p.locator('#content').inner_html():
             assert '高阻' in p.inner_text('#content')
             p.click('#content button[data-net="P4_EN"]')
@@ -36,7 +43,7 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
         station='PLC' in p.inner_text('#content')
         if station:
             assert all(v in p.inner_text('#content') for v in ['打印机','HMI','控制器'])
-        for i in ([1,2,3,4] if station else [4,2,3,1]):
+        for i in ([1,2,3,4] if station or compact_lab else [4,2,3,1]):
             key='通道 P'+str(i)
             p.click('#content button[data-net="'+key+'"]')
             assert p.input_value('#net')==key
@@ -91,6 +98,9 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as pw:
             print('exported',len(z.filelist))
         p.click('#new')
         p.locator('#shortcuts').evaluate('el=>el.open=true')
+        p.get_by_role('button',name="按收发器条件选型",exact=True).click()
+        p.wait_for_selector('#content:has-text("STM32F072C8T6"):has-text("SN65HVD1470DR"):has-text("THVD2410DR")')
+        assert '±20 V' in p.input_value('#prompt') and 'THVD' not in p.input_value('#prompt')
         p.get_by_role('button',name="四设备联合调试",exact=True).click()
         p.wait_for_selector('#content:has-text("STM32F072C8T6"):has-text("打印机"):has-text("HMI")')
         assert 'PLC' in p.input_value('#prompt') and 'STM32' not in p.input_value('#prompt')
