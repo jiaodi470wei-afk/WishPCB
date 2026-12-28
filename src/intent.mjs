@@ -1,4 +1,5 @@
 import {readLayers} from './stack.mjs'
+import {meterRequest,parseMeter,meterPrompt} from './rail/intent.mjs'
 import {captureRequest,parseCapture,capturePrompt} from './capture/intent.mjs'
 import {surfaceRequest,parseSurface,surfacePrompt} from './console/intent.mjs'
 import {driveRequest,parseDrive,drivePrompt} from './drive/intent.mjs'
@@ -15,6 +16,7 @@ import { modules,controllers,features } from './catalog.mjs'
 import { isDeepStrictEqual as same } from 'node:util'
 
 function normalizedWish(text,prior){
+  if(meterRequest(text,prior))return text.normalize('NFKC').replace(/(?<=\d)\s+(?=\d)/g,'、').replace(/\s/g,'')
   if(captureRequest(text,prior)){
     const value=text.normalize('NFKC').replace(/((?:D|CH)\d+)\s+(?=(?:D|CH)\d+)/gi,'$1、')
       .replace(/(?<=\d)\s+(?=\d)/g,'·').replace(/\s/g,'')
@@ -217,6 +219,7 @@ function localIntent(text, isRevision, guardOnly = false, prior) {
 
 function circuitIntent(text, isRevision, guardOnly, prior) {
   if(isRevision&&/^(?:请|帮我)?(?:优化|美化)(?:原理图|图纸)(?:和|与|、|及)(?:PCB|布线|走线)(?:设计)?[。!]?$/i.test(text))return {refine:true}
+  if(meterRequest(text,prior))return parseMeter(text,{readLocks,isRevision,prior})
   if(captureRequest(text,prior))return parseCapture(text,{readLocks,isRevision,prior})
   text=text.replace(/(?<![\d.A-Z])(\d+)v(\d+)(?![\da-z]|[颗个套张件块路盏支粒只键枚片])/gi,'$1.$2V')
   if(surfaceRequest(text,prior))return parseSurface(text,{readLocks,isRevision,prior})
@@ -435,7 +438,7 @@ export function validateReply(reply, text, isRevision = false, prior) {
   text = normalizedWish(text,prior);
   const fail = () => { throw new Error('模型结果不符合需求字段规范，请重试或切换本地解析。'); };
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) fail();
-  if(captureRequest(text,prior)||surfaceRequest(text,prior)||driveRequest(text,prior)){
+  if(meterRequest(text,prior)||captureRequest(text,prior)||surfaceRequest(text,prior)||driveRequest(text,prior)){
     const actual=localIntent(text,isRevision,true,prior)
     if(!same(reply,actual))fail()
     return actual
@@ -537,7 +540,8 @@ export async function parseWish(text, {
   const motion=driveRequest(text,prior)
   const surface=surfaceRequest(text,prior)
   const capture=captureRequest(text,prior)
-  if(motion||surface||capture){
+  const meter=meterRequest(text,prior)
+  if(meter||motion||surface||capture){
     const issues=localIntent(normalized,isRevision,true,prior).unsupported
     if(issues?.length)throw Error(issues.join(' '))
   }
@@ -555,7 +559,7 @@ export async function parseWish(text, {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({
         model, ...config.options, response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: capture?capturePrompt(isRevision):surface?surfacePrompt(isRevision):motion?drivePrompt(isRevision):prompt(isRevision) }, { role: 'user', content: text }],
+        messages: [{ role: 'system', content: meter?meterPrompt(isRevision):capture?capturePrompt(isRevision):surface?surfacePrompt(isRevision):motion?drivePrompt(isRevision):prompt(isRevision) }, { role: 'user', content: text }],
       }),
     });
   } catch {

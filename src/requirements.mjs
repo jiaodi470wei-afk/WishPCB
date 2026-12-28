@@ -1,5 +1,7 @@
 import {parseWish} from './intent.mjs'
 import {estimateSurface} from './console/plan.mjs'
+import {priorities} from './rail/resources.mjs'
+import {estimateMeter} from './rail/plan.mjs'
 import {estimateCapture} from './capture/plan.mjs'
 import {validRadius} from './outline.mjs'
 
@@ -30,6 +32,31 @@ export async function understand(prompt,previous){
   if(f.lockRoutes)labels.push('锁定布线')
   if(f.lockRefs?.length)labels.push('锁定 '+f.lockRefs.join('、'))
   for(const [k,n]of [['idleMs','断联清零'],['pulseMs','脉宽'],['reportMs','上报'],['holdMs','长按']])if(f[k])labels.push(n+' '+f[k]+' ms')
+  if(f.meter){
+    if(f.priority)labels.push(priorities[f.priority])
+    if(f.pathMv)labels.push('分流 + 铜线 ≤ '+f.pathMv+' mV')
+    if(f.pathPct)labels.push('分流 + 铜线 ≤ 各路标称的 '+f.pathPct+'%')
+    if(f.dropPct)labels.push('分流 ≤ 各路标称的 '+f.dropPct+'%')
+    if(f.maxShuntMw)labels.push('每路分流热耗 ≤ '+f.maxShuntMw+' mW')
+    if(f.offsetUa)labels.push('失调折算 ≤ '+f.offsetUa+' µA')
+    if(f.rails)labels.push(f.rails.length+' 路共地功耗')
+    if(f.rate)labels.push(f.rate+' 组/秒')
+    if(f.dropMv)labels.push('分流 ≤ '+f.dropMv+' mV')
+    if(f.stepUa)labels.push('步进 ≤ '+f.stepUa+' µA')
+    if(f.preMs!==undefined)labels.push('触发前 '+f.preMs+' ms')
+    if(f.postMs!==undefined)labels.push('触发后 '+f.postMs+' ms')
+    if(f.busStepUv)labels.push('电压步进 ≤ '+f.busStepUv+' µV')
+    if(f.underPct)labels.push('欠压 < '+f.underPct+'% 标称')
+    if(f.overPct)labels.push('电流 ≥ '+f.overPct+'% 量程')
+    if(f.record)labels.push('双槽掉电记录')
+    if(f.record===false)labels.push('仅实时监测')
+    for(const [flag,name] of [['armKey','启动键'],['indicator','状态灯'],['faultLeds','每路故障灯']])
+      if(f[flag]!==undefined)labels.push((f[flag]?'带':'无')+name)
+    if(!previous){
+      try{return {labels,layout:estimateMeter(f)}}
+      catch(e){return {labels,issue:e.message}}
+    }
+  }
   if(f.capture){
     if(f.channels)labels.push(f.channels+' 路同步')
     if(f.lowChannels)labels.push('前 '+f.lowChannels+' 路低阈值')

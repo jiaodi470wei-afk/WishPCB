@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import {compile} from './auto-firmware.mjs'
 import {readFiles,loadDesign} from '../src/store.mjs'
 import {nativeReport} from '../src/bundle.mjs'
+import {meterProfile} from '../src/rail/firmware.mjs'
 import {profileFor} from '../src/capture/firmware.mjs'
 import {archive} from '../src/zip.mjs'
 
@@ -31,13 +32,15 @@ async function packageImage(v,record){
   const manifest={project:v.id,mcu,port,compiler,file:name,supply:v.spec.inputV,logic:v.spec.logicV,sourceSha256,
     gerberSha256:proof.manufacturing.hashes['gerber.zip'],pinoutSha256:sha(files['pinout.csv']),
     fileSha256:sha(payload),...build,
+    ...(v.spec.meter?{meter:meterProfile(v.spec),channelMapSha256:sha(files['channel-map.csv']),viewerSha256:sha(files['firmware/rail.html']),...(v.spec.meter.record?{writes:'U4 on trigger'}:{})}:{}),
     ...(v.spec.capture?{capture:{...profileFor(v.spec),ring:v.spec.capture.ring},channelMapSha256:sha(files['channel-map.csv']),viewerSha256:sha(files['firmware/logic.html'])}:{}),...(record?{writes:'U4',intervalS:a.intervalS,slots:a.slots,defines:['ENABLE_LOG=1']}:{})}
   const notes=[
-    '# 愿板 · '+mcu+(record?' 环境记录版（启用 U4 循环写入）':v.spec.capture?' 时序采样固件':v.spec.surface?' 操作与测试固件':' 上电自检'),'',
+    '# 愿板 · '+mcu+(record?' 环境记录版（启用 U4 循环写入）':v.spec.meter?' 功耗测量固件':v.spec.capture?' 时序采样固件':v.spec.surface?' 操作与测试固件':' 上电自检'),'',
     '仅适用于工程 '+v.id+'。请逐项核对实物、接口电平和 pinout.csv。下载器使用 '+port+'。程序未经实物验证。','',
     (record?'本包只开启 ENABLE_LOG=1。烧录运行后会写入 U4，满片后覆盖最老记录。请先用只读自检包检查硬件，确认 U4 专用、空白或已有备份。':'本包只含默认配置的用户程序映像。')+'核对 manifest.json 中版本、料号和 fileSha256，再阅读 BUILD.md。不要跨版本或跨主控使用。','',
     '- J1 稳压 '+v.spec.inputV+' V，逻辑 '+v.spec.logicV+' V。断开外设、负载及下载器供电，检查短路和极性后独立限流上电。不同目标的引脚顺序可能不同。',
     '- 不包含擦写脚本。请先备份目标程序，核对设备和 Flash 起始地址。勿更改熔丝、选项字节或写入主控内部 EEPROM。',
+    v.spec.meter?'- 用桌面浏览器打开 rail.html。仅共地限流正直流，右侧 IN+ 接电源正极，左侧 OUT+ 接负载正极。J10 只接参考地。'+(v.spec.meter.record?'布防后触发会写入 U4，请先备份并核对配置码。':''):
     v.spec.capture?'- 桌面浏览器打开 logic.html。输入接线参见 channel-map.csv，共地低压，先供电后接探头。'+(v.spec.capture.testHz?'J12 上电输出校验方波，不可接被测板输出。':''):
     v.spec.surface?'- 固件按通道表实际运行。'+(v.spec.surface.scenes?'长按场景键会写入 U4，请使用专用器件或先备份。':'')+(v.spec.surface.logicOutputs||v.spec.surface.analogOutputs?'上电即可能产生输出，先断开负载。':''):
     v.spec.drive?'- 只读固件保持驱动禁用，仅上报反馈、按键和许可状态。J1 只供逻辑，请断开 J14 和负载。电脑端 drive.py 默认只读，使用 115200 8N1。':
@@ -46,6 +49,7 @@ async function packageImage(v,record){
     '- 文件 SHA-256 为 '+manifest.fileSha256+'。AVR 的 fileSha256 对应 HEX 文本，imageSha256 对应解码后的程序字节。',''
   ].join('\n')
   const packed=archive({[name]:payload,
+    ...(v.spec.meter?{'channel-map.csv':files['channel-map.csv'],'measurement-options.csv':files['measurement-options.csv'],'rail.html':files['firmware/rail.html']}:{}),
     ...(v.spec.capture?{'channel-map.csv':files['channel-map.csv'],'logic.html':files['firmware/logic.html']}:{}),
     ...(v.spec.surface?{'channel-map.csv':files['channel-map.csv'],...(files['firmware/console.py']?{'console.py':files['firmware/console.py']}:{})}:{}),
     ...(v.spec.drive?{'drive.py':files['firmware/drive.py']}:{}),
@@ -53,7 +57,7 @@ async function packageImage(v,record){
     'manifest.json':Buffer.from(JSON.stringify(manifest,null,2)+'\n'),
     'pinout.csv':files['pinout.csv'],'mcu-pins.csv':files['mcu-pins.csv'],'BUILD.md':files['firmware/BUILD.md']})
   const sha256=sha(packed)
-  return {packed,manifest,sha256,filename:'WishPCB-'+v.id+'-'+mcu+(record?'-recorder-':v.spec.capture?'-logic-':v.spec.surface?'-surface-':'-selftest-')+sha256.slice(0,12)+'.zip'}
+  return {packed,manifest,sha256,filename:'WishPCB-'+v.id+'-'+mcu+(record?'-recorder-':v.spec.meter?'-rail-':v.spec.capture?'-logic-':v.spec.surface?'-surface-':'-selftest-')+sha256.slice(0,12)+'.zip'}
 }
 
 export async function exportImages(ids,create,emit=report=>console.log(JSON.stringify(report))){

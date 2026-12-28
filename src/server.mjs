@@ -32,7 +32,7 @@ const assets = new Map([
   ['/example-eight.svg',['../docs/eight-13.svg','image/svg+xml']],
   ['/example-hybrid.svg',['../docs/hybrid-13.svg','image/svg+xml']],
   ['/auto.html',['auto.html','text/html']],['/gallery.css',['gallery.css','text/css']],['/gallery.js',['gallery.js','text/javascript']],['/examples.js',['examples.js','text/javascript']],
-  ['/capture.js',['capture.js','text/javascript']], ['/surface.js',['surface.js','text/javascript']], ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
+  ['/meter.js',['meter.js','text/javascript']], ['/capture.js',['capture.js','text/javascript']], ['/surface.js',['surface.js','text/javascript']], ['/drive.js',['drive.js','text/javascript']], ['/core.js',['core.js','text/javascript']], ['/style.css',['style.css','text/css']], ['/board.js',['board.js','text/javascript']],
   ['/rtu.js',['rtu.js','text/javascript']], ['/ground.js',['ground.js','text/javascript']],
   ['/try-keys.js',['try-keys.js','text/javascript']], ['/keys.js',['keys.js','text/javascript']], ['/icon.svg',['icon.svg','image/svg+xml']]
 ])
@@ -79,15 +79,16 @@ export function start(port = 4173, dir = root, {probe=probeConnection} = {}) {
           return res.end(data)
         }
         if (path === '/api/list') return send({app:'WishPCB',release:workbenchVersion,designSchema,...await listDesigns(dir), examples, models:configuredModels()})
-        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic)\/([\w-]+)$/)
+        const match = path.match(/^\/api\/(design|zip|firmware|schematic|schematic-pdf|pcb|fit|fit-pdf|layout|guide|procurement|truth-table|panel-preview|motion|logic|rail)\/([\w-]+)$/)
         if (match) {
           const v = await loadDesign(match[2], dir)
           if (match[1] === 'design') return send(await describe(v))
-          if(match[1]==='logic'){
-            const data=v.spec.capture&&(await readFiles(v,dir))['firmware/logic.html']
+          if(match[1]==='logic'||match[1]==='rail'){
+            const page=match[1]+'.html'
+            const data=(match[1]==='logic'?v.spec.capture:v.spec.meter)&&(await readFiles(v,dir))['firmware/'+page]
             if(!data)return send({error:'本版没有配套的波形查看器。'},404)
             res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
-              'Content-Disposition':'attachment; filename="'+v.id+'-logic.html"'})
+              'Content-Disposition':'attachment; filename="'+v.id+'-'+page+'"'})
             return res.end(data)
           }
           if(match[1]==='motion'){

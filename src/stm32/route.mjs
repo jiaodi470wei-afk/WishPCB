@@ -70,6 +70,13 @@ function navigator(board,variant=0,standard=false){
       if(n<=7&&!(Math.abs(i)===7&&Math.abs(j)===3))rim[k]|=1
     }
   }
+  if(board.stm32?.meter){
+    // Do not use the protected analog corridor for digital shortcuts on
+    // either layer. Kelvin and force pairs have already been reserved.
+    for(const c of board.components.filter(c=>c.footprint==='R_2512_SENSE_H')){
+      for(let y=grid(c.y-4.625);y<rows;y++)rim.fill(7,y*cols+grid(c.x-4),y*cols+grid(c.x+4)+1)
+    }
+  }
   const inertial=board.components.find(c=>c.kind==='accelerometer')
   if(inertial){
     // Preserve a solid return plane below the accelerometer. Do not drill
@@ -369,6 +376,8 @@ function groundTaps(pads,nav,board,ground='GND'){
       bypass['U9.19']='C23'
     }
   }
+  if(local&&board.stm32.meter)for(const c of board.components.filter(c=>c.kind==='current-monitor'))
+    bypass[c.ref+'.'+c.pads.find(p=>p.name==='VS').number]='C'+(+c.ref.slice(1)+20)
   if(local&&board.stm32?.capture)for(const g of board.stm32.capture.banks){
     const ic=board.components.find(c=>c.ref===g.ref)
     bypass[g.ref+'.'+ic.pads.find(p=>p.name==='VCC').number]=g.cap
@@ -489,6 +498,11 @@ function compareRoutes(board,old,nets,report,refine){
     groups.splice(1,4,[...feedback,...bridge,...latch,...serial],[...bridge,...latch,...serial,...feedback],
       [...serial,...latch,...feedback,...bridge],[...latch,...bridge,...feedback,...serial])
   }
+  if(board.stm32?.meter){
+    const row=[...nets.keys()].filter(n=>/^TRIP\d+$/.test(n))
+    const i2c=['SCL1','SDA1','SCL2','SDA2','MEM_CK','MEM_DA']
+    groups.splice(1,4,[...row,...i2c,...serial],[...i2c,...row,...serial],[...serial,...i2c,...row],[...row.reverse(),...serial,...i2c])
+  }
   if(board.stm32?.surface){
     const row=[...nets.keys()].filter(n=>/^(WAIT|STAT|KEY|BANK|SAVE)\d+$/.test(n))
     groups.splice(1,4,[...row,...bus,...serial],[...bus,...row,...serial],[...serial,...bus,...row],[...row.reverse(),...serial,...bus])
@@ -523,7 +537,7 @@ function compareRoutes(board,old,nets,report,refine){
       // In incremental mode preserve parent routing before changing the score.
       if(old&&!refine)break
     }catch(e){
-      if(board.stm32?.surface)report.issue??=e.message
+      if(board.stm32?.surface||board.stm32?.meter)report.issue??=e.message
       if(e.message.includes('锁线'))throw e
       if(!e.failed&&!/地回流|地平面|地铜|连通性/.test(e.message))throw e
     }
@@ -543,7 +557,7 @@ export function routeBoard(board,old,order=0,report={},refine=false){
   if(tidy&&!order&&compareRoutes(board,old,nets,report,refine))return board
   // On a new automatic panel the outer solver also searches placements
   // and stacks. Limit retries on the same exhausted two-layer geometry.
-  if(!old&&tidy&&!order&&!board.stackup&&board.stm32?.surface?.layerCount==='auto')
+  if(!old&&tidy&&!order&&!board.stackup&&(board.stm32?.surface?.layerCount==='auto'||board.stm32?.meter?.layerCount==='auto'))
     throw Error(report.issue||'当前试排未能兼顾走线与连续地铜。')
   let failure,best,solutions=0
   // A stitched return may pass electrical DRC but divide the bottom pour.

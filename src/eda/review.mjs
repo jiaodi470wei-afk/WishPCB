@@ -3,6 +3,7 @@
 // No file loading, external script or remote connection is necessary.
 import {createHash} from 'node:crypto'
 import {projectView} from './view.mjs'
+import {railReview,railStyles} from '../rail/review.mjs'
 import {pcb,schematic} from '../../web/board.js'
 
 function interact(){
@@ -15,7 +16,8 @@ function interact(){
   const byRef=new Map(parts.map(([ref,name])=>[ref,name]))
   const byNet=new Set(pins.map(t=>t.net).filter(Boolean))
   const asRef=ref=>byNet.has(ref)?'@'+ref:ref
-  const items=[...byNet,...[...byRef.keys()].map(asRef)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+  const lanes=new Map(Array.from(document.querySelectorAll('[data-lane]'),b=>[b.dataset.target,b]))
+  const items=[...lanes.keys(),...byNet,...[...byRef.keys()].map(asRef)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
   for(const text of items)$('choices').append(new Option(text,text))
   function fit(root,index,box){
     const svg=root.querySelector('svg')
@@ -27,14 +29,37 @@ function interact(){
   }
   function draw(token='',center=true){
     const entry=token
-    const net=byNet.has(token)
+    const lane=lanes.get(token)?.dataset
+    const net=byNet.has(token)||!!lane
     if(token.startsWith('@'))token=token.slice(1)
     if(token&&!net&&!byRef.has(token)){
       $('message').textContent='没有这个位号或网络。'
       return
     }
     selector.value=entry
-    const group=pins.filter(p=>net?p.net===token:p.ref===token)
+    const pair=lane?.lane.split(' ')
+    const group=pins.filter(p=>pair?pair.includes(p.net):net?p.net===token:p.ref===token)
+    for(const [k,b]of lanes)b.setAttribute('aria-pressed',String(k===entry))
+    for(const tr of document.querySelectorAll('[data-point]'))tr.classList.toggle('active',entry===tr.dataset.point)
+    if($('wires')){
+      const root=$('wires')
+      root.replaceChildren()
+      if(lane){
+        const add=(label,value)=>{
+          const b=document.createElement('button')
+          b.textContent=label
+          b.onclick=()=>draw(value)
+          root.append(b)
+        }
+        add(lane.port+'.2　IN+ 电源',pair[0])
+        root.append('→')
+        add(lane.shunt+' 分流',lane.shunt)
+        root.append('→')
+        add(lane.port+'.1　OUT+ 负载',pair[1])
+        root.append('　取样')
+        add(lane.probe+' 监测器',lane.probe)
+      }
+    }
     const refs=new Set(group.map(p=>p.ref))
     const nets=new Set(group.map(p=>p.net).filter(Boolean))
     for(const [i,root] of pages.entries()){
@@ -43,7 +68,7 @@ function interact(){
         const hit=g.dataset.ref?refs.has(g.dataset.ref):nets.has(g.dataset.net)
         g.classList.toggle('faint',!!token&&!hit)
         g.classList.toggle('picked',hit)
-        if(hit&&(net?g.dataset.net===token:g.dataset.ref===token))nodes.push(g)
+        if(hit&&(lane|| (net?g.dataset.net===token:g.dataset.ref===token)))nodes.push(g)
       }
       if(center){
         const bounds=nodes.map(g=>g.getBBox()).filter(b=>b.width||b.height)
@@ -52,7 +77,8 @@ function interact(){
       }
     }
     $('message').textContent=!token?'点击器件、走线或焊盘，左右两图同步定位。':
-      token+'　'+(net?refs.size+' 个器件':byRef.get(token))+'　'+group.length+' 个焊盘'
+      token+'　'+(net?refs.size+' 个器件':byRef.get(token))+'　'+group.length+' 个焊盘'+
+      (lane?'　·　2 mm 载流，0.20 mm 分路取样':'')
     $('links').replaceChildren()
     for(const p of group){
       const b=document.createElement('button')
@@ -96,16 +122,18 @@ export function inspectionPage(v,files){
 h1{font-size:23px;margin:0}small,summary{color:#49665f}form,section>div,#links{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}button,input{font:inherit;padding:5px 10px;border:1px solid #b7cec4;border-radius:5px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:hover,button[type=submit]{background:#096855;color:white}button:disabled{color:#94a5a3}
 main{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}section{border:1px solid #ccdcd3;background:#fff;border-radius:10px;overflow:hidden;min-width:0}section>div{padding:0 11px}b{margin-right:auto}svg{width:100%;display:block;height:57vh;min-height:300px}#layout svg{background:#eaf1ee}
 #links{max-height:135px;overflow:auto}#links button{font:13px/1.5 Consolas,monospace}summary,svg [data-net],svg [data-ref]{cursor:pointer}#message{font-weight:bold;overflow-wrap:anywhere}details{margin-top:12px;overflow-wrap:anywhere}
-.faint{opacity:.2!important}.picked{opacity:1!important}#layout .picked>polyline{stroke:#ffff88;stroke-width:.48}#layout [data-ref].picked>rect:first-of-type{stroke:#fff799;stroke-width:.2}#layout [data-net].picked>rect,#layout [data-net].picked>circle:first-of-type{fill:#fefe67}
+.faint{opacity:.2!important}.picked{opacity:1!important}#layout .picked>polyline{stroke:#ffff88}#layout [data-ref].picked>rect:first-of-type{stroke:#fff799;stroke-width:.2}#layout [data-net].picked>rect,#layout [data-net].picked>circle:first-of-type{fill:#fefe67}
 #sheet .picked>rect{fill:#abdfa8;fill-opacity:.32}#sheet .picked text{paint-order:stroke;stroke:#f5fff4;stroke-width:.85px}#sheet .picked polyline:not([stroke="transparent"]){stroke:#10705d;stroke-width:2}
 @media(max-width:900px){main{grid-template-columns:1fr}svg{height:40vh}body{font-size:14px}h1{font-size:20px}}`
+  const rail=v.spec.meter?railReview(v.spec.meter):''
   const quick=['U1','J1','GND','3V3','SDA','AIN0','KEY1','BIT1','EXT_TX','IN0','A0','Y0','D0','ARM_N','RUN_N','CAL'].filter(k=>parts.some(([ref,,list])=>ref===k||list.some(q=>q[2]===k)))
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'sha256-'+hash+'\'; base-uri \'none\'; form-action \'none\'">'+
-    '<title>愿板 · 图板联查</title><style>'+css+'</style></head><body><h1>愿板　/　'+escape(v.title)+'</h1><small>'+
+    '<title>愿板 · 图板联查</title><style>'+css+(rail?railStyles:'')+'</style></head><body><h1>愿板　/　'+escape(v.title)+'</h1><small>'+
     escape(v.id)+'　'+escape(v.spec.mcu)+'　'+b.widthMm+' × '+b.heightMm+' mm　'+v.spec.layerCount+' 层　'+view.terminals.nets+' 个网络　'+view.terminals.pins+' 个焊盘</small>'+
     '<form id="find"><input id="lookup" aria-label="位号或网络" placeholder="输入位号或网络" list="choices" autocomplete="off"><datalist id="choices"></datalist><button type="submit">定位</button><button type="button" id="reset">复位</button>'+
     quick.map(k=>'<button type="button" data-target="'+k+'">'+k+'</button>').join('')+'</form>'+
+    rail+
     '<p id="message"></p><main>'+section('sheet','P1 原理图',left)+section('layout','PCB1 外层布线',right)+'</main><div id="links"></div>'+
     '<small>位号与网络重名时，位号前加 @。灰显为无关端点。选择信号后点击引脚跳转器件，选择器件后点击引脚追踪网络。内层铜区请在 EDA 查看。尚未实物验证。</small>'+
     '<details><summary>需求原文</summary>'+escape(v.prompt)+'</details><div hidden id="parts">'+escape(JSON.stringify(parts))+'</div>'+

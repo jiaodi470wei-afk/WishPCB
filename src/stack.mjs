@@ -46,7 +46,7 @@ export function chooseLayers(s){
 export function stackSelection(s,explicit){
   const count=s.layerCount??2
   const how=explicit===4||explicit===2?'按指定层数。':
-    count===4?(s.capture?'USB 与并行输入优先参考连续地，逻辑电源独立铺铜。':s.drive?'调速功率回路和 USB 使用连续参考地，动力单独走顶层。':s.usbLink?'USB 数据对就近参考地，数字模块和模拟输入分别就近取电。':'为供电与回流单独留层。'):'保留双层以简化制板。'
+    count===4?(s.meter?'独立低压逻辑电源和参考地，分流通道只在顶层串接。':s.capture?'USB 与并行输入优先参考连续地，逻辑电源独立铺铜。':s.drive?'调速功率回路和 USB 使用连续参考地，动力单独走顶层。':s.usbLink?'USB 数据对就近参考地，数字模块和模拟输入分别就近取电。':'为供电与回流单独留层。'):'保留双层以简化制板。'
   return {count,reason:how+(count===4?'L1 元件与信号，L2 GND，L3 '+(s.rail??'3V3')+'，L4 信号。':'顶层装配，底层实铺 GND。')}
 }
 

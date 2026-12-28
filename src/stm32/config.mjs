@@ -1,3 +1,4 @@
+import {railPins} from '../rail/resources.mjs'
 import {capturePins} from '../capture/resources.mjs'
 import {surfacePins} from '../console/resources.mjs'
 import {drivePins} from '../drive/pins.mjs'
@@ -103,7 +104,7 @@ export function candidates(intent,base,profile,expanded=false){
 
 
 export function assignPins(spec){
-  const d=byName(spec.mcu,!!spec.capture)
+  const d=byName(spec.mcu,!!(spec.capture||spec.meter))
   const names=pinsFor(d)
   const map={},ports=[]
   const bind=(pin,net,role=net)=>{
@@ -131,6 +132,10 @@ export function assignPins(spec){
     bind('PA10','RX1','USART1_RX')
     bind('PA9','TX1','USART1_TX')
   }else if(spec.uart1)port('J4','USART1',['GND',bind('PA10','RX1','USART1_RX'),bind('PA9','TX1','USART1_TX')])
+  if(spec.meter){
+    railPins(spec,bind,port)
+    return {map,ports}
+  }
   if(spec.capture){
     capturePins(spec,bind,port)
     return {map,ports}

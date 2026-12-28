@@ -1,3 +1,4 @@
+import {meterMark} from '../rail/silk.mjs'
 import {receiverMark} from '../capture/silk.mjs'
 import {marks as surfaceMarks} from '../console/silk.mjs'
 import {land,segment,gap as copperGap} from '../stm32/geometry.mjs'
@@ -290,7 +291,7 @@ export function checkInk(board,text){
       else assert(c.pads[0].x<c.x&&c.pads[0].y<c.y&&stroke([-1.65,-3.95],[-.85,-3.95])&&
         stroke([-.85,-3.95],[-1.25,-3.35])&&stroke([-1.25,-3.35],[-1.65,-3.95]),c.ref+' 1 脚三角标记缺失')
     }
-    const panel=board.stm32?.capture&&c.kind==='receiver'?receiverMark(c):board.stm32?.surface&&surfaceMarks[c.kind]
+    const panel=board.stm32?.meter?meterMark(c):board.stm32?.capture&&c.kind==='receiver'?receiverMark(c):board.stm32?.surface&&surfaceMarks[c.kind]
     if(panel||['usb-b','usb-uart','usb-esd','load-switch'].includes(c.kind)||
       board.stm32?.drive&&['bridge','latch','opto','schmitt','pmos','tvs','screw'].includes(c.kind)){
       const left=c.pads.length===24?-4.15:-2.85

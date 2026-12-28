@@ -33,7 +33,7 @@ export function checkMixed(board,placementOnly=false){
   expect(pads.every(p=>p.smd?p.drill===0&&p.width>=.3&&p.height>=.3:p.drill>=.3&&p.diameter>=p.drill+.34),'焊盘尺寸无效')
   expect(v.every(p=>actual.has(p.net)&&p.drill===.3&&p.diameter===.65),'过孔网络、钻径或铜环无效')
   expect(l.every(t=>actual.has(t.net)&&['top','bottom'].includes(t.layer)&&Number.isFinite(t.width)&&t.width>=.18&&
-    t.width<=(board.stm32?.drive&&/^(VM(_IN)?|M[AB][12])$/.test(t.net)?1:.5)&&
+    t.width<=(board.stm32?.meter&&/^(SRC|LOAD)[1-8]$/.test(t.net)?2:board.stm32?.drive&&/^(VM(_IN)?|M[AB][12])$/.test(t.net)?1:.5)&&
     t.points.length>1&&t.points.every((p,i)=>{
       if(!validPoint(p))return false
       if(!i)return true
@@ -114,7 +114,7 @@ export function checkStm(board,spec,old){
   const checks=[]
   const check=(...args)=>checks.push(result(...args))
   const ref=s=>board.components.find(c=>c.ref===s)
-  const d=byName(spec.mcu,!!spec.capture)
+  const d=byName(spec.mcu,!!(spec.capture||spec.meter))
   if(!d||!board.stm32||!ref('U1'))return [bad('mcu','主控型号','缺少可核验的 STM32 芯片。')]
   const pins=ref('U1').pads
   const on=(n,net)=>pins.find(p=>+p.number===n)?.net===net

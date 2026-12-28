@@ -97,7 +97,7 @@ export async function compile(v,provided,{image=false,record=false}={}){
   const {spec,board}=v
   if(record)assert.ok(image&&spec.accessories?.records&&!spec.parameters&&!spec.expander,'记录版仅支持独立环境日志存储，无参数区或输出扩展。')
   assert.ok(spec.auto&&v.checks.every(c=>c.ok))
-  const chip=(spec.capture?captureFamilies:families).find(d=>d.model===spec.mcu)
+  const chip=(spec.capture||spec.meter?captureFamilies:families).find(d=>d.model===spec.mcu)
   assert.ok(chip,'未知器件')
   const {prefix,flags}=toolchain(spec)
   const generated=coreFirmware(board,spec)
@@ -116,11 +116,15 @@ export async function compile(v,provided,{image=false,record=false}={}){
     const builds=[]
     let artifact
     // The record image must never inherit factory-test PWM or parameter-write flags.
-    for(const extra of image||spec.surface||spec.capture?[record?['-DENABLE_LOG=1']:[]]:[[],spec.drive?['-DENABLE_DRIVE=1']:switches]){
+    for(const extra of image||spec.surface||spec.capture||spec.meter?[record?['-DENABLE_LOG=1']:[]]:[[],spec.drive?['-DENABLE_DRIVE=1']:switches]){
       tools.run('gcc',[...tools.flags,...extra,...flags,'-o','app.elf'])
       tools.run('objcopy',['-O','binary',...(chip.family==='avr'?['-R','.eeprom']:[]),'app.elf','image.bin'])
       const bin=await readFile(join(cwd,'image.bin'))
       const stats=inspectImage(await readFile(join(cwd,'app.elf')),bin,chip)
+      if(spec.meter){
+        if(spec.meter.record)assert.ok(stats.staticRamBytes>=spec.meter.payload,'故障采样区未完整链接')
+        assert.ok(chip.ramKB*1024-stats.staticRamBytes>=2048,'功耗仪固件可用栈空间不足 2 KiB')
+      }
       if(spec.capture){
         assert.ok(stats.staticRamBytes>=spec.capture.ring,'采样缓冲区未完整链接')
         assert.ok(chip.ramKB*1024-stats.staticRamBytes>=1024,'固件可用栈空间不足 1 KiB')

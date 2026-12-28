@@ -163,7 +163,8 @@ function nativeInk(collection){
 const pathIndex=key=>/^通道 D[0-7]$/.test(key)?Number(key.slice(-1)):-1
 function associated(key){
   const i=pathIndex(key)
-  const nets=i<0?[key]:['IN'+i,'A'+i,'Y'+i,'D'+i]
+  const ch=/^通道 CH([1-8])$/.exec(key)?.[1]
+  const nets=ch?['SRC'+ch,'LOAD'+ch]:i<0?[key]:['IN'+i,'A'+i,'Y'+i,'D'+i]
   return name=>!!key&&nets.includes(name)
 }
 function pagePreview(view,selected,net){
@@ -379,9 +380,11 @@ export function thresholdState(trigger,trip,release,input,previous=false){
 }
 
 function probeRegion(design,key,sheet){
-  const path=pathIndex(key)
-  const n=path>=0?path:Number(/^(?:IN|A|Y|D)([0-7])$/.exec(key)?.[1])
-  if(!design.spec.capture.io[n])return null
+  const t=design.spec.meter
+  const path=t?Number(/^通道 CH([1-8])$/.exec(key)?.[1]??0)-1:pathIndex(key)
+  const n=path>=0?path:t?Number(/^(?:SRC|LOAD|TRIP|LED)([1-8])$/.exec(key)?.[1])-1:
+    Number(/^(?:IN|A|Y|D)([0-7])$/.exec(key)?.[1])
+  if(!(t??design.spec.capture).io[n])return null
   const matches=associated(key)
   const target=design.board.components.filter(c=>c.pads.some(p=>matches(p.net)))
   let points=[]
@@ -391,7 +394,7 @@ function probeRegion(design,key,sheet){
       const [x,y,u,v]=g.bounds
       points.push([x,y],[u,v])
     }
-    if(path>=0)for(const g of design.view?.sheet?.groups??[])for(const label of g.labels){
+    if(!t&&path>=0)for(const g of design.view?.sheet?.groups??[])for(const label of g.labels){
       if(label.text.startsWith('PA'+n+' ')&&label.text.includes('/'))
         points.push([label.at[0]+label.size*label.text.length*.53,label.at[1]])
     }
@@ -410,7 +413,7 @@ function probeRegion(design,key,sheet){
 
 // 用原生图框定位输入电路或主控。传感器和存储器变化时，电路所在的行、列也会变化。
 export function channelRegion(design,net,sheet,cpu=false){
-  if(design?.spec?.capture)return probeRegion(design,net,sheet)
+  if(design?.spec?.capture||design?.spec?.meter)return probeRegion(design,net,sheet)
   const match=/^(?:ADC|IN)([1-4])$/.exec(net)
   const spi=design?.spec.externalAdc&&/^SPI_(?:CS|CLK|MOSI|MISO)$/.test(net)
   const rtu=design?.spec.rs485&&/^RS_(?:A|B|TX|RX|EN)$/.test(net)

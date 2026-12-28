@@ -12,7 +12,7 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
     musicSheet(board,l,end,{block,put,tag,connect,earth,note,info})
     n++
   }else{
-  block(n++,l,1010,end,615,'USB 数据通道与静电防护','USB-B    /    UART  '+(m.drive||m.surface||m.capture?115200:9600)+'  8N1')
+  block(n++,l,1010,end,615,'USB 数据通道与静电防护','USB-B    /    UART  '+(m.drive||m.surface||m.capture||m.meter?115200:9600)+'  8N1')
   put('J1',x(80),855)
   put('D4',x(305),855)
   put('U9',x(550),855)
@@ -53,12 +53,12 @@ export function linkSheet(board,p,{block,put,tag,connect,earth,note,info,pen}){
   connect('U10.2',[['C25.1',[x(115),330],[x(195),330],[x(465),330],[x(505),330]],
     ['U10.2',[x(195),425],[x(195),330]],['C26.2',[x(465),330]]],[x(320),330])
   earth(x(505),330)
-  info(x(535),497,m.drive?'J1 为逻辑供电入口':'J1 为唯一供电入口')
+  info(x(535),497,m.meter?'J1 只给仪表供电':m.drive?'J1 为逻辑供电入口':'J1 为唯一供电入口')
   note(x(535),464,'VBUS 直接驱动 ON。')
   note(x(535),431,'QOD 不接，停用快速放电。')
   note(x(535),398,'输出 5V 供给 U2'+(board.components.some(c=>c.ref==='BZ1')?' 和 BZ1':'')+'。')
   note(x(535),365,'上电前检查极性和短路。')
-  if(m.drive||m.surface||m.capture)return
+  if(m.drive||m.surface||m.capture||m.meter)return
   const pins=Object.entries(m.pinout).filter(([,q])=>q.net.startsWith('AIN'))
     .sort((a,b)=>+a[1].net.slice(3)-Number(b[1].net.slice(3)))
   let top=290

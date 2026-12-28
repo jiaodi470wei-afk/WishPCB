@@ -16,6 +16,7 @@ function attr(doc, parentId, key, value, position = {}) {
   });
 }
 
+import {meterSymbol} from '../rail/symbols.mjs'
 import {captureSymbol,shuntSymbol} from '../capture/symbols.mjs'
 import {surfaceSymbol,rotaryBody} from '../console/symbols.mjs'
 import {driveSymbol,driveBody} from '../drive/symbols.mjs'
@@ -28,7 +29,7 @@ function pinLayout(component) {
       return {...pad,x:side*(radius+20),side,y}
     })})
     if(component.feature==='stm32'){
-      const custom=captureSymbol(component,symbol)??surfaceSymbol(component,symbol)??driveSymbol(component,symbol)
+      const custom=meterSymbol(component,symbol)??captureSymbol(component,symbol)??surfaceSymbol(component,symbol)??driveSymbol(component,symbol)
       if(custom)return custom
     }
     if(component.feature==='core'&&component.kind==='mcu'){
@@ -303,6 +304,10 @@ export function schematic(components, ids, board) {
     if(['stm32','core'].includes(c.feature)&&c.kind==='capacitor'){
       layout.vertical=true
       layout.pins=layout.pins.map(p=>({...p,x:0,side:p.net==='GND'?1:-1,y:p.net==='GND'?-40:40}))
+    }
+    if(board?.stm32?.meter&&c.footprint==='R_2512_SENSE_H'){
+      layout.vertical=true
+      layout.pins=layout.pins.map(p=>({...p,x:0,side:p.number==='2'?-1:1,y:p.number==='2'?40:-40}))
     }
     if(board?.stm32?.capture&&(c.kind==='line-esd'||/^R3\d$/.test(c.ref))||
        board?.stm32?.drive&&(c.kind==='polar'||c.kind==='tvs'||c.ref==='R42'||c.ref==='C42')){

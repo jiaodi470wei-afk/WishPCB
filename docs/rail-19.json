@@ -1,0 +1,4666 @@
+[
+  {
+    "id": "v1-877f1f027441",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "key": "main",
+      "prompt": "给研发台架做一台四路直流功耗记录仪，共地，分别是 1.8 V / 100 mA、3.3 V / 400 mA、5 V / 1 A、12 V / 2 A。每路测负载侧电压、电流和功率，统计峰值、毫安时和瓦时。满量程分流压降不超过 55 mV，电流读数步进不超过 0.2 mA。每秒全路更新 50 次。任一路掉到标称电压 90% 以下或电流达到量程 90% 时，亮起对应故障灯，保存触发前 4 秒和后 2 秒。断电后能读回上一次完整记录。用一根 USB 线供电并在电脑上看曲线、导出 CSV，带启动键和状态灯，预算 220 元，板框 R3 圆角，自动选层并优化布局布线。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "rails": [
+          {
+            "mV": 1800,
+            "mA": 100
+          },
+          {
+            "mV": 3300,
+            "mA": 400
+          },
+          {
+            "mV": 5000,
+            "mA": 1000
+          },
+          {
+            "mV": 12000,
+            "mA": 2000
+          }
+        ],
+        "dropMv": 55,
+        "stepUa": 200,
+        "rate": 50,
+        "underPct": 90,
+        "overPct": 90,
+        "faultLeds": true,
+        "record": true,
+        "preMs": 4000,
+        "postMs": 2000,
+        "armKey": true,
+        "indicator": true,
+        "budgetCny": 220,
+        "cornerRadiusMm": 3,
+        "layerCount": "auto",
+        "tidy": true
+      },
+      "title": "4 路直流功耗与故障记录仪",
+      "unit": 109.94,
+      "dimensions": [
+        84,
+        74,
+        3
+      ],
+      "layers": 4,
+      "components": 65,
+      "terminals": {
+        "pins": 236,
+        "nc": 25,
+        "nets": 39
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 162,
+      "segments": 268,
+      "quality": {
+        "entry": 3.16,
+        "length": 890.04,
+        "bottom": 3.17,
+        "bends": 106,
+        "short": 3,
+        "sharp": 0,
+        "vias": 73,
+        "returns": 42,
+        "power": 29,
+        "supply": 2,
+        "changes": 0
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 0.463
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 1.85
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 9.25
+          }
+        ],
+        "kelvin": [
+          7.402,
+          7.402,
+          7.402,
+          7.402,
+          8.557,
+          8.557,
+          8.557,
+          8.557
+        ],
+        "kelvinVias": 0,
+        "longest": 8.557,
+        "forceTracks": 8,
+        "busLength": 227.807,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": 2,
+        "bank": 0,
+        "fan": 1
+      },
+      "assembly": {
+        "U1": [
+          "STM32F103C8T6",
+          "C8734"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB104",
+          "C14663"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PE2512FKF7W0R2L",
+          "C20160640"
+        ],
+        "U11": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R32": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U12": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R33": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U13": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R34": [
+          "PA2512FKF7T0R02E",
+          "C728331"
+        ],
+        "U14": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "U4": [
+          "FM24V02A-GTR",
+          "C382041"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F103C8T6",
+        "baud": 115200,
+        "channels": 4,
+        "pre": 200,
+        "post": 100,
+        "rate": 50,
+        "frames": 301,
+        "frameBytes": 24,
+        "underPct": 90,
+        "overPct": 90,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24V02A-GTR",
+        "memoryBytes": 32768,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA3",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA0",
+          "PA1",
+          "PA5",
+          "PA6"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1800,
+            "mA": 100,
+            "mOhm": 200,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 50,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 0,
+            "config": 8603
+          },
+          {
+            "i": 1,
+            "mV": 3300,
+            "mA": 400,
+            "mOhm": 100,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 80000,
+            "address": 65,
+            "bus": 0,
+            "config": 10651
+          },
+          {
+            "i": 2,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 50,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 50,
+            "fsUv": 81920,
+            "address": 68,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 3,
+            "mV": 12000,
+            "mA": 2000,
+            "mOhm": 20,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 125,
+            "fsUv": 81920,
+            "address": 69,
+            "bus": 0,
+            "config": 16675
+          }
+        ],
+        "key": "DC2F4181FB12"
+      },
+      "memory": {
+        "bytes": 13624,
+        "payload": 7224,
+        "slot": 7272
+      },
+      "budgetUs": 15338,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          109.94
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          114.94
+        ],
+        [
+          "STM32F303CCT6",
+          "eligible",
+          127.44
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "geometry": "48535efd219d2cfa8ecfff2d5754cc5bc942a2b9ef0df984ca127b7f55995ed1",
+      "tables": {
+        "pinout.csv": "c752209267b202413ebf1025e87b8482364305168679e9f5555c8fb66197e213",
+        "channel-map.csv": "66dda844c9e10ceec0ad4b380d784dc750f4f576b8f20b178c4f74938df1e334",
+        "measurement-options.csv": "7d1bd550811bd600d6c4da33669657ef7956471d41f29663559299d3ee3a9960",
+        "firmware/rail.html": "78da6253195c25ecef10e3d2df0807c4954d5f1ee7a5d89e3fe07b010f158c87"
+      },
+      "stack": [
+        {
+          "count": 2,
+          "length": 1114.27,
+          "bends": 141,
+          "changes": 0
+        },
+        {
+          "count": 4,
+          "length": 890.04,
+          "bends": 106,
+          "changes": 0
+        }
+      ],
+      "poses": [
+        {
+          "offset": 0,
+          "bank": 0,
+          "fan": 0,
+          "unit": 109.94,
+          "center": 33,
+          "entry": 3.16,
+          "length": 896.81,
+          "bottom": 7.92,
+          "bends": 104,
+          "short": 3,
+          "sharp": 0,
+          "vias": 75,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 2,
+          "pairs": [
+            {
+              "mm": 18.5,
+              "copperMv": 0.463
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 1.85
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 4.625
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 9.25
+            }
+          ],
+          "kelvin": [
+            7.402,
+            7.402,
+            7.402,
+            7.402,
+            8.557,
+            8.557,
+            8.557,
+            8.557
+          ],
+          "kelvinVias": 0,
+          "longest": 8.557,
+          "forceTracks": 8,
+          "busLength": 223.33,
+          "crystal": 17.45,
+          "score": 1516.468
+        },
+        {
+          "offset": 2,
+          "bank": 0,
+          "fan": 0,
+          "unit": 109.94,
+          "center": 35,
+          "entry": 3.16,
+          "length": 887.88,
+          "bottom": 8.17,
+          "bends": 104,
+          "short": 3,
+          "sharp": 0,
+          "vias": 75,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 2,
+          "pairs": [
+            {
+              "mm": 18.5,
+              "copperMv": 0.463
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 1.85
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 4.625
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 9.25
+            }
+          ],
+          "kelvin": [
+            7.402,
+            7.402,
+            7.402,
+            7.402,
+            8.557,
+            8.557,
+            8.557,
+            8.557
+          ],
+          "kelvinVias": 0,
+          "longest": 8.557,
+          "forceTracks": 8,
+          "busLength": 224.476,
+          "crystal": 17.45,
+          "score": 1508.546
+        },
+        {
+          "offset": 0,
+          "bank": 1,
+          "fan": 0,
+          "unit": 109.94,
+          "center": 33,
+          "entry": 3.16,
+          "length": 893.05,
+          "bottom": 7.92,
+          "bends": 104,
+          "short": 3,
+          "sharp": 0,
+          "vias": 75,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 2,
+          "pairs": [
+            {
+              "mm": 18.5,
+              "copperMv": 0.463
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 1.85
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 4.625
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 9.25
+            }
+          ],
+          "kelvin": [
+            6.402,
+            6.402,
+            6.402,
+            6.402,
+            7.557,
+            7.557,
+            7.557,
+            7.557
+          ],
+          "kelvinVias": 0,
+          "longest": 7.557,
+          "forceTracks": 8,
+          "busLength": 224.744,
+          "crystal": 17.45,
+          "score": 1509.628
+        },
+        {
+          "offset": 3,
+          "bank": 0,
+          "fan": 1,
+          "unit": 109.94,
+          "center": 36,
+          "entry": 3.16,
+          "length": 886.6,
+          "bottom": 3.17,
+          "bends": 108,
+          "short": 3,
+          "sharp": 0,
+          "vias": 73,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 0,
+          "pairs": [
+            {
+              "mm": 18.5,
+              "copperMv": 0.463
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 1.85
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 4.625
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 9.25
+            }
+          ],
+          "kelvin": [
+            7.402,
+            7.402,
+            7.402,
+            7.402,
+            8.557,
+            8.557,
+            8.557,
+            8.557
+          ],
+          "kelvinVias": 0,
+          "longest": 8.557,
+          "forceTracks": 8,
+          "busLength": 228.273,
+          "crystal": 17.45,
+          "score": 1440.084
+        },
+        {
+          "offset": -2,
+          "bank": 1,
+          "fan": 1,
+          "unit": 109.94,
+          "center": 31,
+          "entry": 3.16,
+          "length": 899.08,
+          "bottom": 4.59,
+          "bends": 105,
+          "short": 3,
+          "sharp": 0,
+          "vias": 75,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 2,
+          "pairs": [
+            {
+              "mm": 18.5,
+              "copperMv": 0.463
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 1.85
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 4.625
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 9.25
+            }
+          ],
+          "kelvin": [
+            6.402,
+            6.402,
+            6.402,
+            6.402,
+            7.557,
+            7.557,
+            7.557,
+            7.557
+          ],
+          "kelvinVias": 0,
+          "longest": 7.557,
+          "forceTracks": 8,
+          "busLength": 221.938,
+          "crystal": 17.45,
+          "score": 1512.737
+        },
+        {
+          "offset": 2,
+          "bank": 0,
+          "fan": 1,
+          "unit": 109.94,
+          "center": 35,
+          "entry": 3.16,
+          "length": 890.04,
+          "bottom": 3.17,
+          "bends": 106,
+          "short": 3,
+          "sharp": 0,
+          "vias": 73,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 0,
+          "pairs": [
+            {
+              "mm": 18.5,
+              "copperMv": 0.463
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 1.85
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 4.625
+            },
+            {
+              "mm": 18.5,
+              "copperMv": 9.25
+            }
+          ],
+          "kelvin": [
+            7.402,
+            7.402,
+            7.402,
+            7.402,
+            8.557,
+            8.557,
+            8.557,
+            8.557
+          ],
+          "kelvinVias": 0,
+          "longest": 8.557,
+          "forceTracks": 8,
+          "busLength": 227.807,
+          "crystal": 17.45,
+          "score": 1438.421,
+          "selected": true
+        }
+      ],
+      "attempts": 54,
+      "complete": 53,
+      "alternatives": {
+        "layout": {
+          "width": 84,
+          "height": 74,
+          "radius": 3,
+          "pins": 236,
+          "nc": 25,
+          "nets": 39,
+          "layers": 4,
+          "entry": 1.23,
+          "length": 879.8,
+          "bottom": 53.09,
+          "bends": 138,
+          "short": 18,
+          "sharp": 0,
+          "vias": 86,
+          "returns": 42,
+          "power": 34,
+          "supply": 2,
+          "changes": 8
+        },
+        "routing": {
+          "width": 84,
+          "height": 74,
+          "radius": 3,
+          "pins": 236,
+          "nc": 25,
+          "nets": 39,
+          "layers": 4,
+          "entry": 1.23,
+          "length": 869.81,
+          "bottom": 20.98,
+          "bends": 120,
+          "short": 10,
+          "sharp": 0,
+          "vias": 83,
+          "returns": 42,
+          "power": 34,
+          "supply": 2,
+          "changes": 5
+        },
+        "stack": {
+          "width": 84,
+          "height": 74,
+          "radius": 3,
+          "pins": 236,
+          "nc": 25,
+          "nets": 39,
+          "layers": 2,
+          "feed": 47.46,
+          "detour": 25.73,
+          "length": 1114.27,
+          "bottom": 55.04,
+          "bends": 141,
+          "short": 6,
+          "sharp": 0,
+          "vias": 59,
+          "returns": 42,
+          "power": 15,
+          "supply": 2,
+          "changes": 0
+        },
+        "actual": {
+          "width": 84,
+          "height": 74,
+          "radius": 3,
+          "pins": 236,
+          "nc": 25,
+          "nets": 39,
+          "layers": 4,
+          "entry": 3.16,
+          "length": 890.04,
+          "bottom": 3.17,
+          "bends": 106,
+          "short": 3,
+          "sharp": 0,
+          "vias": 73,
+          "returns": 42,
+          "power": 29,
+          "supply": 2,
+          "changes": 0
+        }
+      }
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:31:46.595Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 100,
+        "nonPlated": 4,
+        "segments": 268,
+        "ipcPins": 236,
+        "components": 65,
+        "smd": 209,
+        "paste": 209,
+        "vias": 73,
+        "ipcVias": 73,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5784.22,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 42,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5763.1,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 29,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 782,
+          "textSegments": 3089,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "c303527b025f6340da8ab1901cea314243399e7a8378360402dc7dc989e82424",
+      "ipcDataSha256": "f9a1f80b2cf70c62738b3c29887d0d63704e44dd459eecf7bcf33f34639c37a5",
+      "rejected": [
+        "missing-layer",
+        "extra-layer",
+        "swapped-planes",
+        "usb-return-cut"
+      ]
+    },
+    "host": {
+      "frames": 301,
+      "trigger": 200,
+      "cuts": 7273,
+      "wire": "94485dea982eb47c127c8e4766deed149bd9d34ee2050db01d28f4d384570b6c",
+      "log": "dcd45a41413a31cd5fc8c8ce817c402ef66cbe5a11e8193832cf970c6cf6c3ab"
+    },
+    "arm": {
+      "mcu": "STM32F103C8T6",
+      "key": "DC2F4181FB12",
+      "image": "756e00d192a90c11b620687ca26899340a143cc23770d860923b3d95c8779df3",
+      "clocks": [
+        188406,
+        287191
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 304,
+      "frames": 301,
+      "uart": "e2fa40e936228136f4a639e7c919cb1d3b1dc10ea46b505821ce467aa4de6c6f",
+      "csv": "c8abd869a991bd8258ea7074ea61e920500f3e41a22fe1f7fc006d69a7f6bbdf"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "48c003eb8776c601f8aba90485336d8a934768d61d3d928bd65307d30324578c",
+      "imageSha256": "756e00d192a90c11b620687ca26899340a143cc23770d860923b3d95c8779df3",
+      "flashBytes": 4672,
+      "staticRamBytes": 7256,
+      "zip": "055b7cd1fbd97dc002c1f6cb80b639afbcff6066ef8d54da3bf87d704d725fee"
+    }
+  },
+  {
+    "id": "v2-2a4c57bf70ff",
+    "parent": "v1-877f1f027441",
+    "source": "host",
+    "computed": {
+      "key": "deep",
+      "parent": "main",
+      "prompt": "锁定J1、各端子和全部走线，触发前改为8秒，触发后4秒。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "lockRoutes": true,
+        "lockRefs": [
+          "J1",
+          "J11",
+          "J12",
+          "J13",
+          "J14"
+        ],
+        "record": true,
+        "preMs": 8000,
+        "postMs": 4000
+      },
+      "title": "4 路直流功耗与故障记录仪",
+      "unit": 127.44,
+      "dimensions": [
+        84,
+        74,
+        3
+      ],
+      "layers": 4,
+      "components": 65,
+      "terminals": {
+        "pins": 236,
+        "nc": 25,
+        "nets": 39
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "locks",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 162,
+      "segments": 268,
+      "quality": {
+        "entry": 3.16,
+        "length": 890.04,
+        "bottom": 3.17,
+        "bends": 106,
+        "short": 3,
+        "sharp": 0,
+        "vias": 73,
+        "returns": 42,
+        "power": 29,
+        "supply": 2,
+        "changes": 0
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 0.463
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 1.85
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 9.25
+          }
+        ],
+        "kelvin": [
+          7.402,
+          7.402,
+          7.402,
+          7.402,
+          8.557,
+          8.557,
+          8.557,
+          8.557
+        ],
+        "kelvinVias": 0,
+        "longest": 8.557,
+        "forceTracks": 8,
+        "busLength": 227.807,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": 2,
+        "bank": 0,
+        "fan": 1
+      },
+      "assembly": {
+        "U1": [
+          "STM32F303CCT6",
+          "C81523"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB103",
+          "C100042"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PE2512FKF7W0R2L",
+          "C20160640"
+        ],
+        "U11": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R32": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U12": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R33": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U13": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R34": [
+          "PA2512FKF7T0R02E",
+          "C728331"
+        ],
+        "U14": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "U4": [
+          "FM24V02A-GTR",
+          "C382041"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F303CCT6",
+        "baud": 115200,
+        "channels": 4,
+        "pre": 400,
+        "post": 200,
+        "rate": 50,
+        "frames": 601,
+        "frameBytes": 24,
+        "underPct": 90,
+        "overPct": 90,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24V02A-GTR",
+        "memoryBytes": 32768,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA3",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA0",
+          "PA1",
+          "PA5",
+          "PA6"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1800,
+            "mA": 100,
+            "mOhm": 200,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 50,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 0,
+            "config": 8603
+          },
+          {
+            "i": 1,
+            "mV": 3300,
+            "mA": 400,
+            "mOhm": 100,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 80000,
+            "address": 65,
+            "bus": 0,
+            "config": 10651
+          },
+          {
+            "i": 2,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 50,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 50,
+            "fsUv": 81920,
+            "address": 68,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 3,
+            "mV": 12000,
+            "mA": 2000,
+            "mOhm": 20,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 125,
+            "fsUv": 81920,
+            "address": 69,
+            "bus": 0,
+            "config": 16675
+          }
+        ],
+        "key": "3FC93BD174B0"
+      },
+      "memory": {
+        "bytes": 20824,
+        "payload": 14424,
+        "slot": 14472
+      },
+      "budgetUs": 15338,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103CBT6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F303CCT6",
+          "selected",
+          127.44
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "geometry": "48535efd219d2cfa8ecfff2d5754cc5bc942a2b9ef0df984ca127b7f55995ed1",
+      "tables": {
+        "pinout.csv": "c752209267b202413ebf1025e87b8482364305168679e9f5555c8fb66197e213",
+        "channel-map.csv": "66dda844c9e10ceec0ad4b380d784dc750f4f576b8f20b178c4f74938df1e334",
+        "measurement-options.csv": "7d1bd550811bd600d6c4da33669657ef7956471d41f29663559299d3ee3a9960",
+        "firmware/rail.html": "eacab1f5dec14c7b6079cbd362e49e222fd382037c61ae118fbc03ca49543cdc"
+      },
+      "kept": {
+        "changes": [
+          "C5",
+          "U1"
+        ],
+        "moved": [],
+        "traces": 162,
+        "vias": 73
+      }
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:32:56.323Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 100,
+        "nonPlated": 4,
+        "segments": 268,
+        "ipcPins": 236,
+        "components": 65,
+        "smd": 209,
+        "paste": 209,
+        "vias": 73,
+        "ipcVias": 73,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5784.22,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 42,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5763.1,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 29,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 782,
+          "textSegments": 3100,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "5d9240670eb8e34b05e70ded05b7654cb18005798d0dacc792bc2a4689c34d8f",
+      "ipcDataSha256": "f9a1f80b2cf70c62738b3c29887d0d63704e44dd459eecf7bcf33f34639c37a5",
+      "delta": {
+        "files": 16,
+        "changed": [
+          "Gerber_TopSilkscreenLayer.GTO"
+        ],
+        "match": false
+      }
+    },
+    "host": {
+      "frames": 601,
+      "trigger": 400,
+      "cuts": 14473,
+      "wire": "f21491607f36bef264f134842e7cec3f816fd09190908b61d54e8e435444797b",
+      "log": "463f13f2f31257c2e38ec40ff2f68ac595e89bbf8042b78f73a6d304071d4e42"
+    },
+    "arm": {
+      "mcu": "STM32F303CCT6",
+      "key": "3FC93BD174B0",
+      "image": "b8b8dda6e9d8accebf1f0a4d3c49bc9ba645c4cfaa8181b20ee9ab555df12675",
+      "clocks": [
+        373806,
+        569543
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 604,
+      "frames": 601,
+      "uart": "66b876cd48ccafb5e9fa31260c2e98c08d37938b75bb25fbeadf1a8e024b6260",
+      "csv": "f4eb922cb57dcd0e6ad03b69276b84c2aaa0abf3c1a4f5599ef07580c1f9aee8"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "1e9aa8df3bf712622c417f36d7cf0e78907722f0c4e0e66ef60bb1f62c3da077",
+      "imageSha256": "b8b8dda6e9d8accebf1f0a4d3c49bc9ba645c4cfaa8181b20ee9ab555df12675",
+      "flashBytes": 4856,
+      "staticRamBytes": 14456,
+      "zip": "175c332c6a3c8e706b558b49c0687a40304f871464d090af7fdbe2f509997ea1"
+    }
+  },
+  {
+    "id": "v2-e32cb8b7a34b",
+    "parent": "v1-877f1f027441",
+    "source": "host",
+    "computed": {
+      "key": "adjust",
+      "parent": "main",
+      "prompt": "锁定所有现有走线，第4路的电流量程改为800mA。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "lockRoutes": true,
+        "rails": [
+          {
+            "mV": 1800,
+            "mA": 100
+          },
+          {
+            "mV": 3300,
+            "mA": 400
+          },
+          {
+            "mV": 5000,
+            "mA": 1000
+          },
+          {
+            "mV": 12000,
+            "mA": 800
+          }
+        ]
+      },
+      "title": "4 路直流功耗与故障记录仪",
+      "unit": 109.67,
+      "dimensions": [
+        84,
+        74,
+        3
+      ],
+      "layers": 4,
+      "components": 65,
+      "terminals": {
+        "pins": 236,
+        "nc": 25,
+        "nets": 39
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "locks",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 162,
+      "segments": 268,
+      "quality": {
+        "entry": 3.16,
+        "length": 890.04,
+        "bottom": 3.17,
+        "bends": 106,
+        "short": 3,
+        "sharp": 0,
+        "vias": 73,
+        "returns": 42,
+        "power": 29,
+        "supply": 2,
+        "changes": 0
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 0.463
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 1.85
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 3.7
+          }
+        ],
+        "kelvin": [
+          7.402,
+          7.402,
+          7.402,
+          7.402,
+          8.557,
+          8.557,
+          8.557,
+          8.557
+        ],
+        "kelvinVias": 0,
+        "longest": 8.557,
+        "forceTracks": 8,
+        "busLength": 227.807,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": 2,
+        "bank": 0,
+        "fan": 1
+      },
+      "assembly": {
+        "U1": [
+          "STM32F103C8T6",
+          "C8734"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB104",
+          "C14663"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PE2512FKF7W0R2L",
+          "C20160640"
+        ],
+        "U11": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R32": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U12": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R33": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U13": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R34": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U14": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "U4": [
+          "FM24V02A-GTR",
+          "C382041"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F103C8T6",
+        "baud": 115200,
+        "channels": 4,
+        "pre": 200,
+        "post": 100,
+        "rate": 50,
+        "frames": 301,
+        "frameBytes": 24,
+        "underPct": 90,
+        "overPct": 90,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24V02A-GTR",
+        "memoryBytes": 32768,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA3",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA0",
+          "PA1",
+          "PA5",
+          "PA6"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1800,
+            "mA": 100,
+            "mOhm": 200,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 50,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 0,
+            "config": 8603
+          },
+          {
+            "i": 1,
+            "mV": 3300,
+            "mA": 400,
+            "mOhm": 100,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 80000,
+            "address": 65,
+            "bus": 0,
+            "config": 10651
+          },
+          {
+            "i": 2,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 50,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 50,
+            "fsUv": 81920,
+            "address": 68,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 3,
+            "mV": 12000,
+            "mA": 800,
+            "mOhm": 50,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 50,
+            "fsUv": 81920,
+            "address": 69,
+            "bus": 0,
+            "config": 16675
+          }
+        ],
+        "key": "60C74F47615A"
+      },
+      "memory": {
+        "bytes": 13624,
+        "payload": 7224,
+        "slot": 7272
+      },
+      "budgetUs": 15338,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          109.67
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          114.67
+        ],
+        [
+          "STM32F303CCT6",
+          "eligible",
+          127.17
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          4
+        ]
+      ],
+      "geometry": "48535efd219d2cfa8ecfff2d5754cc5bc942a2b9ef0df984ca127b7f55995ed1",
+      "tables": {
+        "pinout.csv": "3153459b8c218e5b3a9050d09a28c7e0ab600cc180aa4c91a99001b8a317fc1f",
+        "channel-map.csv": "f36e4eb05ad1dcbd8573fe1f432f69ad2a05effa53926f3824daa6a83a70676a",
+        "measurement-options.csv": "2f56c02f945e83ded48024c21dd684c85412b826ea6ac8365037c7e72010904c",
+        "firmware/rail.html": "4ffa62a0a37eef172a05016fa3df793b426009db9e4c08e8ec1559c58fda837f"
+      },
+      "kept": {
+        "changes": [
+          "R34"
+        ],
+        "moved": [],
+        "traces": 162,
+        "vias": 73
+      }
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:34:10.175Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 100,
+        "nonPlated": 4,
+        "segments": 268,
+        "ipcPins": 236,
+        "components": 65,
+        "smd": 209,
+        "paste": 209,
+        "vias": 73,
+        "ipcVias": 73,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5784.22,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 42,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5763.1,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 29,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 782,
+          "textSegments": 3149,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "8c5d128ab17954b46db7151e5cc319d8435cafc89b7ffe892b002d7ac9bc93ec",
+      "ipcDataSha256": "f9a1f80b2cf70c62738b3c29887d0d63704e44dd459eecf7bcf33f34639c37a5",
+      "delta": {
+        "files": 16,
+        "changed": [
+          "Gerber_TopSilkscreenLayer.GTO"
+        ],
+        "match": false
+      }
+    },
+    "host": {
+      "frames": 301,
+      "trigger": 200,
+      "cuts": 7273,
+      "wire": "94485dea982eb47c127c8e4766deed149bd9d34ee2050db01d28f4d384570b6c",
+      "log": "cee807050f5ce5a1b0f71b560d05b08df3cda5917a8ee062f676bd650ef36888"
+    },
+    "arm": {
+      "mcu": "STM32F103C8T6",
+      "key": "60C74F47615A",
+      "image": "e152b2d0e559252e23f83747ded52c7e8b617c9704423b1ff8f2314ffca86635",
+      "clocks": [
+        188406,
+        287191
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 304,
+      "frames": 301,
+      "uart": "5f03d9e04ee1f34198f428effa2e54386357ee04f0ed4e33d8463f6b63d4f264",
+      "csv": "5a0c768c3d199d1b44e1ba0ea940532cb5be57b72cbb0c0e212f79fe1ec748f6"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "53c41dff334898ffc96ae13f0f7c8ab3f9f82f347b5e4c274ef3b10805af1e9d",
+      "imageSha256": "e152b2d0e559252e23f83747ded52c7e8b617c9704423b1ff8f2314ffca86635",
+      "flashBytes": 4672,
+      "staticRamBytes": 7256,
+      "zip": "06c602b66d5a66d9f0fb2c8fa272f6d08c38fdc61fd5dc1bc6e8bbc50e82c79e"
+    }
+  },
+  {
+    "id": "v2-c90547d09aff",
+    "parent": "v1-877f1f027441",
+    "source": "host",
+    "computed": {
+      "key": "budget",
+      "parent": "main",
+      "prompt": "优先看清小电流，预算改为 116 元，锁定 J1、J2 和各端子。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "priority": "resolution",
+        "budgetCny": 116,
+        "lockRefs": [
+          "J1",
+          "J11",
+          "J12",
+          "J13",
+          "J14",
+          "J2"
+        ]
+      },
+      "title": "4 路直流功耗与故障记录仪",
+      "unit": 115.94,
+      "dimensions": [
+        84,
+        74,
+        3
+      ],
+      "layers": 4,
+      "components": 65,
+      "terminals": {
+        "pins": 238,
+        "nc": 26,
+        "nets": 39
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "locks",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 163,
+      "segments": 270,
+      "quality": {
+        "entry": 3.16,
+        "length": 892.53,
+        "bottom": 3.17,
+        "bends": 107,
+        "short": 3,
+        "sharp": 0,
+        "vias": 73,
+        "returns": 42,
+        "power": 29,
+        "supply": 2,
+        "changes": 0
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 0.463
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 1.85
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 9.25
+          }
+        ],
+        "kelvin": [
+          7.402,
+          7.402,
+          8.557,
+          8.557,
+          8.557,
+          8.557,
+          8.557,
+          8.557
+        ],
+        "kelvinVias": 0,
+        "longest": 8.557,
+        "forceTracks": 8,
+        "busLength": 227.807,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": 2,
+        "bank": 0,
+        "fan": 1
+      },
+      "assembly": {
+        "U1": [
+          "STM32F103C8T6",
+          "C8734"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB104",
+          "C14663"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PE2512FKF7W0R2L",
+          "C20160640"
+        ],
+        "U11": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R32": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U12": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R33": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U13": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R34": [
+          "PA2512FKF7T0R02E",
+          "C728331"
+        ],
+        "U14": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "U4": [
+          "FM24V02A-GTR",
+          "C382041"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F103C8T6",
+        "baud": 115200,
+        "channels": 4,
+        "pre": 200,
+        "post": 100,
+        "rate": 50,
+        "frames": 301,
+        "frameBytes": 24,
+        "underPct": 90,
+        "overPct": 90,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24V02A-GTR",
+        "memoryBytes": 32768,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA3",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA0",
+          "PA1",
+          "PA5",
+          "PA6"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1800,
+            "mA": 100,
+            "mOhm": 200,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 50,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 0,
+            "config": 8603
+          },
+          {
+            "i": 1,
+            "mV": 3300,
+            "mA": 400,
+            "mOhm": 100,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 25,
+            "fsUv": 81920,
+            "address": 65,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 2,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 50,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 50,
+            "fsUv": 81920,
+            "address": 68,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 3,
+            "mV": 12000,
+            "mA": 2000,
+            "mOhm": 20,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 125,
+            "fsUv": 81920,
+            "address": 69,
+            "bus": 0,
+            "config": 16675
+          }
+        ],
+        "key": "EE5062EC4065"
+      },
+      "memory": {
+        "bytes": 13624,
+        "payload": 7224,
+        "slot": 7272
+      },
+      "budgetUs": 15877,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          115.94
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          114.94
+        ],
+        [
+          "STM32F303CCT6",
+          "rejected",
+          null
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "geometry": "c789c4ce15187f7971df20e0247b842eac0ec1d829b51d2236574d1cc270f3cb",
+      "tables": {
+        "pinout.csv": "a71aac184219ce4d6bcec266afe1952c327acd68b76bebe01cccaa7c7d2ceff9",
+        "channel-map.csv": "224d466583deb6b02eb996ad53bd1e14dc3abce407c917390da121cff50476fe",
+        "measurement-options.csv": "dad3d142c8b959f28c901a155454acdd46c9c13b9309a1e61298768d8fdd442f",
+        "firmware/rail.html": "1833fb2409034fd4a7c9029db6a91a11db8c44d7943d8fc76943eec3ae58afa4"
+      },
+      "kept": {
+        "changes": [
+          "U12"
+        ],
+        "moved": [
+          "C32",
+          "U12"
+        ],
+        "traces": 142,
+        "vias": 62
+      }
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:35:18.984Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 100,
+        "nonPlated": 4,
+        "segments": 270,
+        "ipcPins": 238,
+        "components": 65,
+        "smd": 211,
+        "paste": 211,
+        "vias": 73,
+        "ipcVias": 73,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 5784.22,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 42,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 5763.1,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 29,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 782,
+          "textSegments": 3089,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "d37ce0ffa0ab615c7b5b63670784786146bb43ca0d82b9f057465a21bfaa40e2",
+      "ipcDataSha256": "46f2659f989d812f5cffc9007f3479b68415e01ae7099159dece9153284b96aa",
+      "delta": {
+        "files": 16,
+        "changed": [
+          "Drill_PTH_Through.DRL",
+          "Drill_PTH_Through_Via.DRL",
+          "FlyingProbeTesting.json",
+          "Gerber_BottomLayer.GBL",
+          "Gerber_DrillDrawingLayer.GDD",
+          "Gerber_InnerLayer1.G1",
+          "Gerber_InnerLayer2.G2",
+          "Gerber_TopLayer.GTL",
+          "Gerber_TopPasteMaskLayer.GTP",
+          "Gerber_TopSilkscreenLayer.GTO",
+          "Gerber_TopSolderMaskLayer.GTS"
+        ],
+        "match": false
+      }
+    },
+    "host": {
+      "frames": 301,
+      "trigger": 200,
+      "cuts": 7273,
+      "wire": "f7ec01b12bad3ddce9b07abbc430b290d1f4db3ba8fdccf08de693093154a32f",
+      "log": "a39236f4237df89fbcd88259f55d756a18d14c13748b5891e3f31f5fac3ac713"
+    },
+    "arm": {
+      "mcu": "STM32F103C8T6",
+      "key": "EE5062EC4065",
+      "image": "4b058d79a69879032da904ce4b5c2d44e286422abdc1e5939aa252e8887fff59",
+      "clocks": [
+        202788,
+        287191
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 304,
+      "frames": 301,
+      "uart": "3c760a186c5345906587882c0cb298c366a3b4a9c9dac51da06eba570e97e766",
+      "csv": "bde96e55809c8ecf9a26277e8bf4f50520859729a1ef54f6bf2033a8f6a742f3"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "e4f7e2e361038acde83e6674050dedc1a0c1b74092ffa5dd95d9c3bcc9a31faf",
+      "imageSha256": "4b058d79a69879032da904ce4b5c2d44e286422abdc1e5939aa252e8887fff59",
+      "flashBytes": 4672,
+      "staticRamBytes": 7256,
+      "zip": "b7e5624db786cf4f293a1a4e08970765a005c9b591e5400927967c694bb75374"
+    }
+  },
+  {
+    "id": "v1-5cda96f8ba62",
+    "parent": null,
+    "source": "local",
+    "computed": {
+      "key": "single",
+      "prompt": "做一块共地的单路直流功耗监测板，2.4 V / 300 mA，每秒刷新 20 次，实时看电脑曲线，不要启动键、状态灯和故障灯，不用断电保存。自动选层，板框圆角 R2。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "rails": [
+          {
+            "mV": 2400,
+            "mA": 300
+          }
+        ],
+        "rate": 20,
+        "armKey": false,
+        "indicator": false,
+        "faultLeds": false,
+        "record": false,
+        "layerCount": "auto",
+        "cornerRadiusMm": 2
+      },
+      "title": "1 路直流功耗监测仪",
+      "unit": 29.52,
+      "dimensions": [
+        82,
+        74,
+        2
+      ],
+      "layers": 2,
+      "components": 35,
+      "terminals": {
+        "pins": 148,
+        "nc": 34,
+        "nets": 19
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 91,
+      "segments": 168,
+      "quality": {
+        "feed": 68.55,
+        "detour": 49.73,
+        "length": 557.4,
+        "bottom": 15.6,
+        "bends": 77,
+        "short": 5,
+        "sharp": 0,
+        "vias": 34,
+        "returns": 28,
+        "power": 4,
+        "supply": 2,
+        "changes": 0
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 1.388
+          }
+        ],
+        "kelvin": [
+          7.402,
+          7.402
+        ],
+        "kelvinVias": 0,
+        "longest": 7.402,
+        "forceTracks": 2,
+        "busLength": 79.426,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": 3,
+        "bank": 0,
+        "fan": 1
+      },
+      "assembly": {
+        "U1": [
+          "STM32F030C8T6",
+          "C23922"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB103",
+          "C100042"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U11": [
+          "INA219AIDR",
+          "C138706"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F030C8T6",
+        "baud": 115200,
+        "channels": 1,
+        "pre": 0,
+        "post": 0,
+        "rate": 20,
+        "frames": 1,
+        "frameBytes": 12,
+        "underPct": 90,
+        "overPct": 100,
+        "indicator": false,
+        "armKey": false,
+        "faultLeds": false,
+        "record": false,
+        "memory": null,
+        "memoryBytes": 0,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA0",
+              "PA1"
+            ]
+          }
+        ],
+        "ledPins": [],
+        "io": [
+          {
+            "i": 0,
+            "mV": 2400,
+            "mA": 300,
+            "mOhm": 100,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 100,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 0,
+            "config": 8603
+          }
+        ],
+        "key": "8D46F4578DEF"
+      },
+      "memory": {
+        "bytes": 6412,
+        "payload": 12,
+        "slot": 0
+      },
+      "budgetUs": 6423,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          29.52
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          35.63
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          40.63
+        ],
+        [
+          "STM32F303CCT6",
+          "eligible",
+          53.13
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          12
+        ]
+      ],
+      "geometry": "b5f0e05584bfbbfea6cf97a9dbda3b26f2e1376d33eb6c18648dc6e2c54aa6a8",
+      "tables": {
+        "pinout.csv": "5f9195b19b574eb813e0a3b91d34e3e4760ec2ffd3408087b7a60655d9b7d216",
+        "channel-map.csv": "6f39c5c2c0a902a4421b006aa5c4a5f54f932bbef4c3c72f91d40a7907342836",
+        "measurement-options.csv": "9915720c0763be273764b63c3b5480138c08b5172d165419e7b499acc31de073",
+        "firmware/rail.html": "6f450c589efd232fe538c524a8d38060c48b754113b89f7be80ae280686ceb73"
+      },
+      "stack": [
+        {
+          "count": 2,
+          "length": 557.4,
+          "bends": 77,
+          "changes": 0
+        },
+        {
+          "count": 4,
+          "length": 408.14,
+          "bends": 61,
+          "changes": 0
+        }
+      ]
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:30:16.386Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 53,
+        "nonPlated": 4,
+        "segments": 168,
+        "ipcPins": 148,
+        "components": 35,
+        "smd": 129,
+        "paste": 129,
+        "vias": 34,
+        "ipcVias": 34,
+        "outline": {
+          "cornerRadiusMm": 2,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 2,
+          "areaMm2": 5705.69,
+          "regions": 1,
+          "thermalSpokes": 27,
+          "groundPads": 7,
+          "groundVias": 28,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 565,
+          "textSegments": 1865,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "9cc4e334f1bf430e9260e334469e4893fb9e8232abcc173b0541e57c2505bffa",
+      "ipcDataSha256": "36908504e1065873e4072a955056ee9412c25c7c491307fb2511190588a3a47a"
+    },
+    "host": {
+      "frames": 41,
+      "trigger": 20,
+      "cuts": 0,
+      "wire": "078c78b881ca5583a7c3875387c7ec2df85da9c4ffecd374a4dfdd194389c44a",
+      "log": "b766e4515ad9ffa01d39e49443d10e7359ede8b24a90ef4fa890b57ef88a48a3"
+    },
+    "arm": {
+      "mcu": "STM32F030C8T6",
+      "key": "8D46F4578DEF",
+      "image": "a4b4c71dd08db647c4c15dbffbd8283a82eff56e07ba568bc4118d10217bf561",
+      "clocks": [
+        880
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "stop"
+      ],
+      "scans": 6,
+      "frames": 6,
+      "uart": "cd5edb6b0b73f4808e5a6f0c83cd8b0697b1e773a13ca7682baab05b4a936f22",
+      "csv": "bdb542aa096d80a346c0472317a6883521916f5ddd9edacde131fa1a440b8dca"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "67e00b4ced8e49f046751ac0ce4550f711556dc40167eb865da47fd9fa1cb315",
+      "imageSha256": "a4b4c71dd08db647c4c15dbffbd8283a82eff56e07ba568bc4118d10217bf561",
+      "flashBytes": 2872,
+      "staticRamBytes": 20,
+      "zip": "869d4c3196444a13c930d39ded4febc2d481b7d9d17f7c2295ab5808598c12a6"
+    }
+  },
+  {
+    "id": "v1-39b0015eb4ba",
+    "parent": null,
+    "source": "host",
+    "computed": {
+      "key": "rack",
+      "prompt": "给老化工装做八路直流功耗测试仪，2 路 1.8 V / 100 mA、2 路 3.3 V / 500 mA、4 路 5 V / 1 A。每秒整组更新 25 次，电流步进 0.1 mA，分流和铜线合计压降不超过 55 mV，触发前 1.8 秒、触发后 1.2 秒，断电后可读回。自动选层，板框 R4 圆角。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "rails": [
+          {
+            "mV": 1800,
+            "mA": 100
+          },
+          {
+            "mV": 1800,
+            "mA": 100
+          },
+          {
+            "mV": 3300,
+            "mA": 500
+          },
+          {
+            "mV": 3300,
+            "mA": 500
+          },
+          {
+            "mV": 5000,
+            "mA": 1000
+          },
+          {
+            "mV": 5000,
+            "mA": 1000
+          },
+          {
+            "mV": 5000,
+            "mA": 1000
+          },
+          {
+            "mV": 5000,
+            "mA": 1000
+          }
+        ],
+        "rate": 25,
+        "stepUa": 100,
+        "pathMv": 55,
+        "preMs": 1800,
+        "postMs": 1200,
+        "record": true,
+        "layerCount": "auto",
+        "cornerRadiusMm": 4
+      },
+      "title": "8 路直流功耗与故障记录仪",
+      "unit": 153.96,
+      "dimensions": [
+        148,
+        74,
+        4
+      ],
+      "layers": 4,
+      "components": 91,
+      "terminals": {
+        "pins": 320,
+        "nc": 23,
+        "nets": 57
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 230,
+      "segments": 391,
+      "quality": {
+        "entry": 3.16,
+        "length": 1557.95,
+        "bottom": 3.17,
+        "bends": 161,
+        "short": 9,
+        "sharp": 0,
+        "vias": 97,
+        "returns": 53,
+        "power": 42,
+        "supply": 2,
+        "changes": 0
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 0.463
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 0.463
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 4.625
+          }
+        ],
+        "kelvin": [
+          6.402,
+          6.402,
+          6.402,
+          6.402,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          7.557
+        ],
+        "kelvinVias": 0,
+        "longest": 7.557,
+        "forceTracks": 16,
+        "busLength": 384.607,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": 6,
+        "bank": 1,
+        "fan": 0,
+        "split": true
+      },
+      "assembly": {
+        "U1": [
+          "STM32F103C8T6",
+          "C8734"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB104",
+          "C14663"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PE2512FKF7W0R2L",
+          "C20160640"
+        ],
+        "U11": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R32": [
+          "PE2512FKF7W0R2L",
+          "C20160640"
+        ],
+        "U12": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R33": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U13": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R34": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U14": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R35": [
+          "PE2512DKE7W0R04L",
+          "C4195200"
+        ],
+        "U15": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R36": [
+          "PE2512DKE7W0R04L",
+          "C4195200"
+        ],
+        "U16": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R37": [
+          "PE2512DKE7W0R04L",
+          "C4195200"
+        ],
+        "U17": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R38": [
+          "PE2512DKE7W0R04L",
+          "C4195200"
+        ],
+        "U18": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "U4": [
+          "FM24CL64B-GTR",
+          "C9829"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F103C8T6",
+        "baud": 115200,
+        "channels": 8,
+        "pre": 45,
+        "post": 30,
+        "rate": 25,
+        "frames": 76,
+        "frameBytes": 40,
+        "underPct": 90,
+        "overPct": 100,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24CL64B-GTR",
+        "memoryBytes": 8192,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA5",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 1,
+            "pins": [
+              "PA6",
+              "PA7"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA0",
+          "PA1",
+          "PA2",
+          "PA3",
+          "PB0",
+          "PB1",
+          "PB10",
+          "PB11"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1800,
+            "mA": 100,
+            "mOhm": 200,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 50,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 0,
+            "config": 8603
+          },
+          {
+            "i": 1,
+            "mV": 1800,
+            "mA": 100,
+            "mOhm": 200,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 50,
+            "fsUv": 40000,
+            "address": 65,
+            "bus": 0,
+            "config": 8603
+          },
+          {
+            "i": 2,
+            "mV": 3300,
+            "mA": 500,
+            "mOhm": 100,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 25,
+            "fsUv": 81920,
+            "address": 68,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 3,
+            "mV": 3300,
+            "mA": 500,
+            "mOhm": 100,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 25,
+            "fsUv": 81920,
+            "address": 69,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 4,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 40,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 62.5,
+            "fsUv": 81920,
+            "address": 64,
+            "bus": 1,
+            "config": 16675
+          },
+          {
+            "i": 5,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 40,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 62.5,
+            "fsUv": 81920,
+            "address": 65,
+            "bus": 1,
+            "config": 16675
+          },
+          {
+            "i": 6,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 40,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 62.5,
+            "fsUv": 81920,
+            "address": 68,
+            "bus": 1,
+            "config": 16675
+          },
+          {
+            "i": 7,
+            "mV": 5000,
+            "mA": 1000,
+            "mOhm": 40,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 62.5,
+            "fsUv": 81920,
+            "address": 69,
+            "bus": 1,
+            "config": 16675
+          }
+        ],
+        "key": "04974AE621D8"
+      },
+      "memory": {
+        "bytes": 9440,
+        "payload": 3040,
+        "slot": 3088
+      },
+      "budgetUs": 26344,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F103C8T6",
+          "selected",
+          153.96
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          158.96
+        ],
+        [
+          "STM32F303CCT6",
+          "eligible",
+          171.46
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          14,
+          2
+        ]
+      ],
+      "geometry": "02dd906888090517706ccbf8cfac5e0df8e7457e92fefd184c1b1bb5495395f4",
+      "tables": {
+        "pinout.csv": "3492c5ec23c4508b550b8db099bada2419a6f1c31b737a2affdb549d29a53355",
+        "channel-map.csv": "33a0b7d4fad2be3dbb65dbcee018b46da6ed0ab7cfce5ddb5b84e19b6b161ca8",
+        "measurement-options.csv": "2dc0e062cb19d1f3e2914fd63811b3f9eb00cc23319dc2f0885ebf3cbd39e1e8",
+        "firmware/rail.html": "2b3d8e6ac592c0b5508bedbe2a0a9ef614586e08c71ebe74e0427aab6b18214a"
+      },
+      "stack": [
+        {
+          "count": 2,
+          "length": 1913.74,
+          "bends": 203,
+          "changes": 3
+        },
+        {
+          "count": 4,
+          "length": 1557.95,
+          "bends": 161,
+          "changes": 0
+        }
+      ]
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:48:09.308Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 132,
+        "nonPlated": 4,
+        "segments": 391,
+        "ipcPins": 320,
+        "components": 91,
+        "smd": 285,
+        "paste": 285,
+        "vias": 97,
+        "ipcVias": 97,
+        "outline": {
+          "cornerRadiusMm": 4,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 10367.22,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 53,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 10348.22,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 42,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 934,
+          "textSegments": 4564,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "f9d293d536624a489ba22745535f57b3ccfed5f1e1715d10d4bae2453e92e2f6",
+      "ipcDataSha256": "4eedfd86a7830984c7b2a729bec5a705debe5d208ec0aced20e9b3bba4879ca2"
+    },
+    "host": {
+      "frames": 76,
+      "trigger": 45,
+      "cuts": 3089,
+      "wire": "0244cc6c50d8835aed3d96aae768095f689dff2f5eff35a727f2b6852b5b5ba8",
+      "log": "904718c8dc785a2463a7b625f8fb9b165f9ec8c0ad9aed3cb56d9be24816cd60"
+    },
+    "arm": {
+      "mcu": "STM32F103C8T6",
+      "key": "04974AE621D8",
+      "image": "68eb4f0535415d3cd8bca42c1c67460e6bc864d90232be2bd323651ebbb2136a",
+      "clocks": [
+        49356,
+        56960,
+        121229
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 79,
+      "frames": 76,
+      "uart": "d291375a00da18eb874a9b05107acc913bd4c6d9e64d748ebab152279bcbe640",
+      "csv": "51c124b02e6a1f40d0bbb0df34562dc2eca008d3ef5a6c29bcd64d1124b10113"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "66837954e8460458950072f435ec9020464de41dd053cd0bf32e1435d9e5e61e",
+      "imageSha256": "68eb4f0535415d3cd8bca42c1c67460e6bc864d90232be2bd323651ebbb2136a",
+      "flashBytes": 4748,
+      "staticRamBytes": 3072,
+      "zip": "7ef323d19c1c4a9284040f0370db46b76074ace71bda519bb9aa5b9c9b8f2059"
+    }
+  },
+  {
+    "id": "v1-70f5994d27df",
+    "parent": null,
+    "source": "local",
+    "computed": {
+      "key": "five",
+      "prompt": "做一台主板电源调试用的五路功耗监视仪，1 V、1.8 V、2.5 V、3.3 V、5 V，每路最大 500 mA。分流和铜线合计压降不超过各路标称电压的 1.2%，电流步进 250 µA，每秒更新 30 次，故障前后各留 1 秒，断电后回看。共地，自动选层，板框 R3 圆角。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "rails": [
+          {
+            "mV": 1000,
+            "mA": 500
+          },
+          {
+            "mV": 1800,
+            "mA": 500
+          },
+          {
+            "mV": 2500,
+            "mA": 500
+          },
+          {
+            "mV": 3300,
+            "mA": 500
+          },
+          {
+            "mV": 5000,
+            "mA": 500
+          }
+        ],
+        "pathPct": 1.2,
+        "stepUa": 250,
+        "rate": 30,
+        "preMs": 1000,
+        "postMs": 1000,
+        "record": true,
+        "layerCount": "auto",
+        "cornerRadiusMm": 3
+      },
+      "title": "5 路直流功耗与故障记录仪",
+      "unit": 95.42,
+      "dimensions": [
+        100,
+        74,
+        3
+      ],
+      "layers": 4,
+      "components": 71,
+      "terminals": {
+        "pins": 254,
+        "nc": 25,
+        "nets": 44
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 177,
+      "segments": 303,
+      "quality": {
+        "entry": 3.16,
+        "length": 1060.56,
+        "bottom": 6.05,
+        "bends": 126,
+        "short": 4,
+        "sharp": 0,
+        "vias": 78,
+        "returns": 42,
+        "power": 32,
+        "supply": 2,
+        "changes": 2
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          }
+        ],
+        "kelvin": [
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          6.402,
+          6.402,
+          6.402,
+          6.402,
+          6.402,
+          6.402
+        ],
+        "kelvinVias": 0,
+        "longest": 7.557,
+        "forceTracks": 10,
+        "busLength": 275.337,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": -4,
+        "bank": 1,
+        "fan": 0,
+        "split": true
+      },
+      "assembly": {
+        "U1": [
+          "STM32F030C8T6",
+          "C23922"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB103",
+          "C100042"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PA2512FKF7T0R01E",
+          "C723413"
+        ],
+        "U11": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R32": [
+          "PA2512FKF7W0R03E",
+          "C723708"
+        ],
+        "U12": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R33": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U13": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R34": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U14": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R35": [
+          "PT2512FK-070R1L",
+          "C875838"
+        ],
+        "U15": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "U4": [
+          "FM24CL64B-GTR",
+          "C9829"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F030C8T6",
+        "baud": 115200,
+        "channels": 5,
+        "pre": 30,
+        "post": 30,
+        "rate": 30,
+        "frames": 61,
+        "frameBytes": 28,
+        "underPct": 90,
+        "overPct": 100,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24CL64B-GTR",
+        "memoryBytes": 8192,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA5",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 1,
+            "pins": [
+              "PA6",
+              "PA7"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA2",
+          "PA3",
+          "PB0",
+          "PB1",
+          "PB10"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1000,
+            "mA": 500,
+            "mOhm": 10,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 250,
+            "fsUv": 81920,
+            "address": 64,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 1,
+            "mV": 1800,
+            "mA": 500,
+            "mOhm": 30,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 83.334,
+            "fsUv": 81920,
+            "address": 65,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 2,
+            "mV": 2500,
+            "mA": 500,
+            "mOhm": 50,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 40000,
+            "address": 68,
+            "bus": 1,
+            "config": 8603
+          },
+          {
+            "i": 3,
+            "mV": 3300,
+            "mA": 500,
+            "mOhm": 50,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 40000,
+            "address": 69,
+            "bus": 1,
+            "config": 8603
+          },
+          {
+            "i": 4,
+            "mV": 5000,
+            "mA": 500,
+            "mOhm": 100,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 80000,
+            "address": 64,
+            "bus": 1,
+            "config": 10651
+          }
+        ],
+        "key": "AF5C22363463"
+      },
+      "memory": {
+        "bytes": 8108,
+        "payload": 1708,
+        "slot": 1756
+      },
+      "budgetUs": 17550,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          95.42
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          101.53
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          106.53
+        ],
+        [
+          "STM32F303CCT6",
+          "eligible",
+          119.03
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          1
+        ],
+        [
+          14,
+          3
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          9
+        ]
+      ],
+      "geometry": "3886da1f804e4001fc1f161de9310bd9a7d904466b880ee78ed7613f705767b1",
+      "tables": {
+        "pinout.csv": "6aeab914d03fc83f5b7a4b1294764491452fb5d53d9259ff4f0e60dcf79962e5",
+        "channel-map.csv": "42aaeda0daf0430c5dd665c9892b27acc2bab40489d87fec5d9d90d64d001c9e",
+        "measurement-options.csv": "d6defc4f437dcafd0764d8f22801b7d2be658f76ed3442b29f82da685a570e1f",
+        "firmware/rail.html": "19c25213f0dc6a5f2881f97ee750b7fd41f06700a5ae398a712a52a5bd2b30ca"
+      },
+      "stack": [
+        {
+          "count": 2,
+          "length": 1346.49,
+          "bends": 164,
+          "changes": 4
+        },
+        {
+          "count": 4,
+          "length": 1060.56,
+          "bends": 126,
+          "changes": 2
+        }
+      ]
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:58:06.155Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 107,
+        "nonPlated": 4,
+        "segments": 303,
+        "ipcPins": 254,
+        "components": 71,
+        "smd": 225,
+        "paste": 225,
+        "vias": 78,
+        "ipcVias": 78,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 6928.66,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 42,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 6910.74,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 32,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 818,
+          "textSegments": 3622,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "afeec882aa32b8449b8500e0caa96de3ead7631b23b110a1290501ed74d78d9c",
+      "ipcDataSha256": "89d3d81b6fb1ff6a08171736f65ae2c3518b9105606c548dfae4b162e43e3120"
+    },
+    "host": {
+      "frames": 61,
+      "trigger": 30,
+      "cuts": 1757,
+      "wire": "c88fe614ad22ca092d5b2541afe26bf30673ffa014b4c2226ab7650ce2ed76f6",
+      "log": "d744ee6c08049ac0c03674b20e178c681d9eaac8286f675dbdc053b208decf17"
+    },
+    "arm": {
+      "mcu": "STM32F030C8T6",
+      "key": "AF5C22363463",
+      "image": "6463115f395714d811d00c1452baae0bf0d0ddba3269ea1c01bdc025a1f4b158",
+      "clocks": [
+        23150,
+        25404,
+        70551
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 64,
+      "frames": 61,
+      "uart": "9623357f7d7315fc1fe26fbbf468c99a6890e729a151ec15dd278977400e8965",
+      "csv": "0a520d548cffd82c6fe2c3386ff74c09a24f0372ff8c8ed2deb5130b13f7ca8f"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "f0744c90bd2fedd56dceb53ef8e0a15d4f73df288bc5ea5423e9a786331c4ed6",
+      "imageSha256": "6463115f395714d811d00c1452baae0bf0d0ddba3269ea1c01bdc025a1f4b158",
+      "flashBytes": 5184,
+      "staticRamBytes": 1740,
+      "zip": "9c880fbe9d2b4228ffe231aacb6c24b13953fcb7417b4818f2e46afbf2f0ee91"
+    }
+  },
+  {
+    "id": "v2-f62eb17cb235",
+    "parent": "v1-70f5994d27df",
+    "source": "local",
+    "computed": {
+      "key": "cool",
+      "parent": "five",
+      "prompt": "每路分流电阻满载热耗不超过 20 毫瓦，锁定所有走线。",
+      "intent": {
+        "auto": true,
+        "meter": true,
+        "lockRoutes": true,
+        "maxShuntMw": 20
+      },
+      "title": "5 路直流功耗与故障记录仪",
+      "unit": 95.82,
+      "dimensions": [
+        100,
+        74,
+        3
+      ],
+      "layers": 4,
+      "components": 71,
+      "terminals": {
+        "pins": 254,
+        "nc": 25,
+        "nets": 44
+      },
+      "checks": [
+        "mcu",
+        "mapped",
+        "rails",
+        "boot",
+        "frequency",
+        "budget",
+        "outline",
+        "locks",
+        "mixed-clearance",
+        "mixed-holes",
+        "planes",
+        "mixed-nets",
+        "meter-ports",
+        "meter-scale",
+        "meter-burden",
+        "meter-kelvin",
+        "meter-serial",
+        "meter-memory",
+        "meter-io",
+        "meter-label",
+        "usb"
+      ],
+      "signals": 177,
+      "segments": 303,
+      "quality": {
+        "entry": 3.16,
+        "length": 1060.56,
+        "bottom": 6.05,
+        "bends": 126,
+        "short": 4,
+        "sharp": 0,
+        "vias": 78,
+        "returns": 42,
+        "power": 32,
+        "supply": 2,
+        "changes": 2
+      },
+      "paths": {
+        "pairs": [
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          },
+          {
+            "mm": 18.5,
+            "copperMv": 2.312
+          }
+        ],
+        "kelvin": [
+          7.557,
+          7.557,
+          7.557,
+          7.557,
+          6.402,
+          6.402,
+          6.402,
+          6.402,
+          6.402,
+          6.402
+        ],
+        "kelvinVias": 0,
+        "longest": 7.557,
+        "forceTracks": 10,
+        "busLength": 275.337,
+        "crystal": 17.45
+      },
+      "placement": {
+        "offset": -4,
+        "bank": 1,
+        "fan": 0,
+        "split": true
+      },
+      "assembly": {
+        "U1": [
+          "STM32F030C8T6",
+          "C23922"
+        ],
+        "C5": [
+          "CC0603KRX7R9BB103",
+          "C100042"
+        ],
+        "U2": [
+          "AP2112K-3.3TRG1",
+          "C51118"
+        ],
+        "U9": [
+          "CH340N",
+          "C2977777"
+        ],
+        "U10": [
+          "TPS22918DBVR",
+          "C131941"
+        ],
+        "R31": [
+          "PA2512FKF7T0R01E",
+          "C723413"
+        ],
+        "U11": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R32": [
+          "PA2512FKF7W0R03E",
+          "C723708"
+        ],
+        "U12": [
+          "INA226AIDGSR",
+          "C49851"
+        ],
+        "R33": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U13": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R34": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U14": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "R35": [
+          "PA2512FKE7W0R05E",
+          "C375690"
+        ],
+        "U15": [
+          "INA219AIDR",
+          "C138706"
+        ],
+        "U4": [
+          "FM24CL64B-GTR",
+          "C9829"
+        ]
+      },
+      "labels": [],
+      "profile": {
+        "version": 1,
+        "mcu": "STM32F030C8T6",
+        "baud": 115200,
+        "channels": 5,
+        "pre": 30,
+        "post": 30,
+        "rate": 30,
+        "frames": 61,
+        "frameBytes": 28,
+        "underPct": 90,
+        "overPct": 100,
+        "indicator": true,
+        "armKey": true,
+        "faultLeds": true,
+        "record": true,
+        "memory": "FM24CL64B-GTR",
+        "memoryBytes": 8192,
+        "buses": [
+          {
+            "bus": 0,
+            "pins": [
+              "PA5",
+              "PA4"
+            ]
+          },
+          {
+            "bus": 1,
+            "pins": [
+              "PA6",
+              "PA7"
+            ]
+          },
+          {
+            "bus": 2,
+            "pins": [
+              "PB12",
+              "PB13"
+            ]
+          }
+        ],
+        "ledPins": [
+          "PA2",
+          "PA3",
+          "PB0",
+          "PB1",
+          "PB10"
+        ],
+        "io": [
+          {
+            "i": 0,
+            "mV": 1000,
+            "mA": 500,
+            "mOhm": 10,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 250,
+            "fsUv": 81920,
+            "address": 64,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 1,
+            "mV": 1800,
+            "mA": 500,
+            "mOhm": 30,
+            "type": "ina226",
+            "part": "INA226AIDGSR",
+            "rawNv": 2500,
+            "busUv": 1250,
+            "stepUa": 83.334,
+            "fsUv": 81920,
+            "address": 65,
+            "bus": 0,
+            "config": 16675
+          },
+          {
+            "i": 2,
+            "mV": 2500,
+            "mA": 500,
+            "mOhm": 50,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 40000,
+            "address": 68,
+            "bus": 1,
+            "config": 8603
+          },
+          {
+            "i": 3,
+            "mV": 3300,
+            "mA": 500,
+            "mOhm": 50,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 40000,
+            "address": 69,
+            "bus": 1,
+            "config": 8603
+          },
+          {
+            "i": 4,
+            "mV": 5000,
+            "mA": 500,
+            "mOhm": 50,
+            "type": "ina219",
+            "part": "INA219AIDR",
+            "rawNv": 10000,
+            "busUv": 4000,
+            "stepUa": 200,
+            "fsUv": 40000,
+            "address": 64,
+            "bus": 1,
+            "config": 8603
+          }
+        ],
+        "key": "64DC418592F9"
+      },
+      "memory": {
+        "bytes": 8108,
+        "payload": 1708,
+        "slot": 1756
+      },
+      "budgetUs": 17550,
+      "candidates": [
+        [
+          "CH32V003F4P6",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega168PA-AU",
+          "rejected",
+          null
+        ],
+        [
+          "ATmega328P-AU",
+          "rejected",
+          null
+        ],
+        [
+          "STM32F030C8T6",
+          "selected",
+          95.82
+        ],
+        [
+          "STM32F103C8T6",
+          "eligible",
+          101.93
+        ],
+        [
+          "STM32F103CBT6",
+          "eligible",
+          106.93
+        ],
+        [
+          "STM32F303CCT6",
+          "eligible",
+          119.43
+        ]
+      ],
+      "perChannel": [
+        [
+          14,
+          1
+        ],
+        [
+          14,
+          3
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          14,
+          7
+        ]
+      ],
+      "geometry": "3886da1f804e4001fc1f161de9310bd9a7d904466b880ee78ed7613f705767b1",
+      "tables": {
+        "pinout.csv": "6aeab914d03fc83f5b7a4b1294764491452fb5d53d9259ff4f0e60dcf79962e5",
+        "channel-map.csv": "1a2efbb3c27e0493303be6e03b3e58f1a34d505eed8d68489bf274710ad72707",
+        "measurement-options.csv": "5cd854e40a678bfbc4cffb1aaaf28269a994424fd46862d03ae89952c3333626",
+        "firmware/rail.html": "855fca0765f3315c159fcd495d0b5d9f4cfaf1529026058940459400f95713ef"
+      },
+      "kept": {
+        "changes": [
+          "R35"
+        ],
+        "moved": [],
+        "traces": 177,
+        "vias": 78
+      }
+    },
+    "native": {
+      "version": "4.1.126.e878aa07",
+      "checkedAt": "2026-12-28T08:59:19.539Z",
+      "erc": 0,
+      "drc": 0,
+      "nets": true,
+      "geometry": true,
+      "ground": true,
+      "stack": {
+        "copperLayers": 4,
+        "thicknessMm": 1.5862,
+        "layers": [
+          [
+            1,
+            "TOP",
+            0.035
+          ],
+          [
+            361,
+            "PP 7628 A",
+            0.2104
+          ],
+          [
+            15,
+            "L2 GND",
+            0.0152
+          ],
+          [
+            362,
+            "FR4 CORE",
+            1.065
+          ],
+          [
+            16,
+            "L3 3V3",
+            0.0152
+          ],
+          [
+            363,
+            "PP 7628 B",
+            0.2104
+          ],
+          [
+            2,
+            "BOTTOM",
+            0.035
+          ]
+        ],
+        "powerFills": 9
+      },
+      "stackMatch": true,
+      "manufacturing": {
+        "ok": true,
+        "plated": 107,
+        "nonPlated": 4,
+        "segments": 303,
+        "ipcPins": 254,
+        "components": 71,
+        "smd": 225,
+        "paste": 225,
+        "vias": 78,
+        "ipcVias": 78,
+        "outline": {
+          "cornerRadiusMm": 3,
+          "arcs": 4,
+          "lines": 4,
+          "closed": true
+        },
+        "plane": {
+          "net": "GND",
+          "layer": 15,
+          "areaMm2": 6928.66,
+          "regions": 1,
+          "thermalSpokes": 31,
+          "groundPads": 8,
+          "groundVias": 42,
+          "usbReturn": {
+            "launchMm": 1.35,
+            "checks": [
+              {
+                "net": "USB_N",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              },
+              {
+                "net": "USB_P",
+                "stations": 467,
+                "coveredMm": 11.619,
+                "widthMm": 0.3
+              }
+            ]
+          },
+          "gridMm": 0.025
+        },
+        "powerPlane": {
+          "net": "3V3",
+          "layer": 16,
+          "areaMm2": 6910.74,
+          "regions": 1,
+          "thermalSpokes": 8,
+          "powerPads": 2,
+          "powerVias": 32,
+          "gridMm": 0.025
+        },
+        "legend": {
+          "shapes": 818,
+          "textSegments": 3622,
+          "minMaskGapMm": 0.1
+        }
+      },
+      "gerberSha256": "723c98de5abaadf527787193fb6137f3f62770077d32dad9295db64fb66df234",
+      "ipcDataSha256": "89d3d81b6fb1ff6a08171736f65ae2c3518b9105606c548dfae4b162e43e3120",
+      "delta": {
+        "files": 16,
+        "changed": [],
+        "match": true
+      }
+    },
+    "host": {
+      "frames": 61,
+      "trigger": 30,
+      "cuts": 1757,
+      "wire": "ebbb86db675d891d64cb32128d28a93aa5246a5803ef46e009dd0bc1fcba9b53",
+      "log": "7f9cab913d4a8924fb7e8e984b08bb1d1114d3600b909eb6b6eb6bfd1835d414"
+    },
+    "arm": {
+      "mcu": "STM32F030C8T6",
+      "key": "64DC418592F9",
+      "image": "dd28e74af12117110db7cdbb5cea599ee46f4d00acc6533943f597264062c404",
+      "clocks": [
+        23150,
+        25404,
+        70551
+      ],
+      "tests": [
+        "boot",
+        "gpio",
+        "nack",
+        "scan",
+        "uart",
+        "thresholds",
+        "indicators",
+        "empty",
+        "commit",
+        "restart",
+        "replay"
+      ],
+      "scans": 64,
+      "frames": 61,
+      "uart": "cc7dc6f147503fb8b1b7e0ae2bf97cbffcb860caf432cef3e5b07b0b21b2aa25",
+      "csv": "5261b72755bb1bed48c73cafa5fd37ec8ba695135a20874e09344d1681aaab9d"
+    },
+    "build": {
+      "compiler": "arm-none-eabi-gcc 14.3.1",
+      "sourceSha256": "cfb6489ca8613c718c11705d84f97df9bf09eddabb514f7445978415dfa29f1e",
+      "imageSha256": "dd28e74af12117110db7cdbb5cea599ee46f4d00acc6533943f597264062c404",
+      "flashBytes": 5184,
+      "staticRamBytes": 1740,
+      "zip": "487d0a9b220593a331b2ce8cac17792c411aa9b2bc4f59e2aa973c24f9dd095f"
+    }
+  }
+]

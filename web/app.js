@@ -1,3 +1,4 @@
+import {meterChips,shortMeter,meterLegend} from './meter.js'
 import {shortSurface,outlinePreview,previewPanel} from './surface.js'
 import {analyzerChips,shortCapture,assemblyDelta,pathLegend} from './capture.js'
 import {driveExamples} from './drive.js'
@@ -141,7 +142,7 @@ function draw(){
     return
   }
   if(!diff)paintKeys(design,mode,g)
-  const probe=pathLegend(design.spec.capture,net)
+  const probe=meterLegend(design.spec.meter,net)||pathLegend(design.spec.capture,net)
   if(probe){$('legend').textContent=probe;return}
   const pins=net?board.components.flatMap(c=>c.pads.filter(p=>p.net===net).map(p=>c.ref+'.'+p.number)):[]
   $('legend').innerHTML=diff?diffLegend():net?esc(net+' · '+pins.join(' ↔ ')):mode==='sch'?(design.view?'工程图页 · 选择网络可联动 PCB':'简化原理图 · 圆点表示连接'):
@@ -376,10 +377,10 @@ function inspect(){
     ${hasBus?row('I²C 上拉',s.stm32||s.auto?'R4、R5 · 4.7 kΩ':s.instrument?'板载 R1、R2 · 4.7 kΩ':s.pullups?'板载 R6、R7 · 4.7 kΩ':'外接一组 4.7 kΩ'):''}
     ${s.alarmC!=null?row('高温亮灯',(s.alarmStrict?'超过 ':'达到 ')+s.alarmC+' ℃')+row('降温熄灯',+(s.alarmC-1).toFixed(2)+' ℃'):''}
     ${d.copper&&!d.copper.filled?'<p>'+esc(d.copper.detail)+'</p>':''}</section>
-    ${s.capture?instrumentPanel(d):''}
+    ${s.capture||s.meter?instrumentPanel(d):''}
     ${stackPanel(d,mode==='pcb'&&!original?$('layer').value:'')}
     ${$('net').value==='GND'&&mode==='pcb'&&!original?reliefPanel(d,groundPin):''}
-    ${s.capture?'':instrumentPanel(d)}
+    ${s.capture||s.meter?'':instrumentPanel(d)}
     ${metricPanel(d)}
     ${switchPanel(d)}
     ${keyBox(d)}
@@ -396,7 +397,7 @@ function inspect(){
 function suggestions(d){
   const samples=data.examples
   if(!d)return [
-    ...analyzerChips,...driveExamples,...newChips,
+    ...meterChips,...analyzerChips,...driveExamples,...newChips,
     ['STM32 核心板','做一块 STM32 最小系统板，5 V 输入，主频 72 MHz，外接 8 MHz 晶振，带 SWD、串口、I²C、用户按键和 LED，板框四角 R2。'],
     ['低成本 STM32','低成本 STM32 最小系统板，3.3 V 直供，内部时钟，48 MHz，2 路 ADC，4 个 GPIO，不要 LED。'],
     ['多接口 STM32','做一块 STM32 最小系统板，128 KB Flash，5 V 输入，两个串口，SPI、I2C、4 路 PWM、4 路 ADC、用户按键、LED 和电源指示灯，65 × 50 mm。'],
@@ -563,6 +564,7 @@ function render(previous) {
   $('layer').replaceChildren(...copperLayers(d).map(([k,name])=>new Option(name,k)))
   $('layer').value=copperLayers(d).some(([k])=>k===currentLayer)?currentLayer:'all'
   $('net').replaceChildren(new Option('全部网络',''),
+    ...(d?.spec.meter?.io??[]).map(({i})=>new Option('整路 CH'+(i+1),'通道 CH'+(i+1))),
     ...(d?.spec.capture?.io??[]).map(({i})=>new Option('整路 D'+i,'通道 D'+i)),
     ...(d?netsOf(d.board):[]).map(n=>new Option(n,n)))
   $('title').textContent=d?titleOf(d):'硬件设计工作台'
@@ -573,7 +575,7 @@ function render(previous) {
   $('badge').textContent=d?' '+d.checks.length:''
   $('changeTitle').textContent=d?(d.parent?'本次变更'+(previous?' · 相对 V'+previous.revision:''):'首版设计'):'设计流程'
   const wiring=comparison?Array.from(comparison.rewired,([pin,{ref,from}])=>ref+' '+pin.name+' '+(from||'NC')+' → '+(pin.net||'NC')):[]
-  const assembly=d?.spec.capture?assemblyDelta(d.board,previous?.board).filter(x=>!d.changes.includes(x)):[]
+  const assembly=d?.spec.capture||d?.spec.meter?assemblyDelta(d.board,previous?.board).filter(x=>!d.changes.includes(x)):[]
   $('changes').textContent=d?[...d.changes,...assembly,...wiring].join(' · '):'解析需求 → 器件选型 → 生成原理图与 PCB → 规则检查 → 导出生产文件'
   $('delta').textContent=d?.delta?(d.delta>0?'+':'−')+money(Math.abs(d.delta))+' / 板':''
   $('eda').textContent=d?(d.eda.ok?'嘉立创 EDA '+d.eda.version+' · 格式通过':'EDA 格式待验证'):'设计保存在本机'
@@ -608,6 +610,7 @@ function render(previous) {
 }
 function stmSummary(s){
   if(!s.stm32&&!s.auto)return ''
+  if(s.meter)return shortMeter(s.meter)
   if(s.capture)return shortCapture(s.capture)
   if(s.surface)return shortSurface(s.surface)
   if(s.drive)return s.drive.driver+' · '+s.drive.maxRpm+' rpm · '+s.drive.motorV+' V'
@@ -799,7 +802,7 @@ async function downloadImage(button){
     a.download='WishPCB-'+v.id+'-'+v.spec.mcu+'-'+kind+'.zip'
     a.click()
     setTimeout(()=>URL.revokeObjectURL(blob),20000)
-    feedback('已生成 '+v.spec.mcu+(record?' 环境记录版。烧录后会写入 U4，请先备份。':v.spec.capture?' 采样固件和配套波形查看器。':v.spec.surface?' 运行固件。':' 默认自检程序。')+'未操作硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
+    feedback('已生成 '+v.spec.mcu+(record?' 环境记录版。烧录后会写入 U4，请先备份。':v.spec.meter?' 功耗仪固件和曲线工具。':v.spec.capture?' 采样固件和配套波形查看器。':v.spec.surface?' 运行固件。':' 默认自检程序。')+'未操作硬件。使用前请核对版本 '+v.id+' 和下载器接线。')
   }catch(err){feedback(err.message)}
   finally{checking=false;button.disabled=false;button.textContent=label;pending(loading||busy)}
 }

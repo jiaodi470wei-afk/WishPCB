@@ -1,12 +1,24 @@
 # 愿板 WishPCB
 
-**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，计算同步采样时基、触发存储、输入电平分组、正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
+**用一句话生成可编辑的嘉立创 EDA 原理图和 PCB。** 愿板根据功能、板框与预算选择主控、直焊元件和外接模块，核算高侧分流压降、读数步进、故障窗口、同步采样时基、触发存储、输入电平分组、正交反馈、调速时钟、采集量程、存储容量、限流、定时和温控门限，在原工程上增删电路、保护锁定对象，并用专业版回读结果。
 
-[0.18 混合电平逻辑分析与波形回放](docs/engineering-18.md) · [0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
+[0.19 多路直流功耗与故障记录](docs/engineering-19.md) · [0.18 混合电平逻辑分析与波形回放](docs/engineering-18.md) · [0.17 一句话设计操作面板与工装](docs/engineering-17.md) · [0.16 双轴运动控制与固件回放](docs/engineering-16.md) · [0.15 自动选层与 USB 记录器](docs/engineering-15.md) · [0.14 倾角测量与布局优化](docs/engineering-14.md) · [0.13 跨架构选型与板载外围](docs/engineering-13.md) · [0.12 STM32 最小系统与温度记录](docs/engineering-12.md) · [0.11 板框圆角与制造复验](docs/engineering-11.md) · [0.10 有线采集与多站改版](docs/engineering-10.md) · [0.9 电流与电压混合采集](docs/engineering-09.md) · [0.8 无线四路采集与自动选型](docs/engineering-08.md) · [0.7 独立量程与多路扩板](docs/engineering-07.md) · [0.6.1 让板框参与选型](docs/engineering-061.md) · [0.6 采集记录与温控](docs/engineering-06.md) · [0.5 多路按键与增量改版](docs/engineering-05.md) · [0.4 感应板复验](docs/engineering-04.md) · [0.3 开发与复验](docs/engineering-03.md) · [目标验收表](docs/targets.md) · [十二步复现](docs/validation.md) · [模型运行记录](docs/host-run.json) · [Codex Skill](docs/agent.md) · [原生检查](docs/eda.md) · [制造文件](docs/fab.md)
 
 ## 只给功能，让愿板决定电路
 
 双击 [WishPCB-New.cmd](WishPCB-New.cmd) 直接进入空白输入框。写下用途、通道、外部设备、供电和目标动作，点一次「生成工程」。输入过程中可以看本地解析、器件位置草图和预计成本。这个入口默认勾选自动复验和通过后打开 EDA。需要本机嘉立创 EDA 专业版与同版本 CLI 已连接，允许操作本地工程。愿板在独立副本打开原理图和 PCB。
+
+### 研发台架的多电源轨功耗记录
+
+> 给研发台架做一台四路直流功耗记录仪，共地，分别是 1.8 V / 100 mA、3.3 V / 400 mA、5 V / 1 A、12 V / 2 A。每路测负载侧电压、电流和功率，统计峰值、毫安时和瓦时。满量程分流压降不超过 55 mV，电流读数步进不超过 0.2 mA。每秒全路更新 50 次。任一路掉到标称电压 90% 以下或电流达到量程 90% 时，亮起对应故障灯，保存触发前 4 秒和后 2 秒。断电后能读回上一次完整记录。用一根 USB 线供电并在电脑上看曲线、导出 CSV，带启动键和状态灯，预算 220 元，板框 R3 圆角，自动选层并优化布局布线。
+
+愿板根据每路电流、压降和读数步进，逐路筛选两款监测器与七种分流电阻。上例得到一块 84 × 74 mm 四层板，含 65 个元件和 39 个网络。四路分别选 200、100、50、20 mΩ，主控为 STM32F103C8T6。单板物料约 109.94 元，另计 PCB 和装配。普通布局的 8 个信号换层孔全部省去，仍保留 42 个地孔和 31 个供电孔。
+
+![四路直流功耗记录仪，四列正极串接端子、分流电阻及独立取样线](docs/board-19.svg)
+
+用工作台「整路」或工程包里的 `review.html` 联查端子、分流器和监测芯片。用 `firmware/rail.html` 看曲线、峰值、mAh、Wh 和 CSV。初始波形为合成示例。**各组端子两孔都是正极**，右 IN+ 接限流电源，左 OUT+ 接负载。J10 仅接共地参考。仅用于低压正直流共地台架，尚待首板验证。
+
+追加「锁定 J1、各端子和全部走线，触发前改为 8 秒，触发后 4 秒。」可在原板改用 STM32F303CCT6，保留 162 条走线和 73 个过孔。另见[原理图](docs/sheet-19.svg)、[八路工装板](docs/rack-19.svg)、[按比例限制压降与分流热耗](docs/engineering-19.md)、[八份原生复验](docs/rail-19.json)和 [32 组本地设计](docs/rail-matrix-19.json)。
 
 ### 低压数字时序测量
 
@@ -361,6 +373,7 @@ node scripts/channel-matrix.mjs
 
 目前从[跨架构主控目录](src/auto/catalog.mjs)、[通用器件目录](src/catalog.mjs)、[仪表器件目录](src/instrument-parts.mjs)和 [STM32 器件目录](src/stm32/catalog.mjs)组合生成矩形或圆角矩形板。自动选型的主控板与 STM32 最小系统支持双层和四层。早期模块载板、仪表与独立电路保留双层。尺寸需实际通过布局与走线检查。STM32 和采集仪默认 1 套，其余设计默认 100 套。采用样例价格，未接入实时报价，不含 PCB、加工及运费。
 
+- [功耗记录仪](docs/engineering-19.md)支持 1–8 路外接限流正直流，每路标称 0.8–15 V、满量程 20 mA–2 A，受量程、采样周期、压降、存储和预算共同限制。顺序转换，可选掉电记录和故障灯。无自动切断、隔离或反接保护。见[器件库与手册](src/rail/catalog.mjs)。
 - [记录仪与温控](docs/engineering-06.md)宽 20–120 mm、高 20–100 mm，默认单板预算 120 元。[1–4 路共地直流输入](docs/engineering-09.md)逐路读取，电压从 0 V 起，满量程 0.5–10 V，电流支持 4–20 mA 和 0–20 mA。Wi-Fi 版用片内 ADC 最多两路，三、四路自动选用[外置 MCP3204](docs/engineering-08.md)。普通版 XIAO RP2040 可用片内 ADC 采四路。仅含 5 V 以内电压且不超过两路时 EEPROM 最多保存 4,096 条。包含电流、任一电压超过 5 V 或超过两路时最多 2,048 条。风扇控制仅适用于含启动电流不超过 80 mA 的 5 V 两线小风扇。
 - [STM32](docs/engineering-12.md) 使用顶层贴片与通孔混装，支持四个等径安装孔，直径可选 2.2、2.5、2.7、3.0、3.2 mm。板框宽 54–110 mm、高 40–90 mm，最小尺寸随排针与外设变化。默认单板预算 60 元。支持 SWD、最多两路 USART、一组 I²C、一组 SPI、各四路 ADC 和 PWM、额外 12 个 GPIO。STM32 路径尚未接入 USB、无线、CAN、RS-485 或实时时钟。
 - 模块主控与扩展板宽 20–120 mm、高 16–100 mm，每种功能最多一路，默认预算 60 元。

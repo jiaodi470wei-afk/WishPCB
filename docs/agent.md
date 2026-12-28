@@ -1,5 +1,27 @@
 # 用 Codex 宿主生成愿板工程
 
+## 从各路的电压与电流量程开始
+
+用户可以只输入中文，不指定物料。直流功耗仪在桌面工作台和 `node scripts/wish.mjs "需求原文"` 均可使用。宿主模式把下方 UTF-8 JSON 作为 `node scripts/wish.mjs --host --firmware --open` 的标准输入。编译依赖本机 Arm 工具链，可按需省略 `--firmware`。这一命令不会烧录。
+
+```json
+{"prompt":"给研发台架做一台四路直流功耗记录仪，共地，分别是 1.8 V / 100 mA、3.3 V / 400 mA、5 V / 1 A、12 V / 2 A。每路测负载侧电压、电流和功率，统计峰值、毫安时和瓦时。满量程分流压降不超过 55 mV，电流读数步进不超过 0.2 mA。每秒全路更新 50 次。任一路掉到标称电压 90% 以下或电流达到量程 90% 时，亮起对应故障灯，保存触发前 4 秒和后 2 秒。断电后能读回上一次完整记录。用一根 USB 线供电并在电脑上看曲线、导出 CSV，带启动键和状态灯，预算 220 元，板框 R3 圆角，自动选层并优化布局布线。","intent":{"auto":true,"meter":true,"rails":[{"mV":1800,"mA":100},{"mV":3300,"mA":400},{"mV":5000,"mA":1000},{"mV":12000,"mA":2000}],"dropMv":55,"stepUa":200,"rate":50,"underPct":90,"overPct":90,"faultLeds":true,"record":true,"preMs":4000,"postMs":2000,"armKey":true,"indicator":true,"budgetCny":220,"cornerRadiusMm":3,"layerCount":"auto","tidy":true}}
+```
+
+保留连接器和现有铜线，延长故障窗口。把 `parent` 替换为本机刚生成的四路首版号。
+
+```json
+{"prompt":"锁定J1、各端子和全部走线，触发前改为8秒，触发后4秒。","intent":{"auto":true,"meter":true,"lockRoutes":true,"lockRefs":["J1","J11","J12","J13","J14"],"record":true,"preMs":8000,"postMs":4000},"parent":"v1-877f1f027441"}
+```
+
+另一个选型方法按每路电压的百分比限制压降。下面五路即使电流相同也会选用不同阻值。
+
+```json
+{"prompt":"做一台主板电源调试用的五路功耗监视仪，1 V、1.8 V、2.5 V、3.3 V、5 V，每路最大 500 mA。分流和铜线合计压降不超过各路标称电压的 1.2%，电流步进 250 µA，每秒更新 30 次，故障前后各留 1 秒，断电后回看。共地，自动选层，板框 R3 圆角。","intent":{"auto":true,"meter":true,"layerCount":"auto","pathPct":1.2,"stepUa":250,"rate":30,"record":true,"preMs":1000,"postMs":1000,"rails":[{"mV":1000,"mA":500},{"mV":1800,"mA":500},{"mV":2500,"mA":500},{"mV":3300,"mA":500},{"mV":5000,"mA":500}],"cornerRadiusMm":3}}
+```
+
+各通道按原文顺序给 `mV` 和 `mA`。`dropMv` 与 `dropPct` 只约束分流电阻，`pathMv` 与 `pathPct` 包含板内载流铜线。`maxShuntMw` 对单路分流热耗设限。`stepUa` 为电流步进，`busStepUv` 为电压步进。它们不能代替实测精度。模板不覆盖负压、浮地、同步示波、自动切断和负载供电。详见[适用范围、端子与上板检查](engineering-19.md)。
+
 ## 直接描述低压数字测量
 
 只写用途、通道、电平和时基即可。用工作台或 `node scripts/wish.mjs "需求原文"` 都能直接处理中文。宿主可把下述 UTF-8 JSON 送入 `node scripts/wish.mjs --host --open` 的标准输入。加 `--firmware` 还会调用已配置的 Arm GCC，输出与本版关联的程序包。

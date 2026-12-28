@@ -39,5 +39,5 @@ export function cornerInset(drill,radius){
 export function mounting(spec){
   const drill=spec.drillMm??2.7
   // Keep the first SWD pin clear of the larger mounting hardware.
-  return {drill,inset:(spec.surface||spec.capture)&&spec.mountingInsetMm!=null?spec.mountingInsetMm:drill>2.7?3.25:3,swd:drill>2.7?8:7.5}
+  return {drill,inset:(spec.surface||spec.capture||spec.meter)&&spec.mountingInsetMm!=null?spec.mountingInsetMm:drill>2.7?3.25:3,swd:drill>2.7?8:7.5}
 }

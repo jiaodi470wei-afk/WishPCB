@@ -1,0 +1,1506 @@
+[
+  {
+    "prompt": "维修台用1路直流电流表，每路 3.3V / 45mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R3 圆角，优化布局布线。",
+    "n": 1,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      3
+    ],
+    "layers": 2,
+    "unit": 29.52,
+    "parts": 35,
+    "pins": 148,
+    "nc": 34,
+    "nets": 19,
+    "totalMm": 557.4,
+    "changes": 0,
+    "bends": 77,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "看1路电源轨的电流和电压，3V3/360mA。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R3 圆角，优化布局布线。",
+    "n": 1,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      3
+    ],
+    "layers": 2,
+    "unit": 47.81,
+    "parts": 45,
+    "pins": 174,
+    "nc": 29,
+    "nets": 26,
+    "totalMm": 676.3,
+    "changes": 0,
+    "bends": 100,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 1 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R3 圆角，优化布局布线。",
+    "n": 1,
+    "group": 2,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      3
+    ],
+    "layers": 4,
+    "unit": 53.54,
+    "parts": 45,
+    "pins": 176,
+    "nc": 30,
+    "nets": 26,
+    "totalMm": 529.69,
+    "changes": 0,
+    "bends": 76,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 8.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，3V3/360mA。25Hz，触发前48280毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R3 圆角，优化布局布线。",
+    "n": 1,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 1233,
+    "choices": [
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      3
+    ],
+    "layers": 4,
+    "unit": 86.57,
+    "parts": 45,
+    "pins": 174,
+    "nc": 27,
+    "nets": 26,
+    "totalMm": 516.05,
+    "changes": 0,
+    "bends": 73,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用2路直流电流表，每路 3.3V / 90mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R4 圆角，优化布局布线。",
+    "n": 2,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      4
+    ],
+    "layers": 2,
+    "unit": 37.9,
+    "parts": 39,
+    "pins": 162,
+    "nc": 34,
+    "nets": 21,
+    "totalMm": 648.05,
+    "changes": 2,
+    "bends": 84,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "看2路电源轨的电流和电压，5V/1A、12V/2A。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R4 圆角，优化布局布线。",
+    "n": 2,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      4
+    ],
+    "layers": 2,
+    "unit": 57.01,
+    "parts": 51,
+    "pins": 192,
+    "nc": 28,
+    "nets": 30,
+    "totalMm": 821.1,
+    "changes": 0,
+    "bends": 115,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 2 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R4 圆角，优化布局布线。",
+    "n": 2,
+    "group": 2,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      4
+    ],
+    "layers": 4,
+    "unit": 68.47,
+    "parts": 51,
+    "pins": 196,
+    "nc": 30,
+    "nets": 30,
+    "totalMm": 643.17,
+    "changes": 0,
+    "bends": 88,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 8.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，5V/1A、12V/2A。25Hz，触发前35960毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R4 圆角，优化布局布线。",
+    "n": 2,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 925,
+    "choices": [
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        20
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      4
+    ],
+    "layers": 4,
+    "unit": 96.17,
+    "parts": 51,
+    "pins": 192,
+    "nc": 26,
+    "nets": 30,
+    "totalMm": 628.36,
+    "changes": 0,
+    "bends": 87,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用3路直流电流表，每路 3.3V / 135mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R5 圆角，优化布局布线。",
+    "n": 3,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      5
+    ],
+    "layers": 2,
+    "unit": 46.28,
+    "parts": 43,
+    "pins": 176,
+    "nc": 34,
+    "nets": 23,
+    "totalMm": 751.41,
+    "changes": 2,
+    "bends": 91,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "看3路电源轨的电流和电压，12V/2A、1.1V/450mA、4.2V/1.4A。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R5 圆角，优化布局布线。",
+    "n": 3,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      5
+    ],
+    "layers": 4,
+    "unit": 66.21,
+    "parts": 57,
+    "pins": 210,
+    "nc": 27,
+    "nets": 34,
+    "totalMm": 783.23,
+    "changes": 0,
+    "bends": 98,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 3 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R5 圆角，优化布局布线。",
+    "n": 3,
+    "group": 2,
+    "chip": "STM32F103C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      5
+    ],
+    "layers": 4,
+    "unit": 89.51,
+    "parts": 59,
+    "pins": 220,
+    "nc": 27,
+    "nets": 35,
+    "totalMm": 799.65,
+    "changes": 0,
+    "bends": 96,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，12V/2A、1.1V/450mA、4.2V/1.4A。25Hz，触发前28560毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R5 圆角，优化布局布线。",
+    "n": 3,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 740,
+    "choices": [
+      [
+        "ina219",
+        20
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        40
+      ]
+    ],
+    "size": [
+      82,
+      74,
+      5
+    ],
+    "layers": 4,
+    "unit": 105.27,
+    "parts": 57,
+    "pins": 210,
+    "nc": 25,
+    "nets": 34,
+    "totalMm": 772.64,
+    "changes": 0,
+    "bends": 94,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用4路直流电流表，每路 3.3V / 180mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R2 圆角，优化布局布线。",
+    "n": 4,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      84,
+      74,
+      2
+    ],
+    "layers": 2,
+    "unit": 54.66,
+    "parts": 47,
+    "pins": 190,
+    "nc": 34,
+    "nets": 25,
+    "totalMm": 826.02,
+    "changes": 2,
+    "bends": 98,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "看4路电源轨的电流和电压，1.1V/450mA、4.2V/1.4A、15V/900mA、0.8V/20mA。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R2 圆角，优化布局布线。",
+    "n": 4,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      84,
+      74,
+      2
+    ],
+    "layers": 4,
+    "unit": 75.41,
+    "parts": 63,
+    "pins": 228,
+    "nc": 26,
+    "nets": 38,
+    "totalMm": 868.74,
+    "changes": 2,
+    "bends": 105,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 4 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R2 圆角，优化布局布线。",
+    "n": 4,
+    "group": 2,
+    "chip": "STM32F103C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      84,
+      74,
+      2
+    ],
+    "layers": 4,
+    "unit": 104.44,
+    "parts": 65,
+    "pins": 240,
+    "nc": 27,
+    "nets": 39,
+    "totalMm": 891.48,
+    "changes": 0,
+    "bends": 106,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 8.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，1.1V/450mA、4.2V/1.4A、15V/900mA、0.8V/20mA。25Hz，触发前23600毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R2 圆角，优化布局布线。",
+    "n": 4,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 616,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        40
+      ],
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        200
+      ]
+    ],
+    "size": [
+      84,
+      74,
+      2
+    ],
+    "layers": 4,
+    "unit": 114.06,
+    "parts": 63,
+    "pins": 228,
+    "nc": 24,
+    "nets": 38,
+    "totalMm": 860.99,
+    "changes": 0,
+    "bends": 102,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用5路直流电流表，每路 3.3V / 225mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R3 圆角，优化布局布线。",
+    "n": 5,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      100,
+      74,
+      3
+    ],
+    "layers": 2,
+    "unit": 63.1,
+    "parts": 53,
+    "pins": 208,
+    "nc": 32,
+    "nets": 29,
+    "totalMm": 1003.61,
+    "changes": 3,
+    "bends": 132,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.402,
+    "missing": []
+  },
+  {
+    "prompt": "看5路电源轨的电流和电压，4.2V/1.4A、15V/900mA、0.8V/20mA、1V8/70mA、3V3/360mA。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R3 圆角，优化布局布线。",
+    "n": 5,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      100,
+      74,
+      3
+    ],
+    "layers": 4,
+    "unit": 84.67,
+    "parts": 71,
+    "pins": 250,
+    "nc": 23,
+    "nets": 44,
+    "totalMm": 1057.37,
+    "changes": 2,
+    "bends": 125,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 5 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R3 圆角，优化布局布线。",
+    "n": 5,
+    "group": 2,
+    "chip": "STM32F103C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      100,
+      74,
+      3
+    ],
+    "layers": 4,
+    "unit": 119.43,
+    "parts": 73,
+    "pins": 264,
+    "nc": 25,
+    "nets": 45,
+    "totalMm": 1087.54,
+    "changes": 2,
+    "bends": 135,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，4.2V/1.4A、15V/900mA、0.8V/20mA、1V8/70mA、3V3/360mA。25Hz，触发前20080毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R3 圆角，优化布局布线。",
+    "n": 5,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 528,
+    "choices": [
+      [
+        "ina219",
+        40
+      ],
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      100,
+      74,
+      3
+    ],
+    "layers": 4,
+    "unit": 123.18,
+    "parts": 71,
+    "pins": 250,
+    "nc": 21,
+    "nets": 44,
+    "totalMm": 1040.67,
+    "changes": 2,
+    "bends": 130,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用6路直流电流表，每路 3.3V / 270mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R4 圆角，优化布局布线。",
+    "n": 6,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      116,
+      74,
+      4
+    ],
+    "layers": 2,
+    "unit": 71.48,
+    "parts": 57,
+    "pins": 222,
+    "nc": 32,
+    "nets": 31,
+    "totalMm": 1084.64,
+    "changes": 5,
+    "bends": 136,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "看6路电源轨的电流和电压，15V/900mA、0.8V/20mA、1V8/70mA、3V3/360mA、5V/1A、12V/2A。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R4 圆角，优化布局布线。",
+    "n": 6,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      116,
+      74,
+      4
+    ],
+    "layers": 4,
+    "unit": 93.87,
+    "parts": 77,
+    "pins": 268,
+    "nc": 22,
+    "nets": 48,
+    "totalMm": 1195.34,
+    "changes": 2,
+    "bends": 134,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 6 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R4 圆角，优化布局布线。",
+    "n": 6,
+    "group": 2,
+    "chip": "STM32F103C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      116,
+      74,
+      4
+    ],
+    "layers": 4,
+    "unit": 134.36,
+    "parts": 79,
+    "pins": 284,
+    "nc": 25,
+    "nets": 49,
+    "totalMm": 1228.07,
+    "changes": 2,
+    "bends": 144,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，15V/900mA、0.8V/20mA、1V8/70mA、3V3/360mA、5V/1A、12V/2A。25Hz，触发前17440毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R4 圆角，优化布局布线。",
+    "n": 6,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 462,
+    "choices": [
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        20
+      ]
+    ],
+    "size": [
+      116,
+      74,
+      4
+    ],
+    "layers": 4,
+    "unit": 131.81,
+    "parts": 77,
+    "pins": 268,
+    "nc": 20,
+    "nets": 48,
+    "totalMm": 1178.64,
+    "changes": 2,
+    "bends": 139,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用7路直流电流表，每路 3.3V / 315mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R5 圆角，优化布局布线。",
+    "n": 7,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      132,
+      74,
+      5
+    ],
+    "layers": 2,
+    "unit": 79.86,
+    "parts": 61,
+    "pins": 236,
+    "nc": 32,
+    "nets": 33,
+    "totalMm": 1231.35,
+    "changes": 5,
+    "bends": 142,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "看7路电源轨的电流和电压，0.8V/20mA、1V8/70mA、3V3/360mA、5V/1A、12V/2A、1.1V/450mA、4.2V/1.4A。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R5 圆角，优化布局布线。",
+    "n": 7,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      132,
+      74,
+      5
+    ],
+    "layers": 4,
+    "unit": 103.07,
+    "parts": 83,
+    "pins": 286,
+    "nc": 21,
+    "nets": 52,
+    "totalMm": 1373.54,
+    "changes": 0,
+    "bends": 138,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 7 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R5 圆角，优化布局布线。",
+    "n": 7,
+    "group": 2,
+    "chip": "STM32F103C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      132,
+      74,
+      5
+    ],
+    "layers": 4,
+    "unit": 149.29,
+    "parts": 85,
+    "pins": 304,
+    "nc": 25,
+    "nets": 53,
+    "totalMm": 1407.83,
+    "changes": 0,
+    "bends": 145,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，0.8V/20mA、1V8/70mA、3V3/360mA、5V/1A、12V/2A、1.1V/450mA、4.2V/1.4A。25Hz，触发前15400毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R5 圆角，优化布局布线。",
+    "n": 7,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 411,
+    "choices": [
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        20
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        40
+      ]
+    ],
+    "size": [
+      132,
+      74,
+      5
+    ],
+    "layers": 4,
+    "unit": 140.91,
+    "parts": 83,
+    "pins": 286,
+    "nc": 19,
+    "nets": 52,
+    "totalMm": 1346.68,
+    "changes": 0,
+    "bends": 140,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "维修台用8路直流电流表，每路 3.3V / 360mA。优先考虑低成本，每100毫秒更新一次，只做实时监控，不要启动键、状态灯和故障灯，双层板。共地，板框 R2 圆角，优化布局布线。",
+    "n": 8,
+    "group": 0,
+    "chip": "STM32F030C8T6",
+    "store": null,
+    "rate": 10,
+    "frames": 1,
+    "choices": [
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        100
+      ]
+    ],
+    "size": [
+      148,
+      74,
+      2
+    ],
+    "layers": 2,
+    "unit": 88.24,
+    "parts": 65,
+    "pins": 250,
+    "nc": 32,
+    "nets": 35,
+    "totalMm": 1346.16,
+    "changes": 5,
+    "bends": 149,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "看8路电源轨的电流和电压，1V8/70mA、3V3/360mA、5V/1A、12V/2A、1.1V/450mA、4.2V/1.4A、15V/900mA、0.8V/20mA。每秒更新20次，分流和铜线合计压降不超过45mV，低损耗优先，保存触发前后各500ms，自动选层。共地，板框 R2 圆角，优化布局布线。",
+    "n": 8,
+    "group": 1,
+    "chip": "STM32F030C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 21,
+    "choices": [
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ],
+      [
+        "ina219",
+        10
+      ]
+    ],
+    "size": [
+      148,
+      74,
+      2
+    ],
+    "layers": 4,
+    "unit": 112.27,
+    "parts": 89,
+    "pins": 304,
+    "nc": 20,
+    "nets": 56,
+    "totalMm": 1531.89,
+    "changes": 0,
+    "bends": 149,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  },
+  {
+    "prompt": "样机功耗测量 8 路，全部 5V / 800mA。电压步进1.5mV，电流步进50µA，分辨率优先。每秒整组更新20次，触发前3秒和后2秒，欠压阈值85%，过流阈值95%，四层。共地，板框 R2 圆角，优化布局布线。",
+    "n": 8,
+    "group": 2,
+    "chip": "STM32F103C8T6",
+    "store": "FM24CL64B-GTR",
+    "rate": 20,
+    "frames": 101,
+    "choices": [
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ],
+      [
+        "ina226",
+        50
+      ]
+    ],
+    "size": [
+      148,
+      74,
+      2
+    ],
+    "layers": 4,
+    "unit": 164.22,
+    "parts": 91,
+    "pins": 324,
+    "nc": 25,
+    "nets": 57,
+    "totalMm": 1560.32,
+    "changes": 0,
+    "bends": 161,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 7.557,
+    "missing": []
+  },
+  {
+    "prompt": "直流功率记录仪，1V8/70mA、3V3/360mA、5V/1A、12V/2A、1.1V/450mA、4.2V/1.4A、15V/900mA、0.8V/20mA。25Hz，触发前13760毫秒，触发后1秒。每路有故障灯，不要启动键。四层。共地，板框 R2 圆角，优化布局布线。",
+    "n": 8,
+    "group": 3,
+    "chip": "STM32F303CCT6",
+    "store": "FM24V02A-GTR",
+    "rate": 25,
+    "frames": 370,
+    "choices": [
+      [
+        "ina219",
+        200
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        20
+      ],
+      [
+        "ina219",
+        100
+      ],
+      [
+        "ina219",
+        40
+      ],
+      [
+        "ina219",
+        50
+      ],
+      [
+        "ina219",
+        200
+      ]
+    ],
+    "size": [
+      148,
+      74,
+      2
+    ],
+    "layers": 4,
+    "unit": 149.84,
+    "parts": 89,
+    "pins": 304,
+    "nc": 18,
+    "nets": 56,
+    "totalMm": 1502.16,
+    "changes": 0,
+    "bends": 157,
+    "sharp": 0,
+    "senseVias": 0,
+    "senseMaxMm": 6.402,
+    "missing": []
+  }
+]

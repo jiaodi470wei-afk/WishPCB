@@ -1,3 +1,4 @@
+import {meterOrigin,arrangeMeter} from '../rail/layout.mjs'
 import {captureOrigin,arrangeCapture} from '../capture/layout.mjs'
 import {origin,arrangeSurface} from '../console/layout.mjs'
 import {locatingHoles} from '../console/catalog.mjs'
@@ -33,10 +34,10 @@ function resonator(x,y){
 }
 
 export function place(spec){
-  const d=byName(spec.mcu,!!spec.capture),{map,ports}=assignPins(spec)
+  const d=byName(spec.mcu,!!(spec.capture||spec.meter)),{map,ports}=assignPins(spec)
   const {widthMm:w,heightMm:h}=spec
   const localH=h-bankHeight(spec)
-  const {x,y}=spec.capture?captureOrigin(spec):spec.surface?origin(spec):spec.usbLink?linkOrigin(spec,localH):{x:spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y:Math.round(localH/2)}
+  const {x,y}=spec.meter?meterOrigin(spec):spec.capture?captureOrigin(spec):spec.surface?origin(spec):spec.usbLink?linkOrigin(spec,localH):{x:spec.application&&(spec.buzzer||spec.accessories||spec.tilt||spec.light||spec.humidity)?Math.max(28,Math.round(w*.42)):Math.round(w/2),y:Math.round(localH/2)}
   const components=[mcu(x,y,d,map)]
   const add=(...parts)=>components.push(...parts)
   const chip=(ref,val,a,b,n1='3V3',n2='GND',v=false)=>add(passive(ref,val,x+a,y+b,n1,n2,v))
@@ -85,7 +86,8 @@ export function place(spec){
     anchors.J10=[low,h-3]
     anchors.J6=[w-21.25,h-3]
   }
-  if(spec.capture)arrangeCapture(spec,components,ports)
+  if(spec.meter)arrangeMeter(spec,components,ports)
+  else if(spec.capture)arrangeCapture(spec,components,ports)
   else if(spec.surface)arrangeSurface(spec,components,ports)
   else if(spec.usbLink)arrangeLink(spec,localH,components,ports)
   else for(const p of ports)add(header(p,...anchors[p.ref]))
@@ -97,7 +99,7 @@ export function place(spec){
     c.mount=c.pads[0].smd?'SMD':'THT'
   }
   const board={widthMm:w,heightMm:h,cornerRadiusMm:spec.cornerRadiusMm,artwork:{version:1},
-    stm32:{device:d,pinout:map,ports,clock:spec.clock,...(spec.capture?{capture:spec.capture}:{}),...(spec.surface?{surface:spec.surface}:{}),...(spec.drive?{drive:spec.drive}:{}),inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
+    stm32:{device:d,pinout:map,ports,clock:spec.clock,...(spec.meter?{meter:spec.meter}:{}),...(spec.capture?{capture:spec.capture}:{}),...(spec.surface?{surface:spec.surface}:{}),...(spec.drive?{drive:spec.drive}:{}),inputV:spec.inputV,...(spec.usbLink?{usbLink:true}:{}),
       ...(!spec.application&&spec.tidy?{tidy:true}:{}),
       ...(spec.application?{application:true,...(spec.tidy?{tidy:true}:{}),...(spec.tilt?{tiltPart:spec.tiltPart,zeroKey:spec.zeroKey,holdMs:spec.holdMs}:{}),rail:'3V3',alarm:spec.alarm,...(spec.expander?{expander:spec.expander}:{})}:{}),...(spec.accessories?{accessories:spec.accessories}:{})},components,traces:[],vias:[],
     holes:[[q,q],[w-q,q],[q,h-q],[w-q,h-q]].map(([a,b],i)=>({id:'H'+(i+1),x:mm(a),y:mm(b),drill}))}

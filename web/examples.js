@@ -59,10 +59,12 @@ export function cardData(v,proof=v.native){
   const verified=!!(proof?.ok&&m?.ok)
   const a=s.accessories,t=s.surface
   const lead=v.selection.candidates.find(c=>c.state==='selected')
-  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback','capture','receiver','paths','operate',...(t?['io','analog','scene','ui','outputs','instrument']:[])].includes(c.id))
+  const checks=v.checks.filter(c=>['alarm','pwm-bank','parameters','humidity','memory','tilt','usb','filters','drive-timers','interlock','motor-supply','motor-copper','feedback','meter-scale','meter-memory','meter-kelvin','capture','receiver','paths','operate',...(t?['io','analog','scene','ui','outputs','instrument']:[])].includes(c.id))
   const serial=[s.uart1,s.uart2,s.uart3].filter(Boolean).length
   const features=[
     b.stackup&&'四层 · L2 GND / L3 '+s.rail,s.usbLink&&'USB-B 供电与通信',
+    s.meter&&s.meter.channels+' 路直流功耗 · '+s.meter.rate+' 组/秒',s.meter?.record&&s.meter.frames+' 帧故障窗口',
+    s.meter&&'正极串接 · 分流压降 ≤ '+s.meter.dropMv+' mV',
     s.capture&&s.capture.channels+' 路同步 · '+s.capture.sampleHz+' S/s',s.capture&&s.capture.frame+' 点 · 边沿或电平组合触发',
     s.capture?.testHz&&s.capture.testHz+' Hz 校验',s.capture?.protocols.join(' / ').toUpperCase(),
     t?.host==='midi'&&'USB MIDI · 通道 '+t.midiChannel,t?.din&&'独立乐器输出',

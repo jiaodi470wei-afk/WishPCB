@@ -112,7 +112,7 @@ export async function bundle(v, {dir=root, requireNative=false}={}) {
         if(!same(metrics,inspectFabrication(v.board,raw)))throw new Error('原生复验数据与光绘不符')
       }
       Object.assign(files,production)
-      if(v.spec.surface||v.spec.capture)files['review.html']=Buffer.from(inspectionPage(v,files))
+      if(v.spec.surface||v.spec.capture||v.spec.meter)files['review.html']=Buffer.from(inspectionPage(v,files))
     }
     catch{throw new Conflict('原生制造资料有变化，请先复验。')}
   }
