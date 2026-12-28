@@ -49,7 +49,7 @@ function receipt(v){
   if(v.canFault){
     const q=v.canFault
     assert.equal(q.fileSha256,f.fileSha256)
-    assert.ok(q.listenRecovery&&q.busOffRecovery&&q.cancelOutcomes===3)
+    assert.ok(q.listenRecovery&&q.busOffRecovery&&q.cancelOutcomes===3&&q.tickBoundaries===4)
     assert.equal(q.serialPorts,ports.length-1)
     assert.equal(q.idleMs,v.loop.expiryMs)
     assert.deepEqual([q.enterPolls,q.revokePolls,q.expiryPolls,q.frozenExitPolls],[256,256,256,8192])

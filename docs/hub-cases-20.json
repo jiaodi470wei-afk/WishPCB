@@ -81,7 +81,7 @@
         "sha256": "17880d541756f05c98f9e85055b4e5fd43cbab53d31a3573b05ce6cf9746c4c0"
       },
       "watchdog": {
-        "fileSha256": "41d3af870097d5846dc665e45dd7316a7e1aa5a293c9acb8637b366386f2f45d",
+        "fileSha256": "6fb759c97f2bca4285b3220f9bed285fe59713b9edf9e55eb5ea86bbd388283e",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -104,12 +104,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "41d3af870097d5846dc665e45dd7316a7e1aa5a293c9acb8637b366386f2f45d",
+        "fileSha256": "6fb759c97f2bca4285b3220f9bed285fe59713b9edf9e55eb5ea86bbd388283e",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -266,11 +267,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "0C27F635BF86",
-        "sourceSha256": "c8d6044595cccceff195cbe4dad6bd393ed1e6c13c4218356a353c173ba93c9f",
-        "fileSha256": "41d3af870097d5846dc665e45dd7316a7e1aa5a293c9acb8637b366386f2f45d"
+        "sourceSha256": "bec030a7ab6b66b1235eb4c79f7328fbc31ae060d4759c6415f58883ad14d4db",
+        "fileSha256": "6fb759c97f2bca4285b3220f9bed285fe59713b9edf9e55eb5ea86bbd388283e"
       },
       "baseline": {
         "mm": 1320.07,
@@ -459,7 +460,7 @@
         "sha256": "5ed8aea1bf42be4f46f8b6f71b4e4d2c2a65e18ac00e2b4f134d1a2acaddaebf"
       },
       "watchdog": {
-        "fileSha256": "cd126706d8ecf6fbf9ab4c988e8a8db31cc447b6af70e99148b3218bee927038",
+        "fileSha256": "df2328c604bb32a3dc63395f4af51b780c6d5d6c8c5de2917b7898955a8391bb",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -482,12 +483,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "cd126706d8ecf6fbf9ab4c988e8a8db31cc447b6af70e99148b3218bee927038",
+        "fileSha256": "df2328c604bb32a3dc63395f4af51b780c6d5d6c8c5de2917b7898955a8391bb",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -644,11 +646,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "380FC7563897",
-        "sourceSha256": "dcb3b2f4d806c0a6582fc63297af8614042b74d1c2c365b115d565e349f11027",
-        "fileSha256": "cd126706d8ecf6fbf9ab4c988e8a8db31cc447b6af70e99148b3218bee927038"
+        "sourceSha256": "36ec1c542babc8bc6a22cfd416978db54f7e9845b4c70184952d479236bc2759",
+        "fileSha256": "df2328c604bb32a3dc63395f4af51b780c6d5d6c8c5de2917b7898955a8391bb"
       },
       "repeat": {
         "key": "implicit",
@@ -856,7 +858,7 @@
         "sha256": "ceb7efa69ed8dae27a77341d9083e187f8ee08beaf0fe2ae155406cfeeeb9bdc"
       },
       "watchdog": {
-        "fileSha256": "b21df00ee7e6b31b7f753ebfb9a658ba3e3548ebb2361104aff07fed1f7c6a66",
+        "fileSha256": "6320c3a8fa50ffdca8cf564df20922297da5984f271404d9e526452a5573ff9a",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -879,12 +881,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "b21df00ee7e6b31b7f753ebfb9a658ba3e3548ebb2361104aff07fed1f7c6a66",
+        "fileSha256": "6320c3a8fa50ffdca8cf564df20922297da5984f271404d9e526452a5573ff9a",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -1041,11 +1044,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "BAA85A4C9361",
-        "sourceSha256": "64bf2d2730239326aa83aa09ee625af28734ab92b7d1114fc4a3fdbe2f6d22f5",
-        "fileSha256": "b21df00ee7e6b31b7f753ebfb9a658ba3e3548ebb2361104aff07fed1f7c6a66"
+        "sourceSha256": "f47fe07f682c6da8d5bdae6916c2782171b1a79ebf16327c9fbc1af8deab05c7",
+        "fileSha256": "6320c3a8fa50ffdca8cf564df20922297da5984f271404d9e526452a5573ff9a"
       },
       "preserved": {
         "traces": 176,
@@ -1250,7 +1253,7 @@
         "sha256": "793e1391c2c8e077066ed33c4a68b883af450091026ab3e39edb3da08c7544b2"
       },
       "watchdog": {
-        "fileSha256": "295d039fe1e6e5000420e57faf1e2d31e7fbbf9fc39730bef1f1774322e6610b",
+        "fileSha256": "fb81685d5a0bd09f4ea0cfb583ff5b85f3a179c542b5131efc9809340405ba04",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -1273,12 +1276,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "295d039fe1e6e5000420e57faf1e2d31e7fbbf9fc39730bef1f1774322e6610b",
+        "fileSha256": "fb81685d5a0bd09f4ea0cfb583ff5b85f3a179c542b5131efc9809340405ba04",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -1435,11 +1439,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "3BDB488A87EE",
-        "sourceSha256": "613b903842d0cd43944679cab7bfddb768eaa2bfdebeef2b9d2d723494e027dd",
-        "fileSha256": "295d039fe1e6e5000420e57faf1e2d31e7fbbf9fc39730bef1f1774322e6610b"
+        "sourceSha256": "d9a9877f5ce8b6326a033d53cd19395cf70c843ae7691455b6719fe887890ff4",
+        "fileSha256": "fb81685d5a0bd09f4ea0cfb583ff5b85f3a179c542b5131efc9809340405ba04"
       },
       "preserved": {
         "traces": 176,
@@ -1624,7 +1628,7 @@
         "sha256": "1cd3584fe027801dcab601c685e6eb7fd1e80003d42c01be37084d541bef650b"
       },
       "watchdog": {
-        "fileSha256": "78276e307d21046884116e99922b132d6817e0c060397e759863aa6fb72d6fb2",
+        "fileSha256": "81921658793ab88cc4591b636ba3e72521c5deb7111ac10468e6f3737d894c48",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -1647,12 +1651,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "78276e307d21046884116e99922b132d6817e0c060397e759863aa6fb72d6fb2",
+        "fileSha256": "81921658793ab88cc4591b636ba3e72521c5deb7111ac10468e6f3737d894c48",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -1809,11 +1814,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5292,
+        "flashBytes": 5284,
         "staticRamBytes": 9448,
         "profile": "8CD057FF42FB",
-        "sourceSha256": "155e1b5bc1bb3d419908464c3667b8b02f009763ae7b2a81057688cdda6aef9e",
-        "fileSha256": "78276e307d21046884116e99922b132d6817e0c060397e759863aa6fb72d6fb2"
+        "sourceSha256": "3cf36976397d01e7a67aac0d93b02f674de76aafd6da47b115ec6132a38593ec",
+        "fileSha256": "81921658793ab88cc4591b636ba3e72521c5deb7111ac10468e6f3737d894c48"
       },
       "preserved": {
         "traces": 176,
@@ -2019,7 +2024,7 @@
         "sha256": "e52a4b851fceaec46d7bc4c95d4124efa1819559a5f3bd05e7fd296fa17cce46"
       },
       "watchdog": {
-        "fileSha256": "d11c465141f8ac3dee0ccfeafc6e669ebbf87e30f386c2fd17ba61c1529d735a",
+        "fileSha256": "7c8c7895e86f18a81070d28ac635a8af0b59d347b95a6d4ee4b3541402a00828",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -2042,12 +2047,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "d11c465141f8ac3dee0ccfeafc6e669ebbf87e30f386c2fd17ba61c1529d735a",
+        "fileSha256": "7c8c7895e86f18a81070d28ac635a8af0b59d347b95a6d4ee4b3541402a00828",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -2204,11 +2210,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5252,
+        "flashBytes": 5248,
         "staticRamBytes": 4840,
         "profile": "C754A5DA3C58",
-        "sourceSha256": "ca1ad9bd6b650fd009b4548b665487f6aabd74ad5b27fd63abf0133e77f95e28",
-        "fileSha256": "d11c465141f8ac3dee0ccfeafc6e669ebbf87e30f386c2fd17ba61c1529d735a"
+        "sourceSha256": "311e50aebee263bb46d6891a1bafa53bb265046ffdc6cdd4709da1d4175a4313",
+        "fileSha256": "7c8c7895e86f18a81070d28ac635a8af0b59d347b95a6d4ee4b3541402a00828"
       },
       "repeat": {
         "key": "quiet",
@@ -2514,7 +2520,7 @@
         "flashBytes": 3356,
         "staticRamBytes": 3036,
         "profile": "C62671493F9F",
-        "sourceSha256": "c3c1d5d0b83bebe62830bf0236b0117e82f5e54c042df4e226ce8d5b1e1c21bd",
+        "sourceSha256": "d382c67233643cfbb8031cfbd4fb77ff7da6add1dd1a70459f7341913c197c00",
         "fileSha256": "278584c4c0672cb0e57f38457a80147b96927d178323c8ecf8c18d9fc6feeba3"
       },
       "repeat": {
@@ -2669,7 +2675,7 @@
         "sha256": "3886550f149f2cede719d6b565e41dde6784787c084f45cacbbd67f9b91cc4f9"
       },
       "watchdog": {
-        "fileSha256": "cc6bf6f6e1af0a6b69b25e841a4380c1acaf40cd74b2cd5da63f0a61cebf76aa",
+        "fileSha256": "e1f36b37d533347fa271a5ece1f618b02bdf936de733a86384a21d80902ee29c",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -2692,12 +2698,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "cc6bf6f6e1af0a6b69b25e841a4380c1acaf40cd74b2cd5da63f0a61cebf76aa",
+        "fileSha256": "e1f36b37d533347fa271a5ece1f618b02bdf936de733a86384a21d80902ee29c",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -2848,8 +2855,8 @@
         "flashBytes": 5032,
         "staticRamBytes": 4276,
         "profile": "81C01F6D6CDF",
-        "sourceSha256": "e6e082ef6d82136626ff0aaf27f66d482ea28db03fb3ff2244f641a1f00a95d9",
-        "fileSha256": "cc6bf6f6e1af0a6b69b25e841a4380c1acaf40cd74b2cd5da63f0a61cebf76aa"
+        "sourceSha256": "a8a2cdbd4c50cf1144feb3fb02172d30299818e86d57babc4623274472d1040a",
+        "fileSha256": "e1f36b37d533347fa271a5ece1f618b02bdf936de733a86384a21d80902ee29c"
       },
       "repeat": {
         "key": "mix",
@@ -3174,7 +3181,7 @@
         "flashBytes": 3576,
         "staticRamBytes": 3600,
         "profile": "3742A18679BE",
-        "sourceSha256": "127280cd1a585f2a47f3e98f294bbd3fb832fe4a13c0f1e1d712ea890f52b50a",
+        "sourceSha256": "3571585679e482a4d5895621ca95d278b2b25daa41227e06c6cb2c6cba162953",
         "fileSha256": "9fc67439215e434da350ca7ff2c8175d48337e4d055fa1c676311a92ad5a19d7"
       },
       "repeat": {
@@ -3501,7 +3508,7 @@
         "flashBytes": 3824,
         "staticRamBytes": 4164,
         "profile": "AD8B5BB76B78",
-        "sourceSha256": "5cd4caaa712ac1a2f9af633cbaffb08a2c5e73e0b420454cebca13e4047708d8",
+        "sourceSha256": "77d3a7486468977b2d2997c8ec5792c6d6bdb6bca1ad1dac1d3337256abae8a5",
         "fileSha256": "bacea44d364b439cc79107f0b8516e26f0a810227381e41401ce1889edd5129d"
       },
       "repeat": {
@@ -3660,7 +3667,7 @@
         "sha256": "40c79b89705c410dd698f251168f799d821d37c4db9707dbaecbbc0d3fcb7409"
       },
       "watchdog": {
-        "fileSha256": "4c66cc8e19450a5e4d2c835a7d363c29f64cda281e883e78a8ea5073b8e0bb5d",
+        "fileSha256": "400bf89abd4e9df6000a1d9def894a9d802ab7493f83e5822abec5ddd6969129",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -3683,12 +3690,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "4c66cc8e19450a5e4d2c835a7d363c29f64cda281e883e78a8ea5073b8e0bb5d",
+        "fileSha256": "400bf89abd4e9df6000a1d9def894a9d802ab7493f83e5822abec5ddd6969129",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -3847,11 +3855,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "DF3303E526D4",
-        "sourceSha256": "e3a5a0b80a168fffb48eca4737f8120dac29c7c7c9b27d5c13f000ee486b023b",
-        "fileSha256": "4c66cc8e19450a5e4d2c835a7d363c29f64cda281e883e78a8ea5073b8e0bb5d"
+        "sourceSha256": "f2a8268118bece7544b12b2f1bf0182cce594352ad025ec53b351be06bc7dd84",
+        "fileSha256": "400bf89abd4e9df6000a1d9def894a9d802ab7493f83e5822abec5ddd6969129"
       },
       "baseline": {
         "mm": 1393.08,
@@ -4187,7 +4195,7 @@
         "flashBytes": 3452,
         "staticRamBytes": 3036,
         "profile": "4A0A55863B4F",
-        "sourceSha256": "0d295da528379f7dbae866a66f4fe122e75e348b2a2337b787f94644bd28987c",
+        "sourceSha256": "e953e3c7fa056818e304be227f3dedf3d5d975e506485040c28e60f02a49ac46",
         "fileSha256": "9f0a57e9af575c585ea77028e5990a3f8435c1e4712039bd100393712b4f3acc"
       },
       "highImpedance": [
@@ -4517,7 +4525,7 @@
         "flashBytes": 3824,
         "staticRamBytes": 4164,
         "profile": "A42876F8733E",
-        "sourceSha256": "ebac6ed65bfab8d46a5e39786ed0f0583fcd6fd962708c11e790fa63a19a42a5",
+        "sourceSha256": "29b6623f78216eb9402485c8f877c6f167e856f6c6653200a64041c301c6d1cf",
         "fileSha256": "983727e5006507e93f9505599aad2bcc0b9024cba3a235bafb471563339a4be8"
       },
       "highImpedance": [
@@ -4722,7 +4730,7 @@
         "sha256": "85820970ef601ee61f4ef8950ab94d7ce3371198b3b6af215e4e8048c66b8a24"
       },
       "watchdog": {
-        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "fileSha256": "584e68969ac8d8eb8f8e933229d45ba46f8c44abbc54b650b85281dfe2d19b4c",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -4745,12 +4753,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "fileSha256": "584e68969ac8d8eb8f8e933229d45ba46f8c44abbc54b650b85281dfe2d19b4c",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -4909,11 +4918,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "AC885E816F7F",
-        "sourceSha256": "1301812fb4ed5a17b046608db2a3ee188b030ad298cba38ff6b0e005f37b5c5c",
-        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338"
+        "sourceSha256": "7964a8963785502804368911a1854fa07ba4c74eaaffdb4a3668806bfb00ca94",
+        "fileSha256": "584e68969ac8d8eb8f8e933229d45ba46f8c44abbc54b650b85281dfe2d19b4c"
       },
       "baseline": {
         "mm": 1118.99,
@@ -5124,7 +5133,7 @@
         "sha256": "def2f51529a2eda9b779f131e4e47e7157751a952ef409a930ea87b45733bfe8"
       },
       "watchdog": {
-        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "fileSha256": "584e68969ac8d8eb8f8e933229d45ba46f8c44abbc54b650b85281dfe2d19b4c",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -5147,12 +5156,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338",
+        "fileSha256": "584e68969ac8d8eb8f8e933229d45ba46f8c44abbc54b650b85281dfe2d19b4c",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -5311,11 +5321,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "AC885E816F7F",
-        "sourceSha256": "1301812fb4ed5a17b046608db2a3ee188b030ad298cba38ff6b0e005f37b5c5c",
-        "fileSha256": "152f8e188cb0188cb5dba13098e7f7de21b8f1969338e511511327355b616338"
+        "sourceSha256": "7964a8963785502804368911a1854fa07ba4c74eaaffdb4a3668806bfb00ca94",
+        "fileSha256": "584e68969ac8d8eb8f8e933229d45ba46f8c44abbc54b650b85281dfe2d19b4c"
       },
       "highImpedance": [
         {
@@ -5505,7 +5515,7 @@
         "sha256": "46d18aface8f0a48a2bc19e1d45a7d3331508a5e53e3c1a36e0b586ee724447b"
       },
       "watchdog": {
-        "fileSha256": "cd71192dfd2fc14584ec0e5998c959a438503b291dba82d38cf3934df2776172",
+        "fileSha256": "e59f0c960a28fd62f5c59a432daace4f1f37e996d60b2d71bd8b471163182974",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -5528,12 +5538,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "cd71192dfd2fc14584ec0e5998c959a438503b291dba82d38cf3934df2776172",
+        "fileSha256": "e59f0c960a28fd62f5c59a432daace4f1f37e996d60b2d71bd8b471163182974",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -5692,11 +5703,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "2A7E7DEE7DCD",
-        "sourceSha256": "5f5b760a5bd3539bd22343985a8973461e29ef6b9b13a1c923372c6aae538401",
-        "fileSha256": "cd71192dfd2fc14584ec0e5998c959a438503b291dba82d38cf3934df2776172"
+        "sourceSha256": "e9955b6ef775858980f2ebd73f5e02c449b11103587edb42600e13707a7a4af2",
+        "fileSha256": "e59f0c960a28fd62f5c59a432daace4f1f37e996d60b2d71bd8b471163182974"
       },
       "highImpedance": [
         {
@@ -6036,7 +6047,7 @@
         "flashBytes": 3568,
         "staticRamBytes": 3600,
         "profile": "EE87B7EEF34D",
-        "sourceSha256": "b363e7e79b326e6ed0a65a16c5be3fe7e8111e10e5ce6e30072a227dc77011cc",
+        "sourceSha256": "6fb2615240c22a3f342cc86ba710fda707e7d4dd6d9426a79dd430ffac53fa70",
         "fileSha256": "72f0b0f2d095d723f97009fce4aa1dc1aa9e9dab3736b1ec7e38e239fad0ce45"
       },
       "highImpedance": [
@@ -6221,7 +6232,7 @@
         "sha256": "e660a1e41f18dd8c85c635b6403ba0e5b33c4048d384c267da6f4fe6456cecbe"
       },
       "watchdog": {
-        "fileSha256": "90f2f40b0aff57716c81db59a049a975053fba11c0cc5f0e58c2d1af4ab766a8",
+        "fileSha256": "0fd369489c4b7e74d70c720310abd9d12526ff72c37bb958701bfee496df046f",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -6244,12 +6255,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "90f2f40b0aff57716c81db59a049a975053fba11c0cc5f0e58c2d1af4ab766a8",
+        "fileSha256": "0fd369489c4b7e74d70c720310abd9d12526ff72c37bb958701bfee496df046f",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -6408,11 +6420,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "C47AC32C9518",
-        "sourceSha256": "ccdc0bac78a359cdcec37407a882c92e73567dfdc2fff8636dc285a0123de781",
-        "fileSha256": "90f2f40b0aff57716c81db59a049a975053fba11c0cc5f0e58c2d1af4ab766a8"
+        "sourceSha256": "69d3cf132cd20d32d09b0e5f35d04bbbfd44772523c85bacd3e67de6bf717b39",
+        "fileSha256": "0fd369489c4b7e74d70c720310abd9d12526ff72c37bb958701bfee496df046f"
       },
       "lockedJacks": [
         "J1",
@@ -6633,7 +6645,7 @@
         "sha256": "5bc7f0a3b55da19ecaceeb024642765d13b5365b38f92c0f4df45676ae4b6b50"
       },
       "watchdog": {
-        "fileSha256": "8d68a48ff8ae767e98d4d454918e83b74d15cc32640a5422881ae8a7723bca31",
+        "fileSha256": "9a2d0836d727c3a787de7aefc176649ad493730493210f92245c87573a104b96",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -6656,12 +6668,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "8d68a48ff8ae767e98d4d454918e83b74d15cc32640a5422881ae8a7723bca31",
+        "fileSha256": "9a2d0836d727c3a787de7aefc176649ad493730493210f92245c87573a104b96",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -6820,11 +6833,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5276,
+        "flashBytes": 5272,
         "staticRamBytes": 4840,
         "profile": "2D2297CD9100",
-        "sourceSha256": "5308d4f05594cbd1ed496dcd7d451ef525dcfa839252eaf7cfd5b7c500b5ac1a",
-        "fileSha256": "8d68a48ff8ae767e98d4d454918e83b74d15cc32640a5422881ae8a7723bca31"
+        "sourceSha256": "8dbf05e5c67583023778b0a83cd9d76577c820c4e098c1c99175a5eb2caebd5f",
+        "fileSha256": "9a2d0836d727c3a787de7aefc176649ad493730493210f92245c87573a104b96"
       },
       "preserved": {
         "traces": 187,
@@ -7033,7 +7046,7 @@
         "sha256": "ffa64199cd566a80209c7d6564b41eb1ff15bb70f882d4b4e5953df41849d2aa"
       },
       "watchdog": {
-        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "fileSha256": "98c09612dc58e9dad76d30aae702a0a42fd05098225203883ada326eeca25504",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -7056,12 +7069,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "fileSha256": "98c09612dc58e9dad76d30aae702a0a42fd05098225203883ada326eeca25504",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -7220,11 +7234,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5284,
+        "flashBytes": 5280,
         "staticRamBytes": 4840,
         "profile": "5AEEE7C62CE5",
-        "sourceSha256": "ecd3c0df7c315d89806998d16412b754095386192427fdae41a14272c0869b59",
-        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98"
+        "sourceSha256": "7dc8c2642b563ed416f2ee1905e652d5702504688da0a73fa2a3f2ba542c7f7d",
+        "fileSha256": "98c09612dc58e9dad76d30aae702a0a42fd05098225203883ada326eeca25504"
       },
       "baseline": {
         "mm": 1227.92,
@@ -7441,7 +7455,7 @@
         "sha256": "6f64f346cc0a82e6ffcdf935d170db579e1e0d7f11056958e705d8eba137c271"
       },
       "watchdog": {
-        "fileSha256": "47b8d75015bb9ece1d9a9a03a26e9dcf5bc51c531549daac35cbf3c50484f198",
+        "fileSha256": "f9a5326e1b295d81ba7fc74171361624ab5bde88e3945679c315ff4a39fc06bc",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -7464,12 +7478,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "47b8d75015bb9ece1d9a9a03a26e9dcf5bc51c531549daac35cbf3c50484f198",
+        "fileSha256": "f9a5326e1b295d81ba7fc74171361624ab5bde88e3945679c315ff4a39fc06bc",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -7628,11 +7643,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "AF2868598468",
-        "sourceSha256": "0172b7aefeeccbd1e84429ce7ca4613ee7e18ee8464868ea14f4e4dfb69c19fb",
-        "fileSha256": "47b8d75015bb9ece1d9a9a03a26e9dcf5bc51c531549daac35cbf3c50484f198"
+        "sourceSha256": "2ba9e3796d84bc4a91f0de4df4562a0ea9554539fff0f3dd2709349b334660f7",
+        "fileSha256": "f9a5326e1b295d81ba7fc74171361624ab5bde88e3945679c315ff4a39fc06bc"
       },
       "endpoints": [
         "PLC",
@@ -7841,7 +7856,7 @@
         "sha256": "f3aa1c4f288545549da41a1493b5c9f7e1a35282f74e3dc367ac91cd5434507b"
       },
       "watchdog": {
-        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "fileSha256": "98c09612dc58e9dad76d30aae702a0a42fd05098225203883ada326eeca25504",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -7864,12 +7879,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98",
+        "fileSha256": "98c09612dc58e9dad76d30aae702a0a42fd05098225203883ada326eeca25504",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -8028,11 +8044,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5284,
+        "flashBytes": 5280,
         "staticRamBytes": 4840,
         "profile": "5AEEE7C62CE5",
-        "sourceSha256": "ecd3c0df7c315d89806998d16412b754095386192427fdae41a14272c0869b59",
-        "fileSha256": "cf4d2166c883d1cba5f8c23453460c2c7d25345cc92a14f265c9963d7f457d98"
+        "sourceSha256": "7dc8c2642b563ed416f2ee1905e652d5702504688da0a73fa2a3f2ba542c7f7d",
+        "fileSha256": "98c09612dc58e9dad76d30aae702a0a42fd05098225203883ada326eeca25504"
       },
       "baseline": {
         "mm": 1228.79,
@@ -8257,7 +8273,7 @@
         "sha256": "4083a3f654f7a1749a7463415bc686ef8dec6aa75b071fac1ab8b1fccca0b5f3"
       },
       "watchdog": {
-        "fileSha256": "0d9743c2c76ecf0a8112a07ba18342be185d4263ad1a10244b1a2ee9b0abfa89",
+        "fileSha256": "73718e22011910db7535531e94561727811b9e64aaf98a5f94b4684a6dbe9d91",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -8280,12 +8296,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "0d9743c2c76ecf0a8112a07ba18342be185d4263ad1a10244b1a2ee9b0abfa89",
+        "fileSha256": "73718e22011910db7535531e94561727811b9e64aaf98a5f94b4684a6dbe9d91",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -8444,11 +8461,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5284,
+        "flashBytes": 5280,
         "staticRamBytes": 4840,
         "profile": "A2A10DB0E7E5",
-        "sourceSha256": "a666c4af037efc46754e8292804f734ca3310d142a7d16eadba0e7dea4a93a47",
-        "fileSha256": "0d9743c2c76ecf0a8112a07ba18342be185d4263ad1a10244b1a2ee9b0abfa89"
+        "sourceSha256": "4b270b448ca1c2b082c48f4f15105bfa2147e6a17834bb5089f3d75975c1cdff",
+        "fileSha256": "73718e22011910db7535531e94561727811b9e64aaf98a5f94b4684a6dbe9d91"
       },
       "support": {
         "diameter": 7,
@@ -8708,7 +8725,7 @@
         "sha256": "6026fa61e1a2887235a0fae18e781eec08f00b886373a2c7981d8293f06dc10f"
       },
       "watchdog": {
-        "fileSha256": "9f68ec224fae9d54bb8eba23178e5807e40829f34fe1cd24277c004fb6c854e8",
+        "fileSha256": "343c1f1f2f603e1b92ca2c24de470874771d597f11a7b978a2e3a86c69b12a8b",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -8731,12 +8748,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "9f68ec224fae9d54bb8eba23178e5807e40829f34fe1cd24277c004fb6c854e8",
+        "fileSha256": "343c1f1f2f603e1b92ca2c24de470874771d597f11a7b978a2e3a86c69b12a8b",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -8895,11 +8913,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5284,
+        "flashBytes": 5280,
         "staticRamBytes": 4840,
         "profile": "474D93BE7F8F",
-        "sourceSha256": "e1847055f37cd96360eba81f38c1809d1e3a179f9450801fe0ede15c01a07ea2",
-        "fileSha256": "9f68ec224fae9d54bb8eba23178e5807e40829f34fe1cd24277c004fb6c854e8"
+        "sourceSha256": "ed1f37638e084d53b3a527cf17b5b09efddd697ef8ae07e5f9b8365cfff8dc3b",
+        "fileSha256": "343c1f1f2f603e1b92ca2c24de470874771d597f11a7b978a2e3a86c69b12a8b"
       },
       "support": {
         "diameter": 7,
@@ -9152,7 +9170,7 @@
         "sha256": "9fb63f205007dc5663b7731bb762a1cc719a62bb24ebea3bd8e69526d946f51b"
       },
       "watchdog": {
-        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "fileSha256": "1bf7e34f992a80a37a9561c247e7aaf78a75054e7eb8ed150f6447cb119f9efd",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -9175,12 +9193,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "fileSha256": "1bf7e34f992a80a37a9561c247e7aaf78a75054e7eb8ed150f6447cb119f9efd",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -9341,11 +9360,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "ECBBC916D483",
-        "sourceSha256": "1174cb0317ae590935bcfe31572f03b55c11157da440b4c0a683a20c8fee2fae",
-        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c"
+        "sourceSha256": "c1a5eee42169b77b506f3ff69e256a3a3e234cd65ee9e0c477f684991b551ec2",
+        "fileSha256": "1bf7e34f992a80a37a9561c247e7aaf78a75054e7eb8ed150f6447cb119f9efd"
       },
       "baseline": {
         "mm": 1151.14,
@@ -9602,7 +9621,7 @@
         "sha256": "b0ec41f69b24bcbe2768356a4097353d94ae71ae7aef94a8696255da37d4deba"
       },
       "watchdog": {
-        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "fileSha256": "1bf7e34f992a80a37a9561c247e7aaf78a75054e7eb8ed150f6447cb119f9efd",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -9625,12 +9644,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c",
+        "fileSha256": "1bf7e34f992a80a37a9561c247e7aaf78a75054e7eb8ed150f6447cb119f9efd",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -9791,11 +9811,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "ECBBC916D483",
-        "sourceSha256": "1174cb0317ae590935bcfe31572f03b55c11157da440b4c0a683a20c8fee2fae",
-        "fileSha256": "94d3191754eca9f59832106e6554b9a960b268f6a49b8cef2aaf4ca79ad9a69c"
+        "sourceSha256": "c1a5eee42169b77b506f3ff69e256a3a3e234cd65ee9e0c477f684991b551ec2",
+        "fileSha256": "1bf7e34f992a80a37a9561c247e7aaf78a75054e7eb8ed150f6447cb119f9efd"
       },
       "support": {
         "diameter": 6,
@@ -10026,7 +10046,7 @@
         "sha256": "5708685c0c3d8136d14f48a0dc4e3201bd7b944c365232057553c9edaf9f8151"
       },
       "watchdog": {
-        "fileSha256": "8bbd94eeeec212a6105419c76def582ca91bd1fd3a6eaf3c90d7d80a58b1bbff",
+        "fileSha256": "920f25ad18f64bfd0609e67bc9dfefc3b0f0a3575c79ea797cf64c52333b9e55",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -10049,12 +10069,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "8bbd94eeeec212a6105419c76def582ca91bd1fd3a6eaf3c90d7d80a58b1bbff",
+        "fileSha256": "920f25ad18f64bfd0609e67bc9dfefc3b0f0a3575c79ea797cf64c52333b9e55",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -10213,11 +10234,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "CCCEDAEBDF6B",
-        "sourceSha256": "851279843a34b7476f98878b21e949a228439625b50af06efd5bf53488a584dd",
-        "fileSha256": "8bbd94eeeec212a6105419c76def582ca91bd1fd3a6eaf3c90d7d80a58b1bbff"
+        "sourceSha256": "4a638a5f076190895250681b044da70f653a259c38ddbfb147c4b751c8eb6526",
+        "fileSha256": "920f25ad18f64bfd0609e67bc9dfefc3b0f0a3575c79ea797cf64c52333b9e55"
       },
       "baseline": {
         "mm": 1188.75,
@@ -10509,7 +10530,7 @@
         "sha256": "cecbc7c678aaa3cc06870a3cff1b0ccb35a94fd01b7950c1cb96ad811b05a8ef"
       },
       "watchdog": {
-        "fileSha256": "aa3fefc5e4598fccadd61baac78c29947ed0948a6658b8746159da69589b16e3",
+        "fileSha256": "ef2e8b9da7c30626afc66e202711c0d6ed308355f4591ca8f2a464db3d1b3ed3",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -10532,12 +10553,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "aa3fefc5e4598fccadd61baac78c29947ed0948a6658b8746159da69589b16e3",
+        "fileSha256": "ef2e8b9da7c30626afc66e202711c0d6ed308355f4591ca8f2a464db3d1b3ed3",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -10696,11 +10718,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "EC02467A4680",
-        "sourceSha256": "103dda5a0fdb0e21b143214736fa68ef5f3ef615c60b2fd60ca85d96699fea40",
-        "fileSha256": "aa3fefc5e4598fccadd61baac78c29947ed0948a6658b8746159da69589b16e3"
+        "sourceSha256": "2e08c0247f6c28f51c954bcd0fd84372dd053d53537f651bb73b636f68f3e193",
+        "fileSha256": "ef2e8b9da7c30626afc66e202711c0d6ed308355f4591ca8f2a464db3d1b3ed3"
       },
       "support": {
         "diameter": 6,
@@ -10991,7 +11013,7 @@
         "sha256": "80d1a00a8ca74dbe3f8d80d875ae7006710f7777910e3e23c899746bc2006608"
       },
       "watchdog": {
-        "fileSha256": "2fbb262a1925d8841e7ddd9c166e1767d238822f3585b8e6a0556ad299381eac",
+        "fileSha256": "a74fab5198218415cd4088d660d1aebeaded732e06ec65a6e075c64050ac65af",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -11014,12 +11036,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "2fbb262a1925d8841e7ddd9c166e1767d238822f3585b8e6a0556ad299381eac",
+        "fileSha256": "a74fab5198218415cd4088d660d1aebeaded732e06ec65a6e075c64050ac65af",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -11178,11 +11201,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "CCBD4A9D82D3",
-        "sourceSha256": "913b4fd7da073b3d4c87b448611c7e64c27d78db3aa2e447c22c7e30ad9ca6f2",
-        "fileSha256": "2fbb262a1925d8841e7ddd9c166e1767d238822f3585b8e6a0556ad299381eac"
+        "sourceSha256": "70d02f3fed7f73dea4c267cf66e4c48f1eafcbc07250c43b8c44ca855eef3aa7",
+        "fileSha256": "a74fab5198218415cd4088d660d1aebeaded732e06ec65a6e075c64050ac65af"
       },
       "baseline": {
         "mm": 1130.16,
@@ -11446,7 +11469,7 @@
         "sha256": "7f304aa5ec30771f57c5383cd891478585441aab8af8738bff1cbfe02f4428b4"
       },
       "watchdog": {
-        "fileSha256": "16c28b006d3efd5f1623fe74d9bcec1e8dc155651f4aa7f6a1f301df6be2eaad",
+        "fileSha256": "663202d57d85c5535180bea4368fb17d9674da841c3ca3fada4ca19d335d5350",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -11469,12 +11492,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "16c28b006d3efd5f1623fe74d9bcec1e8dc155651f4aa7f6a1f301df6be2eaad",
+        "fileSha256": "663202d57d85c5535180bea4368fb17d9674da841c3ca3fada4ca19d335d5350",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -11634,11 +11658,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "2A29742E49B1",
-        "sourceSha256": "372f3396c085969af636d266b2c88263c0955d688be63c851263f3dcba812bec",
-        "fileSha256": "16c28b006d3efd5f1623fe74d9bcec1e8dc155651f4aa7f6a1f301df6be2eaad"
+        "sourceSha256": "94311c5c88c6db6429744666e33c654628f92f40fdc5e24fec6f46a45eba2833",
+        "fileSha256": "663202d57d85c5535180bea4368fb17d9674da841c3ca3fada4ca19d335d5350"
       },
       "support": {
         "diameter": 6,
@@ -11904,7 +11928,7 @@
         "sha256": "891b6c8d09f68d55f87d3ae2700ef2ff04c30b78b4826e703e68b31f769aefe0"
       },
       "watchdog": {
-        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "fileSha256": "84cbce8a08f2c3e9d08c98b4132b67668e6311285f351e1a3a82a4ac44598c76",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -11927,12 +11951,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "fileSha256": "84cbce8a08f2c3e9d08c98b4132b67668e6311285f351e1a3a82a4ac44598c76",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -12089,11 +12114,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "35E4E5CB1DA8",
-        "sourceSha256": "b39df9d22b89e86fa41f7fcec900fee00a374bf333f1578dcefd77a448eeb540",
-        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12"
+        "sourceSha256": "4302a9a944d13f44e547cee04e5ff9bc7c2832b771566b6c1d78ff9ba836fb52",
+        "fileSha256": "84cbce8a08f2c3e9d08c98b4132b67668e6311285f351e1a3a82a4ac44598c76"
       },
       "baseline": {
         "mm": 1191.42,
@@ -12388,7 +12413,7 @@
         "sha256": "305bfce60003d8220d1044303a9e2368f228b0dfbf60ec405509588b2d54bbf7"
       },
       "watchdog": {
-        "fileSha256": "204a8372f8fd3207dd701f1474be0292efb4e67db7b2259666158fcbe4eb4c33",
+        "fileSha256": "5cfe14f094a0b1413c9f195c8aab04f526422adae38055c7083dbb7c99e99825",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -12411,12 +12436,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "204a8372f8fd3207dd701f1474be0292efb4e67db7b2259666158fcbe4eb4c33",
+        "fileSha256": "5cfe14f094a0b1413c9f195c8aab04f526422adae38055c7083dbb7c99e99825",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -12573,11 +12599,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "54377723371F",
-        "sourceSha256": "2c1ca7ea075086e8c0adc120cd73f236507974e914d332f3da7b945671832ce6",
-        "fileSha256": "204a8372f8fd3207dd701f1474be0292efb4e67db7b2259666158fcbe4eb4c33"
+        "sourceSha256": "4fcd894e5ca73d6ac7806e77729a099007f0dc7b42b1786824779865cc4617ae",
+        "fileSha256": "5cfe14f094a0b1413c9f195c8aab04f526422adae38055c7083dbb7c99e99825"
       },
       "support": {
         "diameter": 6,
@@ -12871,7 +12897,7 @@
         "sha256": "07172efdab3b52fc6b0b05722af89ec1d98a9d51e6a8a6b6c7a1c8b2d07e4ec4"
       },
       "watchdog": {
-        "fileSha256": "5e705e27a678ca1002ba8ccbecc25d728b96016bbdd3e10be6c1ea1107d5627e",
+        "fileSha256": "13541ed86b3ad7effc869f66f426d6207b0dd0fbabb680619da759f91a0cf31c",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -12894,12 +12920,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "5e705e27a678ca1002ba8ccbecc25d728b96016bbdd3e10be6c1ea1107d5627e",
+        "fileSha256": "13541ed86b3ad7effc869f66f426d6207b0dd0fbabb680619da759f91a0cf31c",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -13058,11 +13085,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "97A75ACC1D89",
-        "sourceSha256": "08a57799410a533c306d0d3e025e38e698d93d5b0df419a1ca3d9721147572a1",
-        "fileSha256": "5e705e27a678ca1002ba8ccbecc25d728b96016bbdd3e10be6c1ea1107d5627e"
+        "sourceSha256": "a30aa36620262915b9dd56eb45d9ea2a87ead5586a5b2ce22a49c5b366fcbae7",
+        "fileSha256": "13541ed86b3ad7effc869f66f426d6207b0dd0fbabb680619da759f91a0cf31c"
       },
       "support": {
         "diameter": 6,
@@ -13337,7 +13364,7 @@
         "sha256": "ee97263d2bd240f50389a721686dee17f0464a104cd310792d48822a39af5da2"
       },
       "watchdog": {
-        "fileSha256": "98503ff3cef2e7f0ecc9cafd8012a032da1d2a7599707da5d549ce26161eaf30",
+        "fileSha256": "10517c567e778a2021da978f89a2995fb3cbfc588d29e1fe71bb5e52a341e5d7",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -13360,12 +13387,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "98503ff3cef2e7f0ecc9cafd8012a032da1d2a7599707da5d549ce26161eaf30",
+        "fileSha256": "10517c567e778a2021da978f89a2995fb3cbfc588d29e1fe71bb5e52a341e5d7",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -13526,11 +13554,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "6ED6FDC280FB",
-        "sourceSha256": "9e7c968eacdca7f51c64ddf06ab665b353d617568071644b709ae408740ba608",
-        "fileSha256": "98503ff3cef2e7f0ecc9cafd8012a032da1d2a7599707da5d549ce26161eaf30"
+        "sourceSha256": "bcd25965892eff02380603fdf61867409dd9a2dd84d39fe16d231d957468f0e6",
+        "fileSha256": "10517c567e778a2021da978f89a2995fb3cbfc588d29e1fe71bb5e52a341e5d7"
       },
       "support": {
         "diameter": 6,
@@ -13809,7 +13837,7 @@
         "sha256": "1ee8170fbf9b5a85e3014e982fee1748f078333269d070a8ab97f841ade9bf29"
       },
       "watchdog": {
-        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "fileSha256": "a59a4a6085916c51428fdd515f23d847a7e0e48588ba4b44a5e678b40afecc10",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -13832,12 +13860,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "fileSha256": "a59a4a6085916c51428fdd515f23d847a7e0e48588ba4b44a5e678b40afecc10",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -13994,11 +14023,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "8C48F2C827CE",
-        "sourceSha256": "bf20942f019d4e62f0521379132ba5d8d27f41f68ecda6271b19864db9de9216",
-        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764"
+        "sourceSha256": "65c21a3eba94b5985b7999e07a0019e5152194d71557c28798e9bdbe71e94998",
+        "fileSha256": "a59a4a6085916c51428fdd515f23d847a7e0e48588ba4b44a5e678b40afecc10"
       },
       "support": {
         "diameter": 6,
@@ -14273,7 +14302,7 @@
         "sha256": "9a342b630ea027cff1a82b9d29cbaed48955a1673ace56a131dd6c4302a364ef"
       },
       "watchdog": {
-        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "fileSha256": "a59a4a6085916c51428fdd515f23d847a7e0e48588ba4b44a5e678b40afecc10",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -14296,12 +14325,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764",
+        "fileSha256": "a59a4a6085916c51428fdd515f23d847a7e0e48588ba4b44a5e678b40afecc10",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -14458,11 +14488,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "8C48F2C827CE",
-        "sourceSha256": "bf20942f019d4e62f0521379132ba5d8d27f41f68ecda6271b19864db9de9216",
-        "fileSha256": "74203733514bfac822cc9743d454876265a09c692706d9c8d47b300c1ade0764"
+        "sourceSha256": "65c21a3eba94b5985b7999e07a0019e5152194d71557c28798e9bdbe71e94998",
+        "fileSha256": "a59a4a6085916c51428fdd515f23d847a7e0e48588ba4b44a5e678b40afecc10"
       },
       "support": {
         "diameter": 6,
@@ -14877,7 +14907,7 @@
         "flashBytes": 3476,
         "staticRamBytes": 3036,
         "profile": "D247D078C752",
-        "sourceSha256": "b9e38e5f73c7553c7d227c56fbb89995274cf4bb24af8c4175dfe712afd8a64a",
+        "sourceSha256": "876556a58e8602fda8bb75adfedbf34674bc8157b88ed136589a32f855a5020a",
         "fileSha256": "e73c86b8daef2e33274214f42146fbf1dda72e27aae415299a2efd6195283fe7"
       },
       "external5V": {
@@ -15057,7 +15087,7 @@
         "sha256": "5ffc45acf7673fb17817948c590f6ebc9fc12b7feb77d47f8793ca0ff413b4d5"
       },
       "watchdog": {
-        "fileSha256": "9c33c3499778871eb7985227f7a092186b87bcc71c648b33c148bf7a8e44d24b",
+        "fileSha256": "d4daedae272c930f9c4fc09c37e9adbd58ee269ee142fa30c6687dd96d8fb4d2",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -15080,12 +15110,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "9c33c3499778871eb7985227f7a092186b87bcc71c648b33c148bf7a8e44d24b",
+        "fileSha256": "d4daedae272c930f9c4fc09c37e9adbd58ee269ee142fa30c6687dd96d8fb4d2",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -15238,8 +15269,8 @@
         "flashBytes": 5032,
         "staticRamBytes": 4276,
         "profile": "BA7FA6FDC6E2",
-        "sourceSha256": "00502f92941227181737efeb78292d1f868065778c9ed6366b960d73f77ee37e",
-        "fileSha256": "9c33c3499778871eb7985227f7a092186b87bcc71c648b33c148bf7a8e44d24b"
+        "sourceSha256": "e0a5fb955585a06d7d099afbe70698cd2eb16d6a95fa7c3726a160c318419852",
+        "fileSha256": "d4daedae272c930f9c4fc09c37e9adbd58ee269ee142fa30c6687dd96d8fb4d2"
       },
       "external5V": {
         "uid": "BA7FA6FDC6E2",
@@ -15403,7 +15434,7 @@
         "sha256": "b2ba1c13026fa6130606f6f0f51d773ba625b9175331391df9c98379b040a641"
       },
       "watchdog": {
-        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "fileSha256": "84cbce8a08f2c3e9d08c98b4132b67668e6311285f351e1a3a82a4ac44598c76",
         "emulator": "Unicorn",
         "cssReadbackReset": true,
         "iwdgBusyReset": true,
@@ -15426,12 +15457,13 @@
         ]
       },
       "canFault": {
-        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12",
+        "fileSha256": "84cbce8a08f2c3e9d08c98b4132b67668e6311285f351e1a3a82a4ac44598c76",
         "enterPolls": 256,
         "frozenExitPolls": 8192,
         "listenRecovery": true,
         "busOffRecovery": true,
         "cancelOutcomes": 3,
+        "tickBoundaries": 4,
         "revokePolls": 256,
         "expiryPolls": 256,
         "virtualMs": 2,
@@ -15588,11 +15620,11 @@
       },
       "firmware": {
         "compiler": "arm-none-eabi-gcc 14.3.1",
-        "flashBytes": 5280,
+        "flashBytes": 5276,
         "staticRamBytes": 4840,
         "profile": "35E4E5CB1DA8",
-        "sourceSha256": "b39df9d22b89e86fa41f7fcec900fee00a374bf333f1578dcefd77a448eeb540",
-        "fileSha256": "6eb64aa72e17fcda46d5a9976e449f8b0e49ed0dd0a2bf6f823beafd177e5e12"
+        "sourceSha256": "4302a9a944d13f44e547cee04e5ff9bc7c2832b771566b6c1d78ff9ba836fb52",
+        "fileSha256": "84cbce8a08f2c3e9d08c98b4132b67668e6311285f351e1a3a82a4ac44598c76"
       },
       "support": {
         "diameter": 6,

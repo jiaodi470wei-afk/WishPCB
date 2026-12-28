@@ -173,11 +173,14 @@ static void can_loop(void){
         report();
     }
     if(can_busy){
+        /* Read time first. If completion and SysTick land together, do
+         * not apply the new deadline to a pre-tick mailbox snapshot. */
+        u32 now=ticks;
         u32 tsr=TSR;
         if(tsr&1u)can_result(tsr);
-        else if(can_busy==1&&ticks-pending.stamp>=100u){
+        else if(can_busy==1&&now-pending.stamp>=100u){
             TSR=BIT(7);can_busy=2;pending.stamp=ticks;
-        }else if(can_busy==2&&ticks-pending.stamp>=10u){
+        }else if(can_busy==2&&now-pending.stamp>=10u){
             quiet(); /* still pending: signal uncertainty and disarm */
             report();
         }

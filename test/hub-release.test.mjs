@@ -74,6 +74,19 @@ test('通信台 · 原有超时保护版可更新，混用不同发布版本中�
   const key='firmware/can.h'
   assert.throws(()=>releaseFiles({...v,files:{...v.files,[key]:sha(mixed)}},{...old,[key]:mixed}),/板图不匹配/)
 })
+test('通信台 · 已归档的看门狗版只更新 CAN 时间采样，原始源码仍与硬件版本哈希相符',async()=>{
+  const {v,old}=await fixture(false)
+  const file='firmware/main.c'
+  const earlier=Buffer.from(old[file].toString().replace(/        \/\* Read time first\.[\s\S]*?        u32 now=ticks;\n/,'')
+    .replaceAll('&&now-pending.stamp>=','&&ticks-pending.stamp>='))
+  assert.equal(sha(earlier),'215fe87edae39bffc6250c194ff4f8c6adab130eca55482d4999b78467da599a')
+  const version={...v,files:{...v.files,[file]:sha(earlier)}}
+  const result=releaseFiles(version,{...old,[file]:earlier})
+  const record=JSON.parse(result['firmware-release.json'])
+  assert.deepEqual(record.changes.map(c=>c.path),[file])
+  assert.deepEqual(result['snapshot/firmware/main.c.txt'],earlier)
+  assert.deepEqual(result[file],old[file])
+})
 test('通信台 · 只升级上位机时保留板图与控制器版本，校验历史页面配置码',async()=>{
   const {v,old}=await fixture(false)
   const changed=Object.fromEntries(['firmware/link.html','firmware/BUILD.md'].map(name=>

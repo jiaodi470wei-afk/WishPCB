@@ -24,6 +24,7 @@ class FaultHub(Hub):
     requests = 0
     starts = 0
     aborts = 0
+    crossing = None
 
     def check_outputs(self):
         for p in self.p["ports"]:
@@ -45,6 +46,15 @@ class FaultHub(Hub):
                 self.check_outputs()
 
     def can_read(self, u, event, a, size, val, arg):
+        if a == BX + 8 and self.crossing is not None:
+            # Return the original in-flight status to this read. The mailbox
+            # completes and SysTick advances before the next instruction.
+            # The new result must be visible at the next TSR read.
+            super().can_read(u, event, a, size, val, arg)
+            self.tsr = self.crossing
+            self.crossing = None
+            self.set(self.ticks, (self.get(self.ticks) + 1) & 0xffffffff)
+            return
         if a != MSR or self.forced is None:
             return super().can_read(u, event, a, size, val, arg)
         # On revoke, even an in-flight 485 transfer must have its driver off
@@ -195,6 +205,37 @@ class FaultHub(Hub):
             self.press(False)
         assert self.starts == starts and self.requests == count + 1
 
+    def tick_boundary(self):
+        self.activate()
+        i = self.can["i"] + 1
+        data = b"\x36\x01\x00\x00\x01\x44"
+        for abort_first in (True, False):
+            for success in (True, False):
+                count, aborts = self.requests, self.aborts
+                before = self.state()[-1]
+                assert not self.send(packet(5, i, data))
+                if abort_first:
+                    self.run(100, 12000)
+                    assert self.aborts == aborts + 1
+                    self.run(9, 12000)
+                else:
+                    self.run(99, 12000)
+                assert not self.messages()
+                self.crossing = (1 << 26) | (3 if success else 1)
+                self.run(0, 16000)
+                reply = self.messages()
+                assert self.crossing is None, "firmware did not sample the mailbox"
+                assert self.requests == count + 1 and self.aborts == aborts + int(abort_first)
+                if success:
+                    assert len(reply) == 1 and reply[0][:2] == (0x91, i) and reply[0][2][6:] == data, reply
+                else:
+                    assert reply == [(0x83, i, b"\x05")], reply
+                now = self.state()
+                assert now[0] == 13 and now[-1] == before + int(not success)
+                self.modes(True)
+        assert self.send(packet(4))[-1][2][0] == 8
+        self.silent()
+
     def cancel_race(self):
         self.activate()
         i = self.can["i"] + 1
@@ -260,9 +301,10 @@ class FaultHub(Hub):
         assert self.send(packet(4))[-1][2][0] == 8
         self.silent()
         self.bus_off()
+        self.tick_boundary()
         self.cancel_race()
         return dict(enterPolls=enter, frozenExitPolls=leave, listenRecovery=True,
-                    busOffRecovery=True, cancelOutcomes=3, **revocations,
+                    busOffRecovery=True, cancelOutcomes=3, tickBoundaries=4, **revocations,
                     virtualMs=2, idleMs=self.p["idleMs"], serialPorts=len(self.ser),
                     keyRequired=bool(self.p.get("keyPin")))
 

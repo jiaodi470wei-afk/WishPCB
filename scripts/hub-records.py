@@ -162,7 +162,7 @@ def fault_proof(row, design, name, watches, faults):
     result['watchdog'] = {k: v for k, v in w.items() if k not in ('case', 'mcu', 'profile')}
     if name in faults:
         q = faults[name]
-        require(q['listenRecovery'] is True and q['busOffRecovery'] is True and q['cancelOutcomes'] == 3, name)
+        require(q['listenRecovery'] is True and q['busOffRecovery'] is True and q['cancelOutcomes'] == 3 and q['tickBoundaries'] == 4, name)
         require(q['enterPolls'] == q['revokePolls'] == q['expiryPolls'] == 256 and q['frozenExitPolls'] == 8192, name)
         require(q['virtualMs'] == 2 and q['idleMs'] == t['idleMs'] and q['serialPorts'] == len(t['io']) - 1, name)
         require(q['keyRequired'] == bool(t.get('key')), name)

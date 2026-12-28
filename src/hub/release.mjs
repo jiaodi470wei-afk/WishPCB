@@ -21,7 +21,10 @@ export function releaseFiles(v,verified){
   if(!v.spec.hub)return verified
   const files={...verified},changes=[],spec=v.spec
   const current=coreFirmware(v.board,spec)
-  const prior=previous.find(set=>Object.entries(set).every(([path,hash])=>v.files[path]===hash))
+  // A host-only update is valid for the current controller sources too.
+  // Never accept a mixture of individually recognised controller files.
+  const active=['firmware/can.h','firmware/main.c'].every(path=>v.files[path]===sha(current[path]))
+  const prior=active?{}:previous.find(set=>Object.entries(set).every(([path,hash])=>v.files[path]===hash))
   for(const [path,source] of Object.entries(current)){
     const saved=verified[path],fresh=Buffer.from(source)
     if(!saved||sha(saved)!==v.files[path])throw Error('通信软件快照不符 '+path)
