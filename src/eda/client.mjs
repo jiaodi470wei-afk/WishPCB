@@ -18,7 +18,11 @@ export async function withEdaDirectoryCache(work) {
   finally { batch.closed = true; batch.entry = undefined }
 }
 
-export async function call(...args) {
+export function call(...args) {
+  return runCli(args)
+}
+
+async function runCli(args, signal) {
   // The invoke deadline must always expire before the wrapper's deadline.
   const index=args.indexOf('--timeout')
   const deadline=args[0]==='invoke'&&index>0?Number(args[index+1]):0
@@ -26,7 +30,7 @@ export async function call(...args) {
     ?{...cliOptions,timeout:deadline+20000,maxBuffer:32*1024*1024}:cliOptions
   let stdout
   try {
-    stdout = (await exec('lceda-pro', args, limits)).stdout
+    stdout = (await exec('lceda-pro', args, {...limits,signal})).stdout
   } catch (e) {
     if (!e.stdout) throw new Error('请检查 lceda-pro 的安装路径和运行状态')
     stdout = e.stdout
@@ -38,7 +42,8 @@ export async function call(...args) {
 
 // 仅在客户端已连接时查询模式。断开时直接调用 mode query 可能启动后台服务。
 // 这里不打开会话，不读取工程目录，也不向前端返回本机路径或端点。
-export async function probeConnection(cli=call) {
+export async function probeConnection(cli=call,signal) {
+  if(signal&&cli===call)cli=(...args)=>runCli(args,signal)
   const issue=(code,label,detail)=>{
     const batch=directories.getStore()
     if(batch)batch.entry=undefined

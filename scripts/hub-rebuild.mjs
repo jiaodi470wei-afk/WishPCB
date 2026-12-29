@@ -6,10 +6,9 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {loadDesign,readFiles} from '../src/store.mjs'
 import {nativeReport} from '../src/bundle.mjs'
-import {releaseFiles} from '../src/hub/release.mjs'
 import {buildForWorkspace} from './auto-image.mjs'
 import {option,saved,home} from './hub-qualify.mjs'
-import {digest,verifyImage} from './hub-audit.mjs'
+import {digest,verifyBaseline} from './hub-audit.mjs'
 
 async function put(path,body){
   try{await writeFile(path,body,{flag:'wx'})}
@@ -28,11 +27,9 @@ export async function rebuild(folder,release,key){
   const proof=await nativeReport(v,dir)
   assert.ok(proof?.ok&&proof.manufacturing?.ok)
   assert.deepEqual(proof,{id:v.id,...state.proof})
-  verifyImage(v,files,proof,{packed:old,sha256:digest(old),manifest:state.manifest})
   assert.ok(state.filename.endsWith('-'+digest(old).slice(0,12)+'.zip'))
-  const image=await buildForWorkspace(v,dir),deployed=releaseFiles(v,files)
-  verifyImage(v,deployed,proof,image)
-  if(!deployed['firmware-release.json'])assert.equal(image.sha256,digest(old))
+  const image=await buildForWorkspace(v,dir)
+  verifyBaseline(v,files,proof,{packed:old,sha256:digest(old),manifest:state.manifest},image)
   const info={id:v.id,baseline:digest(old),sha256:image.sha256,manifest:image.manifest,filename:image.filename}
   for(const name of ['info','images'])await mkdir(join(release,name),{recursive:true})
   await put(join(release,'images',key+'.zip'),image.packed)

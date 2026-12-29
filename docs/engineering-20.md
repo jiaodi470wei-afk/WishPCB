@@ -388,6 +388,26 @@ REF 接目标板串口所属的逻辑电源，不能向调试板供电。转换�
 
 估价不含 PCB、组装、税费、运费、跳帽、线缆和下载器等外部附件。fast、alt、deep 以 main 为父版，锁定 10 个接口、176 条走线和 77 个过孔。分别更换一处物料 U12、U13、U1。按工艺数据逐文件比较，16 份图层和钻孔文件的有效命令均相同。trioz 的两层与四层都能布通，候选总长分别为 1150.36 和 965.46 mm，自动选择四层。
 
+### 通信工程库的复验范围
+
+在工程库中用浏览器打开 `index.html`，搜索“双仪表工位”，或在地址末尾加 `#station`。点“原生原理图”看嘉立创整幅 PDF，点右上角“A4 图册”按电路分区查引脚。下载“可编辑工程”后用专业版打开 `WishPCB/WishPCB.eprj3`。要从另一条功能需求开始，在工作台新建即可。离线库用于查阅和复现实验，不参与新板的选型计算。
+
+| 复验集合 | 工程版本 | 板层 | 信号端口 | 器件 | 焊盘 | 网络 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| [基础组合](hub-native-20.json) | 575 | 统一四层，R3 | 1,923 | 39,326 | 137,029 | 28,916 |
+| [实际需求和改版](hub-cases-20.json) | 39 | 双层 5 版，四层 34 版 | 139 | 2,777 | 9,703 | 2,047 |
+| 合计 | 614 | 包含选层和锁定实验 | 2,062 | 42,103 | 146,732 | 30,963 |
+
+基础组合含单口 11 版、双口 60 版、三口 224 版、四口 280 版。每条输入均只写功能和约束。复算时从原句重建选型、布局和走线，先比较板图，再使用各自已验证的铺铜结果比对工程清单、图页配置、原理图和 PCB 四个文件。没有用另一版的制造输出充当本版证明。
+
+这批工程逐版做了以下检查。
+
+- 嘉立创 EDA 专业版逐版 ERC、DRC 都是 0。独立程序从 Gerber 几何和钻孔恢复铜连接，再对照 IPC 及飞针数据。每版对外差分线均保持同层，最大对内长度差 0.052 mm。长度差和参考层检查不涵盖阻抗、眼图或电磁兼容实测。
+- 复核 35,222 个贴片的方向、125,781 个钢网开口、20,951 个通孔焊盘和 2,456 个非镀安装孔。STEP 复读得到 42,717 个实体，包含板体和器件简化包络。接插件、线缆和机壳仍需实物配合验证。
+- 对照 101,463 处网络标注和逐脚索引，生成 9,499 页 A4 图册，逐页检查 247,066 处跳转。双仪表工位的图册含 481 处跳转。印刷时用原始 PDF，避免截屏导致小字糊掉。
+- 逐份打开 614 张上电记录页，按 IPC 核对 15,053 个测点的焊盘、网络与坐标。浏览器离线试填正常值和异常值，核对导出的 CSV 是否带有对应版本和配置码，重载后输入框应为空。试填内容不写入交付包。
+- 使用各板编译得到的 ARM 程序配合虚拟外设与浏览器回放，逐口核对接收、发送、配置码和断联撤销。614 版均检查独立看门狗，416 版检查经典 CAN 故障恢复，332 个半双工口检查方向切换。程序运行记录不代表收发器、线缆、上电时序或整机经过实测。
+
 ### 覆盖如何计算
 
 - 最多一路经典 CAN，外加最多三路异步串口。异步口有半双工 RS-485、全双工 RS-422、RS-232、直连 3.3 V TTL、参考电平 TTL 五类，允许重复。排除空板后有 111 种基础组合。[本地求解](hub-matrix-20.json)和[同条件布局对比](hub-comparison-20.json)按输入一一对应。总线长减少 8.27%，转角减少 28.4%，信号过孔减少 79.46%。这是整体变化，其中有一组总长略增。
@@ -502,9 +522,9 @@ node scripts/hub-loads.mjs --summary=loads.jsonl --compare
 ```powershell
 node scripts/hub-qualify.mjs --cases --reuse-directory
 node scripts/hub-replay.mjs > replay.jsonl
-node scripts/hub-pack.mjs --cases-only --out=artifacts/LinkLab
+node scripts/hub-pack.mjs --cases-only --books --out=artifacts/LinkLab
 python -X utf8 -B test/hub-mcu.py artifacts/LinkLab
-python -X utf8 -B test/hub-power.py artifacts/LinkLab --channel msedge
+python -X utf8 -B test/hub-power.py artifacts/LinkLab --channel msedge --all
 python -X utf8 -B test/hub-watchdog.py artifacts/LinkLab > watchdog.jsonl
 python -X utf8 -B test/hub-can-fault.py artifacts/LinkLab > fault.jsonl
 python -X utf8 -B test/hub-revoke.py artifacts/LinkLab --keys ends fast --channel msedge
@@ -523,7 +543,7 @@ python -X utf8 -B test/hub-step.py artifacts/LinkLab > step.jsonl
 python -X utf8 -B test/hub-mechanical.py artifacts/LinkLab > mechanical.jsonl
 python -X utf8 -B test/hub-copper.py artifacts/LinkLab > copper.jsonl
 python -X utf8 -B test/hub-copper.py artifacts/LinkLab --challenge
-python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl --step step.jsonl --page page.jsonl --turn turn.jsonl --watchdog watchdog.jsonl --fault fault.jsonl --angles angles.jsonl --stencil stencil.jsonl > cases.json
+python -X utf8 -B scripts/hub-records.py artifacts/LinkLab --replay replay.jsonl --loop loop.jsonl --copper copper.jsonl --mechanical mechanical.jsonl --step step.jsonl --page page.jsonl --books books.jsonl --turn turn.jsonl --watchdog watchdog.jsonl --fault fault.jsonl --angles angles.jsonl --stencil stencil.jsonl > cases.json
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab
 python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab --verify
 ```
@@ -532,8 +552,12 @@ python -X utf8 -B scripts/hub-compress.py artifacts/LinkLab --verify
 
 ```powershell
 node scripts/hub-rebuild.mjs --root=.scratch/hub-20 --release=.scratch/hub-fw --from=1 --through=575
-node scripts/hub-pack.mjs --root=.scratch/hub-20 --release=.scratch/hub-fw --complete --out=artifacts/LinkLabNew
+node scripts/hub-pack.mjs --root=.scratch/hub-20 --release=.scratch/hub-fw --complete --books --out=artifacts/LinkLabNew
 ```
+
+断点续跑时，硬件保存和首次编译可能跨越软件升级。脚本先校验原始工程和制造记录，再从已知的兼容版本重建软件。只有首包与重新编译的完整压缩包逐字节相同时，才允许用升级后的源码核对首包。否则首包必须匹配原始快照。独立检查会重算全部编译输入的摘要，并核对通道表、引脚表和调试页。
+
+加 `--books` 时，打包脚本为每份工程生成独立的 `schematic-A4.pdf`，在工程库右上角显示页数和入口。逐页测试从原始工程重新生成图册，记录脚本核对 PDF 摘要、原图来源、工程号、网络、元件与焊盘数量。若仅需要嘉立创原图，可以在打包和记录两条命令中分别省略 `--books` 和 `--books books.jsonl`。图册需要安装 PyMuPDF 的 Python，可用 `WISH_BOOK_PYTHON` 指定解释器的绝对路径。
 
 接线卡测试先对照每个工程包内的 PCB、焊盘与接线图数据，再对典型工程逐个点击信号脚和跳帽，校验单页 A4。加 `--all` 可在浏览器中逐份核对版面。示例命令将 station 的卡片保存在首次使用的输出目录，若只需核查可同时省略 `--pdf output/pdf --save station`。
 

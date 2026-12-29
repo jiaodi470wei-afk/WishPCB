@@ -14,7 +14,7 @@ TOP = {"index.html", "README.txt", "records.json"}
 FILES = {"pcb.svg", "sheet.svg", "review.html", "bench.html", "assembly.html", "native/pcb.png",
          "native/schematic.pdf", "firmware/link.html", "channel-map.csv",
          "procurement.csv", "accessories.csv", "native-check.json"}
-EXTRA = ("copper.html", "power.html", "smt-orientation.csv")
+EXTRA = ("copper.html", "power.html", "smt-orientation.csv", "schematic-A4.pdf")
 SOLID = {"mechanical/board-fit.step", "fit-3d.html"}
 MECHANICAL = {"fit-check.pdf", "mechanical/outline-mount.dxf", "mechanical/access-map.dxf",
               "mechanical/access.csv", "mechanical/README.txt"}

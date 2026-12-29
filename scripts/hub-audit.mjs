@@ -11,6 +11,7 @@ import {plan} from '../src/planner.mjs'
 import {parseWish} from '../src/intent.mjs'
 import {testCircuits} from '../src/hub/circuit-test.mjs'
 import {hubProfile} from '../src/hub/firmware.mjs'
+import {releaseFiles} from '../src/hub/release.mjs'
 import {pathQuality} from '../src/hub/check.mjs'
 import {projectView} from '../src/eda/view.mjs'
 import {comparePlots,unpackPlots} from '../src/eda/manufacture.mjs'
@@ -31,6 +32,10 @@ const route=q=>({mm:q.length,bends:q.bends,signalVias:q.changes,groundVias:q.ret
 
 export function verifyImage(v,files,proof,image){
   const m=image.manifest
+  const sources=Object.keys(files).filter(path=>path.startsWith('firmware/')).sort()
+  assert.ok(sources.length>0)
+  assert.equal(m.sourceSha256,digest(JSON.stringify(sources.map(path=>[path.slice('firmware/'.length),digest(files[path])]))),
+    '固件包源码摘要与工程不符')
   assert.equal(m.project,v.id)
   assert.equal(m.mcu,v.spec.mcu)
   assert.equal(m.port,'SWD')
@@ -45,9 +50,22 @@ export function verifyImage(v,files,proof,image){
   const contents=unpackPlots(image.packed,true)
   assert.deepEqual(JSON.parse(contents.get('manifest.json')),m)
   assert.equal(digest(contents.get(m.file)),m.fileSha256)
-  assert.deepEqual(contents.get('link.html'),files['firmware/link.html'])
-  assert.deepEqual(contents.get('channel-map.csv'),files['channel-map.csv'])
+  for(const name of ['pinout.csv','mcu-pins.csv','transceiver-options.csv','channel-map.csv','link.html','BUILD.md']){
+    const key=name.endsWith('.csv')?name:'firmware/'+name
+    assert.ok(files[key]?.length&&contents.get(name)?.equals(files[key]),'固件包与工程文件不同 '+name)
+  }
   assert.equal(digest(image.packed),image.sha256)
+}
+
+// A resumed run may have saved the board before a software update but built
+// its first binary afterwards. Only an exact, freshly reproduced archive can
+// use the migrated sources. Historical archives must match the saved sources.
+export function verifyBaseline(v,files,proof,baseline,rebuilt){
+  const deployed=releaseFiles(v,files)
+  const same=baseline.packed.equals(rebuilt.packed)
+  verifyImage(v,same?deployed:files,proof,baseline)
+  verifyImage(v,deployed,proof,rebuilt)
+  if(!deployed['firmware-release.json'])assert.ok(same,'同版本固件包复编结果不同')
 }
 
 function fixedJacks(base,v,except=[],retune=false){
@@ -377,7 +395,7 @@ export async function examine(key,{folder=home,ids,base,reference,release}={}){
       const next=await saved(join(release,'info',key+'.json'))
       assert.equal(next.id,v.id)
       assert.equal(next.baseline,digest(original))
-      verifyImage(v,await readFiles(v,dir),out.proof,{packed:original,sha256:next.baseline,manifest:state.manifest})
+      verifyBaseline(v,await readFiles(v,dir),out.proof,{packed:original,sha256:next.baseline,manifest:state.manifest},image)
       assert.equal(next.sha256,digest(await readFile(join(release,'images',key+'.zip'))))
       assert.equal(image.filename,next.filename)
       assert.equal(image.sha256,next.sha256)

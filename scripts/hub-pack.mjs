@@ -9,6 +9,7 @@ import {option} from './hub-qualify.mjs'
 import {projectView} from '../src/eda/view.mjs'
 import {pcb,schematic} from '../web/board.js'
 import {benchData} from '../src/hub/bench.mjs'
+import {printBook} from '../src/hub/book.mjs'
 import {channelQuery,fitQuery} from '../src/hub/tools/channels.mjs'
 
 const titles={
@@ -104,6 +105,11 @@ export async function pack(dest,params){
     await write('sheet.svg',schematic(v.board,'','',view))
     await write(entry.pack,zipped)
     await write(entry.file,image.packed)
+    if(params.books){
+      const {data,note}=await printBook(zipped,v,result.proof,true)
+      await write('schematic-A4.pdf',data)
+      entry.book=note
+    }
     for(const k of ['review.html','bench.html','assembly.html','smt-orientation.csv','copper.html','power.html','fit-3d.html','mechanical/board-fit.step','fit-check.pdf','mechanical/outline-mount.dxf',
       'mechanical/access-map.dxf','mechanical/access.csv','mechanical/README.txt','native/pcb.png','native/schematic.pdf','firmware/link.html','channel-map.csv','procurement.csv','accessories.csv','native-check.json'])
       await write(k,files[k])
@@ -127,6 +133,6 @@ export async function pack(dest,params){
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const dest=resolve(option('out','artifacts/WishPCB-LinkLab-20'))
-  const result=await pack(dest,await inputs())
+  const result=await pack(dest,{...await inputs(),books:process.argv.includes('--books')})
   console.log(JSON.stringify({...result,dest}))
 }

@@ -118,6 +118,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "f094b195bb4ce036bdef22ea20f447180c32f75aeba040c3333be02986953d72",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 445,
+        "minPt": 5.02
+      },
       "source": "host",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -496,6 +504,14 @@
         "idleMs": 2000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "68a28111d996fffa42b48a52f94b7ef604ef7bc62aac2e8f2d7ff707688bc8a8",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 424,
+        "minPt": 5.02
       },
       "source": "host",
       "mcu": "STM32F072C8T6",
@@ -895,6 +911,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "4653cfa6ade3e1d77b511a9d0072644fbb2cbbda48a438c613cdb2339e893fdd",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 445,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -1290,6 +1314,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "9fbc4c83e6ee8fc77f7b4433c0eada7055e37883bc9b3533fab5fb837b4ae59b",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 445,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -1664,6 +1696,14 @@
         "idleMs": 2000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "42149a6fe442038a576c7de81e944be3a09cd019b6d912a00194d081e57f7432",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 445,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072CBT6",
@@ -2061,6 +2101,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "7417a5dcfefa5db795f7ab0cedcd5034aeab97ebba790681791250ad68e74a5e",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 438,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -2404,6 +2452,14 @@
           0
         ]
       },
+      "book": {
+        "sha256": "cba72e8d552575b28087acc57fb4e25274bb8e68df1f90ef383b507fbc430f1d",
+        "pages": 12,
+        "sections": 12,
+        "circuits": 9,
+        "links": 205,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F030C8T6",
       "layers": 2,
@@ -2711,6 +2767,14 @@
         "idleMs": 2000,
         "serialPorts": 2,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "d26a7ffba4fa032cecb2475213a303fd84d0e257e682866e46c1d2b5e465987d",
+        "pages": 15,
+        "sections": 14,
+        "circuits": 11,
+        "links": 373,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F103C8T6",
@@ -3049,6 +3113,14 @@
           0
         ]
       },
+      "book": {
+        "sha256": "eef986dfd43eeffb1f68d18e24389f852d28cb4e38eff2c12df713a8d798dcf6",
+        "pages": 13,
+        "sections": 12,
+        "circuits": 9,
+        "links": 321,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F103CBT6",
       "layers": 4,
@@ -3366,6 +3438,14 @@
           4294967295,
           0
         ]
+      },
+      "book": {
+        "sha256": "a09c7ec9282cdb92082ea18fe7acf6100ae4645b9eae11b1eb6b15f1280508c7",
+        "pages": 15,
+        "sections": 14,
+        "circuits": 11,
+        "links": 367,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -3703,6 +3783,14 @@
         "idleMs": 2000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "238ee65acd96267cc0e48f3dbcd02a6f254950572ed343988620601eeda74849",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 459,
+        "minPt": 5.02
       },
       "source": "host",
       "mcu": "STM32F072C8T6",
@@ -4076,6 +4164,14 @@
           0
         ]
       },
+      "book": {
+        "sha256": "d4f4009123a20678fde2be3e1a787956893d33374847a7cdc5c081392635b830",
+        "pages": 12,
+        "sections": 12,
+        "circuits": 9,
+        "links": 251,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F030C8T6",
       "layers": 2,
@@ -4378,6 +4474,14 @@
           4294967295,
           0
         ]
+      },
+      "book": {
+        "sha256": "8fb4363603868676ddff45acac0d7e4c7c4c895dfae7b90edb3d03f289fbebcc",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 415,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -4766,6 +4870,14 @@
         "idleMs": 2000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "742ee622d5de55613244084c67593dbf2dad30f2127a496886056d22258e3e7a",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 459,
+        "minPt": 5.02
       },
       "source": "host",
       "mcu": "STM32F072C8T6",
@@ -5170,6 +5282,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "2257b2f83154cf5b54c4fa68d3fb7cd4d59e57f668a659300e9c3c34c086e9e0",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 459,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -5552,6 +5672,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "b3dbc8216555486cf3a79eeaf8554ea68fdccc26e7aa5343082236263c8a988e",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 433,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -5917,6 +6045,14 @@
           0
         ]
       },
+      "book": {
+        "sha256": "83ec175813468ebfab9d0d03cceaabc2013eb420b528f5c56a7bdee9359c5452",
+        "pages": 13,
+        "sections": 12,
+        "circuits": 9,
+        "links": 311,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F103C8T6",
       "layers": 2,
@@ -6268,6 +6404,14 @@
         "idleMs": 2000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "446f2a047c93a50999deb0864ee492f0716efa94665658f88816015a1c71fa36",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 438,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -6682,6 +6826,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "346726e85a47c1a846a28bcdc9a07052de97db8b913404d08dcd39e23f772cbd",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 459,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -7082,6 +7234,14 @@
         "idleMs": 1500,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "f6f1549f0306e8342819ac95874374a6953ab0bc76afced22ee5888eebeadff2",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -7492,6 +7652,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "c4e6ca7922108f03b07140dd01a34ea8eda4ce3716ee567ce6477234159d87c2",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -7892,6 +8060,14 @@
         "idleMs": 1500,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "4b3a834bcbee690ecc818f973c82185649e46c38f5e94f49a1d8ee63dbda7e5b",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -8309,6 +8485,14 @@
         "idleMs": 1500,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "34a10e31efde9b458f948844954aec93cfc54324d9530f3dd76543859400412b",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -8762,6 +8946,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "e34e8d5288d98d73c18705cb0e44c5d56811a7601f5769d7f33b01503828d0dc",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -9206,6 +9398,14 @@
         "idleMs": 1000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "473e10cb5178445ee92c72451b01491ffeb59139674c7f1bfee60939ab06894b",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 447,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -9658,6 +9858,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "abb5247ce334ce86e62889c0aea2991e8554f60477ce8289f8f9e74ecd9a3d0a",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 2,
@@ -10082,6 +10290,14 @@
         "idleMs": 1000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "bf5d14f00c11d0bdeed6e38eb8a44b14f4c1ad1bab748a724d6fd94d773ab945",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 447,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -10567,6 +10783,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "73cc9ef37f45bf7a7ba4625aebdc9da92dbfc75704be4b2bdf069aeb1a547f4d",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 447,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -11050,6 +11274,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "10a26ea487dcb4a30a047385fe528cf00f44870144cec9292eaa01d514cc2629",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 427,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -11505,6 +11737,14 @@
         "idleMs": 1000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "b3f84e2b4b01f2d64b8478b0cf6102fddc0247fe241d83faeab1a39fc4522fe3",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -11964,6 +12204,14 @@
         "idleMs": 1000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "68fe634299e5402ba809214216d6838e9eb49be433f4c39bdf2342cdac84004b",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 429,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -12450,6 +12698,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "d6f482de2ec96d6bbe2c93fe00a87099bbaa5e368ea90f639193ae18bce593cc",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 429,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -12934,6 +13190,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "93c2dff492b1157ea3ea56bab492f060c76089fd47b9888897823068e20616ae",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 446,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -13400,6 +13664,14 @@
         "idleMs": 1000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "d51c31021b4008e9fdf12ab0925ee96faf56774657796c6ba0cbdb437ae65db6",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 460,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",
@@ -13874,6 +14146,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "23f911648a69260de4b19bfef49e61fdb0d0a043f30b5fe49b0e4cbb58563029",
+        "pages": 18,
+        "sections": 16,
+        "circuits": 13,
+        "links": 481,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -14339,6 +14619,14 @@
         "serialPorts": 3,
         "keyRequired": true
       },
+      "book": {
+        "sha256": "cfca44b09f1e01a06d7bd912ef35f0ee284485c7d4002131445341e2ad40b800",
+        "pages": 18,
+        "sections": 16,
+        "circuits": 13,
+        "links": 481,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F072C8T6",
       "layers": 4,
@@ -14791,6 +15079,14 @@
           0
         ]
       },
+      "book": {
+        "sha256": "00938424a1f485b5976fff2cb52f33e870e8b0141a30d3f25de7774654a38c5a",
+        "pages": 15,
+        "sections": 14,
+        "circuits": 11,
+        "links": 297,
+        "minPt": 5.02
+      },
       "source": "local",
       "mcu": "STM32F030C8T6",
       "layers": 2,
@@ -15123,6 +15419,14 @@
         "idleMs": 2000,
         "serialPorts": 2,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "8ebc2d04904911cddff687fa6a01be17c891fa72588ef8def5abcc33abcbf8d5",
+        "pages": 18,
+        "sections": 16,
+        "circuits": 13,
+        "links": 436,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F103C8T6",
@@ -15470,6 +15774,14 @@
         "idleMs": 1000,
         "serialPorts": 3,
         "keyRequired": true
+      },
+      "book": {
+        "sha256": "c05609ec838fca79a526afcdd1dad235cffa2f13c2d460242adb1811f6162a69",
+        "pages": 16,
+        "sections": 14,
+        "circuits": 11,
+        "links": 429,
+        "minPt": 5.02
       },
       "source": "local",
       "mcu": "STM32F072C8T6",

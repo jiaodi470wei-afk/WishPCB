@@ -88,6 +88,10 @@ function receipt(v){
   digest(p.pdfSha256)
   assert.deepEqual([p.case,p.parts,p.nets,p.collisions],[m.case,v.parts,v.nets,0])
   assert.ok(p.minTextPt>=5&&p.labels>=v.nets&&p.runs>=2*v.parts+p.labels)
+  const book=v.book
+  digest(book.sha256)
+  assert.ok(book.minPt>=5&&book.pages>book.circuits&&book.circuits>0)
+  assert.ok(book.sections>=book.circuits&&book.links>=p.labels)
   assert.equal(t.solids,v.parts+1)
   assert.equal(t.holes,m.npth+m.pth)
   assert.ok(t.volumeMm3>0&&t.volumeMm3<=v.size[0]*v.size[1]*1.6)
@@ -125,6 +129,7 @@ test('通信台 · 39 次原生导出记录与 39 次重算、浏览器收发及
   assert.deepEqual([total(v=>v.angles.smd),total(v=>v.stencil.pasteOpenings),total(v=>v.stencil.thtPads),total(v=>v.stencil.wires)],
     [2320,8304,1399,6805])
   const desk=cases.find(v=>v.key==='station')
+  assert.deepEqual([desk.book.pages,desk.book.sections,desk.book.links],[18,16,481])
   assert.deepEqual([desk.angles.groups,desk.angles.varied,desk.angles.different],[26,6,40])
   assert.deepEqual(cases.filter(v=>v.source==='host').map(v=>v.key),['main','implicit','guard','compact'])
   for(const v of cases){
@@ -350,6 +355,31 @@ test('通信台 · 39 次原生导出记录与 39 次重算、浏览器收发及
       assert.deepEqual([v.parts,v.nets,v.pins,v.nc],[79,59,270,16])
       assert.deepEqual([v.routing.mm,v.routing.bends,v.routing.signalVias],[1243.81,145,5])
     }
+  }
+})
+test('通信台 · 575 种基础组合逐一对照本地选型、专业版回读与单板固件',async()=>{
+  const {configurations:boards,control}=await load('native')
+  const reference=(await Promise.all(['matrix','variants','highz','mixed'].map(load))).flat()
+  assert.equal(reference.length,575)
+  assert.deepEqual(boards.map(x=>x.key),reference.map(x=>x.id))
+  assert.equal(control.mismatchBlocked,true)
+  const seen=new Set()
+  for(const v of boards){
+    const s=reference[v.key-1]
+    assert.equal(v.source,'local')
+    assert.equal(v.layers,4)
+    assert.equal(v.radius,3)
+    assert.equal(v.ports.length,s.types.length)
+    assert.deepEqual(v.ports.map(e=>e[0]),s.types.map(t=>['direct','shifted'].includes(t)?'uart':t))
+    assert.deepEqual(v.ports.map(e=>e[4]),s.schemes)
+    for(const k of ['mcu','parts','unit','pins','nc','nets'])assert.equal(v[k],s[k],v.key+'/'+k)
+    for(const k of ['mm','bends','signalVias','busVias'])assert.equal(v.routing[k],s[k],v.key+'/'+k)
+    assert.equal(v.routing.maxSkew,s.pairSkew)
+    assert.deepEqual(s.missing,[])
+    assert.ok(!seen.has(v.native.gerberSha256),'Gerber 重复 '+v.key)
+    seen.add(v.native.gerberSha256)
+    receipt(v)
+    playback(v,v.repeat,v.loop)
   }
 })
 test('通信台 · 物料记录的型号、订货号和链接相互对应',async()=>{

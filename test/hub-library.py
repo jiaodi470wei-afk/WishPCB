@@ -10,8 +10,11 @@ parser.add_argument('--screenshots',type=Path)
 args=parser.parse_args()
 root=args.folder.resolve(strict=True)
 rows=json.loads((root/'records.json').read_text(encoding='utf8'))
+checksums={}
 for line in (root/'SHA256SUMS.txt').read_text(encoding='utf8').splitlines():
     h,f=line.split('  ',1)
+    assert f not in checksums
+    checksums[f]=h
     path=(root/f).resolve(strict=True)
     assert root in path.parents and hashlib.sha256(path.read_bytes()).hexdigest()==h,f
 print(len(rows),'records and SHA256 ok')
@@ -22,6 +25,25 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda ex:errors.append(str(ex)))
     p.goto((root/'index.html').as_uri())
+    books=[name for name in checksums if name.endswith('/schematic-A4.pdf')]
+    if books:
+        receipts=p.evaluate('records.map(r=>[r.folder,r.id,r.schematic,r.book])')
+        assert len(rows)==len(books)==len(receipts)
+        for (folder,ident,source,note),row in zip(receipts,rows):
+            assert note['id']==ident and note['source']==source==checksums[folder+'/native/schematic.pdf']
+            assert checksums[folder+'/schematic-A4.pdf']==note['sha256']
+            assert (note['parts'],note['pads'],note['nets'])==(row['parts'],row['pins'],row['nets'])
+            assert note['minPt']>=5 and note['links']>=note['labels']>=row['nets']
+    def check_book():
+        item=p.locator('#book')
+        if not books:
+            assert not item.is_visible()
+            return
+        expected=p.locator('#project').get_attribute('href').rsplit('/',1)[0]
+        assert item.is_visible() and item.get_attribute('href')==expected+'/schematic-A4.pdf'
+        assert expected+'/schematic-A4.pdf' in checksums
+        assert item.get_attribute('target')=='_blank'
+        assert 'A4 图册' in item.inner_text()
     def snap(name):
         if args.screenshots:
             args.screenshots.mkdir(exist_ok=True,parents=True)
@@ -34,6 +56,7 @@ with sync_playwright() as pw:
         items=p.locator('#matches button')
         assert items.count()==len(rows)
         check_art()
+        check_book()
         snap('desktop')
         for mode in ['sheet','native','pcb']:
             p.click('[data-drawing="'+mode+'"]')
@@ -199,6 +222,9 @@ with sync_playwright() as pw:
                     assert {i.get_attribute('data-key') for i in items.all()}=={'station','feed'}
                     p.click('#matches button[data-key=station]')
                     expect(p.locator('#guardrails')).to_contain_text('J4 接 5.00 V')
+                    check_book()
+                    if books:
+                        assert '18 页' in p.inner_text('#book') and '279 个焊盘' in p.get_attribute('#book','title')
                     snap('station')
                     p.fill('#search','外接5V')
                     p.select_option('#layers','2')
@@ -213,6 +239,7 @@ with sync_playwright() as pw:
                         p.select_option('#mode','mixed')
                         assert items.count()==sum(isinstance(r['key'],int) and r['key']>467 for r in rows)
                         p.click('#matches button[data-key=c468]')
+                        check_book()
                         assert not p.locator('#peer').count()
                         expect(p.locator('#guardrails')).to_contain_text('跳帽')
                         p.select_option('#mode','gated')

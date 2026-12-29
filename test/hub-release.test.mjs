@@ -7,6 +7,9 @@ import {families} from '../src/hub/catalog.mjs'
 import {place} from '../src/stm32/layout.mjs'
 import {coreFirmware} from '../src/auto/firmware.mjs'
 import {releaseFiles} from '../src/hub/release.mjs'
+import {hubProfile} from '../src/hub/firmware.mjs'
+import {verifyBaseline} from '../scripts/hub-audit.mjs'
+import {archive} from '../src/zip.mjs'
 import {parseWish} from '../src/intent.mjs'
 
 const sha=b=>createHash('sha256').update(b).digest('hex')
@@ -36,6 +39,38 @@ async function fixture(older){
   return {v,old,fresh}
 }
 
+test('通信台 · 断点续跑允许首包晚于硬件快照，拒绝混用源码和旧联调页',async()=>{
+  const {v,old}=await fixture(true)
+  const proof={manufacturing:{hashes:{'gerber.zip':sha('test gerber')}}}
+  const tables=['channel-map.csv','pinout.csv','mcu-pins.csv','transceiver-options.csv']
+  for(const file of tables)old[file]=Buffer.from(file)
+  const current=releaseFiles(v,old)
+  function build(files,code,override={},replacements={}){
+    const data=Buffer.from(code)
+    const keys=Object.keys(files).filter(path=>path.startsWith('firmware/')).sort()
+    const manifest={
+      project:v.id,mcu:v.spec.mcu,hub:hubProfile(v.spec),port:'SWD',
+      file:'test.bin',fileSha256:sha(data),flashBytes:data.length,staticRamBytes:200,
+      viewerSha256:sha(files['firmware/link.html']),channelMapSha256:sha(files['channel-map.csv']),
+      gerberSha256:proof.manufacturing.hashes['gerber.zip'],pinoutSha256:sha(files['pinout.csv']),
+      sourceSha256:sha(JSON.stringify(keys.map(path=>[path.slice(9),sha(files[path])]))),...override
+    }
+    const packed=archive({'manifest.json':Buffer.from(JSON.stringify(manifest)),'test.bin':data,
+      'link.html':files['firmware/link.html'],'BUILD.md':files['firmware/BUILD.md'],
+      ...Object.fromEntries(tables.map(k=>[k,files[k]])),...replacements})
+    return {packed,manifest,sha256:sha(packed)}
+  }
+  const before=build(old,'previous'),now=build(current,'updated')
+  verifyBaseline(v,old,proof,before,now)
+  verifyBaseline(v,old,proof,now,now)
+  const check=first=>verifyBaseline(v,old,proof,first,now)
+  assert.throws(()=>check(build(current,'different binary')),/源码摘要/)
+  assert.throws(()=>check(build(old,'previous',{sourceSha256:now.manifest.sourceSha256})),/源码摘要/)
+  assert.throws(()=>check(build(old,'previous',{viewerSha256:now.manifest.viewerSha256})))
+  assert.throws(()=>check({...now,manifest:before.manifest}))
+  for(const name of [...tables,'BUILD.md','link.html'])
+    assert.throws(()=>check(build(old,'previous',{},{[name]:Buffer.from('wrong')})),/工程文件不同/)
+})
 test('通信台 · 重新发布使用已校验的引脚和时钟，旧调试页仅作为文本归档',async()=>{
   const {v,old,fresh}=await fixture(true)
   const result=releaseFiles(v,old)

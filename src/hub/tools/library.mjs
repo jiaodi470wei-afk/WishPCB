@@ -117,6 +117,13 @@ function select(r,scroll=false){
   const links={power:'power.html',solid:'fit-3d.html',fit:'fit-check.pdf',outline:'mechanical/outline-mount.dxf',access:'mechanical/access-map.dxf',points:'mechanical/access.csv',project:r.pack,image:r.file,copper:'copper.html',review:'review.html',sheet:'native/schematic.pdf',assembly:'assembly.html',bench:'bench.html',pinout:'bench.html#pinout',
     console:'firmware/link.html',map:'channel-map.csv',stock:'procurement.csv',extras:'accessories.csv'}
   for(const [id,tail]of Object.entries(links))$(id).href=r.folder+'/'+tail
+  const book=$('book')
+  book.hidden=!r.book
+  if(r.book){
+    book.href=r.folder+'/schematic-A4.pdf'
+    book.textContent='A4 图册 · '+r.book.pages+' 页 ↗'
+    book.title='按网络名跳转到 '+r.book.pads+' 个焊盘的索引，点位号返回电路'
+  }else book.removeAttribute('href')
   for(const [k,id]of ['outline','access'].entries()){
     $(id).href='data:application/octet-stream;base64,'+drawings[r.drawings[k]]
     $(id).download=r.id+'-'+links[id].split('/').at(-1)

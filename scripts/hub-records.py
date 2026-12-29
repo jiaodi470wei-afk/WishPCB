@@ -51,7 +51,8 @@ def check_sources(z,d,k):
             require(c['original'] == 'snapshot/'+name+'.txt', k)
             require(c['before'] == d['files'][name] != c['after'] == digest(z.read(name)), k)
             original[name] = c['original']
-        require(set(original) == allowed, k)
+        changed = {name for name in allowed if d['files'][name] != digest(z.read(name))}
+        require(original and set(original) == changed, f'{k} incomplete migration record')
     require(digest(z.read('design.json')) == z.read('sha256.txt').decode().strip(), k)
     for name,sha in d['files'].items():
         require(digest(z.read(original.get(name,name))) == sha, f'{k} {name} source hash')
@@ -73,6 +74,15 @@ def artifacts(folder, row, cam, fit, solid, sheet, turn):
         d = json.loads(z.read('design.json'))
         proof = json.loads(z.read('native-check.json'))
         check_sources(z,d,k)
+        # Reconstruct the compiler's complete, sorted input digest using the
+        # deployed sources. An older snapshot may have different host software.
+        paths = sorted(name for name in d['files'] if name.startswith('firmware/'))
+        require(paths and paths == sorted(name for name in z.namelist() if name.startswith('firmware/')), k)
+        files = [[name[len('firmware/'):], digest(z.read(name))] for name in paths]
+        checksum = digest(json.dumps(files, separators=(',', ':')).encode('utf-8'))
+        require(checksum == m['sourceSha256'] == f['sourceSha256'], f'{k} compiler inputs')
+        require(digest(z.read('channel-map.csv')) == m['channelMapSha256'], k)
+        require(digest(z.read('pinout.csv')) == m['pinoutSha256'], k)
         if 'power.html' in z.namelist():
             require(z.read('power.html') == (folder / 'power.html').read_bytes(), k)
             require(digest(z.read('firmware/link.html')) == m['viewerSha256'], k)
@@ -121,8 +131,9 @@ def artifacts(folder, row, cam, fit, solid, sheet, turn):
         require(solid['stepSha256'] == digest(step), k)
         require(solid['solids'] == row['parts'] + 1, k)
         require(solid['holes'] == fit['npth'] + fit['pth'] and solid['volumeMm3'] > 0, k)
-        require(z.read('firmware/link.html') == firmware.read('link.html'), k)
-        require(z.read('channel-map.csv') == firmware.read('channel-map.csv'), k)
+        for name in ('link.html', 'BUILD.md', 'channel-map.csv', 'pinout.csv', 'mcu-pins.csv', 'transceiver-options.csv'):
+            key = name if name.endswith('.csv') else 'firmware/' + name
+            require(z.read(key) == firmware.read(name), f'{k} {name} binary package mismatch')
         page = z.read('copper.html')
         require(page == (folder / 'copper.html').read_bytes(), k)
         block = page.decode('utf-8').split('\nconst data=', 1)[1].split('\n', 1)[0]
@@ -206,6 +217,14 @@ def merged(args):
     require(turns.keys() == locations.keys(), 'turnaround cases differ')
     pages = keyed(transcript(args.page))
     require(pages.keys() == locations.keys(), 'schematic pages differ')
+    if args.books:
+        entries = transcript(args.books)
+        totals = entries.pop()
+        books = keyed(entries)
+        require(books.keys() == locations.keys() and len(entries) == totals['cases'], 'A4 book cases differ')
+        for label in ('pages', 'parts', 'labels', 'links', 'pins'):
+            field = 'pads' if label == 'pins' else label
+            require(sum(b[field] for b in entries) == totals[label], 'A4 book sum ' + label)
     solids = keyed(transcript(args.step))
     require(solids.keys() == locations.keys(), 'STEP cases differ')
     require(bool(args.stencil) == bool(args.angles), 'supply both --stencil and --angles')
@@ -249,6 +268,14 @@ def merged(args):
             extra.update(placement_proof(folder, row, d, pages[name], cam, stencils[name], angles[name]))
         if args.watchdog:
             extra.update(fault_proof(row, d, name, watches, faults))
+        if args.books:
+            note = books[name]
+            require(d['id'] == note['id'] and note['source'] == pages[name]['pdfSha256'], f'{name} A4 source')
+            require(digest((folder/'schematic-A4.pdf').read_bytes()) == note['sha256'], f'{name} A4 digest')
+            require(note['pads'] == row['pins'] and note['parts'] == row['parts'] and note['nets'] == row['nets'], name)
+            require(note['labels'] == pages[name]['labels'] and note['links'] >= note['labels'], name)
+            require(note['minPt'] >= 5 and note['pages'] > note['circuits'] > 0, name)
+            extra['book'] = {field:note[field] for field in ('sha256','pages','sections','circuits','links','minPt')}
         rows.append({'key': k, **extra, **row, 'repeat':repeat[k], 'loop':wire, 'mechanical':geometry, 'solid':solids[name], 'page':pages[name], 'turn':turns[name]['ports'],
                      'copper':{n: item for n, item in cam.items() if n not in ('gerberSha256','ipcSha256')}})
     return {'configurations':rows, 'control':control}
@@ -260,6 +287,7 @@ if __name__ == '__main__':
     for arg in ['loop','mechanical','copper','step','page','turn']:
         ap.add_argument('--' + arg, required=True, type=Path)
     ap.add_argument('--angles', type=Path)
+    ap.add_argument('--books', type=Path, help='核对归档的 A4 原理图册与逐页链接测试记录')
     ap.add_argument('--stencil', type=Path)
     ap.add_argument('--watchdog', type=Path)
     ap.add_argument('--fault', type=Path)
