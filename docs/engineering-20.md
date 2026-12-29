@@ -449,7 +449,7 @@ REF 接目标板串口所属的逻辑电源，不能向调试板供电。转换�
 
 每口只允许一笔待确认请求，不同口可并行。串口逐字节核对 91 回报，CAN 还核对 ID 和帧类型。心跳、接收帧和别的端口的发送回报都不能解除本口等待。若心跳超时值和 2 秒中的较短者已到仍无回报，程序请求撤销。撤销或掉线后仍未确认的端口列在提示中，可能已发出全部或部分字节。页面会清空输入，不自动重发。核对对端记录后再申请许可。重连时选错设备会保留上一次记录，成功匹配才开始新会话。同页重连保留未确认提示。关闭页面前先保存记录，刷新或关闭会丢失页面状态。协议没有事务编号，不能保证对端只处理一次。
 
-[19 项回放](../test/hub-disconnect.py)让浏览器与虚拟外设上的 ARM 程序交互，覆盖主动断开、撤销确认缺失、串口结束、读异常、迟到回报、超时与多口同时挂起。[上位机测试](../test/hub-link-events.test.mjs)另测相同端口连点、错误回报、CAN 故障与串口同时发生、累计失败计数回绕、配置不符时保留旧记录。尚未做实物拔线测试。
+[断线试验](../test/hub-disconnect.py)让浏览器与虚拟外设上的 ARM 程序交互。四个外接 5 V 版本共完成 [39 项回放](hub-disconnect-20.json)。station、feed、mixedfeed 各 10 项，单口 solo 省去多口同时挂起一项。覆盖主动断开、撤销确认缺失、串口结束、读异常、迟到回报和超时。8 次收到完整发送回报，其余 31 次保留结果不确定的提示，重连后不自动重发。不能把“未确认”当作“对端未收到”。[上位机测试](../test/hub-link-events.test.mjs)另测相同端口连点、错误回报、CAN 故障与串口同时发生、累计失败计数回绕、配置不符时保留旧记录。尚未做实物拔线测试。
 
 ### 如何核对贴片坐标
 
@@ -528,7 +528,7 @@ python -X utf8 -B test/hub-power.py artifacts/LinkLab --channel msedge --all
 python -X utf8 -B test/hub-watchdog.py artifacts/LinkLab > watchdog.jsonl
 python -X utf8 -B test/hub-can-fault.py artifacts/LinkLab > fault.jsonl
 python -X utf8 -B test/hub-revoke.py artifacts/LinkLab --keys ends fast --channel msedge
-python -X utf8 -B test/hub-disconnect.py artifacts/LinkLab --keys station solo --channel msedge
+python -X utf8 -B test/hub-disconnect.py artifacts/LinkLab --keys station solo feed mixedfeed --channel msedge
 python -X utf8 -B test/hub-angles.py artifacts/LinkLab --channel msedge > angles.jsonl
 python -X utf8 -B test/hub-stencil.py artifacts/LinkLab > stencil.jsonl
 python -X utf8 -B test/hub-turn.py artifacts/LinkLab > turn.jsonl

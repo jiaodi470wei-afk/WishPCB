@@ -382,6 +382,33 @@ test('通信台 · 575 种基础组合逐一对照本地选型、专业版回读
     playback(v,v.repeat,v.loop)
   }
 })
+test('通信台 · 四种外接供电工程的 39 项断线回放，未确认时禁止重发',async()=>{
+  const {configurations}=await load('cases')
+  const records=await load('disconnect')
+  const external=configurations.filter(b=>b.external5V)
+  assert.deepEqual(records.map(t=>t.project).sort(),external.map(t=>t.key).sort())
+  assert.equal(records.flatMap(t=>t.runs).length,39)
+  for(const row of records){
+    const board=external.find(b=>b.key===row.project)
+    assert.equal(row.profile,board.firmware.profile)
+    assert.equal(row.source,'virtual-peripherals')
+    const expected=['immediate','unplug','eof','silent','noReply','keyOnly','statusOnly','success','lateTx']
+    if(board.ports.length>1)expected.push('multi')
+    assert.deepEqual(row.runs.map(t=>t.case),expected)
+    const primary=Math.max(0,board.ports.findIndex(p=>p[0]==='can'))
+    for(const {case:name,ports,mode,commands,outcome,deviceErrors} of row.runs){
+      assert.equal(mode,board.ports[primary][0])
+      assert.deepEqual(ports,name==='multi'?board.ports.map((_,i)=>i+1):[primary+1])
+      assert.equal(outcome,['success','lateTx'].includes(name)?'confirmed':'unknown')
+      // This interval begins after the send click for a silent device.
+      assert.equal(commands.filter(c=>c===5).length,name==='silent'?0:1)
+      assert.ok(commands.every(c=>[1,4,5].includes(c)))
+      if(['unplug','eof'].includes(name))assert.deepEqual(commands,[5])
+      else assert.deepEqual(commands.slice(name==='silent'?0:1,name==='silent'?2:3),[4,1])
+      if(mode==='can'&&['immediate','multi'].includes(name))assert.deepEqual(deviceErrors,[[4,primary+1,7]])
+    }
+  }
+})
 test('通信台 · 物料记录的型号、订货号和链接相互对应',async()=>{
   const rows=await load('parts')
   assert.equal(rows.length,49)
